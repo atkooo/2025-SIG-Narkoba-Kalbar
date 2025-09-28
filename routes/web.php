@@ -9,7 +9,7 @@ use App\Http\Controllers\WizardController;
 use App\Http\Controllers\MapController;
 use App\Http\Controllers\WilayahApiController;
 use App\Http\Controllers\ExportController;
-use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Public\HomeController;
 
 
 /*
@@ -24,7 +24,7 @@ use App\Http\Controllers\DashboardController;
 */
 
 // root
-Route::get('/', [DashboardController::class, 'index']);
+Route::get('/', [HomeController::class, 'index']);
 
 // CRUD Kasus
 Route::resource('cases', CaseReportController::class)->parameters([
