@@ -1,5 +1,11 @@
-// Dashboard-specific JavaScript code
-document.addEventListener('DOMContentLoaded', () => {
-    // Initialize dashboard functionality here
-    console.log('Dashboard JS loaded');
+
+document.addEventListener('DOMContentLoaded', function () {
+    const sidebarToggle = document.querySelector('.sidebar-toggle');
+    const sidebar = document.getElementById('sidebar');
+
+    if (sidebarToggle) {
+        sidebarToggle.addEventListener('click', function () {
+            sidebar.classList.toggle('show');
+        });
+    }
 });
