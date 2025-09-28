@@ -4,10 +4,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Dashboard')</title>
 
     {{-- Main CSS & JS dari Vite --}}
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    
+    {{-- Additional CSS --}}
+    @stack('styles')
+    
+    {{-- Additional head scripts --}}
+    @stack('head-scripts')
 </head>
 
 <body>
@@ -52,12 +59,12 @@
             </a>
         </nav>
     </div>
-
     <main class="content">
         @yield('content')
     </main>
 
-    @yield('scripts')
+    {{-- Additional scripts before closing body --}}
+    @stack('scripts')
 </body>
 
 </html>
