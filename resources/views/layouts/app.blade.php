@@ -28,7 +28,15 @@
         <div class="navbar-nav ms-auto">
             <div class="nav-item dropdown">
                 <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                    <i class="fas fa-user me-1"></i>{{ Auth::user()->full_name }} ({{ ucfirst(Auth::user()->role) }})
+                    <div class="d-flex flex-column align-items-end">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-user me-1"></i>{{ Auth::user()->full_name }} ({{ ucfirst(Auth::user()->role) }})
+                        </div>
+                        <small class="text-white-50" style="font-size: 0.7rem;">
+                            <i class="fas fa-clock me-1"></i>
+                            <span id="current-time">{{ now()->setTimezone('Asia/Jakarta')->format('d M Y, H:i:s') }} WIB</span>
+                        </small>
+                    </div>
                 </a>
                 <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
                     <li><a class="dropdown-item" href="{{ route('dashboard.profile') }}"><i class="fas fa-user-circle me-2"></i>Profile</a></li>
@@ -76,6 +84,35 @@
 
     {{-- Additional scripts before closing body --}}
     @stack('scripts')
+    
+    <script>
+    // Update current time every second
+    function updateCurrentTime() {
+        const now = new Date();
+        const options = {
+            timeZone: 'Asia/Jakarta',
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: false
+        };
+        
+        const timeString = now.toLocaleString('id-ID', options) + ' WIB';
+        const timeElement = document.getElementById('current-time');
+        if (timeElement) {
+            timeElement.textContent = timeString;
+        }
+    }
+
+    // Update time immediately and then every second
+    document.addEventListener('DOMContentLoaded', function() {
+        updateCurrentTime();
+        setInterval(updateCurrentTime, 1000);
+    });
+    </script>
 </body>
 
 </html>

@@ -6,10 +6,12 @@
             
             // Navbar scroll effect
             function handleScroll() {
-                if (window.scrollY > 50) {
-                    navbar.classList.add('navbar-shrink');
-                } else {
-                    navbar.classList.remove('navbar-shrink');
+                if (navbar) {
+                    if (window.scrollY > 50) {
+                        navbar.classList.add('navbar-shrink');
+                    } else {
+                        navbar.classList.remove('navbar-shrink');
+                    }
                 }
             }
             
@@ -37,23 +39,29 @@
         });
 
         // Button hover effects
-        document.querySelectorAll('.action-btn').forEach(btn => {
-            btn.addEventListener('mouseenter', function() {
-                this.style.transform = 'translateY(-5px) scale(1.02)';
+        const actionBtns = document.querySelectorAll('.action-btn');
+        if (actionBtns.length > 0) {
+            actionBtns.forEach(btn => {
+                btn.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-5px) scale(1.02)';
+                });
+                
+                btn.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0) scale(1)';
+                });
             });
-            
-            btn.addEventListener('mouseleave', function() {
-                this.style.transform = 'translateY(0) scale(1)';
-            });
-        });
+        }
 
         // Card hover effects
-        document.querySelectorAll('.info-card').forEach(card => {
-            card.addEventListener('mouseenter', function() {
-                this.style.transform = 'translateY(-8px)';
+        const infoCards = document.querySelectorAll('.info-card');
+        if (infoCards.length > 0) {
+            infoCards.forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-8px)';
+                });
+                
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                });
             });
-            
-            card.addEventListener('mouseleave', function() {
-                this.style.transform = 'translateY(0)';
-            });
-        });
+        }

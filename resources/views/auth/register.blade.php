@@ -15,15 +15,6 @@
                 <p class="auth-subtitle">Sistem Informasi Geografis Narkoba<br>Badan Narkotika Nasional Provinsi Kalimantan Barat</p>
             </div>
 
-        @if ($errors->any())
-            <div class="alert alert-danger">
-                <ul class="mb-0">
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
 
         <div class="step-progress">
             <div class="step-item active" id="step1">
@@ -126,18 +117,20 @@
                     <i class="fas fa-user-plus me-2"></i>Daftar Akun
                 </button>
             </div>
-
-            <div class="auth-footer">
-                <p>Sudah memiliki akun? <a href="{{ route('login') }}">Masuk di sini</a></p>
-                <p class="mt-2"><a href="{{ url('/') }}" class="text-muted"><i class="fas fa-home me-1"></i>Kembali ke Beranda</a></p>
-            </div>
+        </div>
         </form>
+
+        <div class="auth-footer">
+            <p>Sudah memiliki akun? <a href="{{ route('login') }}">Masuk di sini</a></p>
+            <p class="mt-2"><a href="{{ url('/') }}" class="text-muted"><i class="fas fa-home me-1"></i>Kembali ke Beranda</a></p>
+        </div>
     </div>
 </div>
 @endsection
 
 @section('scripts')
 <script>
+
 function nextStep(currentStep) {
     // Basic validation for each step
     if (currentStep === 1) {
@@ -174,12 +167,22 @@ function validateStep1() {
     const email = document.getElementById('email').value;
     
     if (!username || !email) {
-        alert('Silakan lengkapi semua field yang diperlukan');
+        Swal.fire({
+            icon: 'warning',
+            title: 'Field Kosong',
+            text: 'Silakan lengkapi semua field yang diperlukan',
+            confirmButtonText: 'OK'
+        });
         return false;
     }
     
     if (!isValidEmail(email)) {
-        alert('Silakan masukkan alamat email yang valid');
+        Swal.fire({
+            icon: 'error',
+            title: 'Email Tidak Valid',
+            text: 'Silakan masukkan alamat email yang valid',
+            confirmButtonText: 'OK'
+        });
         return false;
     }
     
@@ -191,12 +194,22 @@ function validateStep2() {
     const phoneNumber = document.getElementById('phone_number').value;
     
     if (!fullName || !phoneNumber) {
-        alert('Silakan lengkapi semua field yang diperlukan');
+        Swal.fire({
+            icon: 'warning',
+            title: 'Field Kosong',
+            text: 'Silakan lengkapi semua field yang diperlukan',
+            confirmButtonText: 'OK'
+        });
         return false;
     }
     
     if (!isValidPhoneNumber(phoneNumber)) {
-        alert('Silakan masukkan nomor telepon yang valid');
+        Swal.fire({
+            icon: 'error',
+            title: 'Nomor Telepon Tidak Valid',
+            text: 'Silakan masukkan nomor telepon yang valid (10-13 digit)',
+            confirmButtonText: 'OK'
+        });
         return false;
     }
     
@@ -211,11 +224,72 @@ function isValidPhoneNumber(phone) {
     return /^[0-9]{10,13}$/.test(phone.replace(/[-\s]/g, ''));
 }
 
+// Handle form submission with SweetAlert
+document.getElementById('registerForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    // Show loading
+    Swal.fire({
+        title: 'Mendaftarkan Akun...',
+        text: 'Mohon tunggu sebentar',
+        allowOutsideClick: false,
+        allowEscapeKey: false,
+        showConfirmButton: false,
+        didOpen: () => {
+            Swal.showLoading();
+        }
+    });
+    
+    // Submit form
+    this.submit();
+});
+
 // Prevent form submission on enter key
 document.getElementById('registerForm').addEventListener('keypress', function(e) {
     if (e.key === 'Enter') {
         e.preventDefault();
     }
 });
+
+// Handle server-side validation errors
+@if ($errors->any())
+    document.addEventListener('DOMContentLoaded', function() {
+        const errors = @json($errors->all());
+        Swal.fire({
+            icon: 'error',
+            title: 'Validasi Gagal',
+            html: errors.join('<br>'),
+            confirmButtonText: 'OK'
+        });
+    });
+@endif
+
+// Handle success message from session
+@if (session('success'))
+    document.addEventListener('DOMContentLoaded', function() {
+        Swal.fire({
+            icon: 'success',
+            title: 'Berhasil!',
+            text: '{{ session('success') }}',
+            timer: 3000,
+            timerProgressBar: true,
+            showConfirmButton: false,
+            toast: true,
+            position: 'top-end'
+        });
+    });
+@endif
+
+// Handle error message from session
+@if (session('error'))
+    document.addEventListener('DOMContentLoaded', function() {
+        Swal.fire({
+            icon: 'error',
+            title: 'Terjadi Kesalahan',
+            text: '{{ session('error') }}',
+            confirmButtonText: 'OK'
+        });
+    });
+@endif
 </script>
 @endsection

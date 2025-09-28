@@ -63,3 +63,78 @@
     </div>
 </div>
 @endsection
+
+@section('scripts')
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+// Handle form submission with SweetAlert
+document.querySelector('form').addEventListener('submit', function(e) {
+    const username = document.getElementById('username').value;
+    const password = document.getElementById('password').value;
+    
+    if (!username || !password) {
+        e.preventDefault();
+        Swal.fire({
+            icon: 'warning',
+            title: 'Field Kosong',
+            text: 'Silakan lengkapi username dan password',
+            confirmButtonText: 'OK'
+        });
+        return;
+    }
+    
+    // Show loading
+    Swal.fire({
+        title: 'Memproses Login...',
+        text: 'Mohon tunggu sebentar',
+        allowOutsideClick: false,
+        allowEscapeKey: false,
+        showConfirmButton: false,
+        didOpen: () => {
+            Swal.showLoading();
+        }
+    });
+});
+
+// Handle server-side validation errors
+@if ($errors->any())
+    document.addEventListener('DOMContentLoaded', function() {
+        const errors = @json($errors->all());
+        Swal.fire({
+            icon: 'error',
+            title: 'Login Gagal',
+            html: errors.join('<br>'),
+            confirmButtonText: 'OK'
+        });
+    });
+@endif
+
+// Handle success message from session
+@if (session('success'))
+    document.addEventListener('DOMContentLoaded', function() {
+        Swal.fire({
+            icon: 'success',
+            title: 'Berhasil!',
+            text: '{{ session('success') }}',
+            timer: 3000,
+            timerProgressBar: true,
+            showConfirmButton: false,
+            toast: true,
+            position: 'top-end'
+        });
+    });
+@endif
+
+// Handle error message from session
+@if (session('error'))
+    document.addEventListener('DOMContentLoaded', function() {
+        Swal.fire({
+            icon: 'error',
+            title: 'Terjadi Kesalahan',
+            text: '{{ session('error') }}',
+            confirmButtonText: 'OK'
+        });
+    });
+@endif
+</script>
+@endsection
