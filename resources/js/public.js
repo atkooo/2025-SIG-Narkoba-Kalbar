@@ -2,7 +2,23 @@
         document.addEventListener('DOMContentLoaded', function() {
             const fadeElements = document.querySelectorAll('.fade-in');
             const slideElements = document.querySelectorAll('.slide-up');
+            const navbar = document.querySelector('.navbar');
             
+            // Navbar scroll effect
+            function handleScroll() {
+                if (window.scrollY > 50) {
+                    navbar.classList.add('navbar-shrink');
+                } else {
+                    navbar.classList.remove('navbar-shrink');
+                }
+            }
+            
+            window.addEventListener('scroll', handleScroll);
+            
+            // Initial check for page load
+            handleScroll();
+            
+            // Existing animations
             fadeElements.forEach((element, index) => {
                 setTimeout(() => {
                     element.style.opacity = '1';
@@ -16,6 +32,8 @@
                     element.style.transform = 'translateY(0)';
                 }, (fadeElements.length + index) * 200);
             });
+
+           
         });
 
         // Button hover effects

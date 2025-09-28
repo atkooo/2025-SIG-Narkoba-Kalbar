@@ -4,11 +4,11 @@
 @section('title', 'Dashboard')
 
 @section('content')
-<div class="container">
-    <div class="welcome-section position-relative">
-        <h1 class="welcome-title fade-in">Selamat Datang di SIG Narkoba Kalbar</h1>
+<div class="container min-vh-100 d-flex align-items-center">
+    <div class="welcome-section position-relative text-center py-5 my-4">
+        <h1 class="welcome-title fade-in mb-4">Selamat Datang di SIG Narkoba Kalbar</h1>
         
-        <p class="welcome-description fade-in">
+        <p class="welcome-description fade-in mx-auto" style="max-width: 800px;">
             Sistem Informasi Geografis Pemetaan Kasus Narkoba Berdasarkan Kabupaten/Kota
             di wilayah Provinsi Kalimantan Barat untuk membantu memantau dan mencegah
             peredaran narkoba...

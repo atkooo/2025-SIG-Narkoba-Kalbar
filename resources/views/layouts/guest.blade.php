@@ -30,7 +30,32 @@
             </button>
             
             <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav ms-auto">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item">
+                        <a href="#" class="nav-link" data-bs-toggle="modal" data-bs-target="#searchModal">
+                            <i class="fas fa-search"></i>
+                        </a>
+                    </li>
+                    <li class="nav-item px-2">
+                        <div class="vr bg-light opacity-75 h-100"></div>
+                    </li>
+                    {{-- Public pages --}}
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->is('map') ? 'active' : '' }}" href="{{ url('map') }}">
+                            <i class="fas fa-map me-1"></i> Peta
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->is('contact') ? 'active' : '' }}" href="#">
+                            <i class="fas fa-list me-1"></i> Kontak
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->is('report') ? 'active' : '' }}" href="#">
+                            <i class="fas fa-chart-bar me-1"></i> Lapor
+                        </a>
+                    </li>
+
                     @auth
                         <li class="nav-item">
                             <a class="nav-link {{ request()->is('dashboard') ? 'active' : '' }}" 
@@ -48,35 +73,11 @@
                         </li>
                     @else
                         <li class="nav-item">
-                            <a class="nav-link {{ request()->is('login') ? 'active' : '' }}" 
-                            href="{{ route('login') }}">
+                            <a class="nav-link {{ request()->is('login') ? 'active' : '' }}" href="{{ route('login') }}">
                                 <i class="fas fa-sign-in-alt me-1"></i> Login
                             </a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->is('register') ? 'active' : '' }}" 
-                            href="{{ route('register') }}">
-                                <i class="fas fa-user-plus me-1"></i> Register
-                            </a>
-                        </li>
                     @endauth
-
-                    {{-- Public pages --}}
-                    <li class="nav-item">
-                        <a class="nav-link {{ request()->is('map') ? 'active' : '' }}" href="{{ url('map') }}">
-                            <i class="fas fa-map me-1"></i> Peta
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link {{ request()->is('contact') ? 'active' : '' }}" href="#">
-                            <i class="fas fa-list me-1"></i> Kontak
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link {{ request()->is('report') ? 'active' : '' }}" href="#">
-                            <i class="fas fa-chart-bar me-1"></i> Lapor
-                        </a>
-                    </li>
                 </ul>
             </div>
         </div>
@@ -104,6 +105,26 @@
                 <a href="https://twitter.com/info_bnnpkalbar" target="_blank"><i class="fab fa-twitter"></i></a>
                 <a href="https://kalbar.bnn.go.id" target="_blank"><i class="fas fa-globe"></i></a>
             </div>
+
+            <!-- Search Modal -->
+            {{-- <div class="modal fade" id="searchModal" tabindex="-1" aria-labelledby="searchModalLabel" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                        <div class="modal-header border-0">
+                            <h5 class="modal-title" id="searchModalLabel">Pencarian</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="input-group">
+                                <input type="text" class="form-control" id="searchInput" placeholder="Cari informasi..." aria-label="Search">
+                                <button class="btn btn-primary" type="button" onclick="performSearch()">
+                                    <i class="fas fa-search"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div> --}}
         </div>
     </div>
 
