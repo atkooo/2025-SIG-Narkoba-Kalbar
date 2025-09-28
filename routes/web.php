@@ -23,7 +23,8 @@ use App\Http\Controllers\DashboardController;
 |
 */
 
-Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+// root
+Route::get('/', [DashboardController::class, 'index']);
 
 // CRUD Kasus
 Route::resource('cases', CaseReportController::class)->parameters([

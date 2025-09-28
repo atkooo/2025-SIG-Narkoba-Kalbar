@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Http;
 
 class WilayahApiController extends Controller
 {
-    // Base API (Emsifa). Ganti kalau kamu pakai sumber lain.
+    // Base API (Emsifa)
     protected string $base = 'https://emsifa.github.io/api-wilayah-indonesia/api';
 
     public function provinces()
