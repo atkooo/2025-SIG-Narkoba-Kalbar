@@ -13,9 +13,9 @@
 </head>
 <body>
     <!-- Decorative elements -->
-    <div class="blue-decoration blue-decoration-1"></div>
+    {{-- <div class="blue-decoration blue-decoration-1"></div>
     <div class="blue-decoration blue-decoration-2"></div>
-    <div class="blue-decoration blue-decoration-3"></div>
+    <div class="blue-decoration blue-decoration-3"></div> --}}
 
     <!-- Header -->
     <nav class="navbar navbar-expand-lg fixed-top">
