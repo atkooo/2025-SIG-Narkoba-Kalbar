@@ -10,7 +10,8 @@ use App\Http\Controllers\MapController;
 use App\Http\Controllers\WilayahApiController;
 use App\Http\Controllers\ExportController;
 use App\Http\Controllers\Public\HomeController;
-
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\RegisterController;
 
 /*
 |--------------------------------------------------------------------------
@@ -25,6 +26,18 @@ use App\Http\Controllers\Public\HomeController;
 
 // root
 Route::get('/', [HomeController::class, 'index']);
+
+// Authentication Routes
+Route::middleware('guest')->group(function () {
+    Route::get('login', [LoginController::class, 'showLoginForm'])->name('login');
+    Route::post('login', [LoginController::class, 'login']);
+    Route::get('register', [RegisterController::class, 'showRegistrationForm'])->name('register');
+    Route::post('register', [RegisterController::class, 'register']);
+});
+
+Route::middleware('auth')->group(function () {
+    Route::post('logout', [LoginController::class, 'logout'])->name('logout');
+});
 
 // CRUD Kasus
 Route::resource('cases', CaseReportController::class)->parameters([
