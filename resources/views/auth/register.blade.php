@@ -1,35 +1,19 @@
-@extends('layouts.guest')
+@extends('layouts.auth')
 
 @section('title', 'Register')
 
-@section('styles')
-<style>
-.register-container {
-    max-width: 500px;
-    margin: 100px auto;
-    padding: 20px;
-    background: white;
-    border-radius: 10px;
-    box-shadow: 0 0 20px rgba(0,0,0,0.1);
-}
-.register-logo {
-    text-align: center;
-    margin-bottom: 2rem;
-}
-.register-logo img {
-    max-width: 150px;
-}
-</style>
-@endsection
-
 @section('content')
-<div class="container">
-    <div class="register-container">
-        <div class="register-logo">
-            <img src="{{ asset('img/logo-NarcWatch.png') }}" alt="Logo">
-        </div>
-
-        <h2 class="text-center mb-4">Register</h2>
+<div class="auth-page">
+    <div class="container">
+        <div class="auth-container">
+            <div class="auth-header">
+                <div class="auth-logos">
+                    <img src="{{ asset('img/logo-bnn.png') }}" alt="Logo BNN" class="logo-bnn">
+                    <img src="{{ asset('img/logo-NarcWatch.png') }}" alt="Logo NarcWatch" class="logo-narcwatch">
+                </div>
+                <h1 class="auth-title">Daftar Akun</h1>
+                <p class="auth-subtitle">Sistem Informasi Geografis Narkoba<br>Badan Narkotika Nasional Provinsi Kalimantan Barat</p>
+            </div>
 
         @if ($errors->any())
             <div class="alert alert-danger">
@@ -41,10 +25,27 @@
             </div>
         @endif
 
-        <form method="POST" action="{{ route('register') }}">
+        <div class="step-progress">
+            <div class="step-item active" id="step1">
+                1
+                <span class="step-label">Akun</span>
+            </div>
+            <div class="step-item" id="step2">
+                2
+                <span class="step-label">Data Diri</span>
+            </div>
+            <div class="step-item" id="step3">
+                3
+                <span class="step-label">Keamanan</span>
+            </div>
+        </div>
+
+        <form method="POST" action="{{ route('register') }}" id="registerForm">
             @csrf
 
-            <div class="mb-3">
+            <!-- Step 1: Akun -->
+            <div class="form-step active" id="step1-content">
+                <div class="mb-3">
                 <label for="username" class="form-label">Username</label>
                 <input type="text" class="form-control @error('username') is-invalid @enderror" 
                        id="username" name="username" value="{{ old('username') }}" required>
@@ -62,6 +63,16 @@
                 @enderror
             </div>
 
+            <div class="step-buttons">
+                <div></div>
+                <button type="button" class="btn btn-primary" onclick="nextStep(1)">
+                    Lanjutkan <i class="fas fa-arrow-right ms-2"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Step 2: Data Diri -->
+        <div class="form-step" id="step2-content">
             <div class="mb-3">
                 <label for="full_name" class="form-label">Nama Lengkap</label>
                 <input type="text" class="form-control @error('full_name') is-invalid @enderror" 
@@ -80,6 +91,18 @@
                 @enderror
             </div>
 
+            <div class="step-buttons">
+                <button type="button" class="btn btn-prev" onclick="prevStep(2)">
+                    <i class="fas fa-arrow-left me-2"></i>Kembali
+                </button>
+                <button type="button" class="btn btn-primary" onclick="nextStep(2)">
+                    Lanjutkan <i class="fas fa-arrow-right ms-2"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Step 3: Keamanan -->
+        <div class="form-step" id="step3-content">
             <div class="mb-3">
                 <label for="password" class="form-label">Password</label>
                 <input type="password" class="form-control @error('password') is-invalid @enderror" 
@@ -95,12 +118,104 @@
                        id="password_confirmation" name="password_confirmation" required>
             </div>
 
-            <button type="submit" class="btn btn-primary w-100">Register</button>
+            <div class="step-buttons">
+                <button type="button" class="btn btn-prev" onclick="prevStep(3)">
+                    <i class="fas fa-arrow-left me-2"></i>Kembali
+                </button>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-user-plus me-2"></i>Daftar Akun
+                </button>
+            </div>
 
-            <div class="text-center mt-3">
-                <p>Sudah punya akun? <a href="{{ route('login') }}">Login</a></p>
+            <div class="auth-footer">
+                <p>Sudah memiliki akun? <a href="{{ route('login') }}">Masuk di sini</a></p>
+                <p class="mt-2"><a href="{{ url('/') }}" class="text-muted"><i class="fas fa-home me-1"></i>Kembali ke Beranda</a></p>
             </div>
         </form>
     </div>
 </div>
+@endsection
+
+@section('scripts')
+<script>
+function nextStep(currentStep) {
+    // Basic validation for each step
+    if (currentStep === 1) {
+        if (!validateStep1()) return;
+    } else if (currentStep === 2) {
+        if (!validateStep2()) return;
+    }
+
+    // Hide current step
+    document.getElementById(`step${currentStep}-content`).classList.remove('active');
+    // Show next step
+    document.getElementById(`step${currentStep + 1}-content`).classList.add('active');
+    
+    // Update progress indicators
+    document.getElementById(`step${currentStep}`).classList.remove('active');
+    document.getElementById(`step${currentStep}`).classList.add('completed');
+    document.getElementById(`step${currentStep + 1}`).classList.add('active');
+}
+
+function prevStep(currentStep) {
+    // Hide current step
+    document.getElementById(`step${currentStep}-content`).classList.remove('active');
+    // Show previous step
+    document.getElementById(`step${currentStep - 1}-content`).classList.add('active');
+    
+    // Update progress indicators
+    document.getElementById(`step${currentStep}`).classList.remove('active');
+    document.getElementById(`step${currentStep - 1}`).classList.remove('completed');
+    document.getElementById(`step${currentStep - 1}`).classList.add('active');
+}
+
+function validateStep1() {
+    const username = document.getElementById('username').value;
+    const email = document.getElementById('email').value;
+    
+    if (!username || !email) {
+        alert('Silakan lengkapi semua field yang diperlukan');
+        return false;
+    }
+    
+    if (!isValidEmail(email)) {
+        alert('Silakan masukkan alamat email yang valid');
+        return false;
+    }
+    
+    return true;
+}
+
+function validateStep2() {
+    const fullName = document.getElementById('full_name').value;
+    const phoneNumber = document.getElementById('phone_number').value;
+    
+    if (!fullName || !phoneNumber) {
+        alert('Silakan lengkapi semua field yang diperlukan');
+        return false;
+    }
+    
+    if (!isValidPhoneNumber(phoneNumber)) {
+        alert('Silakan masukkan nomor telepon yang valid');
+        return false;
+    }
+    
+    return true;
+}
+
+function isValidEmail(email) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
+function isValidPhoneNumber(phone) {
+    return /^[0-9]{10,13}$/.test(phone.replace(/[-\s]/g, ''));
+}
+
+// Prevent form submission on enter key
+document.getElementById('registerForm').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+        e.preventDefault();
+    }
+});
+</script>
 @endsection

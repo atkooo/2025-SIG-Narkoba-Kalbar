@@ -2,7 +2,7 @@
 @import "/node_modules/@fortawesome/fontawesome-free/css/all.min.css";
 @import "./public.css";
 @import "./dashboard.css";
-
+@import "./auth.css";
 :root {
     /* Colors */
     --primary-blue: #1e3a8a;

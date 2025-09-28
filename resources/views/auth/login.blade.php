@@ -1,35 +1,19 @@
-@extends('layouts.guest')
+@extends('layouts.auth')
 
 @section('title', 'Login')
 
-@section('styles')
-<style>
-.login-container {
-    max-width: 400px;
-    margin: 100px auto;
-    padding: 20px;
-    background: white;
-    border-radius: 10px;
-    box-shadow: 0 0 20px rgba(0,0,0,0.1);
-}
-.login-logo {
-    text-align: center;
-    margin-bottom: 2rem;
-}
-.login-logo img {
-    max-width: 150px;
-}
-</style>
-@endsection
-
 @section('content')
-<div class="container">
-    <div class="login-container">
-        <div class="login-logo">
-            <img src="{{ asset('img/logo-NarcWatch.png') }}" alt="Logo">
-        </div>
-
-        <h2 class="text-center mb-4">Login</h2>
+<div class="auth-page">
+    <div class="container">
+        <div class="auth-container">
+            <div class="auth-header">
+                <div class="auth-logos">
+                    <img src="{{ asset('img/logo-bnn.png') }}" alt="Logo BNN" class="logo-bnn">
+                    <img src="{{ asset('img/logo-NarcWatch.png') }}" alt="Logo NarcWatch" class="logo-narcwatch">
+                </div>
+                <h1 class="auth-title">Selamat Datang</h1>
+                <p class="auth-subtitle">Sistem Informasi Geografis Narkoba<br>Badan Narkotika Nasional Provinsi Kalimantan Barat</p>
+            </div>
 
         @if ($errors->any())
             <div class="alert alert-danger">
@@ -67,10 +51,13 @@
                 <label class="form-check-label" for="remember">Remember me</label>
             </div>
 
-            <button type="submit" class="btn btn-primary w-100">Login</button>
+            <button type="submit" class="btn btn-primary w-100">
+                <i class="fas fa-sign-in-alt me-2"></i>Masuk ke Sistem
+            </button>
 
-            <div class="text-center mt-3">
-                <p>Belum punya akun? <a href="{{ route('register') }}">Register</a></p>
+            <div class="auth-footer">
+                <p>Belum memiliki akun? <a href="{{ route('register') }}">Daftar di sini</a></p>
+                <p class="mt-2"><a href="{{ url('/') }}" class="text-muted"><i class="fas fa-home me-1"></i>Kembali ke Beranda</a></p>
             </div>
         </form>
     </div>
