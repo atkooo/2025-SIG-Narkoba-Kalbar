@@ -11,7 +11,7 @@
     {{-- CSS tambahan per halaman (opsional) --}}
     @yield('styles')
 </head>
-<body>
+<body class="public-page">
     <!-- Decorative elements -->
     {{-- <div class="blue-decoration blue-decoration-1"></div>
     <div class="blue-decoration blue-decoration-2"></div>

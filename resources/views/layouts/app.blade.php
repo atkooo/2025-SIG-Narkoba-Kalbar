@@ -17,8 +17,7 @@
     @stack('head-scripts')
 </head>
 
-<body>
-
+<body class="dashboard-page">
     <nav class="navbar navbar-expand-lg">
         <button class="navbar-toggler sidebar-toggle" type="button">
             <i class="fas fa-bars text-white"></i>

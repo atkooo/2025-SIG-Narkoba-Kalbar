@@ -1,6 +1,6 @@
-body {
+/* Public specific styles */
+body.public-page {
     background: var(--white);
-    min-height: 100vh;
     color: var(--primary-blue);
 }
 
