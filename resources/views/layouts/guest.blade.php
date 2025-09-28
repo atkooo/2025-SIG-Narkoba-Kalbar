@@ -41,6 +41,11 @@
                     </li>
                     {{-- Public pages --}}
                     <li class="nav-item">
+                        <a class="nav-link {{ request()->is('/') ? 'active' : '' }}" href="{{ url('/') }}">
+                            <i class="fas fa-home me-1"></i> Beranda
+                        </a>
+                    </li>
+                    <li class="nav-item">
                         <a class="nav-link {{ request()->is('map') ? 'active' : '' }}" href="{{ url('map') }}">
                             <i class="fas fa-map me-1"></i> Peta
                         </a>
