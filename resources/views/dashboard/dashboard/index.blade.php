@@ -499,12 +499,12 @@ $(document).ready(function() {
                 { orderable: false, targets: -1 } // Disable sorting on action column
             ],
             responsive: true,
-            dom: '<"dt-layout-row"<"dt-layout-cell dt-layout-start"l><"dt-layout-cell dt-layout-center"f><"dt-layout-cell dt-layout-end"i>>rt<"dt-layout-row"<"dt-layout-cell dt-layout-start"p><"dt-layout-cell dt-layout-end"i>>',
+            dom: '<"dt-layout-row"<"dt-layout-cell dt-layout-start"l><"dt-layout-cell dt-layout-center"f>>rt<"dt-layout-row"<"dt-layout-cell dt-layout-start"p><"dt-layout-cell dt-layout-end"i>>',
             layout: {
                 topStart: 'length',
                 topEnd: 'search',
-                bottomStart: 'info',
-                bottomEnd: 'paging'
+                bottomStart: 'paging',
+                bottomEnd: 'info'
             }
         },
         'suspectsTable': {
@@ -515,12 +515,12 @@ $(document).ready(function() {
                 { orderable: false, targets: -1 } // Disable sorting on action column
             ],
             responsive: true,
-            dom: '<"dt-layout-row"<"dt-layout-cell dt-layout-start"l><"dt-layout-cell dt-layout-center"f><"dt-layout-cell dt-layout-end"i>>rt<"dt-layout-row"<"dt-layout-cell dt-layout-start"p><"dt-layout-cell dt-layout-end"i>>',
+            dom: '<"dt-layout-row"<"dt-layout-cell dt-layout-start"l><"dt-layout-cell dt-layout-center"f>>rt<"dt-layout-row"<"dt-layout-cell dt-layout-start"p><"dt-layout-cell dt-layout-end"i>>',
             layout: {
                 topStart: 'length',
                 topEnd: 'search',
-                bottomStart: 'info',
-                bottomEnd: 'paging'
+                bottomStart: 'paging',
+                bottomEnd: 'info'
             }
         },
         'reportsTable': {
@@ -531,12 +531,12 @@ $(document).ready(function() {
                 { orderable: false, targets: -1 } // Disable sorting on action column
             ],
             responsive: true,
-            dom: '<"dt-layout-row"<"dt-layout-cell dt-layout-start"l><"dt-layout-cell dt-layout-center"f><"dt-layout-cell dt-layout-end"i>>rt<"dt-layout-row"<"dt-layout-cell dt-layout-start"p><"dt-layout-cell dt-layout-end"i>>',
+            dom: '<"dt-layout-row"<"dt-layout-cell dt-layout-start"l><"dt-layout-cell dt-layout-center"f>>rt<"dt-layout-row"<"dt-layout-cell dt-layout-start"p><"dt-layout-cell dt-layout-end"i>>',
             layout: {
                 topStart: 'length',
                 topEnd: 'search',
-                bottomStart: 'info',
-                bottomEnd: 'paging'
+                bottomStart: 'paging',
+                bottomEnd: 'info'
             }
         },
         'evidenceTable': {
@@ -547,12 +547,12 @@ $(document).ready(function() {
                 { orderable: false, targets: -1 } // Disable sorting on action column
             ],
             responsive: true,
-            dom: '<"dt-layout-row"<"dt-layout-cell dt-layout-start"l><"dt-layout-cell dt-layout-center"f><"dt-layout-cell dt-layout-end"i>>rt<"dt-layout-row"<"dt-layout-cell dt-layout-start"p><"dt-layout-cell dt-layout-end"i>>',
+            dom: '<"dt-layout-row"<"dt-layout-cell dt-layout-start"l><"dt-layout-cell dt-layout-center"f>>rt<"dt-layout-row"<"dt-layout-cell dt-layout-start"p><"dt-layout-cell dt-layout-end"i>>',
             layout: {
                 topStart: 'length',
                 topEnd: 'search',
-                bottomStart: 'info',
-                bottomEnd: 'paging'
+                bottomStart: 'paging',
+                bottomEnd: 'info'
             }
         },
         'locationsTable': {
@@ -563,12 +563,12 @@ $(document).ready(function() {
                 { orderable: false, targets: -1 } // Disable sorting on action column
             ],
             responsive: true,
-            dom: '<"dt-layout-row"<"dt-layout-cell dt-layout-start"l><"dt-layout-cell dt-layout-center"f><"dt-layout-cell dt-layout-end"i>>rt<"dt-layout-row"<"dt-layout-cell dt-layout-start"p><"dt-layout-cell dt-layout-end"i>>',
+            dom: '<"dt-layout-row"<"dt-layout-cell dt-layout-start"l><"dt-layout-cell dt-layout-center"f>>rt<"dt-layout-row"<"dt-layout-cell dt-layout-start"p><"dt-layout-cell dt-layout-end"i>>',
             layout: {
                 topStart: 'length',
                 topEnd: 'search',
-                bottomStart: 'info',
-                bottomEnd: 'paging'
+                bottomStart: 'paging',
+                bottomEnd: 'info'
             }
         }
     };

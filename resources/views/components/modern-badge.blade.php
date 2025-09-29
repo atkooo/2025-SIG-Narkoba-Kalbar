@@ -14,7 +14,7 @@
         'danger' => 'bg-danger',
         'warning' => 'bg-warning',
         'info' => 'bg-info',
-        'light' => 'bg-light text-dark',
+        'light' => 'bg-light',
         'dark' => 'bg-dark',
         'pink' => 'bg-pink'
     ];
