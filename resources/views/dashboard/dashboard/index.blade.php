@@ -106,6 +106,27 @@
         </div>
         
         <div class="card-body">
+            <!-- Dynamic Title Section -->
+            <div class="tab-title-section mb-4">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h4 class="tab-title mb-1" id="tabTitle">
+                            <i class="fas fa-clipboard-list text-primary me-2"></i>
+                            Daftar Kasus Terbaru
+                        </h4>
+                        <p class="tab-description text-muted mb-0" id="tabDescription">
+                            Menampilkan 5 kasus terbaru yang telah dilaporkan
+                        </p>
+                    </div>
+                    <div class="tab-actions" id="tabActions">
+                        <a href="{{ route('dashboard.cases.index') }}" class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-external-link-alt me-1"></i>
+                            Lihat Semua
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
             <div class="tab-content" id="dashboardTabsContent">
                 <!-- Cases Tab -->
                 <div class="tab-pane fade show active" id="cases" role="tabpanel">
@@ -404,11 +425,6 @@
                 </div>
 
                 <div class="tab-pane fade" id="drug-types" role="tabpanel">
-                    <div class="d-flex justify-content-between align-items-center mb-4">
-                        <h5><i class="fas fa-pills text-danger"></i> Jenis-jenis Narkoba</h5>
-                        <x-modern-badge variant="info">Data Referensi</x-modern-badge>
-                    </div>
-                    
                     <div class="row">
                         @forelse($drugTypesStats as $drugType)
                             <div class="col-md-6 col-lg-4 mb-4">
@@ -469,3 +485,116 @@
     </div>
 
 @endsection
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Tab configuration with titles and descriptions
+    const tabConfig = {
+        'cases': {
+            title: 'Daftar Kasus Terbaru',
+            icon: 'fas fa-clipboard-list',
+            iconColor: 'text-primary',
+            description: 'Menampilkan 5 kasus terbaru yang telah dilaporkan',
+            actionText: 'Lihat Semua',
+            actionUrl: '{{ route("dashboard.cases.index") }}',
+            actionIcon: 'fas fa-external-link-alt'
+        },
+        'suspects': {
+            title: 'Daftar Tersangka',
+            icon: 'fas fa-user-times',
+            iconColor: 'text-danger',
+            description: 'Menampilkan 5 tersangka terbaru yang terdaftar',
+            actionText: 'Lihat Semua',
+            actionUrl: '{{ route("dashboard.suspects.index") }}',
+            actionIcon: 'fas fa-external-link-alt'
+        },
+        'reporting': {
+            title: 'Daftar Laporan',
+            icon: 'fas fa-file-alt',
+            iconColor: 'text-info',
+            description: 'Menampilkan 5 laporan terbaru yang telah dibuat',
+            actionText: 'Lihat Semua',
+            actionUrl: '{{ route("dashboard.reports.index") }}',
+            actionIcon: 'fas fa-external-link-alt'
+        },
+        'evidence': {
+            title: 'Daftar Barang Bukti',
+            icon: 'fas fa-boxes',
+            iconColor: 'text-warning',
+            description: 'Menampilkan 5 barang bukti terbaru yang tersimpan',
+            actionText: 'Lihat Semua',
+            actionUrl: '{{ route("dashboard.evidence.index") }}',
+            actionIcon: 'fas fa-external-link-alt'
+        },
+        'locations': {
+            title: 'Daftar Lokasi',
+            icon: 'fas fa-map-marker-alt',
+            iconColor: 'text-success',
+            description: 'Menampilkan lokasi-lokasi yang telah terdaftar',
+            actionText: 'Lihat Semua',
+            actionUrl: '{{ route("dashboard.locations.index") }}',
+            actionIcon: 'fas fa-external-link-alt'
+        },
+        'drug-types': {
+            title: 'Jenis-jenis Narkoba',
+            icon: 'fas fa-pills',
+            iconColor: 'text-danger',
+            description: 'Data referensi jenis narkoba yang terdaftar',
+            actionText: 'Lihat Detail',
+            actionUrl: '#',
+            actionIcon: 'fas fa-info-circle',
+            actionDisabled: true
+        }
+    };
+
+    // Function to update tab title and description
+    function updateTabInfo(tabId) {
+        const config = tabConfig[tabId];
+        if (!config) return;
+
+        const titleElement = document.getElementById('tabTitle');
+        const descriptionElement = document.getElementById('tabDescription');
+        const actionsElement = document.getElementById('tabActions');
+
+        // Update title with icon
+        titleElement.innerHTML = `
+            <i class="${config.icon} ${config.iconColor} me-2"></i>
+            ${config.title}
+        `;
+
+        // Update description
+        descriptionElement.textContent = config.description;
+
+        // Update action button
+        if (config.actionDisabled) {
+            actionsElement.innerHTML = `
+                <button class="btn btn-outline-secondary btn-sm" disabled>
+                    <i class="${config.actionIcon} me-1"></i>
+                    ${config.actionText}
+                </button>
+            `;
+        } else {
+            actionsElement.innerHTML = `
+                <a href="${config.actionUrl}" class="btn btn-outline-primary btn-sm">
+                    <i class="${config.actionIcon} me-1"></i>
+                    ${config.actionText}
+                </a>
+            `;
+        }
+    }
+
+    // Add event listeners to all tab buttons
+    const tabButtons = document.querySelectorAll('#dashboardTabs button[data-bs-toggle="tab"]');
+    tabButtons.forEach(button => {
+        button.addEventListener('shown.bs.tab', function(event) {
+            const targetTab = event.target.getAttribute('data-bs-target').substring(1); // Remove #
+            updateTabInfo(targetTab);
+        });
+    });
+
+    // Initialize with the active tab (cases)
+    updateTabInfo('cases');
+});
+</script>
+@endpush
