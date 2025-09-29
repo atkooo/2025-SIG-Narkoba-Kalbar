@@ -120,7 +120,7 @@
                                     <div class="d-flex align-items-center flex-wrap gap-2">
                                         <span class="text-muted fw-semibold me-2">Filter Aktif:</span>
                                         <div id="filterBadges"></div>
-                                        <button id="clearAllFilters" class="btn btn-sm btn-outline-secondary ms-2">
+                                        <button id="clearAllFilters" class="btn btn-outline-secondary ms-2" style="padding: 0.375rem 0.75rem; font-size: 0.85rem;">
                                             <i class="fas fa-times me-1"></i>Hapus Semua
                                         </button>
                                     </div>
@@ -334,6 +334,22 @@
     transform: rotate(180deg);
 }
 
+/* Clear All Filters Button Styling */
+#clearAllFilters {
+    border-radius: 1rem;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    height: auto;
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid #6c757d;
+}
+
+#clearAllFilters:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
 /* Responsive Improvements */
 @media (max-width: 768px) {
     .search-form .card-body {
@@ -509,17 +525,17 @@ $(document).ready(function() {
         const dateValue = $('#dateFilter').val();
         
         if (searchTerm) {
-            badges.push(`<span class="badge bg-primary text-white px-3 py-2">
+            badges.push(`<span class="badge bg-primary text-white px-2 py-1" style="font-size: 0.85rem;">
                 <i class="fas fa-search me-1"></i>${searchTerm}
-                <button type="button" class="btn-close btn-close-white ms-2" data-filter="search"></button>
+                <button type="button" class="btn-close btn-close-white ms-2" data-filter="search" style="font-size: 0.7rem;"></button>
             </span>`);
         }
         
         if (statusValue) {
             const statusText = $('#statusFilter option:selected').text();
-            badges.push(`<span class="badge bg-info text-white px-3 py-2">
+            badges.push(`<span class="badge bg-info text-white px-2 py-1" style="font-size: 0.85rem;">
                 <i class="fas fa-tasks me-1"></i>${statusText}
-                <button type="button" class="btn-close btn-close-white ms-2" data-filter="status"></button>
+                <button type="button" class="btn-close btn-close-white ms-2" data-filter="status" style="font-size: 0.7rem;"></button>
             </span>`);
         }
         
@@ -529,9 +545,9 @@ $(document).ready(function() {
                 month: 'long', 
                 year: 'numeric'
             });
-            badges.push(`<span class="badge bg-success text-white px-3 py-2">
+            badges.push(`<span class="badge bg-success text-white px-2 py-1" style="font-size: 0.85rem;">
                 <i class="fas fa-calendar me-1"></i>${formattedDate}
-                <button type="button" class="btn-close btn-close-white ms-2" data-filter="date"></button>
+                <button type="button" class="btn-close btn-close-white ms-2" data-filter="date" style="font-size: 0.7rem;"></button>
             </span>`);
         }
         
