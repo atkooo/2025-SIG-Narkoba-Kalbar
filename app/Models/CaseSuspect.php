@@ -11,7 +11,7 @@ class CaseSuspect extends Model
 {
     use HasFactory;
 
-    protected $primaryKey = 'case_suspect_id';
+    // Remove custom primary key - use default 'id'
     
     protected $fillable = [
         'case_id',

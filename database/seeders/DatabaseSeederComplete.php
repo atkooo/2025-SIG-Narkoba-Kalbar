@@ -18,18 +18,7 @@ class DatabaseSeederComplete extends Seeder
      */
     public function run(): void
     {
-        // Create admin user if not exists
-        User::firstOrCreate(
-            ['username' => 'admin'],
-            [
-                'email' => 'admin@bnn-kalbar.com',
-                'password' => Hash::make('password'),
-                'full_name' => 'Admin BNN Kalbar',
-                'phone_number' => '085212345678',
-                'role' => 'admin',
-                'is_active' => true,
-            ]
-        );
+        // Admin user is already created in AdminSeeder
 
         // Create sample users
         $sampleUsers = [
@@ -66,48 +55,7 @@ class DatabaseSeederComplete extends Seeder
             User::firstOrCreate(['username' => $user['username']], $user);
         }
 
-        // Seed drug types
-        $drugTypes = [
-            [
-                'drug_name' => 'Sabu-sabu (Metamfetamin)',
-                'category' => 'stimulant',
-                'unit' => 'gram',
-                'description' => 'Stimulan sintetik yang sangat adiktif',
-                'active' => true,
-            ],
-            [
-                'drug_name' => 'Ganja (Cannabis)',
-                'category' => 'depressant',
-                'unit' => 'gram',
-                'description' => 'Tanaman psikoaktif asal konopi',
-                'active' => true,
-            ],
-            [
-                'drug_name' => 'Ekstasi (MDMA)',
-                'category' => 'stimulant',
-                'unit' => 'butir',
-                'description' => 'Tablet penambah rasa empati',
-                'active' => true,
-            ],
-            [
-                'drug_name' => 'Heroin',
-                'category' => 'opiate',
-                'unit' => 'gram',
-                'description' => 'Derivat morfin sintetik',
-                'active' => true,
-            ],
-            [
-                'drug_name' => 'Kokain',
-                'category' => 'stimulant',
-                'unit' => 'gram',
-                'description' => 'Stimulan alami dari daun koka',
-                'active' => true,
-            ],
-        ];
-
-        foreach ($drugTypes as $drugType) {
-            DrugType::create($drugType);
-        }
+        // Drug types are already seeded in migration 2025_09_29_072919_create_drug_types_data.php
 
         // Create sample cases
         $casesData = [
@@ -119,8 +67,8 @@ class DatabaseSeederComplete extends Seeder
                 'province' => 'Kalimantan Barat',
                 'status' => 'investigasi',
                 'description' => 'Penangkapan tersangka dengan penyitaan sabu-sabu di daerah Pontianak Utara',
-                'reported_by' => 1,
-                'handled_by' => 2,
+                'reported_by' => 1, // Admin user
+                'handled_by' => 2, // First investigator
             ],
             [
                 'case_number' => 'KLS-2025-002',
@@ -130,8 +78,8 @@ class DatabaseSeederComplete extends Seeder
                 'province' => 'Kalimantan Barat',
                 'status' => 'dilaporkan',
                 'description' => 'Operasi penggerebekan tempat pemrosesan ganja di Sambas',
-                'reported_by' => 3,
-                'handled_by' => 2,
+                'reported_by' => 2, // First investigator
+                'handled_by' => 3, // Second investigator
             ],
             [
                 'case_number' => 'KLS-2025-003',
@@ -141,8 +89,8 @@ class DatabaseSeederComplete extends Seeder
                 'province' => 'Kalimantan Barat',
                 'status' => 'pengembangan',
                 'description' => 'Penangkapan jaringan penjualan ekstasi di Singkawang',
-                'reported_by' => 4,
-                'handled_by' => 3,
+                'reported_by' => 3, // Second investigator
+                'handled_by' => 4, // Third investigator
             ],
         ];
 
@@ -209,34 +157,34 @@ class DatabaseSeederComplete extends Seeder
         $evidenceData = [
             [
                 'case_id' => 1,
-                'drug_type_id' => 1, // Sabu-sabu
+                'drug_type_id' => 1, // Cannabis/Marijuana (from migration)
                 'quantity' => 15.5,
                 'description' => 'Sabu-sabu dalam kemasan plastik transparan, terdapat kristal putih',
                 'storage_location' => 'Gudang BNN Kalbar - Rak A-1',
                 'collected_at' => '2025-01-15 11:00:00',
-                'collected_by' => 2,
+                'collected_by' => 2, // First investigator
                 'status' => 'active',
                 'notes' => 'Bukti dalam kondisi baik, disimpan pada suhu ruangan',
             ],
             [
                 'case_id' => 2,
-                'drug_type_id' => 2, // Ganja
+                'drug_type_id' => 2, // Methamphetamine (from migration)
                 'quantity' => 250.0,
                 'description' => 'Daun ganja dalam kondisi kering, kemasan karung plastik',
                 'storage_location' => 'Gudang BNN Kalbar - Rak B-3',
                 'collected_at' => '2025-01-16 15:30:00',
-                'collected_by' => 3,
+                'collected_by' => 3, // Second investigator
                 'status' => 'active',
                 'notes' => 'Ditimbang ulang setelah penyimpanan',
             ],
             [
                 'case_id' => 3,
-                'drug_type_id' => 3, // Ekstasi
+                'drug_type_id' => 5, // Ecstasy (MDMA) (from migration)
                 'quantity' => 50,
                 'description' => 'Tablet ekstasi warna kuning dan merah, diameter 0.8 cm',
                 'storage_location' => 'Gudang BNN Kalbar - Rak C-2',
                 'collected_at' => '2025-01-17 10:15:00',
-                'collected_by' => 4,
+                'collected_by' => 4, // Third investigator
                 'status' => 'active',
                 'notes' => 'Dikemas dalam kantong plastik tertutup',
             ],
@@ -250,18 +198,18 @@ class DatabaseSeederComplete extends Seeder
         $reportsData = [
             [
                 'case_id' => 1,
-                'reporter_id' => 2,
+                'reporter_id' => 2, // First investigator
                 'report_type' => 'technical_report',
                 'report_content' => 'Hasil investigasi kasus KLS-2025-001 menunjukkan tersangka Budi Santoso telah melakukan transaksi narkoba jenis sabu-sabu sebanyak 15.5 gram. Tersangka ditangkap di daerah Pontianak Utara pada tanggal 15 Januari 2025. Barang bukti telah disita dan disimpan dengan aman di gudang BNN Kalbar.',
                 'submitted_at' => now(),
                 'status' => 'approved',
-                'approved_by' => 1,
+                'approved_by' => 1, // Admin user
                 'approved_at' => now()->addHours(2),
                 'admin_notes' => 'Laporan investigasi lengkap dan akurat',
             ],
             [
                 'case_id' => 2,
-                'reporter_id' => 3,
+                'reporter_id' => 3, // Second investigator
                 'report_type' => 'field_coordination',
                 'report_content' => 'Pengamatan pada kasus KLS-2025-002 menunjukkan pola operasi tersangka dalam mengelola tempat pemrosesan ganja. Tersangka menggunakan modus operandi yang terorganisir dengan jaringan distribusi yang luas di wilayah Sambas.',
                 'submitted_at' => now(),
