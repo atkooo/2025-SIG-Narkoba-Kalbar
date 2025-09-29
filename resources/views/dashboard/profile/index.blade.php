@@ -54,14 +54,10 @@
     border-radius: 0 !important;
 }
 
-/* Profile image styles - Fixed constant sizes */
+/* Profile image styles - Fixed sizes */
 .profile-image-large {
     width: 80px !important;
     height: 80px !important;
-    min-width: 80px;
-    min-height: 80px;
-    max-width: 80px;
-    max-height: 80px;
     border-radius: 50%;
     object-fit: cover;
     object-position: center;
@@ -116,10 +112,6 @@
 .image-preview {
     width: 200px !important;
     height: 200px !important;
-    min-width: 200px;
-    min-height: 200px;
-    max-width: 200px;
-    max-height: 200px;
     border-radius: 8px;
     margin: 10px auto;
     display: block;
@@ -538,44 +530,104 @@ function removeImagePreview() {
     const imagePreviewContainer = document.getElementById('imagePreviewContainer');
     const profileImageInput = document.getElementById('profileImageInput');
     
-    imagePreviewContainer.innerHTML = `
-        <i class="fas fa-cloud-upload-alt fa-3x text-muted mb-3"></i>
-        <p class="text-muted mb-2">Drag & drop your image here or click to browse</p>
-        <p class="text-muted small">Supports: JPG, PNG, GIF (Max: 2MB)</p>
-    `;
+    // Check if there's an existing profile image
+    const hasExistingImage = imagePreviewContainer.querySelector('#currentImagePreview');
+    
+    if (hasExistingImage) {
+        // If there's an existing image, show the upload area
+        imagePreviewContainer.innerHTML = `
+            <i class="fas fa-cloud-upload-alt fa-3x text-muted mb-3"></i>
+            <p class="text-muted mb-2">Drag & drop your image here or click to browse</p>
+            <p class="text-muted small">Supports: JPG, PNG, GIF (Max: 2MB)</p>
+        `;
+    } else {
+        // If it's just a preview, hide the upload area completely
+        imagePreviewContainer.innerHTML = `
+            <div class="text-center text-muted">
+                <i class="fas fa-image fa-2x mb-2"></i>
+                <p class="mb-0">No image selected</p>
+            </div>
+        `;
+    }
     
     profileImageInput.value = '';
 }
 
+
 function deleteProfileImage() {
-    if (confirm('Are you sure you want to delete your profile image?')) {
-        const loadingAlert = showLoading('Deleting Image...', 'Please wait');
-        
-        fetch('{{ route('profile.image.delete') }}', {
-            method: 'DELETE',
-            headers: {
-                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
-                'X-Requested-With': 'XMLHttpRequest'
-            }
-        })
-        .then(response => response.json())
-        .then(data => {
-            loadingAlert.close();
+    // Debug: Check if SweetAlert functions are available
+    console.log('SweetAlert available:', typeof Swal !== 'undefined');
+    console.log('showSuccess available:', typeof showSuccess !== 'undefined');
+    console.log('showError available:', typeof showError !== 'undefined');
+    console.log('showLoading available:', typeof showLoading !== 'undefined');
+    
+    // Show confirmation dialog using SweetAlert
+    Swal.fire({
+        title: 'Hapus Gambar Profil?',
+        text: 'Apakah Anda yakin ingin menghapus gambar profil? Tindakan ini tidak dapat dibatalkan.',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#d33',
+        cancelButtonColor: '#3085d6',
+        confirmButtonText: 'Ya, Hapus!',
+        cancelButtonText: 'Batal',
+        customClass: {
+            popup: 'swal2-popup-custom'
+        }
+    }).then((result) => {
+        if (result.isConfirmed) {
+            // Show loading
+            const loadingAlert = showLoading('Menghapus Gambar...', 'Mohon tunggu sebentar');
             
-            if (data.success) {
-                showSuccess('Success!', data.message);
-                setTimeout(() => {
-                    window.location.reload();
-                }, 1500);
-            } else {
-                showError('Error!', data.message || 'Failed to delete profile image');
-            }
-        })
-        .catch(error => {
-            loadingAlert.close();
-            showError('Error!', 'Network error. Please try again.');
-        });
-    }
+            // Make delete request
+            fetch('{{ route('profile.image.delete') }}', {
+                method: 'DELETE',
+                headers: {
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                loadingAlert.close();
+                
+                console.log('Delete response:', data); // Debug log
+                
+                if (data.success) {
+                    console.log('Showing success alert'); // Debug log
+                    
+                    // Try direct SweetAlert first
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Berhasil!',
+                        text: 'Gambar profil berhasil dihapus',
+                        timer: 2000,
+                        timerProgressBar: true,
+                        showConfirmButton: false,
+                        toast: true,
+                        position: 'top-end'
+                    });
+                    
+                    // Reload page to show updated state
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 2000);
+                } else {
+                    console.log('Showing error alert'); // Debug log
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Gagal!',
+                        text: data.message || 'Gagal menghapus gambar profil',
+                        confirmButtonText: 'OK'
+                    });
+                }
+            })
+            .catch(error => {
+                loadingAlert.close();
+                showError('Gagal!', 'Terjadi kesalahan jaringan. Silakan coba lagi.');
+            });
+        }
+    });
 }
 </script>
 @endsection

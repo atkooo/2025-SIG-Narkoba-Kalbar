@@ -129,20 +129,20 @@ class ProfileController extends Controller
             if ($request->ajax()) {
                 return response()->json([
                     'success' => true,
-                    'message' => 'Profile image deleted successfully'
+                    'message' => 'Gambar profil berhasil dihapus'
                 ]);
             }
 
-            return redirect()->route('profile')->with('success', 'Profile image deleted successfully');
+            return redirect()->route('profile')->with('success', 'Gambar profil berhasil dihapus');
         } catch (\Exception $e) {
             if ($request->ajax()) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Failed to delete profile image'
+                    'message' => 'Gagal menghapus gambar profil'
                 ], 500);
             }
             
-            return redirect()->route('profile')->with('error', 'Failed to delete profile image');
+            return redirect()->route('profile')->with('error', 'Gagal menghapus gambar profil');
         }
     }
 }

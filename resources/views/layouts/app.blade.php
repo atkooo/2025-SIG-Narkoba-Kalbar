@@ -67,7 +67,7 @@
                         @endif
                         <div class="d-flex flex-column align-items-start">
                             <div class="d-flex align-items-center">
-                                <i class="fas fa-user me-1"></i>{{ Auth::user()->full_name }} ({{ ucfirst(Auth::user()->role) }})
+                                {{ Auth::user()->full_name }} ({{ ucfirst(Auth::user()->role) }})
                             </div>
                             <small class="text-white-50" style="font-size: 0.7rem;">
                                 <i class="fas fa-clock me-1"></i>
