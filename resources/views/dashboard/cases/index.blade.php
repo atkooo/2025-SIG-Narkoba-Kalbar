@@ -419,31 +419,74 @@
 @push('scripts')
 <script>
 $(document).ready(function() {
-    // Initialize DataTables for cases table
-    $('#casesTable').DataTable({
-        pageLength: 10,
-        lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
-        order: [[1, 'desc']], // Sort by date descending
-        columnDefs: [
-            { orderable: false, targets: -1 } // Disable sorting on action column
-        ],
-        responsive: true,
-        dom: '<"dt-layout-row"<"dt-layout-cell dt-layout-start"l><"dt-layout-cell dt-layout-center"f>>rt<"dt-layout-row"<"dt-layout-cell dt-layout-start"p><"dt-layout-cell dt-layout-end"i>>',
-        layout: {
-            topStart: 'length',
-            topEnd: 'search',
-            bottomStart: 'paging',
-            bottomEnd: 'info'
-        }
-    });
+    // Check if table has proper structure before initializing DataTables
+    if ($('#casesTable tbody tr').length === 0 || $('#casesTable tbody tr.empty-state').length > 0) {
+        // Table is empty or has empty state, initialize with minimal configuration
+        var table = $('#casesTable').DataTable({
+            pageLength: 10,
+            lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
+            responsive: true,
+            autoWidth: false,
+            destroy: true,
+            searching: false, // Disable built-in search for empty tables
+            paging: false, // Disable paging for empty tables
+            info: false, // Disable info for empty tables
+            language: {
+                emptyTable: "Tidak ada data yang tersedia",
+                zeroRecords: "Tidak ditemukan data yang sesuai"
+            }
+        });
+    } else {
+        // Initialize DataTables for cases table with full configuration
+        var table = $('#casesTable').DataTable({
+            pageLength: 10,
+            lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
+            order: [[1, 'desc']], // Sort by date descending
+            columnDefs: [
+                { orderable: false, targets: -1 } // Disable sorting on action column
+            ],
+            responsive: true,
+            autoWidth: false,
+            destroy: true, // Allow reinitialization
+            dom: '<"dt-layout-row"<"dt-layout-cell dt-layout-start"l><"dt-layout-cell dt-layout-center"f>>rt<"dt-layout-row"<"dt-layout-cell dt-layout-start"p><"dt-layout-cell dt-layout-end"i>>',
+            layout: {
+                topStart: 'length',
+                topEnd: 'search',
+                bottomStart: 'paging',
+                bottomEnd: 'info'
+            },
+            language: {
+                emptyTable: "Tidak ada data yang tersedia",
+                info: "Menampilkan _START_ sampai _END_ dari _TOTAL_ entri",
+                infoEmpty: "Menampilkan 0 sampai 0 dari 0 entri",
+                infoFiltered: "(disaring dari _MAX_ total entri)",
+                lengthMenu: "Tampilkan _MENU_ entri",
+                loadingRecords: "Memuat...",
+                processing: "Sedang memproses...",
+                search: "Pencarian:",
+                zeroRecords: "Tidak ditemukan data yang sesuai",
+                paginate: {
+                    first: "Pertama",
+                    last: "Terakhir",
+                    next: "Selanjutnya",
+                    previous: "Sebelumnya"
+                }
+            }
+        });
+    }
 
     // Enhanced search form interactions
     const searchForm = $('.search-form form');
     const submitBtn = searchForm.find('button[type="submit"]');
     
-    // Add loading state to submit button
+    // Add loading state to submit button and reinitialize DataTables after form submission
     searchForm.on('submit', function() {
         submitBtn.addClass('loading').prop('disabled', true);
+        
+        // Destroy existing DataTable before page reload
+        if ($.fn.DataTable.isDataTable('#casesTable')) {
+            table.destroy();
+        }
         
         // Re-enable after 3 seconds (fallback)
         setTimeout(function() {
