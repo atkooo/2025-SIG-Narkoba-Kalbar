@@ -147,48 +147,42 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr>
-                                    <td><strong>KLS-2025-001</strong></td>
-                                    <td>15 Jan 2025</td>
-                                    <td>Pontianak Utara</td>
-                                    <td><span class="badge bg-warning">Investigasi</span></td>
-                                    <td>Insp. Budi Santoso</td>
+                                @forelse($recentCases as $case)
+                                    <tr>
+                                        <td><strong>{{ $case->case_number }}</strong></td>
+                                        <td>{{ $case->incident_date ? \Carbon\Carbon::parse($case->incident_date)->format('d M Y') : '-' }}</td>
+                                        <td>{{ $case->regency }}, {{ $case->district }}</td>
+                                        <td>
+                                            @php
+                                                $statusColors = [
+                                                    'dilaporkan' => 'bg-primary',
+                                                    'investigasi' => 'bg-warning',
+                                                    'pengembangan' => 'bg-info',
+                                                    'kasasi' => 'bg-secondary',
+                                                    'ditutup' => 'bg-success'
+                                                ];
+                                            @endphp
+                                            <span class="badge {{ $statusColors[$case->status] ?? 'bg-secondary' }}">
+                                                {{ ucfirst($case->status) }}
+                                            </span>
+                                    </td>
+                                        <td>{{ $case->reporter->full_name ?? '-' }}</td>
                                     <td>
                                         <div class="btn-group btn-group-sm">
-                                            <a href="{{ route('dashboard.cases.show', 1) }}" class="btn btn-outline-primary"><i class="fas fa-eye"></i></a>
-                                            <a href="{{ route('dashboard.cases.edit', 1) }}" class="btn btn-outline-success"><i class="fas fa-edit"></i></a>
+                                                <a href="{{ route('dashboard.cases.show', $case->case_id) }}" class="btn btn-outline-primary"><i class="fas fa-eye"></i></a>
+                                                <a href="{{ route('dashboard.cases.edit', $case->case_id) }}" class="btn btn-outline-success"><i class="fas fa-edit"></i></a>
                                             <button class="btn btn-outline-info"><i class="fas fa-file-pdf"></i></button>
                                         </div>
                                     </td>
                                 </tr>
-                                <tr>
-                                    <td><strong>KLS-2025-002</strong></td>
-                                    <td>14 Jan 2025</td>
-                                    <td>Sambas</td>
-                                    <td><span class="badge bg-success">Ditutup</span></td>
-                                    <td>Aiptu Hendra Wijaya</td>
-                                    <td>
-                                        <div class="btn-group btn-group-sm">
-                                            <a href="{{ route('dashboard.cases.show', 1) }}" class="btn btn-outline-primary"><i class="fas fa-eye"></i></a>
-                                            <a href="{{ route('dashboard.cases.edit', 1) }}" class="btn btn-outline-success"><i class="fas fa-edit"></i></a>
-                                            <button class="btn btn-outline-info"><i class="fas fa-file-pdf"></i></button>
-                                        </div>
+                                @empty
+                                    <tr>
+                                        <td colspan="6" class="text-center py-4">
+                                            <i class="fas fa-clipboard-list fa-2x text-muted mb-2"></i>
+                                            <p class="text-muted">Belum ada kasus</p>
                                     </td>
                                 </tr>
-                                <tr>
-                                    <td><strong>KLS-2025-003</strong></td>
-                                    <td>13 Jan 2025</td>
-                                    <td>Singkawang</td>
-                                    <td><span class="badge bg-primary">Dilaporkan</span></td>
-                                    <td>Ipda Rina Sari</td>
-                                    <td>
-                                        <div class="btn-group btn-group-sm">
-                                            <a href="{{ route('dashboard.cases.show', 1) }}" class="btn btn-outline-primary"><i class="fas fa-eye"></i></a>
-                                            <a href="{{ route('dashboard.cases.edit', 1) }}" class="btn btn-outline-success"><i class="fas fa-edit"></i></a>
-                                            <button class="btn btn-outline-info"><i class="fas fa-file-pdf"></i></button>
-                                        </div>
-                                    </td>
-                                </tr>
+                                @endforelse
                             </tbody>
                         </table>
                     </div>
@@ -370,13 +364,115 @@
                 </div>
 
                 <div class="tab-pane fade" id="locations" role="tabpanel">
-                    <h5><i class="fas fa-map-marker-alt text-success"></i> Daftar Lokasi</h5>
-                    <p>Content untuk tab lokasi akan ditambahkan di sini...</p>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5><i class="fas fa-map-marker-alt text-success"></i> Lokasi Terbaru</h5>
+                        <a href="{{ route('dashboard.locations.index') }}" class="btn btn-sm btn-primary">
+                            <i class="fas fa-eye"></i> Lihat Semua
+                        </a>
+                    </div>
+                    
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Nama Lokasi</th>
+                                    <th>Tipe</th>
+                                    <th>Alamat</th>
+                                    <th>Koordinat</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @forelse($recentLocations as $location)
+                                    <tr>
+                                        <td><strong>{{ $location->location_name }}</strong></td>
+                                        <td>
+                                            <span class="badge bg-info">
+                                                {{ ucfirst($location->location_type) }}
+                                            </span>
+                                        </td>
+                                        <td>{{ \Illuminate\Support\Str::limit($location->address, 30) }}</td>
+                                        <td>
+                                            @if($location->latitude && $location->longitude)
+                                                <small class="text-muted">{{ $location->latitude }}, {{ $location->longitude }}</small>
+                                            @else
+                                                <span class="text-muted">-</span>
+                                            @endif
+                                        </td>
+                                        <td>
+                                            <div class="btn-group btn-group-sm">
+                                                <a href="{{ route('dashboard.locations.show', $location->location_id) }}" class="btn btn-outline-primary"><i class="fas fa-eye"></i></a>
+                                                <a href="{{ route('dashboard.locations.edit', $location->location_id) }}" class="btn btn-outline-success"><i class="fas fa-edit"></i></a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="5" class="text-center py-4">
+                                            <i class="fas fa-map-marker-alt fa-2x text-muted mb-2"></i>
+                                            <p class="text-muted">Belum ada lokasi</p>
+                                        </td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
 
                 <div class="tab-pane fade" id="drug-types" role="tabpanel">
-                    <h5><i class="fas fa-pills text-danger"></i> Jenis-jenis Narkoba</h5>
-                    <p>Content untuk tab jenis jenis akan ditambahkan di sini...</p>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5><i class="fas fa-pills text-danger"></i> Jenis-jenis Narkoba</h5>
+                        <span class="badge bg-info">Data Referensi</span>
+                    </div>
+                    
+                    <div class="row">
+                        @forelse($drugTypesStats as $drugType)
+                            <div class="col-md-6 col-lg-4 mb-3">
+                                <div class="card h-100">
+                                    <div class="card-body">
+                                        <div class="d-flex justify-content-between align-items-start mb-2">
+                                            <h6 class="card-title text-danger mb-0">
+                                                <i class="fas fa-pills me-1"></i>
+                                                {{ $drugType->drug_name }}
+                                            </h6>
+                                            <span class="badge {{ $drugType->active ? 'bg-success' : 'bg-secondary' }}">
+                                                {{ $drugType->active ? 'Aktif' : 'Non-Aktif' }}
+                                            </span>
+                                        </div>
+                                        <p class="card-text text-muted small mb-2">
+                                            <strong>Kategori:</strong> {{ $drugType->category }}
+                                        </p>
+                                        <p class="card-text text-muted small mb-2">
+                                            <strong>Satuan:</strong> {{ $drugType->unit }}
+                                        </p>
+                                        @if($drugType->description)
+                                            <p class="card-text small">
+                                                {{ \Illuminate\Support\Str::limit($drugType->description, 80) }}
+                                            </p>
+                                        @endif
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <small class="text-muted">
+                                                <i class="fas fa-calendar me-1"></i>
+                                                {{ \Carbon\Carbon::parse($drugType->created_at)->format('d M Y') }}
+                                            </small>
+                                            <small class="text-muted">
+                                                <i class="fas fa-info-circle me-1"></i>
+                                                Data Referensi
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        @empty
+                            <div class="col-12">
+                                <div class="text-center py-5">
+                                    <i class="fas fa-pills fa-3x text-muted mb-3"></i>
+                                    <h5 class="text-muted">Belum ada jenis narkoba</h5>
+                                    <p class="text-muted">Data jenis narkoba akan muncul di sini setelah ditambahkan.</p>
+                                </div>
+                            </div>
+                        @endforelse
+                    </div>
                 </div>
             </div>
         </div>

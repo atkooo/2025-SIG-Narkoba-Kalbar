@@ -10,6 +10,7 @@ use App\Http\Controllers\Dashboard\CasesController;
 use App\Http\Controllers\Dashboard\SuspectsController;
 use App\Http\Controllers\Dashboard\EvidenceController;
 use App\Http\Controllers\Dashboard\ReportsController;
+use App\Http\Controllers\Dashboard\LocationsController;
 
 /*
 |--------------------------------------------------------------------------
@@ -89,5 +90,17 @@ Route::middleware('auth')->group(function () {
         Route::post('/{report}/reject', [ReportsController::class, 'reject'])->name('dashboard.reports.reject');
         Route::get('/{report}/pdf', [ReportsController::class, 'generatePdf'])->name('dashboard.reports.pdf');
         Route::get('/tools/monthly', [ReportsController::class, 'generateMonthlyReport'])->name('dashboard.reports.monthly');
+    });
+
+    // Locations Management routes
+    Route::prefix('dashboard/locations')->group(function () {
+        Route::get('/', [LocationsController::class, 'index'])->name('dashboard.locations.index');
+        Route::get('/create', [LocationsController::class, 'create'])->name('dashboard.locations.create');
+        Route::post('/', [LocationsController::class, 'store'])->name('dashboard.locations.store');
+        Route::get('/{location}', [LocationsController::class, 'show'])->name('dashboard.locations.show');
+        Route::get('/{location}/edit', [LocationsController::class, 'edit'])->name('dashboard.locations.edit');
+        Route::put('/{location}', [LocationsController::class, 'update'])->name('dashboard.locations.update');
+        Route::delete('/{location}', [LocationsController::class, 'destroy'])->name('dashboard.locations.destroy');
+        Route::get('/api/by-type', [LocationsController::class, 'getByType'])->name('dashboard.locations.by-type');
     });
 });

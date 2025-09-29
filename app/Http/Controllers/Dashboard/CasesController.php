@@ -7,6 +7,8 @@ use App\Models\CaseModel;
 use App\Models\CaseSuspect;
 use App\Models\Evidence;
 use App\Models\CaseStatusLog;
+use App\Models\Location;
+use App\Models\CaseLocation;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -52,7 +54,8 @@ class CasesController extends Controller
     public function create()
     {
         $users = User::where('is_active', true)->get(['user_id', 'full_name', 'role']);
-        return view('dashboard.cases.create', compact('users'));
+        $locations = Location::orderBy('location_name')->get(['location_id', 'location_name', 'location_type']);
+        return view('dashboard.cases.create', compact('users', 'locations'));
     }
 
     public function store(Request $request)
@@ -66,6 +69,10 @@ class CasesController extends Controller
             'description' => 'required|string',
             'reported_by' => 'required|exists:users,user_id',
             'status' => 'required|in:dilaporkan,investigasi,pengembangan,kasasi,ditutup',
+            'locations' => 'nullable|array',
+            'locations.*.location_id' => 'required_with:locations|exists:locations,location_id',
+            'locations.*.location_role' => 'required_with:locations|in:crime_scene,arrest_location,evidence_storage',
+            'locations.*.description' => 'nullable|string',
         ]);
 
         try {
@@ -103,6 +110,20 @@ class CasesController extends Controller
                 'reason_for_change' => 'Kasus baru dibuat',
             ]);
 
+            // Create case locations if provided
+            if ($request->has('locations') && is_array($request->locations)) {
+                foreach ($request->locations as $locationData) {
+                    if (!empty($locationData['location_id'])) {
+                        CaseLocation::create([
+                            'case_id' => $case->case_id,
+                            'location_id' => $locationData['location_id'],
+                            'location_role' => $locationData['location_role'],
+                            'description' => $locationData['description'] ?? null,
+                        ]);
+                    }
+                }
+            }
+
             DB::commit();
 
             return redirect()->route('dashboard.cases.show', $case->case_id)
@@ -128,7 +149,9 @@ class CasesController extends Controller
     public function edit(CaseModel $case)
     {
         $users = User::where('is_active', true)->get(['user_id', 'full_name', 'role']);
-        return view('dashboard.cases.edit', compact('case', 'users'));
+        $locations = Location::orderBy('location_name')->get(['location_id', 'location_name', 'location_type']);
+        $case->load('caseLocations.location');
+        return view('dashboard.cases.edit', compact('case', 'users', 'locations'));
     }
 
     public function update(Request $request, CaseModel $case)
@@ -142,6 +165,10 @@ class CasesController extends Controller
             'description' => 'required|string',
             'reported_by' => 'required|exists:users,user_id',
             'status' => 'required|in:dilaporkan,investigasi,pengembangan,kasasi,ditutup',
+            'locations' => 'nullable|array',
+            'locations.*.location_id' => 'required_with:locations|exists:locations,location_id',
+            'locations.*.location_role' => 'required_with:locations|in:crime_scene,arrest_location,evidence_storage',
+            'locations.*.description' => 'nullable|string',
         ]);
 
         try {
@@ -172,6 +199,26 @@ class CasesController extends Controller
                 'reported_by' => $request->reported_by,
                 'status' => $newStatus,
             ]);
+
+            // Update case locations
+            if ($request->has('locations')) {
+                // Delete existing case locations
+                CaseLocation::where('case_id', $case->case_id)->delete();
+                
+                // Create new case locations
+                if (is_array($request->locations)) {
+                    foreach ($request->locations as $locationData) {
+                        if (!empty($locationData['location_id'])) {
+                            CaseLocation::create([
+                                'case_id' => $case->case_id,
+                                'location_id' => $locationData['location_id'],
+                                'location_role' => $locationData['location_role'],
+                                'description' => $locationData['description'] ?? null,
+                            ]);
+                        }
+                    }
+                }
+            }
 
             DB::commit();
 

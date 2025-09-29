@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\CaseModel;
 use App\Models\Suspect;
 use App\Models\Evidence;
+use App\Models\Location;
+use App\Models\DrugType;
 use Illuminate\Http\Request;
 
 class DashboardController extends Controller
@@ -31,6 +33,16 @@ class DashboardController extends Controller
             ->limit(5)
             ->get();
 
-        return view('dashboard.dashboard.index', compact('stats', 'recentCases'));
+        // Get recent locations
+        $recentLocations = Location::orderBy('created_at', 'desc')
+            ->limit(5)
+            ->get();
+
+        // Get drug types statistics
+        $drugTypesStats = DrugType::where('active', true)
+            ->orderBy('drug_name')
+            ->get();
+
+        return view('dashboard.dashboard.index', compact('stats', 'recentCases', 'recentLocations', 'drugTypesStats'));
     }
 }

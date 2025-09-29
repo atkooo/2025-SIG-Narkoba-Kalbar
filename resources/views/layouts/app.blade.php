@@ -77,6 +77,10 @@
                 <i class="fas fa-boxes"></i>Barang Bukti
             </a>
             
+            <a href="{{ route('dashboard.locations.index') }}" class="{{ request()->is('dashboard/locations*') ? 'active' : '' }}">
+                <i class="fas fa-map-marker-alt"></i>Lokasi
+            </a>
+            
             <a href="{{ route('dashboard.reports.index') }}" class="{{ request()->is('dashboard/reports*') ? 'active' : '' }}">
                 <i class="fas fa-file-alt"></i>Laporan
             </a>

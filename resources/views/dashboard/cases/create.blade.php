@@ -142,6 +142,31 @@
                     </div>
                 </div>
 
+                <!-- Locations Section -->
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header">
+                                <h6 class="mb-0">
+                                    <i class="fas fa-map-marker-alt text-success"></i> Lokasi Terkait
+                                    <button type="button" class="btn btn-sm btn-success float-end" id="add-location">
+                                        <i class="fas fa-plus"></i> Tambah Lokasi
+                                    </button>
+                                </h6>
+                            </div>
+                            <div class="card-body">
+                                <div id="locations-container">
+                                    <!-- Location fields will be added here dynamically -->
+                                </div>
+                                <div class="text-muted text-center" id="no-locations-message">
+                                    <i class="fas fa-map-marker-alt fa-2x mb-2"></i>
+                                    <p>Belum ada lokasi yang ditambahkan. Klik tombol "Tambah Lokasi" untuk menambahkan lokasi terkait kasus.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="text-end">
                     <button type="submit" class="btn btn-primary btn-lg">
                         <i class="fas fa-save"></i> Simpan Kasus
@@ -154,3 +179,68 @@
         </div>
     </div>
 @endsection
+
+@push('scripts')
+<script>
+let locationCount = 0;
+
+document.getElementById('add-location').addEventListener('click', function() {
+    const container = document.getElementById('locations-container');
+    const noMessage = document.getElementById('no-locations-message');
+    
+    // Hide no locations message
+    noMessage.style.display = 'none';
+    
+    // Create location field group
+    const locationGroup = document.createElement('div');
+    locationGroup.className = 'location-group border rounded p-3 mb-3';
+    locationGroup.innerHTML = `
+        <div class="row">
+            <div class="col-md-4">
+                <label class="form-label">Lokasi <span class="text-danger">*</span></label>
+                <select class="form-select location-select" name="locations[${locationCount}][location_id]" required>
+                    <option value="">Pilih Lokasi</option>
+                    @foreach($locations as $location)
+                        <option value="{{ $location->location_id }}">
+                            {{ $location->location_name }} ({{ ucfirst(str_replace('_', ' ', $location->location_type)) }})
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Peran Lokasi <span class="text-danger">*</span></label>
+                <select class="form-select" name="locations[${locationCount}][location_role]" required>
+                    <option value="">Pilih Peran</option>
+                    <option value="crime_scene">TKP (Tempat Kejadian Perkara)</option>
+                    <option value="arrest_location">Lokasi Penangkapan</option>
+                    <option value="evidence_storage">Penyimpanan Barang Bukti</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Deskripsi</label>
+                <input type="text" class="form-control" name="locations[${locationCount}][description]" 
+                       placeholder="Deskripsi tambahan (opsional)">
+            </div>
+            <div class="col-md-1 d-flex align-items-end">
+                <button type="button" class="btn btn-danger btn-sm remove-location">
+                    <i class="fas fa-trash"></i>
+                </button>
+            </div>
+        </div>
+    `;
+    
+    container.appendChild(locationGroup);
+    locationCount++;
+    
+    // Add remove functionality
+    locationGroup.querySelector('.remove-location').addEventListener('click', function() {
+        locationGroup.remove();
+        
+        // Show no locations message if no locations left
+        if (container.children.length === 0) {
+            noMessage.style.display = 'block';
+        }
+    });
+});
+</script>
+@endpush
