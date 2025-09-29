@@ -777,6 +777,38 @@ body.dashboard-page {
     .page-subtitle {
         font-size: 1rem;
     }
+    
+    /* Extra small screen profile image constraints */
+    .profile-nav-image,
+    .profile-nav-avatar {
+        width: 30px !important;
+        height: 30px !important;
+        min-width: 30px;
+        min-height: 30px;
+        max-width: 30px;
+        max-height: 30px;
+        font-size: 12px;
+    }
+    
+    .profile-header .profile-image-large,
+    .profile-header .avatar-circle {
+        width: 40px !important;
+        height: 40px !important;
+        min-width: 40px;
+        min-height: 40px;
+        max-width: 40px;
+        max-height: 40px;
+        font-size: 0.875rem;
+    }
+    
+    .image-preview {
+        width: 120px !important;
+        height: 120px !important;
+        min-width: 120px;
+        min-height: 120px;
+        max-width: 120px;
+        max-height: 120px;
+    }
 }
 
 /* Modern Pagination */
@@ -1087,10 +1119,14 @@ body.dashboard-page {
        margin-top: 20px;
    }
 
-  /* Profile page */
+  /* Profile page - Fixed constant sizes */
   .profile-header .avatar-circle {
-      width: 56px;
-      height: 56px;
+      width: 56px !important;
+      height: 56px !important;
+      min-width: 56px;
+      min-height: 56px;
+      max-width: 56px;
+      max-height: 56px;
       border-radius: 50%;
       background: linear-gradient(135deg, var(--secondary-blue), var(--light-blue));
       display: flex;
@@ -1100,6 +1136,21 @@ body.dashboard-page {
       font-weight: 700;
       font-size: 1.25rem;
       box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      flex-shrink: 0;
+  }
+  
+  /* Profile image responsive constraints */
+  .profile-header .profile-image-large {
+      width: 56px !important;
+      height: 56px !important;
+      min-width: 56px;
+      min-height: 56px;
+      max-width: 56px;
+      max-height: 56px;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: center;
+      flex-shrink: 0;
   }
 
   .profile-header h4 {
@@ -1199,6 +1250,38 @@ body.dashboard-page {
 
        .sidebar-toggle {
            display: block !important;
+       }
+       
+       /* Mobile profile image constraints */
+       .profile-nav-image,
+       .profile-nav-avatar {
+           width: 35px !important;
+           height: 35px !important;
+           min-width: 35px;
+           min-height: 35px;
+           max-width: 35px;
+           max-height: 35px;
+           font-size: 14px;
+       }
+       
+       .profile-header .profile-image-large,
+       .profile-header .avatar-circle {
+           width: 48px !important;
+           height: 48px !important;
+           min-width: 48px;
+           min-height: 48px;
+           max-width: 48px;
+           max-height: 48px;
+           font-size: 1rem;
+       }
+       
+       .image-preview {
+           width: 150px !important;
+           height: 150px !important;
+           min-width: 150px;
+           min-height: 150px;
+           max-width: 150px;
+           max-height: 150px;
        }
    }
 

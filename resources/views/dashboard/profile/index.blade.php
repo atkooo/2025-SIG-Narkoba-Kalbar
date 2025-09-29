@@ -53,6 +53,90 @@
 .profile-page .input-group .btn {
     border-radius: 0 !important;
 }
+
+/* Profile image styles - Fixed constant sizes */
+.profile-image-large {
+    width: 80px !important;
+    height: 80px !important;
+    min-width: 80px;
+    min-height: 80px;
+    max-width: 80px;
+    max-height: 80px;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: center;
+    border: 3px solid #ddd;
+    flex-shrink: 0;
+    display: block;
+}
+
+.avatar-circle {
+    width: 80px !important;
+    height: 80px !important;
+    min-width: 80px;
+    min-height: 80px;
+    max-width: 80px;
+    max-height: 80px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: bold;
+    font-size: 32px;
+    border: 3px solid #ddd;
+    flex-shrink: 0;
+}
+
+.image-upload-area {
+    border: 2px dashed #ccc;
+    border-radius: 8px;
+    padding: 20px;
+    text-align: center;
+    background: #f8f9fa;
+    transition: all 0.3s ease;
+    min-height: 200px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.image-upload-area:hover {
+    border-color: var(--primary-blue);
+    background: #e3f2fd;
+}
+
+.image-upload-area.dragover {
+    border-color: var(--primary-blue);
+    background: #e3f2fd;
+}
+
+.image-preview {
+    width: 200px !important;
+    height: 200px !important;
+    min-width: 200px;
+    min-height: 200px;
+    max-width: 200px;
+    max-height: 200px;
+    border-radius: 8px;
+    margin: 10px auto;
+    display: block;
+    object-fit: cover;
+    object-position: center;
+    flex-shrink: 0;
+}
+
+/* Ensure profile header images don't expand */
+.profile-header .profile-avatar {
+    flex-shrink: 0;
+}
+
+.profile-header .profile-avatar .profile-image-large,
+.profile-header .profile-avatar .avatar-circle {
+    flex-shrink: 0;
+}
 </style>
 @endsection
 
@@ -61,7 +145,11 @@
     <div class="profile-header card mb-4">
         <div class="card-body d-flex align-items-center">
             <div class="profile-avatar me-3">
-                <div class="avatar-circle">{{ strtoupper(substr($user->full_name, 0, 1)) }}</div>
+                @if($user->profile_image)
+                    <img src="{{ $user->profile_image_url }}" alt="Profile" class="profile-image-large">
+                @else
+                    <div class="avatar-circle">{{ strtoupper(substr($user->full_name, 0, 1)) }}</div>
+                @endif
             </div>
             <div class="flex-grow-1">
                 <h4 class="mb-1">{{ $user->full_name }}</h4>
@@ -81,9 +169,36 @@
                     </h5>
                 </div>
                 <div class="card-body">
-                    <form id="profileUpdateForm" action="{{ route('profile.update') }}" method="POST">
+                    <form id="profileUpdateForm" action="{{ route('profile.update') }}" method="POST" enctype="multipart/form-data">
                         @csrf
                         @method('PUT')
+                        
+                        <!-- Profile Image Upload Section -->
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">
+                                <i class="fas fa-camera me-1 text-primary"></i>Profile Image
+                            </label>
+                            <div class="image-upload-area" id="imageUploadArea">
+                                <div id="imagePreviewContainer">
+                                    @if($user->profile_image)
+                                        <img src="{{ $user->profile_image_url }}" alt="Current Profile" class="image-preview" id="currentImagePreview">
+                                        <div class="mt-2">
+                                            <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteProfileImage()">
+                                                <i class="fas fa-trash me-1"></i>Remove Image
+                                            </button>
+                                        </div>
+                                    @else
+                                        <i class="fas fa-cloud-upload-alt fa-3x text-muted mb-3"></i>
+                                        <p class="text-muted mb-2">Drag & drop your image here or click to browse</p>
+                                        <p class="text-muted small">Supports: JPG, PNG, GIF (Max: 2MB)</p>
+                                    @endif
+                                </div>
+                                <input type="file" id="profileImageInput" name="profile_image" accept="image/*" style="display: none;">
+                            </div>
+                            @error('profile_image')
+                                <div class="text-danger small mt-1">{{ $message }}</div>
+                            @enderror
+                        </div>
                         
                         <div class="mb-4">
                             <label for="full_name" class="form-label fw-semibold">
@@ -356,5 +471,111 @@ document.getElementById('passwordChangeForm').addEventListener('submit', async f
         showSuccess('Berhasil!', '{{ session('success') }}');
     });
 @endif
+
+// Image upload functionality
+document.addEventListener('DOMContentLoaded', function() {
+    const imageUploadArea = document.getElementById('imageUploadArea');
+    const profileImageInput = document.getElementById('profileImageInput');
+    const imagePreviewContainer = document.getElementById('imagePreviewContainer');
+
+    // Click to upload
+    imageUploadArea.addEventListener('click', function() {
+        profileImageInput.click();
+    });
+
+    // File input change
+    profileImageInput.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            previewImage(file);
+        }
+    });
+
+    // Drag and drop functionality
+    imageUploadArea.addEventListener('dragover', function(e) {
+        e.preventDefault();
+        imageUploadArea.classList.add('dragover');
+    });
+
+    imageUploadArea.addEventListener('dragleave', function(e) {
+        e.preventDefault();
+        imageUploadArea.classList.remove('dragover');
+    });
+
+    imageUploadArea.addEventListener('drop', function(e) {
+        e.preventDefault();
+        imageUploadArea.classList.remove('dragover');
+        
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+            const file = files[0];
+            if (file.type.startsWith('image/')) {
+                profileImageInput.files = files;
+                previewImage(file);
+            } else {
+                showError('Error!', 'Please select a valid image file.');
+            }
+        }
+    });
+
+    function previewImage(file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            imagePreviewContainer.innerHTML = `
+                <img src="${e.target.result}" alt="Preview" class="image-preview" id="imagePreview">
+                <div class="mt-2">
+                    <button type="button" class="btn btn-sm btn-outline-danger" onclick="removeImagePreview()">
+                        <i class="fas fa-times me-1"></i>Remove
+                    </button>
+                </div>
+            `;
+        };
+        reader.readAsDataURL(file);
+    }
+});
+
+function removeImagePreview() {
+    const imagePreviewContainer = document.getElementById('imagePreviewContainer');
+    const profileImageInput = document.getElementById('profileImageInput');
+    
+    imagePreviewContainer.innerHTML = `
+        <i class="fas fa-cloud-upload-alt fa-3x text-muted mb-3"></i>
+        <p class="text-muted mb-2">Drag & drop your image here or click to browse</p>
+        <p class="text-muted small">Supports: JPG, PNG, GIF (Max: 2MB)</p>
+    `;
+    
+    profileImageInput.value = '';
+}
+
+function deleteProfileImage() {
+    if (confirm('Are you sure you want to delete your profile image?')) {
+        const loadingAlert = showLoading('Deleting Image...', 'Please wait');
+        
+        fetch('{{ route('profile.image.delete') }}', {
+            method: 'DELETE',
+            headers: {
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            loadingAlert.close();
+            
+            if (data.success) {
+                showSuccess('Success!', data.message);
+                setTimeout(() => {
+                    window.location.reload();
+                }, 1500);
+            } else {
+                showError('Error!', data.message || 'Failed to delete profile image');
+            }
+        })
+        .catch(error => {
+            loadingAlert.close();
+            showError('Error!', 'Network error. Please try again.');
+        });
+    }
+}
 </script>
 @endsection

@@ -25,6 +25,7 @@ class User extends Authenticatable
         'password',
         'full_name',
         'phone_number',
+        'profile_image',
         'role',
         'is_active',
     ];
@@ -48,4 +49,26 @@ class User extends Authenticatable
         'is_active' => 'boolean',
         'password' => 'hashed',
     ];
+
+    /**
+     * Get the profile image URL
+     */
+    public function getProfileImageUrlAttribute()
+    {
+        if ($this->profile_image) {
+            return asset('storage/profile_images/' . $this->profile_image);
+        }
+        return null;
+    }
+
+    /**
+     * Get the profile image or default avatar
+     */
+    public function getAvatarAttribute()
+    {
+        if ($this->profile_image) {
+            return $this->profile_image_url;
+        }
+        return null;
+    }
 }

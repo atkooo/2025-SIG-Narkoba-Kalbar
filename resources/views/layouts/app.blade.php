@@ -19,6 +19,54 @@
     {{-- Additional CSS --}}
     @stack('styles')
     
+    <style>
+    /* Profile image styles for navbar - Fixed constant sizes */
+    .profile-nav-image {
+        width: 40px !important;
+        height: 40px !important;
+        min-width: 40px;
+        min-height: 40px;
+        max-width: 40px;
+        max-height: 40px;
+        border-radius: 50%;
+        object-fit: cover;
+        object-position: center;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        flex-shrink: 0;
+        display: block;
+    }
+    
+    .profile-nav-avatar {
+        width: 40px !important;
+        height: 40px !important;
+        min-width: 40px;
+        min-height: 40px;
+        max-width: 40px;
+        max-height: 40px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: bold;
+        font-size: 16px;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        flex-shrink: 0;
+    }
+    
+    /* Ensure navbar profile container doesn't expand */
+    .navbar-nav .nav-item .nav-link .d-flex {
+        max-width: 100%;
+        overflow: hidden;
+    }
+    
+    .navbar-nav .nav-item .nav-link .d-flex .profile-nav-image,
+    .navbar-nav .nav-item .nav-link .d-flex .profile-nav-avatar {
+        flex-shrink: 0;
+    }
+    </style>
+    
     {{-- Additional head scripts --}}
     @stack('head-scripts')
 </head>
@@ -34,14 +82,21 @@
         <div class="navbar-nav ms-auto">
             <div class="nav-item dropdown">
                 <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                    <div class="d-flex flex-column align-items-end">
-                        <div class="d-flex align-items-center">
-                            <i class="fas fa-user me-1"></i>{{ Auth::user()->full_name }} ({{ ucfirst(Auth::user()->role) }})
+                    <div class="d-flex align-items-center">
+                        @if(Auth::user()->profile_image)
+                            <img src="{{ Auth::user()->profile_image_url }}" alt="Profile" class="profile-nav-image me-2">
+                        @else
+                            <div class="profile-nav-avatar me-2">{{ strtoupper(substr(Auth::user()->full_name, 0, 1)) }}</div>
+                        @endif
+                        <div class="d-flex flex-column align-items-start">
+                            <div class="d-flex align-items-center">
+                                {{ Auth::user()->full_name }} ({{ ucfirst(Auth::user()->role) }})
+                            </div>
+                            <small class="text-white-50" style="font-size: 0.7rem;">
+                                <i class="fas fa-clock me-1"></i>
+                                <span id="current-time">{{ now()->setTimezone('Asia/Jakarta')->format('d M Y, H:i:s') }} WIB</span>
+                            </small>
                         </div>
-                        <small class="text-white-50" style="font-size: 0.7rem;">
-                            <i class="fas fa-clock me-1"></i>
-                            <span id="current-time">{{ now()->setTimezone('Asia/Jakarta')->format('d M Y, H:i:s') }} WIB</span>
-                        </small>
                     </div>
                 </a>
                 <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">

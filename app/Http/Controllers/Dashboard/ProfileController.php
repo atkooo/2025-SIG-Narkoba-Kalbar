@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class ProfileController extends Controller
 {
@@ -25,13 +27,31 @@ class ProfileController extends Controller
                 'full_name' => 'required|string|max:255',
                 'email' => 'required|string|email|max:255|unique:users,email,' . $user->user_id . ',user_id',
                 'phone_number' => 'required|string|max:15',
+                'profile_image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
             ]);
 
-            $user->update([
+            $updateData = [
                 'full_name' => $request->full_name,
                 'email' => $request->email,
                 'phone_number' => $request->phone_number,
-            ]);
+            ];
+
+            // Handle profile image upload
+            if ($request->hasFile('profile_image')) {
+                // Delete old profile image if exists
+                if ($user->profile_image && Storage::disk('public')->exists('profile_images/' . $user->profile_image)) {
+                    Storage::disk('public')->delete('profile_images/' . $user->profile_image);
+                }
+
+                // Store new profile image
+                $file = $request->file('profile_image');
+                $filename = Str::uuid() . '.' . $file->getClientOriginalExtension();
+                $file->storeAs('profile_images', $filename, 'public');
+                
+                $updateData['profile_image'] = $filename;
+            }
+
+            $user->update($updateData);
 
             if ($request->ajax()) {
                 return response()->json([
@@ -92,6 +112,37 @@ class ProfileController extends Controller
                 ], 422);
             }
             throw $e;
+        }
+    }
+
+    public function deleteProfileImage(Request $request)
+    {
+        $user = Auth::user();
+        
+        try {
+            if ($user->profile_image && Storage::disk('public')->exists('profile_images/' . $user->profile_image)) {
+                Storage::disk('public')->delete('profile_images/' . $user->profile_image);
+            }
+            
+            $user->update(['profile_image' => null]);
+
+            if ($request->ajax()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Profile image deleted successfully'
+                ]);
+            }
+
+            return redirect()->route('profile')->with('success', 'Profile image deleted successfully');
+        } catch (\Exception $e) {
+            if ($request->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Failed to delete profile image'
+                ], 500);
+            }
+            
+            return redirect()->route('profile')->with('error', 'Failed to delete profile image');
         }
     }
 }
