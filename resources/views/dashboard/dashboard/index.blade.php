@@ -492,59 +492,84 @@ $(document).ready(function() {
     // Initialize DataTables for all tables
     const tables = {
         'casesTable': {
-            language: {
-                url: '{{ asset("js/datatables/Indonesian.json") }}'
-            },
             pageLength: 5,
             lengthMenu: [[5, 10, 25, 50], [5, 10, 25, 50]],
             order: [[1, 'desc']], // Sort by date descending
             columnDefs: [
                 { orderable: false, targets: -1 } // Disable sorting on action column
-            ]
+            ],
+            responsive: true,
+            dom: '<"dt-layout-row"<"dt-layout-cell dt-layout-start"l><"dt-layout-cell dt-layout-center"f><"dt-layout-cell dt-layout-end"i>>rt<"dt-layout-row"<"dt-layout-cell dt-layout-start"p><"dt-layout-cell dt-layout-end"i>>',
+            layout: {
+                topStart: 'length',
+                topEnd: 'search',
+                bottomStart: 'info',
+                bottomEnd: 'paging'
+            }
         },
         'suspectsTable': {
-            language: {
-                url: '{{ asset("js/datatables/Indonesian.json") }}'
-            },
             pageLength: 5,
             lengthMenu: [[5, 10, 25, 50], [5, 10, 25, 50]],
             order: [[0, 'asc']], // Sort by name ascending
             columnDefs: [
                 { orderable: false, targets: -1 } // Disable sorting on action column
-            ]
+            ],
+            responsive: true,
+            dom: '<"dt-layout-row"<"dt-layout-cell dt-layout-start"l><"dt-layout-cell dt-layout-center"f><"dt-layout-cell dt-layout-end"i>>rt<"dt-layout-row"<"dt-layout-cell dt-layout-start"p><"dt-layout-cell dt-layout-end"i>>',
+            layout: {
+                topStart: 'length',
+                topEnd: 'search',
+                bottomStart: 'info',
+                bottomEnd: 'paging'
+            }
         },
         'reportsTable': {
-            language: {
-                url: '{{ asset("js/datatables/Indonesian.json") }}'
-            },
             pageLength: 5,
             lengthMenu: [[5, 10, 25, 50], [5, 10, 25, 50]],
             order: [[0, 'desc']], // Sort by ID descending
             columnDefs: [
                 { orderable: false, targets: -1 } // Disable sorting on action column
-            ]
+            ],
+            responsive: true,
+            dom: '<"dt-layout-row"<"dt-layout-cell dt-layout-start"l><"dt-layout-cell dt-layout-center"f><"dt-layout-cell dt-layout-end"i>>rt<"dt-layout-row"<"dt-layout-cell dt-layout-start"p><"dt-layout-cell dt-layout-end"i>>',
+            layout: {
+                topStart: 'length',
+                topEnd: 'search',
+                bottomStart: 'info',
+                bottomEnd: 'paging'
+            }
         },
         'evidenceTable': {
-            language: {
-                url: '{{ asset("js/datatables/Indonesian.json") }}'
-            },
             pageLength: 5,
             lengthMenu: [[5, 10, 25, 50], [5, 10, 25, 50]],
             order: [[0, 'desc']], // Sort by ID descending
             columnDefs: [
                 { orderable: false, targets: -1 } // Disable sorting on action column
-            ]
+            ],
+            responsive: true,
+            dom: '<"dt-layout-row"<"dt-layout-cell dt-layout-start"l><"dt-layout-cell dt-layout-center"f><"dt-layout-cell dt-layout-end"i>>rt<"dt-layout-row"<"dt-layout-cell dt-layout-start"p><"dt-layout-cell dt-layout-end"i>>',
+            layout: {
+                topStart: 'length',
+                topEnd: 'search',
+                bottomStart: 'info',
+                bottomEnd: 'paging'
+            }
         },
         'locationsTable': {
-            language: {
-                url: '{{ asset("js/datatables/Indonesian.json") }}'
-            },
             pageLength: 5,
             lengthMenu: [[5, 10, 25, 50], [5, 10, 25, 50]],
             order: [[0, 'asc']], // Sort by name ascending
             columnDefs: [
                 { orderable: false, targets: -1 } // Disable sorting on action column
-            ]
+            ],
+            responsive: true,
+            dom: '<"dt-layout-row"<"dt-layout-cell dt-layout-start"l><"dt-layout-cell dt-layout-center"f><"dt-layout-cell dt-layout-end"i>>rt<"dt-layout-row"<"dt-layout-cell dt-layout-start"p><"dt-layout-cell dt-layout-end"i>>',
+            layout: {
+                topStart: 'length',
+                topEnd: 'search',
+                bottomStart: 'info',
+                bottomEnd: 'paging'
+            }
         }
     };
 
