@@ -82,7 +82,7 @@
         <x-slot name="content">
             <div class="modern-table">
                 <div class="table-responsive">
-                    <table class="table table-hover">
+                    <table id="casesTable" class="table table-hover">
                         <thead>
                             <tr>
                                 <th>No. Kasus</th>
@@ -90,7 +90,7 @@
                                 <th>Lokasi</th>
                                 <th>Status</th>
                                 <th>Pelapor</th>
-                                <th class="text-center">Aksi</th>
+                                <th>Aksi</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -114,7 +114,7 @@
                                         </x-modern-badge>
                                     </td>
                                     <td>{{ $case->reporter->full_name ?? '-' }}</td>
-                                    <td class="text-center">
+                                    <td>
                                         <x-action-group>
                                             <a href="{{ route('dashboard.cases.show', $case->case_id) }}" class="btn btn-outline-primary btn-sm">
                                                 <i class="fas fa-eye"></i>
@@ -140,13 +140,31 @@
                         </tbody>
                     </table>
                 </div>
-
-                @if($cases->hasPages())
-                    <div class="d-flex justify-content-center mt-4">
-                        {{ $cases->links() }}
-                    </div>
-                @endif
             </div>
         </x-slot>
     </x-page-layout>
 @endsection
+
+@push('scripts')
+<script>
+$(document).ready(function() {
+    // Initialize DataTables for cases table
+    $('#casesTable').DataTable({
+        pageLength: 10,
+        lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
+        order: [[1, 'desc']], // Sort by date descending
+        columnDefs: [
+            { orderable: false, targets: -1 } // Disable sorting on action column
+        ],
+        responsive: true,
+        dom: '<"dt-layout-row"<"dt-layout-cell dt-layout-start"l><"dt-layout-cell dt-layout-center"f>>rt<"dt-layout-row"<"dt-layout-cell dt-layout-start"p><"dt-layout-cell dt-layout-end"i>>',
+        layout: {
+            topStart: 'length',
+            topEnd: 'search',
+            bottomStart: 'paging',
+            bottomEnd: 'info'
+        }
+    });
+});
+</script>
+@endpush
