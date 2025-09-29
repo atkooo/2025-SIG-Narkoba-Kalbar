@@ -58,9 +58,13 @@
 .profile-image-large {
     width: 80px !important;
     height: 80px !important;
+    min-width: 80px !important;
+    min-height: 80px !important;
+    max-width: 80px !important;
+    max-height: 80px !important;
     border-radius: 50%;
-    object-fit: cover;
-    object-position: center;
+    object-fit: cover !important;
+    object-position: center !important;
     border: 3px solid #ddd;
     flex-shrink: 0;
     display: block;
@@ -69,10 +73,10 @@
 .avatar-circle {
     width: 80px !important;
     height: 80px !important;
-    min-width: 80px;
-    min-height: 80px;
-    max-width: 80px;
-    max-height: 80px;
+    min-width: 80px !important;
+    min-height: 80px !important;
+    max-width: 80px !important;
+    max-height: 80px !important;
     border-radius: 50%;
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
     display: flex;
@@ -109,15 +113,46 @@
     background: #e3f2fd;
 }
 
-.image-preview {
+#imagePreviewContainer {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    text-align: center !important;
+}
+
+.image-preview,
+#imagePreview,
+#currentImagePreview {
     width: 200px !important;
     height: 200px !important;
-    border-radius: 8px;
-    margin: 10px auto;
-    display: block;
-    object-fit: cover;
-    object-position: center;
-    flex-shrink: 0;
+    min-width: 200px !important;
+    min-height: 200px !important;
+    max-width: 200px !important;
+    max-height: 200px !important;
+    border-radius: 50% !important;
+    margin: 10px auto !important;
+    display: block !important;
+    object-fit: cover !important;
+    object-position: center !important;
+    flex-shrink: 0 !important;
+    background-color: #f8f9fa !important;
+    border: 3px solid #ddd !important;
+    box-sizing: border-box !important;
+}
+
+/* Additional specificity to override any global styles */
+.profile-page .image-preview,
+.profile-page #imagePreview,
+.profile-page #currentImagePreview {
+    width: 200px !important;
+    height: 200px !important;
+    min-width: 200px !important;
+    min-height: 200px !important;
+    max-width: 200px !important;
+    max-height: 200px !important;
+    border-radius: 50% !important;
 }
 
 /* Ensure profile header images don't expand */
@@ -173,9 +208,9 @@
                             <div class="image-upload-area" id="imageUploadArea">
                                 <div id="imagePreviewContainer">
                                     @if($user->profile_image)
-                                        <img src="{{ $user->profile_image_url }}" alt="Current Profile" class="image-preview" id="currentImagePreview">
-                                        <div class="mt-2">
-                                            <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteProfileImage()">
+                                        <img src="{{ $user->profile_image_url }}" alt="Current Profile" class="image-preview" id="currentImagePreview" style="width: 200px !important; height: 200px !important; object-fit: cover !important; margin: 10px auto !important; display: block !important; border-radius: 50% !important;">
+                                        <div class="mt-3 text-center">
+                                            <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteProfileImage(event)">
                                                 <i class="fas fa-trash me-1"></i>Remove Image
                                             </button>
                                         </div>
@@ -357,6 +392,10 @@ document.getElementById('profileUpdateForm').addEventListener('submit', async fu
             submitButton.disabled = false;
             submitButton.innerHTML = originalText;
             
+            // Clear preview flag if exists
+            const imagePreviewContainer = document.getElementById('imagePreviewContainer');
+            imagePreviewContainer.removeAttribute('data-has-preview');
+            
             // Reload page after a short delay to show updated data
             setTimeout(() => {
                 window.location.reload();
@@ -514,47 +553,67 @@ document.addEventListener('DOMContentLoaded', function() {
         const reader = new FileReader();
         reader.onload = function(e) {
             imagePreviewContainer.innerHTML = `
-                <img src="${e.target.result}" alt="Preview" class="image-preview" id="imagePreview">
-                <div class="mt-2">
-                    <button type="button" class="btn btn-sm btn-outline-danger" onclick="removeImagePreview()">
+                <img src="${e.target.result}" alt="Preview" class="image-preview" id="imagePreview" style="width: 200px !important; height: 200px !important; object-fit: cover !important; margin: 10px auto !important; display: block !important; border-radius: 50% !important;">
+                <div class="mt-3 text-center">
+                    <button type="button" class="btn btn-sm btn-outline-danger" onclick="removeImagePreview(event)">
                         <i class="fas fa-times me-1"></i>Remove
                     </button>
                 </div>
             `;
+            // Mark that we have a preview (not saved image)
+            imagePreviewContainer.setAttribute('data-has-preview', 'true');
         };
         reader.readAsDataURL(file);
     }
 });
 
-function removeImagePreview() {
+function removeImagePreview(event) {
+    // Prevent event bubbling to avoid triggering image upload
+    if (event) {
+        event.stopPropagation();
+        event.preventDefault();
+    }
+    
     const imagePreviewContainer = document.getElementById('imagePreviewContainer');
     const profileImageInput = document.getElementById('profileImageInput');
     
-    // Check if there's an existing profile image
-    const hasExistingImage = imagePreviewContainer.querySelector('#currentImagePreview');
+    // Check if we're removing a preview (not saved image)
+    const hasPreview = imagePreviewContainer.getAttribute('data-has-preview') === 'true';
     
-    if (hasExistingImage) {
-        // If there's an existing image, show the upload area
-        imagePreviewContainer.innerHTML = `
-            <i class="fas fa-cloud-upload-alt fa-3x text-muted mb-3"></i>
-            <p class="text-muted mb-2">Drag & drop your image here or click to browse</p>
-            <p class="text-muted small">Supports: JPG, PNG, GIF (Max: 2MB)</p>
-        `;
-    } else {
-        // If it's just a preview, hide the upload area completely
-        imagePreviewContainer.innerHTML = `
-            <div class="text-center text-muted">
-                <i class="fas fa-image fa-2x mb-2"></i>
-                <p class="mb-0">No image selected</p>
-            </div>
-        `;
+    if (hasPreview) {
+        // If it's just a preview (not saved), restore to original state
+        @if($user->profile_image)
+            imagePreviewContainer.innerHTML = `
+                <img src="{{ $user->profile_image_url }}" alt="Current Profile" class="image-preview" id="currentImagePreview" style="width: 200px !important; height: 200px !important; object-fit: cover !important; margin: 10px auto !important; display: block !important; border-radius: 50% !important;">
+                <div class="mt-3 text-center">
+                    <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteProfileImage(event)">
+                        <i class="fas fa-trash me-1"></i>Remove Image
+                    </button>
+                </div>
+            `;
+        @else
+            imagePreviewContainer.innerHTML = `
+                <i class="fas fa-cloud-upload-alt fa-3x text-muted mb-3"></i>
+                <p class="text-muted mb-2">Drag & drop your image here or click to browse</p>
+                <p class="text-muted small">Supports: JPG, PNG, GIF (Max: 2MB)</p>
+            `;
+        @endif
+        // Remove the preview flag
+        imagePreviewContainer.removeAttribute('data-has-preview');
     }
     
+    // Clear the file input
     profileImageInput.value = '';
 }
 
 
-function deleteProfileImage() {
+function deleteProfileImage(event) {
+    // Prevent event bubbling to avoid triggering image upload
+    if (event) {
+        event.stopPropagation();
+        event.preventDefault();
+    }
+    
     // Debug: Check if SweetAlert functions are available
     console.log('SweetAlert available:', typeof Swal !== 'undefined');
     console.log('showSuccess available:', typeof showSuccess !== 'undefined');
