@@ -91,11 +91,11 @@
                                         <div class="form-floating">
                                         <select id="statusFilter" class="form-select" style="height: 3.5rem;">
                                             <option value="">Semua Status</option>
-                                            <option value="dilaporkan">📋 Dilaporkan</option>
-                                            <option value="investigasi">🔍 Investigasi</option>
-                                            <option value="pengembangan">📈 Pengembangan</option>
-                                            <option value="kasasi">⚖️ Kasasi</option>
-                                            <option value="ditutup">✅ Ditutup</option>
+                                            <option value="dilaporkan">● Dilaporkan</option>
+                                            <option value="investigasi">● Investigasi</option>
+                                            <option value="pengembangan">● Pengembangan</option>
+                                            <option value="kasasi">● Kasasi</option>
+                                            <option value="ditutup">● Ditutup</option>
                                             </select>
                                         <label for="statusFilter" class="fw-semibold">
                                             <i class="fas fa-tasks me-2 text-primary"></i>Filter Status
@@ -252,7 +252,6 @@
     border-radius: 1rem;
     font-size: 0.85rem;
     font-weight: 500;
-    transition: all 0.2s ease;
     border: none;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
     display: inline-flex;
@@ -261,20 +260,12 @@
     line-height: 1;
 }
 
-#filterBadges .badge:hover {
-    transform: scale(1.05);
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
-}
 
 #filterBadges .badge .btn-close {
-    transition: all 0.2s ease;
     line-height: 1;
     vertical-align: middle;
 }
 
-#filterBadges .badge .btn-close:hover {
-    transform: scale(1.1);
-}
 
 /* Header Icon Animation */
 .modern-table .bg-primary {
@@ -345,17 +336,12 @@
 #clearAllFilters {
     border-radius: 1rem;
     font-weight: 500;
-    transition: all 0.2s ease;
     height: auto;
     display: inline-flex;
     align-items: center;
     border: 1px solid #6c757d;
 }
 
-#clearAllFilters:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-}
 
 
 /* Responsive Improvements */
@@ -429,6 +415,7 @@
     0% { transform: rotate(0deg); }
     100% { transform: rotate(360deg); }
 }
+
 </style>
 @endpush
 
@@ -533,7 +520,7 @@ $(document).ready(function() {
         const dateValue = $('#dateFilter').val();
         
         if (searchTerm) {
-            badges.push(`<span class="badge bg-primary text-white px-2 py-1" style="font-size: 0.85rem; display: inline-flex; align-items: center; line-height: 1; min-width: 80px;">
+            badges.push(`<span class="badge bg-info text-white px-2 py-1" style="font-size: 0.85rem; display: inline-flex; align-items: center; line-height: 1; min-width: 80px;">
                 <i class="fas fa-search me-1"></i>${searchTerm}
                 <button type="button" class="btn-close btn-close-white ms-2" data-filter="search" style="font-size: 0.7rem; line-height: 1;"></button>
             </span>`);
@@ -553,7 +540,7 @@ $(document).ready(function() {
                 month: 'long', 
                 year: 'numeric'
             });
-            badges.push(`<span class="badge bg-success text-white px-2 py-1" style="font-size: 0.85rem; display: inline-flex; align-items: center; line-height: 1;">
+            badges.push(`<span class="badge bg-info text-white px-2 py-1" style="font-size: 0.85rem; display: inline-flex; align-items: center; line-height: 1;">
                 <i class="fas fa-calendar me-1"></i>${formattedDate}
                 <button type="button" class="btn-close btn-close-white ms-2" data-filter="date" style="font-size: 0.7rem; line-height: 1;"></button>
             </span>`);
