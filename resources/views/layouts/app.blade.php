@@ -61,24 +61,26 @@
             SIG Narkoba Kalbar
         </div>
         <nav class="mt-3">
-            <a href="{{ url('/dashboard') }}" class="{{ request()->is('dashboard*') ? 'active' : '' }}">
+            <a href="{{ url('/dashboard') }}" class="{{ request()->is('dashboard') && !request()->is('dashboard/cases*') ? 'active' : '' }}">
                 <i class="fas fa-home"></i>Dashboard
             </a>
-            <a href="{{ url('/map') }}" class="{{ request()->is('map*') || request()->is('export*') ? 'active' : '' }}">
-                <i class="fas fa-map-marked-alt"></i>Peta Cluster
+            
+            <a href="{{ route('dashboard.cases.index') }}" class="{{ request()->is('dashboard/cases*') ? 'active' : '' }}">
+                <i class="fas fa-clipboard-list"></i>Kasus
             </a>
-            <a href="{{ url('/cases') }}" class="{{ request()->is('cases*') || request()->is('wizard*') || request()->is('suspects*') || request()->is('evidences*') || request()->is('tkp*') ? 'active' : '' }}">
-                <i class="fas fa-plus-circle"></i>Tambah Data Kasus
+            
+            <a href="{{ route('dashboard.suspects.index') }}" class="{{ request()->is('dashboard/suspects*') ? 'active' : '' }}">
+                <i class="fas fa-user-times"></i>Tersangka
             </a>
-            <a href="{{ url('/laporan') }}" class="{{ request()->is('laporan*') ? 'active' : '' }}">
+            
+            <a href="{{ route('dashboard.evidence.index') }}" class="{{ request()->is('dashboard/evidence*') ? 'active' : '' }}">
+                <i class="fas fa-boxes"></i>Barang Bukti
+            </a>
+            
+            <a href="{{ route('dashboard.reports.index') }}" class="{{ request()->is('dashboard/reports*') ? 'active' : '' }}">
                 <i class="fas fa-file-alt"></i>Laporan
             </a>
-            <a href="{{ url('/lihat-data') }}" class="{{ request()->is('lihat-data*') ? 'active' : '' }}">
-                <i class="fas fa-database"></i>Lihat Data
-            </a>
-            <a href="{{ url('/lihat-laporan') }}" class="{{ request()->is('lihat-laporan*') ? 'active' : '' }}">
-                <i class="fas fa-chart-bar"></i>Lihat Laporan
-            </a>
+           
             <a href="{{ route('profile') }}" class="{{ request()->is('profile*') ? 'active' : '' }}">
                 <i class="fas fa-user-circle"></i>Profile
             </a>

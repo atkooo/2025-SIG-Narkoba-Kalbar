@@ -21,11 +21,14 @@ class Evidence extends Model
         'collected_at',
         'collected_by',
         'status',
+        'photos',
+        'notes',
     ];
 
     protected $casts = [
         'quantity' => 'decimal:2',
         'collected_at' => 'datetime',
+        'photos' => 'array',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
     ];
@@ -33,7 +36,7 @@ class Evidence extends Model
     // Relationships
     public function case(): BelongsTo
     {
-        return $this->belongsTo(Case::class, 'case_id', 'case_id');
+        return $this->belongsTo(CaseModel::class, 'case_id', 'case_id');
     }
 
     public function drugType(): BelongsTo

@@ -1,19 +1,15 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\CaseReportController;
-use App\Http\Controllers\SuspectController;
-use App\Http\Controllers\EvidenceController;
-use App\Http\Controllers\TkpController;
-use App\Http\Controllers\WizardController;
-use App\Http\Controllers\MapController;
-use App\Http\Controllers\WilayahApiController;
-use App\Http\Controllers\ExportController;
 use App\Http\Controllers\Public\HomeController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Dashboard\DashboardController;
 use App\Http\Controllers\Dashboard\ProfileController;
+use App\Http\Controllers\Dashboard\CasesController;
+use App\Http\Controllers\Dashboard\SuspectsController;
+use App\Http\Controllers\Dashboard\EvidenceController;
+use App\Http\Controllers\Dashboard\ReportsController;
 
 /*
 |--------------------------------------------------------------------------
@@ -41,9 +37,57 @@ Route::middleware('auth')->group(function () {
     Route::post('logout', [LoginController::class, 'logout'])->name('logout');
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-    // Profile routes - moved outside dashboard prefix
+    // Profile routes
     Route::get('/profile', [ProfileController::class, 'index'])->name('profile');
     Route::put('/profile/update', [ProfileController::class, 'update'])->name('profile.update');
     Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
 
+    // Case Management routes
+    Route::prefix('dashboard/cases')->group(function () {
+        Route::get('/', [CasesController::class, 'index'])->name('dashboard.cases.index');
+        Route::get('/create', [CasesController::class, 'create'])->name('dashboard.cases.create');
+        Route::post('/', [CasesController::class, 'store'])->name('dashboard.cases.store');
+        Route::get('/{case}', [CasesController::class, 'show'])->name('dashboard.cases.show');
+        Route::get('/{case}/edit', [CasesController::class, 'edit'])->name('dashboard.cases.edit');
+        Route::put('/{case}', [CasesController::class, 'update'])->name('dashboard.cases.update');
+        Route::delete('/{case}', [CasesController::class, 'destroy'])->name('dashboard.cases.destroy');
+    });
+
+    // Suspect Management routes
+    Route::prefix('dashboard/suspects')->group(function () {
+        Route::get('/', [SuspectsController::class, 'index'])->name('dashboard.suspects.index');
+        Route::get('/create', [SuspectsController::class, 'create'])->name('dashboard.suspects.create');
+        Route::post('/', [SuspectsController::class, 'store'])->name('dashboard.suspects.store');
+        Route::get('/{suspect}', [SuspectsController::class, 'show'])->name('dashboard.suspects.show');
+        Route::get('/{suspect}/edit', [SuspectsController::class, 'edit'])->name('dashboard.suspects.edit');
+        Route::put('/{suspect}', [SuspectsController::class, 'update'])->name('dashboard.suspects.update');
+        Route::delete('/{suspect}', [SuspectsController::class, 'destroy'])->name('dashboard.suspects.destroy');
+    });
+
+    // Evidence Management routes
+    Route::prefix('dashboard/evidence')->group(function () {
+        Route::get('/', [EvidenceController::class, 'index'])->name('dashboard.evidence.index');
+        Route::get('/create', [EvidenceController::class, 'create'])->name('dashboard.evidence.create');
+        Route::post('/', [EvidenceController::class, 'store'])->name('dashboard.evidence.store');
+        Route::get('/{evidence}', [EvidenceController::class, 'show'])->name('dashboard.evidence.show');
+        Route::get('/{evidence}/edit', [EvidenceController::class, 'edit'])->name('dashboard.evidence.edit');
+        Route::put('/{evidence}', [EvidenceController::class, 'update'])->name('dashboard.evidence.update');
+        Route::delete('/{evidence}', [EvidenceController::class, 'destroy'])->name('dashboard.evidence.destroy');
+        Route::get('/{evidence}/label', [EvidenceController::class, 'printLabel'])->name('dashboard.evidence.label');
+    });
+
+    // Reports Management routes
+    Route::prefix('dashboard/reports')->group(function () {
+        Route::get('/', [ReportsController::class, 'index'])->name('dashboard.reports.index');
+        Route::get('/create', [ReportsController::class, 'create'])->name('dashboard.reports.create');
+        Route::post('/', [ReportsController::class, 'store'])->name('dashboard.reports.store');
+        Route::get('/{report}', [ReportsController::class, 'show'])->name('dashboard.reports.show');
+        Route::get('/{report}/edit', [ReportsController::class, 'edit'])->name('dashboard.reports.edit');
+        Route::put('/{report}', [ReportsController::class, 'update'])->name('dashboard.reports.update');
+        Route::delete('/{report}', [ReportsController::class, 'destroy'])->name('dashboard.reports.destroy');
+        Route::post('/{report}/approve', [ReportsController::class, 'approve'])->name('dashboard.reports.approve');
+        Route::post('/{report}/reject', [ReportsController::class, 'reject'])->name('dashboard.reports.reject');
+        Route::get('/{report}/pdf', [ReportsController::class, 'generatePdf'])->name('dashboard.reports.pdf');
+        Route::get('/tools/monthly', [ReportsController::class, 'generateMonthlyReport'])->name('dashboard.reports.monthly');
+    });
 });
