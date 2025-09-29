@@ -71,16 +71,16 @@
                             </div>
                         </div>
                         <div class="card-body pt-0">
-                            <form action="{{ route('dashboard.cases.index') }}" method="GET" class="needs-validation" novalidate>
+                            <div class="search-filters">
                                 <div class="row g-4">
                                     <!-- Search Input -->
                                     <div class="col-xl-4 col-lg-6 col-md-12">
                                         <div class="form-floating">
-                                            <input type="text" name="search" id="search" class="form-control" 
-                                                   value="{{ request('search') }}" placeholder="No. kasus, lokasi, pelapor..."
+                                            <input type="text" id="liveSearch" class="form-control" 
+                                                   placeholder="Ketik untuk mencari kasus..."
                                                    style="height: 3.5rem;">
-                                            <label for="search" class="fw-semibold">
-                                                <i class="fas fa-search me-2 text-primary"></i>Kata Kunci Pencarian
+                                            <label for="liveSearch" class="fw-semibold">
+                                                <i class="fas fa-search me-2 text-primary"></i>Pencarian Live
                                             </label>
                                         </div>
                                     </div>
@@ -88,16 +88,16 @@
                                     <!-- Status Filter -->
                                     <div class="col-xl-3 col-lg-6 col-md-6">
                                         <div class="form-floating">
-                                            <select name="status" id="status" class="form-select" style="height: 3.5rem;">
-                                                <option value="">Pilih Status</option>
-                                                <option value="dilaporkan" {{ request('status') == 'dilaporkan' ? 'selected' : '' }}>📋 Dilaporkan</option>
-                                                <option value="investigasi" {{ request('status') == 'investigasi' ? 'selected' : '' }}>🔍 Investigasi</option>
-                                                <option value="pengembangan" {{ request('status') == 'pengembangan' ? 'selected' : '' }}>📈 Pengembangan</option>
-                                                <option value="kasasi" {{ request('status') == 'kasasi' ? 'selected' : '' }}>⚖️ Kasasi</option>
-                                                <option value="ditutup" {{ request('status') == 'ditutup' ? 'selected' : '' }}>✅ Ditutup</option>
+                                            <select id="statusFilter" class="form-select" style="height: 3.5rem;">
+                                                <option value="">Semua Status</option>
+                                                <option value="dilaporkan">📋 Dilaporkan</option>
+                                                <option value="investigasi">🔍 Investigasi</option>
+                                                <option value="pengembangan">📈 Pengembangan</option>
+                                                <option value="kasasi">⚖️ Kasasi</option>
+                                                <option value="ditutup">✅ Ditutup</option>
                                             </select>
-                                            <label for="status" class="fw-semibold">
-                                                <i class="fas fa-tasks me-2 text-primary"></i>Status Kasus
+                                            <label for="statusFilter" class="fw-semibold">
+                                                <i class="fas fa-tasks me-2 text-primary"></i>Filter Status
                                             </label>
                                         </div>
                                     </div>
@@ -105,54 +105,32 @@
                                     <!-- Date Filter -->
                                     <div class="col-xl-3 col-lg-6 col-md-6">
                                         <div class="form-floating">
-                                            <input type="date" name="start_date" id="start_date" class="form-control" 
-                                                   value="{{ request('start_date') }}" style="height: 3.5rem;">
-                                            <label for="start_date" class="fw-semibold">
-                                                <i class="fas fa-calendar me-2 text-primary"></i>Tanggal Kejadian
+                                            <input type="date" id="dateFilter" class="form-control" 
+                                                   style="height: 3.5rem;">
+                                            <label for="dateFilter" class="fw-semibold">
+                                                <i class="fas fa-calendar me-2 text-primary"></i>Filter Tanggal
                                             </label>
                                         </div>
                                     </div>
                                     
-                                   
                                 </div>
                                 
                                 <!-- Active Filters Display -->
-                                @if(request('search') || request('status') || request('start_date'))
-                                <div class="mt-4 pt-3 border-top">
+                                <div id="activeFilters" class="mt-4 pt-3 border-top" style="display: none;">
                                     <div class="d-flex align-items-center flex-wrap gap-2">
                                         <span class="text-muted fw-semibold me-2">Filter Aktif:</span>
-                                        @if(request('search'))
-                                        <span class="badge bg-primary text-white px-3 py-2">
-                                            <i class="fas fa-search me-1"></i>{{ request('search') }}
-                                            <a href="{{ request()->fullUrlWithQuery(['search' => null]) }}" class="ms-2 text-decoration-none text-white opacity-75">
-                                                <i class="fas fa-times"></i>
-                                            </a>
-                                        </span>
-                                        @endif
-                                        @if(request('status'))
-                                        <span class="badge bg-info text-white px-3 py-2">
-                                            <i class="fas fa-tasks me-1"></i>{{ ucfirst(request('status')) }}
-                                            <a href="{{ request()->fullUrlWithQuery(['status' => null]) }}" class="ms-2 text-decoration-none text-white opacity-75">
-                                                <i class="fas fa-times"></i>
-                                            </a>
-                                        </span>
-                                        @endif
-                                        @if(request('start_date'))
-                                        <span class="badge bg-success text-white px-3 py-2">
-                                            <i class="fas fa-calendar me-1"></i>{{ \Carbon\Carbon::parse(request('start_date'))->format('d M Y') }}
-                                            <a href="{{ request()->fullUrlWithQuery(['start_date' => null]) }}" class="ms-2 text-decoration-none text-white opacity-75">
-                                                <i class="fas fa-times"></i>
-                                            </a>
-                                        </span>
-                                        @endif
+                                        <div id="filterBadges"></div>
+                                        <button id="clearAllFilters" class="btn btn-sm btn-outline-secondary ms-2">
+                                            <i class="fas fa-times me-1"></i>Hapus Semua
+                                        </button>
                                     </div>
                                 </div>
-                                @endif
-                            </form>
+                            </div>
                         </div>
                     </div>
                 </div>
                 
+                @if($cases->count() > 0)
                 <div class="table-responsive">
                     <table id="casesTable" class="table table-hover">
                         <thead>
@@ -166,7 +144,7 @@
                             </tr>
                         </thead>
                         <tbody>
-                            @forelse($cases as $case)
+                            @foreach($cases as $case)
                                 <tr>
                                     <td><strong>{{ $case->case_number }}</strong></td>
                                     <td>{{ $case->incident_date ? \Carbon\Carbon::parse($case->incident_date)->format('d M Y') : '-' }}</td>
@@ -200,18 +178,23 @@
                                         </x-action-group>
                                     </td>
                                 </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="6" class="empty-state">
-                                        <i class="fas fa-clipboard-list"></i>
-                                        <h5>Belum ada kasus</h5>
-                                        <p>Mulai dengan menambahkan kasus pertama</p>
-                                    </td>
-                                </tr>
-                            @endforelse
+                            @endforeach
                         </tbody>
                     </table>
                 </div>
+                @else
+                <!-- Empty State Display -->
+                <div class="empty-state-container text-center py-5">
+                    <div class="empty-state-icon mb-3">
+                        <i class="fas fa-clipboard-list text-muted" style="font-size: 4rem; opacity: 0.3;"></i>
+                    </div>
+                    <h5 class="text-muted mb-2">Belum ada kasus</h5>
+                    <p class="text-muted mb-4">Mulai dengan menambahkan kasus pertama atau sesuaikan filter pencarian Anda</p>
+                    <x-modern-button href="{{ route('dashboard.cases.create') }}" variant="primary" icon="fas fa-plus">
+                        Tambah Kasus Baru
+                    </x-modern-button>
+                </div>
+                @endif
             </div>
         </x-slot>
     </x-page-layout>
@@ -342,6 +325,15 @@
     transform: translateY(-1px);
 }
 
+/* Button refresh icon animation */
+.search-form .btn .fa-refresh {
+    transition: transform 0.3s ease;
+}
+
+.search-form .btn:hover .fa-refresh {
+    transform: rotate(180deg);
+}
+
 /* Responsive Improvements */
 @media (max-width: 768px) {
     .search-form .card-body {
@@ -419,100 +411,172 @@
 @push('scripts')
 <script>
 $(document).ready(function() {
-    // Check if table has proper structure before initializing DataTables
-    if ($('#casesTable tbody tr').length === 0 || $('#casesTable tbody tr.empty-state').length > 0) {
-        // Table is empty or has empty state, initialize with minimal configuration
-        var table = $('#casesTable').DataTable({
-            pageLength: 10,
-            lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
-            responsive: true,
-            autoWidth: false,
-            destroy: true,
-            searching: false, // Disable built-in search for empty tables
-            paging: false, // Disable paging for empty tables
-            info: false, // Disable info for empty tables
-            language: {
-                emptyTable: "Tidak ada data yang tersedia",
-                zeroRecords: "Tidak ditemukan data yang sesuai"
-            }
-        });
-    } else {
-        // Initialize DataTables for cases table with full configuration
-        var table = $('#casesTable').DataTable({
-            pageLength: 10,
-            lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
-            order: [[1, 'desc']], // Sort by date descending
-            columnDefs: [
-                { orderable: false, targets: -1 } // Disable sorting on action column
-            ],
-            responsive: true,
-            autoWidth: false,
-            destroy: true, // Allow reinitialization
-            dom: '<"dt-layout-row"<"dt-layout-cell dt-layout-start"l><"dt-layout-cell dt-layout-center"f>>rt<"dt-layout-row"<"dt-layout-cell dt-layout-start"p><"dt-layout-cell dt-layout-end"i>>',
-            layout: {
-                topStart: 'length',
-                topEnd: 'search',
-                bottomStart: 'paging',
-                bottomEnd: 'info'
-            },
-            language: {
-                emptyTable: "Tidak ada data yang tersedia",
-                info: "Menampilkan _START_ sampai _END_ dari _TOTAL_ entri",
-                infoEmpty: "Menampilkan 0 sampai 0 dari 0 entri",
-                infoFiltered: "(disaring dari _MAX_ total entri)",
-                lengthMenu: "Tampilkan _MENU_ entri",
-                loadingRecords: "Memuat...",
-                processing: "Sedang memproses...",
-                search: "Pencarian:",
-                zeroRecords: "Tidak ditemukan data yang sesuai",
-                paginate: {
-                    first: "Pertama",
-                    last: "Terakhir",
-                    next: "Selanjutnya",
-                    previous: "Sebelumnya"
+    // Only initialize DataTables if table exists and has data
+    if ($('#casesTable').length > 0) {
+        try {
+            var table = $('#casesTable').DataTable({
+                pageLength: 10,
+                lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
+                order: [[1, 'desc']], // Sort by date descending
+                columnDefs: [
+                    { orderable: false, targets: -1 }, // Disable sorting on action column
+                    { targets: '_all', defaultContent: '' } // Handle missing data gracefully
+                ],
+                responsive: true,
+                autoWidth: false,
+                destroy: true, // Allow reinitialization
+                searching: true, // Enable built-in search for live filtering
+                dom: '<"dt-layout-row"<"dt-layout-cell dt-layout-start"l>>rt<"dt-layout-row"<"dt-layout-cell dt-layout-start"p><"dt-layout-cell dt-layout-end"i>>',
+                layout: {
+                    topStart: 'length',
+                    bottomStart: 'paging',
+                    bottomEnd: 'info'
+                },
+                language: {
+                    emptyTable: "Tidak ada data yang tersedia",
+                    info: "Menampilkan _START_ sampai _END_ dari _TOTAL_ entri",
+                    infoEmpty: "Menampilkan 0 sampai 0 dari 0 entri",
+                    infoFiltered: "(disaring dari _MAX_ total entri)",
+                    lengthMenu: "Tampilkan _MENU_ entri",
+                    loadingRecords: "Memuat...",
+                    processing: "Sedang memproses...",
+                    search: "Pencarian:",
+                    zeroRecords: "Tidak ditemukan data yang sesuai",
+                    paginate: {
+                        first: "Pertama",
+                        last: "Terakhir",
+                        next: "Selanjutnya",
+                        previous: "Sebelumnya"
+                    }
                 }
-            }
-        });
+            });
+        } catch (error) {
+            console.log('DataTables initialization error:', error);
+        }
     }
 
-    // Enhanced search form interactions
-    const searchForm = $('.search-form form');
-    const submitBtn = searchForm.find('button[type="submit"]');
+    // Live Search Implementation
+    let searchTimeout;
     
-    // Add loading state to submit button and reinitialize DataTables after form submission
-    searchForm.on('submit', function() {
-        submitBtn.addClass('loading').prop('disabled', true);
+    // Live search functionality
+    $('#liveSearch').on('input', function() {
+        clearTimeout(searchTimeout);
+        const searchTerm = $(this).val();
         
-        // Destroy existing DataTable before page reload
-        if ($.fn.DataTable.isDataTable('#casesTable')) {
-            table.destroy();
+        searchTimeout = setTimeout(function() {
+            if (table) {
+                table.search(searchTerm).draw();
+                updateActiveFilters();
+            }
+        }, 300); // Debounce untuk performa
+    });
+    
+    // Status filter
+    $('#statusFilter').on('change', function() {
+        const statusValue = $(this).val();
+        if (table) {
+            // Filter berdasarkan kolom status (kolom ke-3, index 3)
+            table.column(3).search(statusValue).draw();
+            updateActiveFilters();
+        }
+    });
+    
+    // Date filter
+    $('#dateFilter').on('change', function() {
+        const dateValue = $(this).val();
+        if (table) {
+            // Filter berdasarkan kolom tanggal (kolom ke-1, index 1)
+            if (dateValue) {
+                // Convert date format untuk search
+                const formattedDate = new Date(dateValue).toLocaleDateString('id-ID', {
+                    day: 'numeric',
+                    month: 'short', 
+                    year: 'numeric'
+                });
+                table.column(1).search(formattedDate).draw();
+            } else {
+                table.column(1).search('').draw();
+            }
+            updateActiveFilters();
+        }
+    });
+    
+    // Update active filters display
+    function updateActiveFilters() {
+        const badges = [];
+        const searchTerm = $('#liveSearch').val();
+        const statusValue = $('#statusFilter').val();
+        const dateValue = $('#dateFilter').val();
+        
+        if (searchTerm) {
+            badges.push(`<span class="badge bg-primary text-white px-3 py-2">
+                <i class="fas fa-search me-1"></i>${searchTerm}
+                <button type="button" class="btn-close btn-close-white ms-2" data-filter="search"></button>
+            </span>`);
         }
         
-        // Re-enable after 3 seconds (fallback)
-        setTimeout(function() {
-            submitBtn.removeClass('loading').prop('disabled', false);
-        }, 3000);
-    });
-    
-    // Auto-submit on status change
-    $('#status').on('change', function() {
-        if ($(this).val()) {
-            searchForm.submit();
+        if (statusValue) {
+            const statusText = $('#statusFilter option:selected').text();
+            badges.push(`<span class="badge bg-info text-white px-3 py-2">
+                <i class="fas fa-tasks me-1"></i>${statusText}
+                <button type="button" class="btn-close btn-close-white ms-2" data-filter="status"></button>
+            </span>`);
         }
-    });
-    
-    // Auto-submit on date change
-    $('#start_date').on('change', function() {
-        if ($(this).val()) {
-            searchForm.submit();
+        
+        if (dateValue) {
+            const formattedDate = new Date(dateValue).toLocaleDateString('id-ID', {
+                day: 'numeric',
+                month: 'long', 
+                year: 'numeric'
+            });
+            badges.push(`<span class="badge bg-success text-white px-3 py-2">
+                <i class="fas fa-calendar me-1"></i>${formattedDate}
+                <button type="button" class="btn-close btn-close-white ms-2" data-filter="date"></button>
+            </span>`);
         }
-    });
+        
+        const activeFiltersDiv = $('#activeFilters');
+        const filterBadgesDiv = $('#filterBadges');
+        
+        if (badges.length > 0) {
+            filterBadgesDiv.html(badges.join(' '));
+            activeFiltersDiv.show();
+        } else {
+            activeFiltersDiv.hide();
+        }
+    }
     
     // Clear individual filters
-    $('.search-form .badge a').on('click', function(e) {
-        e.preventDefault();
-        const url = $(this).attr('href');
-        window.location.href = url;
+    $(document).on('click', '[data-filter]', function() {
+        const filterType = $(this).data('filter');
+        
+        switch(filterType) {
+            case 'search':
+                $('#liveSearch').val('');
+                if (table) table.search('').draw();
+                break;
+            case 'status':
+                $('#statusFilter').val('');
+                if (table) table.column(3).search('').draw();
+                break;
+            case 'date':
+                $('#dateFilter').val('');
+                if (table) table.column(1).search('').draw();
+                break;
+        }
+        updateActiveFilters();
+    });
+    
+    // Clear all filters
+    $('#clearAllFilters').on('click', function() {
+        $('#liveSearch').val('');
+        $('#statusFilter').val('');
+        $('#dateFilter').val('');
+        
+        if (table) {
+            table.search('').columns().search('').draw();
+        }
+        updateActiveFilters();
     });
     
     // Add focus effects
@@ -527,19 +591,15 @@ $(document).ready(function() {
         // Ctrl/Cmd + K to focus search
         if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
             e.preventDefault();
-            $('#search').focus();
+            $('#liveSearch').focus();
         }
         
         // Escape to clear search
-        if (e.key === 'Escape' && $('#search').is(':focus')) {
-            $('#search').val('').focus();
+        if (e.key === 'Escape' && $('#liveSearch').is(':focus')) {
+            $('#liveSearch').val('');
+            if (table) table.search('').draw();
+            updateActiveFilters();
         }
-    });
-    
-    // Add tooltip to filter badges
-    $('.search-form .badge').tooltip({
-        title: 'Klik untuk menghapus filter',
-        placement: 'top'
     });
 });
 </script>
