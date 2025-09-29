@@ -2,13 +2,47 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Evidence extends Model
 {
-    protected $table = 'evidences';
-    protected $primaryKey = 'id_barang_bukti';
-    protected $fillable = ['id_kasus','nama','jumlah','satuan'];
+    use HasFactory;
 
-    public function case(){ return $this->belongsTo(CaseReport::class,'id_kasus','id_kasus'); }
+    protected $primaryKey = 'evidence_id';
+    
+    protected $fillable = [
+        'case_id',
+        'drug_type_id',
+        'quantity',
+        'description',
+        'storage_location',
+        'collected_at',
+        'collected_by',
+        'status',
+    ];
+
+    protected $casts = [
+        'quantity' => 'decimal:2',
+        'collected_at' => 'datetime',
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime',
+    ];
+
+    // Relationships
+    public function case(): BelongsTo
+    {
+        return $this->belongsTo(Case::class, 'case_id', 'case_id');
+    }
+
+    public function drugType(): BelongsTo
+    {
+        return $this->belongsTo(DrugType::class, 'drug_type_id', 'drug_type_id');
+    }
+
+    public function collectedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'collected_by', 'user_id');
+    }
 }
