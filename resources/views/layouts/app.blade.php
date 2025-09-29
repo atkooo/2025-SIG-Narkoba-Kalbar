@@ -10,6 +10,9 @@
     {{-- Main CSS & JS dari Vite --}}
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     
+    {{-- Font Awesome CSS --}}
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
     {{-- SweetAlert2 CSS --}}
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
     
@@ -49,9 +52,10 @@
 </head>
 
 <body class="dashboard-page">
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
     <nav class="navbar navbar-expand-lg">
-        <button class="navbar-toggler sidebar-toggle" type="button">
-            <i class="fas fa-bars text-white"></i>
+        <button class="navbar-toggler sidebar-toggle" type="button" title="Toggle Sidebar">
+            <i class="fas fa-bars"></i>
         </button>
         <a class="navbar-brand d-flex align-items-center" href="#">
 
@@ -93,35 +97,35 @@
     <div class="sidebar" id="sidebar">
         <div class="sidebar-header">
             <img src="{{ asset('img/logo-bnn.png') }}" alt="BNN">
-            SIG Narkoba Kalbar
+            <span class="sidebar-header-text">SIG Narkoba Kalbar</span>
         </div>
         <nav class="mt-3">
-            <a href="{{ url('/dashboard') }}" class="{{ request()->is('dashboard') && !request()->is('dashboard/cases*') ? 'active' : '' }}">
-                <i class="fas fa-home"></i>Dashboard
+            <a href="{{ url('/dashboard') }}" data-tooltip="Dashboard" class="{{ request()->is('dashboard') && !request()->is('dashboard/cases*') ? 'active' : '' }}">
+                <i class="fas fa-home"></i><span>Dashboard</span>
             </a>
             
-            <a href="{{ route('dashboard.cases.index') }}" class="{{ request()->is('dashboard/cases*') ? 'active' : '' }}">
-                <i class="fas fa-clipboard-list"></i>Kasus
+            <a href="{{ route('dashboard.cases.index') }}" data-tooltip="Kasus" class="{{ request()->is('dashboard/cases*') ? 'active' : '' }}">
+                <i class="fas fa-clipboard-list"></i><span>Kasus</span>
             </a>
             
-            <a href="{{ route('dashboard.suspects.index') }}" class="{{ request()->is('dashboard/suspects*') ? 'active' : '' }}">
-                <i class="fas fa-user-times"></i>Tersangka
+            <a href="{{ route('dashboard.suspects.index') }}" data-tooltip="Tersangka" class="{{ request()->is('dashboard/suspects*') ? 'active' : '' }}">
+                <i class="fas fa-user-times"></i><span>Tersangka</span>
             </a>
             
-            <a href="{{ route('dashboard.evidence.index') }}" class="{{ request()->is('dashboard/evidence*') ? 'active' : '' }}">
-                <i class="fas fa-boxes"></i>Barang Bukti
+            <a href="{{ route('dashboard.evidence.index') }}" data-tooltip="Barang Bukti" class="{{ request()->is('dashboard/evidence*') ? 'active' : '' }}">
+                <i class="fas fa-boxes"></i><span>Barang Bukti</span>
             </a>
             
-            <a href="{{ route('dashboard.locations.index') }}" class="{{ request()->is('dashboard/locations*') ? 'active' : '' }}">
-                <i class="fas fa-map-marker-alt"></i>Lokasi
+            <a href="{{ route('dashboard.locations.index') }}" data-tooltip="Lokasi" class="{{ request()->is('dashboard/locations*') ? 'active' : '' }}">
+                <i class="fas fa-map-marker-alt"></i><span>Lokasi</span>
             </a>
             
-            <a href="{{ route('dashboard.reports.index') }}" class="{{ request()->is('dashboard/reports*') ? 'active' : '' }}">
-                <i class="fas fa-file-alt"></i>Laporan
+            <a href="{{ route('dashboard.reports.index') }}" data-tooltip="Laporan" class="{{ request()->is('dashboard/reports*') ? 'active' : '' }}">
+                <i class="fas fa-file-alt"></i><span>Laporan</span>
             </a>
            
-            <a href="{{ route('profile') }}" class="{{ request()->is('profile*') ? 'active' : '' }}">
-                <i class="fas fa-user-circle"></i>Profile
+            <a href="{{ route('profile') }}" data-tooltip="Profile" class="{{ request()->is('profile*') ? 'active' : '' }}">
+                <i class="fas fa-user-circle"></i><span>Profile</span>
             </a>
         </nav>
     </div>
