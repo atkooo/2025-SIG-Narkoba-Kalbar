@@ -54,14 +54,14 @@
 
         <x-slot name="content">
             <div class="modern-table">
-                <!-- Advanced Search Form -->
-                <div class="search-form mb-4">
+                <!-- Unified Card for Filter and Table -->
                     <div class="card border-0 shadow-sm bg-gradient-light">
+                    <!-- Filter Section -->
                         <div class="card-header bg-transparent border-0 py-3">
                             <div class="d-flex align-items-center">
                                 <div class="flex-shrink-0">
-                                    <div class="bg-primary rounded-circle p-2">
-                                        <i class="fas fa-filter text-white"></i>
+                                <div class="bg-primary rounded-circle p-2">
+                                    <i class="fas fa-filter text-white"></i>
                                     </div>
                                 </div>
                                 <div class="flex-grow-1 ms-3">
@@ -70,17 +70,18 @@
                                 </div>
                             </div>
                         </div>
+                    
                         <div class="card-body pt-0">
-                            <div class="search-filters">
+                        <div class="search-filters">
                                 <div class="row g-4">
                                     <!-- Search Input -->
                                     <div class="col-xl-4 col-lg-6 col-md-12">
                                         <div class="form-floating">
-                                            <input type="text" id="liveSearch" class="form-control" 
-                                                   placeholder="Ketik untuk mencari kasus..."
+                                        <input type="text" id="liveSearch" class="form-control" 
+                                               placeholder="Ketik untuk mencari kasus..."
                                                    style="height: 3.5rem;">
-                                            <label for="liveSearch" class="fw-semibold">
-                                                <i class="fas fa-search me-2 text-primary"></i>Pencarian Live
+                                        <label for="liveSearch" class="fw-semibold">
+                                            <i class="fas fa-search me-2 text-primary"></i>Pencarian...
                                             </label>
                                         </div>
                                     </div>
@@ -88,16 +89,16 @@
                                     <!-- Status Filter -->
                                     <div class="col-xl-3 col-lg-6 col-md-6">
                                         <div class="form-floating">
-                                            <select id="statusFilter" class="form-select" style="height: 3.5rem;">
-                                                <option value="">Semua Status</option>
-                                                <option value="dilaporkan">📋 Dilaporkan</option>
-                                                <option value="investigasi">🔍 Investigasi</option>
-                                                <option value="pengembangan">📈 Pengembangan</option>
-                                                <option value="kasasi">⚖️ Kasasi</option>
-                                                <option value="ditutup">✅ Ditutup</option>
+                                        <select id="statusFilter" class="form-select" style="height: 3.5rem;">
+                                            <option value="">Semua Status</option>
+                                            <option value="dilaporkan">📋 Dilaporkan</option>
+                                            <option value="investigasi">🔍 Investigasi</option>
+                                            <option value="pengembangan">📈 Pengembangan</option>
+                                            <option value="kasasi">⚖️ Kasasi</option>
+                                            <option value="ditutup">✅ Ditutup</option>
                                             </select>
-                                            <label for="statusFilter" class="fw-semibold">
-                                                <i class="fas fa-tasks me-2 text-primary"></i>Filter Status
+                                        <label for="statusFilter" class="fw-semibold">
+                                            <i class="fas fa-tasks me-2 text-primary"></i>Filter Status
                                             </label>
                                         </div>
                                     </div>
@@ -105,32 +106,31 @@
                                     <!-- Date Filter -->
                                     <div class="col-xl-3 col-lg-6 col-md-6">
                                         <div class="form-floating">
-                                            <input type="date" id="dateFilter" class="form-control" 
-                                                   style="height: 3.5rem;">
-                                            <label for="dateFilter" class="fw-semibold">
-                                                <i class="fas fa-calendar me-2 text-primary"></i>Filter Tanggal
+                                        <input type="date" id="dateFilter" class="form-control" 
+                                               style="height: 3.5rem;">
+                                        <label for="dateFilter" class="fw-semibold">
+                                            <i class="fas fa-calendar me-2 text-primary"></i>Filter Tanggal
                                             </label>
                                         </div>
                                     </div>
-                                    
                                 </div>
                                 
                                 <!-- Active Filters Display -->
-                                <div id="activeFilters" class="mt-4 pt-3 border-top" style="display: none;">
+                            <div id="activeFilters" class="mt-4 pt-3 border-top" style="display: none;">
                                     <div class="d-flex align-items-center flex-wrap gap-2">
-                                        <span class="text-muted fw-semibold me-2">Filter Aktif:</span>
-                                        <div id="filterBadges"></div>
-                                        <button id="clearAllFilters" class="btn btn-outline-secondary ms-2" style="padding: 0.375rem 0.75rem; font-size: 0.85rem;">
-                                            <i class="fas fa-times me-1"></i>Hapus Semua
-                                        </button>
-                                    </div>
+                                    <span class="text-muted fw-semibold me-2 align-self-center">Filter Aktif:</span>
+                                    <div id="filterBadges" class="d-flex align-items-center flex-wrap gap-2"></div>
+                                    <button id="clearAllFilters" class="btn btn-outline-secondary ms-2 align-self-center" style="padding: 0.375rem 0.75rem; font-size: 0.85rem;">
+                                        <i class="fas fa-times me-1"></i>Hapus Semua
+                                    </button>
                                 </div>
-                            </div>
                         </div>
                     </div>
                 </div>
                 
-                @if($cases->count() > 0)
+                    <!-- Table Section -->
+                    <div class="card-body pt-3">
+                        @if($cases->count() > 0)
                 <div class="table-responsive">
                     <table id="casesTable" class="table table-hover">
                         <thead>
@@ -144,7 +144,7 @@
                             </tr>
                         </thead>
                         <tbody>
-                            @foreach($cases as $case)
+                                    @foreach($cases as $case)
                                 <tr>
                                     <td><strong>{{ $case->case_number }}</strong></td>
                                     <td>{{ $case->incident_date ? \Carbon\Carbon::parse($case->incident_date)->format('d M Y') : '-' }}</td>
@@ -178,23 +178,25 @@
                                         </x-action-group>
                                     </td>
                                 </tr>
-                            @endforeach
+                                    @endforeach
                         </tbody>
                     </table>
-                </div>
-                @else
-                <!-- Empty State Display -->
-                <div class="empty-state-container text-center py-5">
-                    <div class="empty-state-icon mb-3">
-                        <i class="fas fa-clipboard-list text-muted" style="font-size: 4rem; opacity: 0.3;"></i>
+                        </div>
+                        @else
+                        <!-- Empty State Display -->
+                        <div class="empty-state-container text-center py-5">
+                            <div class="empty-state-icon mb-3">
+                                <i class="fas fa-clipboard-list text-muted" style="font-size: 4rem; opacity: 0.3;"></i>
+                            </div>
+                            <h5 class="text-muted mb-2">Belum ada kasus</h5>
+                            <p class="text-muted mb-4">Mulai dengan menambahkan kasus pertama atau sesuaikan filter pencarian Anda</p>
+                            <x-modern-button href="{{ route('dashboard.cases.create') }}" variant="primary" icon="fas fa-plus">
+                                Tambah Kasus Baru
+                            </x-modern-button>
+                        </div>
+                        @endif
                     </div>
-                    <h5 class="text-muted mb-2">Belum ada kasus</h5>
-                    <p class="text-muted mb-4">Mulai dengan menambahkan kasus pertama atau sesuaikan filter pencarian Anda</p>
-                    <x-modern-button href="{{ route('dashboard.cases.create') }}" variant="primary" icon="fas fa-plus">
-                        Tambah Kasus Baru
-                    </x-modern-button>
                 </div>
-                @endif
             </div>
         </x-slot>
     </x-page-layout>
@@ -202,40 +204,39 @@
 
 @push('styles')
 <style>
-/* Custom Search Form Styles */
-.search-form .card {
+/* Custom Unified Card Styles */
+.modern-table .card {
     border-radius: 1rem;
     background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
     transition: all 0.3s ease;
 }
 
-.search-form .card:hover {
-    transform: translateY(-2px);
+.modern-table .card:hover {
     box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1) !important;
 }
 
-.search-form .form-floating > .form-control:focus ~ label,
-.search-form .form-floating > .form-select:focus ~ label {
+.modern-table .form-floating > .form-control:focus ~ label,
+.modern-table .form-floating > .form-select:focus ~ label {
     color: var(--bs-primary);
     transform: scale(0.85) translateY(-0.5rem) translateX(0.15rem);
 }
 
-.search-form .form-floating > label {
+.modern-table .form-floating > label {
     padding: 1rem 0.75rem;
     color: #6c757d;
     transition: all 0.2s ease-in-out;
 }
 
-.search-form .form-control,
-.search-form .form-select {
+.modern-table .form-control,
+.modern-table .form-select {
     border: 2px solid #e9ecef;
     border-radius: 0.75rem;
     transition: all 0.3s ease;
     font-size: 0.95rem;
 }
 
-.search-form .form-control:focus,
-.search-form .form-select:focus {
+.modern-table .form-control:focus,
+.modern-table .form-select:focus {
     border-color: var(--bs-primary);
     box-shadow: 0 0 0 0.2rem rgba(var(--bs-primary-rgb), 0.15);
     transform: translateY(-1px);
@@ -247,35 +248,41 @@
 }
 
 /* Active Filters Badge Styles */
-.search-form .badge {
+#filterBadges .badge {
     border-radius: 1rem;
     font-size: 0.85rem;
     font-weight: 500;
     transition: all 0.2s ease;
     border: none;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    display: inline-flex;
+    align-items: center;
+    vertical-align: middle;
+    line-height: 1;
 }
 
-.search-form .badge:hover {
+#filterBadges .badge:hover {
     transform: scale(1.05);
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
 }
 
-.search-form .badge a {
+#filterBadges .badge .btn-close {
     transition: all 0.2s ease;
+    line-height: 1;
+    vertical-align: middle;
 }
 
-.search-form .badge a:hover {
+#filterBadges .badge .btn-close:hover {
     transform: scale(1.1);
 }
 
 /* Header Icon Animation */
-.search-form .bg-primary.bg-opacity-10 {
+.modern-table .bg-primary {
     transition: all 0.3s ease;
 }
 
-.search-form .card:hover .bg-primary.bg-opacity-10 {
-    background-color: rgba(var(--bs-primary-rgb), 0.2) !important;
+.modern-table .card:hover .bg-primary {
+    background-color: rgba(var(--bs-primary-rgb), 0.9) !important;
     transform: rotate(5deg);
 }
 
@@ -349,6 +356,7 @@
     transform: translateY(-1px);
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
+
 
 /* Responsive Improvements */
 @media (max-width: 768px) {
@@ -431,22 +439,22 @@ $(document).ready(function() {
     if ($('#casesTable').length > 0) {
         try {
             var table = $('#casesTable').DataTable({
-                pageLength: 10,
-                lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
-                order: [[1, 'desc']], // Sort by date descending
-                columnDefs: [
+        pageLength: 10,
+        lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
+        order: [[1, 'desc']], // Sort by date descending
+        columnDefs: [
                     { orderable: false, targets: -1 }, // Disable sorting on action column
                     { targets: '_all', defaultContent: '' } // Handle missing data gracefully
-                ],
-                responsive: true,
+        ],
+        responsive: true,
                 autoWidth: false,
                 destroy: true, // Allow reinitialization
                 searching: true, // Enable built-in search for live filtering
                 dom: '<"dt-layout-row"<"dt-layout-cell dt-layout-start"l>>rt<"dt-layout-row"<"dt-layout-cell dt-layout-start"p><"dt-layout-cell dt-layout-end"i>>',
-                layout: {
-                    topStart: 'length',
-                    bottomStart: 'paging',
-                    bottomEnd: 'info'
+        layout: {
+            topStart: 'length',
+            bottomStart: 'paging',
+            bottomEnd: 'info'
                 },
                 language: {
                     emptyTable: "Tidak ada data yang tersedia",
@@ -525,17 +533,17 @@ $(document).ready(function() {
         const dateValue = $('#dateFilter').val();
         
         if (searchTerm) {
-            badges.push(`<span class="badge bg-primary text-white px-2 py-1" style="font-size: 0.85rem;">
+            badges.push(`<span class="badge bg-primary text-white px-2 py-1" style="font-size: 0.85rem; display: inline-flex; align-items: center; line-height: 1; min-width: 80px;">
                 <i class="fas fa-search me-1"></i>${searchTerm}
-                <button type="button" class="btn-close btn-close-white ms-2" data-filter="search" style="font-size: 0.7rem;"></button>
+                <button type="button" class="btn-close btn-close-white ms-2" data-filter="search" style="font-size: 0.7rem; line-height: 1;"></button>
             </span>`);
         }
         
         if (statusValue) {
             const statusText = $('#statusFilter option:selected').text();
-            badges.push(`<span class="badge bg-info text-white px-2 py-1" style="font-size: 0.85rem;">
+            badges.push(`<span class="badge bg-info text-white px-2 py-1" style="font-size: 0.85rem; display: inline-flex; align-items: center; line-height: 1;">
                 <i class="fas fa-tasks me-1"></i>${statusText}
-                <button type="button" class="btn-close btn-close-white ms-2" data-filter="status" style="font-size: 0.7rem;"></button>
+                <button type="button" class="btn-close btn-close-white ms-2" data-filter="status" style="font-size: 0.7rem; line-height: 1;"></button>
             </span>`);
         }
         
@@ -545,9 +553,9 @@ $(document).ready(function() {
                 month: 'long', 
                 year: 'numeric'
             });
-            badges.push(`<span class="badge bg-success text-white px-2 py-1" style="font-size: 0.85rem;">
+            badges.push(`<span class="badge bg-success text-white px-2 py-1" style="font-size: 0.85rem; display: inline-flex; align-items: center; line-height: 1;">
                 <i class="fas fa-calendar me-1"></i>${formattedDate}
-                <button type="button" class="btn-close btn-close-white ms-2" data-filter="date" style="font-size: 0.7rem;"></button>
+                <button type="button" class="btn-close btn-close-white ms-2" data-filter="date" style="font-size: 0.7rem; line-height: 1;"></button>
             </span>`);
         }
         
