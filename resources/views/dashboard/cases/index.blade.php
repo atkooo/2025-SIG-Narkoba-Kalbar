@@ -48,7 +48,7 @@
     >
         <x-slot name="actions">
             <x-modern-button href="{{ route('dashboard.cases.create') }}" variant="primary" icon="fas fa-plus">
-                Tambah Kasus
+                Add Case
             </x-modern-button>
         </x-slot>
 
@@ -65,8 +65,8 @@
                                     </div>
                                 </div>
                                 <div class="flex-grow-1 ms-3">
-                                    <h6 class="mb-0 fw-bold text-dark">Filter & Pencarian</h6>
-                                    <small class="text-muted">Temukan kasus dengan mudah menggunakan filter di bawah ini</small>
+                                    <h6 class="mb-0 fw-bold text-dark">Filter & Search</h6>
+                                    <small class="text-muted">Find cases easily using the filters below</small>
                                 </div>
                             </div>
                         </div>
@@ -78,10 +78,10 @@
                                     <div class="col-xl-4 col-lg-6 col-md-12">
                                         <div class="form-floating">
                                         <input type="text" id="liveSearch" class="form-control" 
-                                               placeholder="Ketik untuk mencari kasus..."
+                                               placeholder="Type to search cases..."
                                                    style="height: 3.5rem;">
                                         <label for="liveSearch" class="fw-semibold">
-                                            <i class="fas fa-search me-2 text-primary"></i>Pencarian...
+                                            <i class="fas fa-search me-2 text-primary"></i>Search...
                                             </label>
                                         </div>
                                     </div>
@@ -90,15 +90,15 @@
                                     <div class="col-xl-3 col-lg-6 col-md-6">
                                         <div class="form-floating">
                                         <select id="statusFilter" class="form-select" style="height: 3.5rem;">
-                                            <option value="">Semua Status</option>
-                                            <option value="dilaporkan">● Dilaporkan</option>
-                                            <option value="investigasi">● Investigasi</option>
-                                            <option value="pengembangan">● Pengembangan</option>
-                                            <option value="kasasi">● Kasasi</option>
-                                            <option value="ditutup">● Ditutup</option>
+                                            <option value="">All Status</option>
+                                            <option value="dilaporkan">● Reported</option>
+                                            <option value="investigasi">● Investigation</option>
+                                            <option value="pengembangan">● Development</option>
+                                            <option value="kasasi">● Court</option>
+                                            <option value="ditutup">● Closed</option>
                                             </select>
                                         <label for="statusFilter" class="fw-semibold">
-                                            <i class="fas fa-tasks me-2 text-primary"></i>Filter Status
+                                            <i class="fas fa-tasks me-2 text-primary"></i>Status Filter
                                             </label>
                                         </div>
                                     </div>
@@ -109,7 +109,7 @@
                                         <input type="date" id="dateFilter" class="form-control" 
                                                style="height: 3.5rem;">
                                         <label for="dateFilter" class="fw-semibold">
-                                            <i class="fas fa-calendar me-2 text-primary"></i>Filter Tanggal
+                                            <i class="fas fa-calendar me-2 text-primary"></i>Date Filter
                                             </label>
                                         </div>
                                     </div>
@@ -118,10 +118,10 @@
                                 <!-- Active Filters Display -->
                             <div id="activeFilters" class="mt-4 pt-3 border-top" style="display: none;">
                                     <div class="d-flex align-items-center flex-wrap gap-2">
-                                    <span class="text-muted fw-semibold me-2 align-self-center">Filter Aktif:</span>
+                                    <span class="text-muted fw-semibold me-2 align-self-center">Active Filters:</span>
                                     <div id="filterBadges" class="d-flex align-items-center flex-wrap gap-2"></div>
                                     <button id="clearAllFilters" class="btn btn-outline-secondary ms-2 align-self-center" style="padding: 0.375rem 0.75rem; font-size: 0.85rem;">
-                                        <i class="fas fa-times me-1"></i>Hapus Semua
+                                        <i class="fas fa-times me-1"></i>Clear All
                                     </button>
                                 </div>
                         </div>
@@ -188,10 +188,10 @@
                             <div class="empty-state-icon mb-3">
                                 <i class="fas fa-clipboard-list text-muted" style="font-size: 4rem; opacity: 0.3;"></i>
                             </div>
-                            <h5 class="text-muted mb-2">Belum ada kasus</h5>
-                            <p class="text-muted mb-4">Mulai dengan menambahkan kasus pertama atau sesuaikan filter pencarian Anda</p>
+                            <h5 class="text-muted mb-2">No cases yet</h5>
+                            <p class="text-muted mb-4">Start by adding your first case or adjust your search filters</p>
                             <x-modern-button href="{{ route('dashboard.cases.create') }}" variant="primary" icon="fas fa-plus">
-                                Tambah Kasus Baru
+                                Add New Case
                             </x-modern-button>
                         </div>
                         @endif
@@ -444,20 +444,20 @@ $(document).ready(function() {
             bottomEnd: 'info'
                 },
                 language: {
-                    emptyTable: "Tidak ada data yang tersedia",
-                    info: "Menampilkan _START_ sampai _END_ dari _TOTAL_ entri",
-                    infoEmpty: "Menampilkan 0 sampai 0 dari 0 entri",
-                    infoFiltered: "(disaring dari _MAX_ total entri)",
-                    lengthMenu: "Tampilkan _MENU_ entri",
-                    loadingRecords: "Memuat...",
-                    processing: "Sedang memproses...",
-                    search: "Pencarian:",
-                    zeroRecords: "Tidak ditemukan data yang sesuai",
+                    emptyTable: "No data available in table",
+                    info: "Showing _START_ to _END_ of _TOTAL_ entries",
+                    infoEmpty: "Showing 0 to 0 of 0 entries",
+                    infoFiltered: "(filtered from _MAX_ total entries)",
+                    lengthMenu: "Show _MENU_ entries",
+                    loadingRecords: "Loading...",
+                    processing: "Processing...",
+                    search: "Search:",
+                    zeroRecords: "No matching records found",
                     paginate: {
-                        first: "Pertama",
-                        last: "Terakhir",
-                        next: "Selanjutnya",
-                        previous: "Sebelumnya"
+                        first: "First",
+                        last: "Last",
+                        next: "Next",
+                        previous: "Previous"
                     }
                 }
             });
@@ -479,14 +479,14 @@ $(document).ready(function() {
                 table.search(searchTerm).draw();
                 updateActiveFilters();
             }
-        }, 300); // Debounce untuk performa
+        }, 300); // Debounce for performance
     });
     
     // Status filter
     $('#statusFilter').on('change', function() {
         const statusValue = $(this).val();
         if (table) {
-            // Filter berdasarkan kolom status (kolom ke-3, index 3)
+            // Filter based on status column (column 3, index 3)
             table.column(3).search(statusValue).draw();
             updateActiveFilters();
         }
@@ -496,10 +496,10 @@ $(document).ready(function() {
     $('#dateFilter').on('change', function() {
         const dateValue = $(this).val();
         if (table) {
-            // Filter berdasarkan kolom tanggal (kolom ke-1, index 1)
+            // Filter based on date column (column 1, index 1)
             if (dateValue) {
-                // Convert date format untuk search
-                const formattedDate = new Date(dateValue).toLocaleDateString('id-ID', {
+                // Convert date format for search
+                const formattedDate = new Date(dateValue).toLocaleDateString('en-US', {
                     day: 'numeric',
                     month: 'short', 
                     year: 'numeric'
@@ -535,7 +535,7 @@ $(document).ready(function() {
         }
         
         if (dateValue) {
-            const formattedDate = new Date(dateValue).toLocaleDateString('id-ID', {
+            const formattedDate = new Date(dateValue).toLocaleDateString('en-US', {
                 day: 'numeric',
                 month: 'long', 
                 year: 'numeric'
