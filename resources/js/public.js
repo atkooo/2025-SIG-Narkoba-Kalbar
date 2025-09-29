@@ -43,11 +43,12 @@
         if (actionBtns.length > 0) {
             actionBtns.forEach(btn => {
                 btn.addEventListener('mouseenter', function() {
-                    this.style.transform = 'translateY(-5px) scale(1.02)';
+                    // Removed transform to prevent jumping effect
+                    this.style.transform = 'scale(1.02)';
                 });
                 
                 btn.addEventListener('mouseleave', function() {
-                    this.style.transform = 'translateY(0) scale(1)';
+                    this.style.transform = 'scale(1)';
                 });
             });
         }
@@ -57,11 +58,12 @@
         if (infoCards.length > 0) {
             infoCards.forEach(card => {
                 card.addEventListener('mouseenter', function() {
-                    this.style.transform = 'translateY(-8px)';
+                    // Removed transform to prevent jumping effect
+                    this.style.transform = 'none';
                 });
                 
                 card.addEventListener('mouseleave', function() {
-                    this.style.transform = 'translateY(0)';
+                    this.style.transform = 'none';
                 });
             });
         }

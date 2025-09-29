@@ -70,7 +70,7 @@ body::before {
 .navbar-nav .nav-link.active {
     background: rgba(255, 255, 255, 0.2);
     color: white !important;
-    transform: translateY(-2px);
+    /* Removed transform: translateY(-2px) to prevent jumping effect */
 }
 
 .navbar-toggler {
@@ -174,7 +174,7 @@ body::before {
 }
 
 .action-btn:hover {
-    transform: translateY(-5px);
+    /* Removed transform: translateY(-5px) to prevent jumping effect */
     box-shadow: 0 8px 25px rgba(30, 58, 138, 0.3);
     color: white;
     background: var(--secondary-blue);
@@ -208,7 +208,7 @@ body::before {
 .info-card {
     background: white;
     border: 1px solid var(--light-blue);
-    border-radius: 0;
+    border-radius: var(--radius-lg);
     padding: 30px;
     text-align: center;
     color: var(--primary-blue);
@@ -218,7 +218,7 @@ body::before {
 }
 
 .info-card:hover {
-    transform: translateY(-5px);
+    /* Removed transform: translateY(-5px) to prevent jumping effect */
     border-color: var(--secondary-blue);
     box-shadow: 0 8px 25px rgba(30, 58, 138, 0.15);
     background: var(--lighter-blue);
@@ -281,7 +281,7 @@ body::before {
 .social-links a:hover {
     color: white;
     background: rgba(96, 165, 250, 0.3);
-    transform: scale(1.1) translateY(-2px);
+    /* Removed transform: scale(1.1) translateY(-2px) to prevent jumping effect */
 }
 
 /* Element */

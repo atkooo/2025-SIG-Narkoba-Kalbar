@@ -60,7 +60,7 @@
     border-color: var(--secondary-blue);
     box-shadow: 0 0 0 0.1rem rgba(59, 130, 246, 0.15);
     background-color: #fff;
-    transform: translateY(-1px);
+    /* Removed transform: translateY(-1px) to prevent jumping effect */
 }
 
 .form-control:hover {
@@ -93,12 +93,12 @@
 
 .btn-primary:hover {
     background-color: var(--secondary-blue);
-    transform: translateY(-2px);
+    /* Removed transform: translateY(-2px) to prevent jumping effect */
     box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
 }
 
 .btn-primary:active {
-    transform: translateY(0);
+    /* Removed transform: translateY(0) to prevent jumping effect */
     box-shadow: 0 2px 8px rgba(59, 130, 246, 0.2);
 }
 
@@ -321,12 +321,12 @@
     background-color: #f1f5f9;
     border-color: #cbd5e1;
     color: #475569;
-    transform: translateY(-2px);
+    /* Removed transform: translateY(-2px) to prevent jumping effect */
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
 
 .btn-prev:active {
-    transform: translateY(0);
+    /* Removed transform: translateY(0) to prevent jumping effect */
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
 
