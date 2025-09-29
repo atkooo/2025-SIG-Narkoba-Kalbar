@@ -11,183 +11,170 @@
     </li>
 @endsection
 @section('content')
-    <!-- Page Header -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1><i class="fas fa-boxes text-warning"></i> Manajemen Barang Bukti</h1>
-        <a href="{{ route('dashboard.evidence.create') }}" class="btn btn-primary">
-            <i class="fas fa-plus"></i> Tambah Barang Bukti
-        </a>
-    </div>
+    <x-page-header 
+        title="Manajemen Barang Bukti" 
+        icon="fas fa-boxes"
+    >
+        <x-slot name="actions">
+            <x-modern-button href="{{ route('dashboard.evidence.create') }}" variant="primary" icon="fas fa-plus">
+                Tambah Barang Bukti
+            </x-modern-button>
+        </x-slot>
+    </x-page-header>
 
     <!-- Statistics Cards -->
-    <div class="row mb-4">
+    <div class="row mb-5">
         <div class="col-lg-2 col-md-4 mb-3">
-            <div class="card bg-warning text-white">
-                <div class="card-body text-center">
-                    <h5 class="card-title">{{ $stats['total'] ?? 0 }}</h5>
-                    <p class="card-text">Total Bukti</p>
-                </div>
-            </div>
+            <x-stats-card 
+                title="Total Bukti"
+                :value="$stats['total'] ?? 0"
+                icon="fas fa-boxes"
+                icon-color="linear-gradient(135deg, #f59e0b, #d97706)"
+            />
         </div>
         <div class="col-lg-2 col-md-4 mb-3">
-            <div class="card bg-success text-white">
-                <div class="card-body text-center">
-                    <h5 class="card-title">{{ $stats['active'] ?? 0 }}</h5>
-                    <p class="card-text">Aktif</p>
-                </div>
-            </div>
+            <x-stats-card 
+                title="Aktif"
+                :value="$stats['active'] ?? 0"
+                icon="fas fa-check-circle"
+                icon-color="linear-gradient(135deg, #10b981, #059669)"
+            />
         </div>
         <div class="col-lg-2 col-md-4 mb-3">
-            <div class="card bg-info text-white">
-                <div class="card-body text-center">
-                    <h5 class="card-title">{{ $stats['disposed'] ?? 0 }}</h5>
-                    <p class="card-text">Diafkir</p>
-                </div>
-            </div>
+            <x-stats-card 
+                title="Diafkir"
+                :value="$stats['disposed'] ?? 0"
+                icon="fas fa-info-circle"
+                icon-color="linear-gradient(135deg, #3b82f6, #2563eb)"
+            />
         </div>
         <div class="col-lg-2 col-md-4 mb-3">
-            <div class="card bg-danger text-white">
-                <div class="card-body text-center">
-                    <h5 class="card-title">{{ $stats['destroyed'] ?? 0 }}</h5>
-                    <p class="card-text">Dimusnahkan</p>
-                </div>
-            </div>
+            <x-stats-card 
+                title="Dimusnahkan"
+                :value="$stats['destroyed'] ?? 0"
+                icon="fas fa-trash"
+                icon-color="linear-gradient(135deg, #ef4444, #dc2626)"
+            />
         </div>
         <div class="col-lg-4 col-md-4 mb-3">
-            <div class="card bg-dark text-white">
-                <div class="card-body text-center">
-                    <h5 class="card-title">{{ number_format($stats['total_value'] ?? 0, 2) }}</h5>
-                    <p class="card-text">Total Nilai (gr)</p>
-                </div>
-            </div>
+            <x-stats-card 
+                title="Total Nilai (gr)"
+                :value="number_format($stats['total_value'] ?? 0, 2)"
+                icon="fas fa-weight"
+                icon-color="linear-gradient(135deg, #1f2937, #111827)"
+            />
         </div>
     </div>
 
     <!-- Filters -->
-    <div class="card mb-4">
-        <div class="card-header">
-            <h5 class="mb-0"><i class="fas fa-filter"></i> Filter & Pencarian</h5>
-        </div>
-        <div class="card-body">
-            <form method="GET" action="{{ route('dashboard.evidence.index') }}">
-                <div class="row">
-                    <div class="col-md-3 mb-3">
-                        <label class="form-label">Pencarian</label>
-                        <input type="text" class="form-control" name="search" 
-                               value="{{ request('search') }}" 
-                               placeholder="Jenis narkoba, lokasi...">
-                    </div>
-                    <div class="col-md-3 mb-3">
-                        <label class="form-label">Jenis Narkoba</label>
-                        <select class="form-select" name="drug_type_id">
-                            <option value="">Semua Jenis</option>
-                            @foreach($drugTypes as $drugType)
-                                <option value="{{ $drugType->drug_type_id }}" {{ request('drug_type_id') == $drugType->drug_type_id ? 'selected' : '' }}>
-                                    {{ $drugType->drug_name }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div class="col-md-2 mb-3">
-                        <label class="form-label">Status</label>
-                        <select class="form-select" name="status">
-                            <option value="">Semua Status</option>
-                            <option value="active" {{ request('status') == 'active' ? 'selected' : '' }}>Aktif</option>
-                            <option value="disposed" {{ request('status') == 'disposed' ? 'selected' : '' }}>Diafkir</option>
-                            <option value="destroyed" {{ request('status') == 'destroyed' ? 'selected' : '' }}>Dimusnahkan</option>
-                        </select>
-                    </div>
-                    <div class="col-md-4 mb-3 d-flex align-items-end">
-                        <button type="submit" class="btn btn-primary me-2">
-                            <i class="fas fa-search"></i> Cari
-                        </button>
-                        <a href="{{ route('dashboard.evidence.index') }}" class="btn btn-secondary">
-                            <i class="fas fa-undo"></i> Reset
-                        </a>
-                    </div>
-                </div>
-            </form>
-        </div>
-    </div>
+    <x-filter-form :action="route('dashboard.evidence.index')">
+        <x-form-field 
+            label="Pencarian" 
+            name="search" 
+            :value="request('search')" 
+            placeholder="Jenis narkoba, lokasi..."
+        />
+        
+        <x-form-field 
+            label="Jenis Narkoba" 
+            name="drug_type_id" 
+            type="select"
+            placeholder="Semua Jenis"
+            :value="request('drug_type_id')"
+            :options="collect($drugTypes)->pluck('drug_name', 'drug_type_id')->toArray()"
+        />
+        
+        <x-form-field 
+            label="Status" 
+            name="status" 
+            type="select"
+            placeholder="Semua Status"
+            :value="request('status')"
+            :options="['active' => 'Aktif', 'disposed' => 'Diafkir', 'destroyed' => 'Dimusnahkan']"
+        />
+    </x-filter-form>
 
     <!-- Evidence Table -->
-    <div class="card">
+    <div class="dashboard-tabs">
         <div class="card-body">
-            <div class="table-responsive">
-                <table class="table table-hover">
-                    <thead class="table-dark">
-                        <tr>
-                            <th>ID Bukti</th>
-                            <th>No. Kasus</th>
-                            <th>Jenis Narkoba</th>
-                            <th>Jumlah</th>
-                            <th>Deskripsi</th>
-                            <th>Lokasi</th>
-                            <th>Status</th>
-                            <th>Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse($evidence as $item)
+            <div class="modern-table">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
                             <tr>
-                                <td><strong>#{{ $item->evidence_id }}</strong></td>
-                                <td>{{ $item->case->case_number ?? '-' }}</td>
-                                <td>{{ $item->drugType->drug_name ?? '-' }}</td>
-                                <td>{{ $item->quantity }} {{ $item->drugType->unit ?? '' }}</td>
-                                <td>{{ Str::limit($item->description, 30) }}</td>
-                                <td>{{ Str::limit($item->storage_location, 20) }}</td>
-                                <td>
-                                    @php
-                                        $statusColors = [
-                                            'active' => 'bg-success',
-                                            'disposed' => 'bg-info',
-                                            'destroyed' => 'bg-danger'
-                                        ];
-                                        $statusLabels = [
-                                            'active' => 'Aktif',
-                                            'disposed' => 'Diafkir',
-                                            'destroyed' => 'Dimusnahkan'
-                                        ];
-                                    @endphp
-                                    <span class="badge {{ $statusColors[$item->status] ?? 'bg-secondary' }}">
-                                        {{ $statusLabels[$item->status] ?? ucfirst($item->status) }}
-                                    </span>
-                                </td>
-                                <td>
-                                    <div class="btn-group btn-group-sm">
-                                        <a href="{{ route('dashboard.evidence.show', $item->evidence_id) }}" 
-                                           class="btn btn-outline-primary" title="Lihat Detail">
-                                            <i class="fas fa-eye"></i>
-                                        </a>
-                                        <a href="{{ route('dashboard.evidence.edit', $item->evidence_id) }}" 
-                                           class="btn btn-outline-success" title="Edit">
-                                            <i class="fas fa-edit"></i>
-                                        </a>
-                                        <a href="{{ route('dashboard.evidence.label', $item->evidence_id) }}" 
-                                           class="btn btn-outline-info" title="Cetak Label">
-                                            <i class="fas fa-print"></i>
-                                        </a>
-                                        <form method="POST" action="{{ route('dashboard.evidence.destroy', $item->evidence_id) }}" 
-                                              class="d-inline" onsubmit="return confirm('Yakin ingin menghapus barang bukti ini?')">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="btn btn-outline-danger" title="Hapus">
-                                                <i class="fas fa-trash"></i>
-                                            </button>
-                                        </form>
-                                    </div>
-                                </td>
+                                <th>ID Bukti</th>
+                                <th>No. Kasus</th>
+                                <th>Jenis Narkoba</th>
+                                <th>Jumlah</th>
+                                <th>Deskripsi</th>
+                                <th>Lokasi</th>
+                                <th>Status</th>
+                                <th>Aksi</th>
                             </tr>
-                        @empty
-                            <tr>
-                                <td colspan="8" class="text-center py-4">
-                                    <i class="fas fa-box-open fa-2x text-muted mb-2"></i>
-                                    <p class="text-muted">Tidak ada barang bukti ditemukan</p>
-                                </td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody>
+                            @forelse($evidence as $item)
+                                <tr>
+                                    <td><strong>#{{ $item->evidence_id }}</strong></td>
+                                    <td>{{ $item->case->case_number ?? '-' }}</td>
+                                    <td>{{ $item->drugType->drug_name ?? '-' }}</td>
+                                    <td>{{ $item->quantity }} {{ $item->drugType->unit ?? '' }}</td>
+                                    <td>{{ Str::limit($item->description, 30) }}</td>
+                                    <td>{{ Str::limit($item->storage_location, 20) }}</td>
+                                    <td>
+                                        @php
+                                            $statusColors = [
+                                                'active' => 'success',
+                                                'disposed' => 'info',
+                                                'destroyed' => 'danger'
+                                            ];
+                                            $statusLabels = [
+                                                'active' => 'Aktif',
+                                                'disposed' => 'Diafkir',
+                                                'destroyed' => 'Dimusnahkan'
+                                            ];
+                                        @endphp
+                                        <x-modern-badge variant="{{ $statusColors[$item->status] ?? 'secondary' }}">
+                                            {{ $statusLabels[$item->status] ?? ucfirst($item->status) }}
+                                        </x-modern-badge>
+                                    </td>
+                                    <td>
+                                        <x-action-group>
+                                            <a href="{{ route('dashboard.evidence.show', $item->evidence_id) }}" 
+                                               class="btn btn-outline-primary btn-sm" title="Lihat Detail">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            <a href="{{ route('dashboard.evidence.edit', $item->evidence_id) }}" 
+                                               class="btn btn-outline-success btn-sm" title="Edit">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <a href="{{ route('dashboard.evidence.label', $item->evidence_id) }}" 
+                                               class="btn btn-outline-info btn-sm" title="Cetak Label">
+                                                <i class="fas fa-print"></i>
+                                            </a>
+                                            <form method="POST" action="{{ route('dashboard.evidence.destroy', $item->evidence_id) }}" 
+                                                  class="d-inline" onsubmit="return confirm('Yakin ingin menghapus barang bukti ini?')">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="btn btn-outline-danger btn-sm" title="Hapus">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </form>
+                                        </x-action-group>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="8" class="empty-state">
+                                        <i class="fas fa-box-open"></i>
+                                        <h5>Tidak ada barang bukti ditemukan</h5>
+                                        <p>Mulai dengan menambahkan barang bukti pertama</p>
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
             </div>
 
             @if($evidence->hasPages())

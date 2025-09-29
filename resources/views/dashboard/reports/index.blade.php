@@ -11,207 +11,149 @@
     </li>
 @endsection
 @section('content')
-    <!-- Page Header -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1><i class="fas fa-file-alt text-info"></i> Manajemen Laporan</h1>
-        <div>
-            <a href="{{ route('dashboard.reports.create') }}" class="btn btn-primary">
-                <i class="fas fa-plus"></i> Buat Laporan Baru
-            </a>
-            <a href="{{ route('dashboard.reports.monthly') }}?month={{ date('n') }}&year={{ date('Y') }}" class="btn btn-success">
-                <i class="fas fa-download"></i> Laporan Bulanan
-            </a>
-        </div>
-    </div>
+    <x-page-header 
+        title="Manajemen Laporan" 
+        icon="fas fa-file-alt"
+    >
+        <x-slot name="actions">
+            <x-modern-button href="{{ route('dashboard.reports.create') }}" variant="primary" icon="fas fa-plus">
+                Buat Laporan
+            </x-modern-button>
+        </x-slot>
+    </x-page-header>
 
     <!-- Statistics Cards -->
-    <div class="row mb-4">
-        <div class="col-lg-2 col-md-6 mb-3">
-            <div class="card bg-info text-white">
-                <div class="card-body text-center">
-                    <h5 class="card-title">{{ $stats['total'] ?? 0 }}</h5>
-                    <p class="card-text">Total Laporan</p>
-                </div>
-            </div>
+    <div class="row mb-5">
+        <div class="col-lg-3 col-md-6 mb-3">
+            <x-stats-card 
+                title="Total Laporan"
+                :value="$stats['total'] ?? 0"
+                icon="fas fa-file-alt"
+                icon-color="linear-gradient(135deg, #3b82f6, #2563eb)"
+            />
         </div>
-        <div class="col-lg-2 col-md-6 mb-3">
-            <div class="card bg-warning text-white">
-                <div class="card-body text-center">
-                    <h5 class="card-title">{{ $stats['pending'] ?? 0 }}</h5>
-                    <p class="card-text">Menunggu</p>
-                </div>
-            </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <x-stats-card 
+                title="Pending"
+                :value="$stats['pending'] ?? 0"
+                icon="fas fa-clock"
+                icon-color="linear-gradient(135deg, #f59e0b, #d97706)"
+            />
         </div>
-        <div class="col-lg-2 col-md-6 mb-3">
-            <div class="card bg-success text-white">
-                <div class="card-body text-center">
-                    <h5 class="card-title">{{ $stats['approved'] ?? 0 }}</h5>
-                    <p class="card-text">Disetujui</p>
-                </div>
-            </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <x-stats-card 
+                title="Disetujui"
+                :value="$stats['approved'] ?? 0"
+                icon="fas fa-check-circle"
+                icon-color="linear-gradient(135deg, #10b981, #059669)"
+            />
         </div>
-        <div class="col-lg-2 col-md-6 mb-3">
-            <div class="card bg-danger text-white">
-                <div class="card-body text-center">
-                    <h5 class="card-title">{{ $stats['rejected'] ?? 0 }}</h5>
-                    <p class="card-text">Ditolak</p>
-                </div>
-            </div>
-        </div>
-        <div class="col-lg-4 col-md-4 mb-3">
-            <div class="card bg-dark text-white">
-                <div class="card-body text-center">
-                    <h5 class="card-title">{{ $stats['this_month'] ?? 0 }}</h5>
-                    <p class="card-text">Bulan Ini</p>
-                </div>
-            </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <x-stats-card 
+                title="Ditolak"
+                :value="$stats['rejected'] ?? 0"
+                icon="fas fa-times-circle"
+                icon-color="linear-gradient(135deg, #ef4444, #dc2626)"
+            />
         </div>
     </div>
 
     <!-- Filters -->
-    <div class="card mb-4">
-        <div class="card-header">
-            <h5 class="mb-0"><i class="fas fa-filter"></i> Filter & Pencarian</h5>
-        </div>
-        <div class="card-body">
-            <form method="GET" action="{{ route('dashboard.reports.index') }}">
-                <div class="row">
-                    <div class="col-md-3 mb-3">
-                        <label class="form-label">Pencarian</label>
-                        <input type="text" class="form-control" name="search" 
-                               value="{{ request('search') }}" 
-                               placeholder="No kasus, konten laporan...">
-                    </div>
-                    <div class="col-md-2 mb-3">
-                        <label class="form-label">Tipe Laporan</label>
-                        <select class="form-select" name="report_type">
-                            <option value="">Semua Tipe</option>
-                            <option value="investigasi" {{ request('report_type') == 'investigasi' ? 'selected' : '' }}>Investigasi</option>
-                            <option value="pengawasan" {{ request('report_type') == 'pengawasan' ? 'selected' : '' }}>Pengawasan</option>
-                            <option value="penutup" {{ request('report_type') == 'penutup' ? 'selected' : '' }}>Penutup</option>
-                            <option value="statistik" {{ request('report_type') == 'statistik' ? 'selected' : '' }}>Statistik</option>
-                        </select>
-                    </div>
-                    <div class="col-md-2 mb-3">
-                        <label class="form-label">Status</label>
-                        <select class="form-select" name="status">
-                            <option value="">Semua Status</option>
-                            <option value="pending" {{ request('status') == 'pending' ? 'selected' : '' }}>Menunggu</option>
-                            <option value="approved" {{ request('status') == 'approved' ? 'selected' : '' }}>Disetujui</option>
-                            <option value="rejected" {{ request('status') == 'rejected' ? 'selected' : '' }}>Ditolak</option>
-                        </select>
-                    </div>
-                    <div class="col-md-2 mb-3">
-                        <label class="form-label">Tanggal Dari</label>
-                        <input type="date" class="form-control" name="date_from" value="{{ request('date_from') }}">
-                    </div>
-                    <div class="col-md-2 mb-3">
-                        <label class="form-label">Tanggal Sampai</label>
-                        <input type="date" class="form-control" name="date_to" value="{{ request('date_to') }}">
-                    </div>
-                    <div class="col-md-1 mb-3 d-flex align-items-end">
-                        <button type="submit" class="btn btn-primary">
-                            <i class="fas fa-search"></i>
-                        </button>
-                    </div>
-                </div>
-            </form>
-        </div>
-    </div>
+    <x-filter-form :action="route('dashboard.reports.index')">
+        <x-form-field 
+            label="Pencarian" 
+            name="search" 
+            :value="request('search')" 
+            placeholder="No. kasus, tipe laporan..."
+        />
+        
+        <x-form-field 
+            label="Tipe Laporan" 
+            name="report_type" 
+            type="select"
+            placeholder="Semua Tipe"
+            :value="request('report_type')"
+            :options="['investigasi' => 'Investigasi', 'penyidikan' => 'Penyidikan', 'penuntutan' => 'Penuntutan']"
+        />
+        
+        <x-form-field 
+            label="Status" 
+            name="status" 
+            type="select"
+            placeholder="Semua Status"
+            :value="request('status')"
+            :options="['pending' => 'Pending', 'approved' => 'Disetujui', 'rejected' => 'Ditolak']"
+        />
+    </x-filter-form>
 
     <!-- Reports Table -->
-    <div class="card">
+    <div class="dashboard-tabs">
         <div class="card-body">
-            <div class="table-responsive">
-                <table class="table table-hover">
-                    <thead class="table-dark">
-                        <tr>
-                            <th>ID</th>
-                            <th>No. Kasus</th>
-                            <th>Tipe Laporan</th>
-                            <th>Pelapor</th>
-                            <th>Status</th>
-                            <th>Tanggal Submit</th>
-                            <th>Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse($reports as $report)
+            <div class="modern-table">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
                             <tr>
-                                <td><strong>#{{ $report->report_id }}</strong></td>
-                                <td>{{ $report->case->case_number ?? '-' }}</td>
-                                <td>
-                                    <span class="badge bg-info">
-                                        {{ ucfirst($report->report_type) }}
-                                    </span>
-                                </td>
-                                <td>{{ $report->reporter->full_name ?? '-' }}</td>
-                                <td>
-                                    @php
-                                        $statusColors = [
-                                            'pending' => 'bg-warning',
-                                            'approved' => 'bg-success',
-                                            'rejected' => 'bg-danger'
-                                        ];
-                                        $statusLabels = [
-                                            'pending' => 'Menunggu',
-                                            'approved' => 'Disetujui',
-                                            'rejected' => 'Ditolak'
-                                        ];
-                                    @endphp
-                                    <span class="badge {{ $statusColors[$report->status] ?? 'bg-secondary' }}">
-                                        {{ $statusLabels[$report->status] ?? ucfirst($report->status) }}
-                                    </span>
-                                </td>
-                                <td>{{ $report->submitted_at ? \Carbon\Carbon::parse($report->submitted_at)->format('d M Y H:i') : '-' }}</td>
-                                <td>
-                                    <div class="btn-group btn-group-sm">
-                                        <a href="{{ route('dashboard.reports.show', $report->report_id) }}" 
-                                           class="btn btn-outline-primary" title="Lihat Detail">
-                                            <i class="fas fa-eye"></i>
-                                        </a>
-                                        @if($report->status === 'pending')
+                                <th>ID Laporan</th>
+                                <th>No. Kasus</th>
+                                <th>Tipe</th>
+                                <th>Status</th>
+                                <th>Tanggal</th>
+                                <th class="text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @forelse($reports as $report)
+                                <tr>
+                                    <td><strong>#{{ $report->report_id }}</strong></td>
+                                    <td>{{ $report->case->case_number ?? '-' }}</td>
+                                    <td>
+                                        <x-modern-badge variant="info">
+                                            {{ ucfirst($report->report_type) }}
+                                        </x-modern-badge>
+                                    </td>
+                                    <td>
+                                        @php
+                                            $statusColors = [
+                                                'pending' => 'warning',
+                                                'approved' => 'success',
+                                                'rejected' => 'danger'
+                                            ];
+                                        @endphp
+                                        <x-modern-badge variant="{{ $statusColors[$report->status] ?? 'secondary' }}">
+                                            {{ ucfirst($report->status) }}
+                                        </x-modern-badge>
+                                    </td>
+                                    <td>{{ \Carbon\Carbon::parse($report->created_at)->format('d M Y') }}</td>
+                                    <td class="text-center">
+                                        <x-action-group>
+                                            <a href="{{ route('dashboard.reports.show', $report->report_id) }}" 
+                                               class="btn btn-outline-primary btn-sm" title="Lihat Detail">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
                                             <a href="{{ route('dashboard.reports.edit', $report->report_id) }}" 
-                                               class="btn btn-outline-success" title="Edit">
+                                               class="btn btn-outline-success btn-sm" title="Edit">
                                                 <i class="fas fa-edit"></i>
                                             </a>
-                                        @endif
-                                        <a href="{{ route('dashboard.reports.pdf', $report->report_id) }}" 
-                                           class="btn btn-outline-info" title="Download PDF" target="_blank">
-                                            <i class="fas fa-file-pdf"></i>
-                                        </a>
-                                        @if($report->status === 'pending' && auth()->user()->role === 'admin')
-                                            <form method="POST" action="{{ route('dashboard.reports.approve', $report->report_id) }}" 
-                                                  class="d-inline" onsubmit="return confirm('Setujui laporan ini?')">
-                                                @csrf
-                                                <button type="submit" class="btn btn-outline-success btn-sm" title="Setujui">
-                                                    <i class="fas fa-check"></i>
-                                                </button>
-                                            </form>
-                                        @endif
-                                        @if($report->status === 'pending')
-                                            <form method="POST" action="{{ route('dashboard.reports.destroy', $report->report_id) }}" 
-                                                  class="d-inline" onsubmit="return confirm('Yakin ingin menghapus laporan ini?')">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" class="btn btn-outline-danger" title="Hapus">
-                                                    <i class="fas fa-trash"></i>
-                                                </button>
-                                            </form>
-                                        @endif
-                                    </div>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="7" class="text-center py-4">
-                                    <i class="fas fa-file-alt fa-2x text-muted mb-2"></i>
-                                    <p class="text-muted">Tidak ada laporan ditemukan</p>
-                                </td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
+                                            <a href="{{ route('dashboard.reports.pdf', $report->report_id) }}" 
+                                               class="btn btn-outline-info btn-sm" title="Download PDF">
+                                                <i class="fas fa-file-pdf"></i>
+                                            </a>
+                                        </x-action-group>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="6" class="empty-state">
+                                        <i class="fas fa-file-alt"></i>
+                                        <h5>Belum ada laporan</h5>
+                                        <p>Mulai dengan membuat laporan pertama</p>
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
             </div>
 
             @if($reports->hasPages())

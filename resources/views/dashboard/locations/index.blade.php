@@ -11,187 +11,141 @@
     </li>
 @endsection
 @section('content')
-    <!-- Page Header -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1><i class="fas fa-map-marker-alt text-success"></i> Manajemen Lokasi</h1>
-        <a href="{{ route('dashboard.locations.create') }}" class="btn btn-primary">
-            <i class="fas fa-plus"></i> Tambah Lokasi Baru
-        </a>
-    </div>
+    <x-page-header 
+        title="Manajemen Lokasi" 
+        icon="fas fa-map-marker-alt"
+    >
+        <x-slot name="actions">
+            <x-modern-button href="{{ route('dashboard.locations.create') }}" variant="primary" icon="fas fa-plus">
+                Tambah Lokasi
+            </x-modern-button>
+        </x-slot>
+    </x-page-header>
 
     <!-- Statistics Cards -->
-    <div class="row mb-4">
-        <div class="col-lg-2 col-md-4 mb-3">
-            <div class="card bg-success text-white">
-                <div class="card-body text-center">
-                    <h5 class="card-title">{{ $stats['total'] ?? 0 }}</h5>
-                    <p class="card-text">Total Lokasi</p>
-                </div>
-            </div>
+    <div class="row mb-5">
+        <div class="col-lg-3 col-md-6 mb-3">
+            <x-stats-card 
+                title="Total Lokasi"
+                :value="$stats['total'] ?? 0"
+                icon="fas fa-map-marker-alt"
+                icon-color="linear-gradient(135deg, #10b981, #059669)"
+            />
         </div>
-        <div class="col-lg-2 col-md-4 mb-3">
-            <div class="card bg-danger text-white">
-                <div class="card-body text-center">
-                    <h5 class="card-title">{{ $stats['crime_scene'] ?? 0 }}</h5>
-                    <p class="card-text">TKP</p>
-                </div>
-            </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <x-stats-card 
+                title="Rumah"
+                :value="$stats['rumah'] ?? 0"
+                icon="fas fa-home"
+                icon-color="linear-gradient(135deg, #3b82f6, #1d4ed8)"
+            />
         </div>
-        <div class="col-lg-2 col-md-4 mb-3">
-            <div class="card bg-warning text-white">
-                <div class="card-body text-center">
-                    <h5 class="card-title">{{ $stats['warehouse'] ?? 0 }}</h5>
-                    <p class="card-text">Gudang</p>
-                </div>
-            </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <x-stats-card 
+                title="Kantor"
+                :value="$stats['kantor'] ?? 0"
+                icon="fas fa-building"
+                icon-color="linear-gradient(135deg, #8b5cf6, #7c3aed)"
+            />
         </div>
-        <div class="col-lg-2 col-md-4 mb-3">
-            <div class="card bg-info text-white">
-                <div class="card-body text-center">
-                    <h5 class="card-title">{{ $stats['court'] ?? 0 }}</h5>
-                    <p class="card-text">Pengadilan</p>
-                </div>
-            </div>
-        </div>
-        <div class="col-lg-2 col-md-4 mb-3">
-            <div class="card bg-secondary text-white">
-                <div class="card-body text-center">
-                    <h5 class="card-title">{{ $stats['prison'] ?? 0 }}</h5>
-                    <p class="card-text">Lembaga Pemasyarakatan</p>
-                </div>
-            </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <x-stats-card 
+                title="Tempat Umum"
+                :value="$stats['tempat_umum'] ?? 0"
+                icon="fas fa-map"
+                icon-color="linear-gradient(135deg, #f59e0b, #d97706)"
+            />
         </div>
     </div>
 
-    <!-- Search and Filter -->
-    <div class="card mb-4">
-        <div class="card-body">
-            <form method="GET" action="{{ route('dashboard.locations.index') }}">
-                <div class="row">
-                    <div class="col-md-4 mb-3">
-                        <label for="search" class="form-label">Pencarian</label>
-                        <input type="text" class="form-control" id="search" name="search" 
-                               value="{{ request('search') }}" placeholder="Nama lokasi, alamat, daerah...">
-                    </div>
-                    <div class="col-md-3 mb-3">
-                        <label for="location_type" class="form-label">Jenis Lokasi</label>
-                        <select class="form-select" id="location_type" name="location_type">
-                            <option value="">Semua Jenis</option>
-                            @foreach($locationTypes as $type)
-                                <option value="{{ $type }}" {{ request('location_type') == $type ? 'selected' : '' }}>
-                                    {{ ucfirst(str_replace('_', ' ', $type)) }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div class="col-md-3 mb-3">
-                        <label for="province" class="form-label">Provinsi</label>
-                        <select class="form-select" id="province" name="province">
-                            <option value="">Semua Provinsi</option>
-                            @foreach($provinces as $province)
-                                <option value="{{ $province }}" {{ request('province') == $province ? 'selected' : '' }}>
-                                    {{ $province }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div class="col-md-2 mb-3 d-flex align-items-end">
-                        <button type="submit" class="btn btn-primary me-2">
-                            <i class="fas fa-search"></i> Cari
-                        </button>
-                        <a href="{{ route('dashboard.locations.index') }}" class="btn btn-outline-secondary">
-                            <i class="fas fa-times"></i> Reset
-                        </a>
-                    </div>
-                </div>
-            </form>
-        </div>
-    </div>
+    <!-- Filters -->
+    <x-filter-form :action="route('dashboard.locations.index')">
+        <x-form-field 
+            label="Pencarian" 
+            name="search" 
+            :value="request('search')" 
+            placeholder="Nama lokasi, alamat..."
+        />
+        
+        <x-form-field 
+            label="Tipe Lokasi" 
+            name="location_type" 
+            type="select"
+            placeholder="Semua Tipe"
+            :value="request('location_type')"
+            :options="['rumah' => 'Rumah', 'kantor' => 'Kantor', 'tempat_umum' => 'Tempat Umum', 'lainnya' => 'Lainnya']"
+        />
+        
+        <x-form-field 
+            label="Kecamatan" 
+            name="district" 
+            :value="request('district')" 
+            placeholder="Nama kecamatan"
+        />
+    </x-filter-form>
 
     <!-- Locations Table -->
-    <div class="card">
+    <div class="dashboard-tabs">
         <div class="card-body">
-            @if($locations->count() > 0)
+            <div class="modern-table">
                 <div class="table-responsive">
                     <table class="table table-hover">
-                        <thead class="table-dark">
+                    <thead>
+                        <tr>
+                            <th>Nama Lokasi</th>
+                            <th>Tipe</th>
+                            <th>Alamat</th>
+                            <th>Koordinat</th>
+                            <th class="text-center">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($locations as $location)
                             <tr>
-                                <th>No</th>
-                                <th>Nama Lokasi</th>
-                                <th>Alamat</th>
-                                <th>Daerah</th>
-                                <th>Jenis</th>
-                                <th>Koordinat</th>
-                                <th>Kasus Terkait</th>
-                                <th>Aksi</th>
+                                <td><strong>{{ $location->location_name }}</strong></td>
+                                <td>
+                                    <x-modern-badge variant="info">
+                                        {{ ucfirst($location->location_type) }}
+                                    </x-modern-badge>
+                                </td>
+                                <td>{{ Str::limit($location->address, 30) }}</td>
+                                <td>
+                                    @if($location->latitude && $location->longitude)
+                                        <small class="text-muted">{{ $location->latitude }}, {{ $location->longitude }}</small>
+                                    @else
+                                        <span class="text-muted">-</span>
+                                    @endif
+                                </td>
+                                <td class="text-center">
+                                    <x-action-group>
+                                        <a href="{{ route('dashboard.locations.show', $location->location_id) }}" 
+                                           class="btn btn-outline-primary btn-sm" title="Lihat Detail">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a href="{{ route('dashboard.locations.edit', $location->location_id) }}" 
+                                           class="btn btn-outline-success btn-sm" title="Edit">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                    </x-action-group>
+                                </td>
                             </tr>
-                        </thead>
-                        <tbody>
-                            @foreach($locations as $index => $location)
-                                <tr>
-                                    <td>{{ $locations->firstItem() + $index }}</td>
-                                    <td>
-                                        <strong>{{ $location->location_name }}</strong>
-                                    </td>
-                                    <td>{{ Str::limit($location->address, 50) }}</td>
-                                    <td>
-                                        {{ $location->district }}, {{ $location->regency }}<br>
-                                        <small class="text-muted">{{ $location->province }}</small>
-                                    </td>
-                                    <td>
-                                        <span class="badge bg-{{ $location->location_type == 'crime_scene' ? 'danger' : ($location->location_type == 'warehouse' ? 'warning' : ($location->location_type == 'court' ? 'info' : 'secondary')) }}">
-                                            {{ ucfirst(str_replace('_', ' ', $location->location_type)) }}
-                                        </span>
-                                    </td>
-                                    <td>
-                                        @if($location->latitude && $location->longitude)
-                                            <small>{{ $location->latitude }}, {{ $location->longitude }}</small>
-                                        @else
-                                            <span class="text-muted">-</span>
-                                        @endif
-                                    </td>
-                                    <td>
-                                        <span class="badge bg-primary">{{ $location->caseLocations->count() }} kasus</span>
-                                    </td>
-                                    <td>
-                                        <div class="btn-group" role="group">
-                                            <a href="{{ route('dashboard.locations.show', $location->location_id) }}" 
-                                               class="btn btn-sm btn-outline-info" title="Lihat Detail">
-                                                <i class="fas fa-eye"></i>
-                                            </a>
-                                            <a href="{{ route('dashboard.locations.edit', $location->location_id) }}" 
-                                               class="btn btn-sm btn-outline-warning" title="Edit">
-                                                <i class="fas fa-edit"></i>
-                                            </a>
-                                            <form action="{{ route('dashboard.locations.destroy', $location->location_id) }}" 
-                                                  method="POST" class="d-inline" 
-                                                  onsubmit="return confirm('Apakah Anda yakin ingin menghapus lokasi ini?')">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Hapus">
-                                                    <i class="fas fa-trash"></i>
-                                                </button>
-                                            </form>
-                                        </div>
-                                    </td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
+                        @empty
+                            <tr>
+                                <td colspan="5" class="empty-state">
+                                    <i class="fas fa-map-marker-alt fa-3x text-muted mb-3"></i>
+                                    <h5 class="text-muted">Belum ada lokasi</h5>
+                                    <p class="text-muted">Mulai dengan menambahkan lokasi pertama</p>
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
                 </div>
+            </div>
 
-                <!-- Pagination -->
-                <div class="d-flex justify-content-center">
-                    {{ $locations->appends(request()->query())->links() }}
-                </div>
-            @else
-                <div class="text-center py-5">
-                    <i class="fas fa-map-marker-alt fa-3x text-muted mb-3"></i>
-                    <h5 class="text-muted">Belum ada lokasi</h5>
-                    <p class="text-muted">Mulai dengan menambahkan lokasi pertama Anda.</p>
-                    <a href="{{ route('dashboard.locations.create') }}" class="btn btn-primary">
-                        <i class="fas fa-plus"></i> Tambah Lokasi Pertama
-                    </a>
+            @if($locations->hasPages())
+                <div class="d-flex justify-content-center mt-4">
+                    {{ $locations->links() }}
                 </div>
             @endif
         </div>

@@ -40,14 +40,14 @@ class LocationsController extends Controller
         
         $stats = [
             'total' => Location::count(),
-            'crime_scene' => Location::where('location_type', 'crime_scene')->count(),
-            'warehouse' => Location::where('location_type', 'warehouse')->count(),
-            'court' => Location::where('location_type', 'court')->count(),
-            'prison' => Location::where('location_type', 'prison')->count(),
+            'rumah' => Location::where('location_type', 'rumah')->count(),
+            'kantor' => Location::where('location_type', 'kantor')->count(),
+            'tempat_umum' => Location::where('location_type', 'tempat_umum')->count(),
+            'lainnya' => Location::where('location_type', 'lainnya')->count(),
         ];
 
         $provinces = Location::distinct()->pluck('province')->filter()->sort()->values();
-        $locationTypes = ['crime_scene', 'warehouse', 'court', 'prison'];
+        $locationTypes = ['rumah', 'kantor', 'tempat_umum', 'lainnya'];
 
         return view('dashboard.locations.index', compact('locations', 'stats', 'provinces', 'locationTypes'));
     }
@@ -67,7 +67,7 @@ class LocationsController extends Controller
             'province' => 'required|string|max:100',
             'latitude' => 'nullable|numeric|between:-90,90',
             'longitude' => 'nullable|numeric|between:-180,180',
-            'location_type' => 'required|in:crime_scene,warehouse,court,prison',
+            'location_type' => 'required|in:rumah,kantor,tempat_umum,lainnya',
         ]);
 
         try {
@@ -103,7 +103,7 @@ class LocationsController extends Controller
             'province' => 'required|string|max:100',
             'latitude' => 'nullable|numeric|between:-90,90',
             'longitude' => 'nullable|numeric|between:-180,180',
-            'location_type' => 'required|in:crime_scene,warehouse,court,prison',
+            'location_type' => 'required|in:rumah,kantor,tempat_umum,lainnya',
         ]);
 
         try {
@@ -134,6 +134,12 @@ class LocationsController extends Controller
     public function getByType(Request $request)
     {
         $type = $request->get('type');
+        $validTypes = ['rumah', 'kantor', 'tempat_umum', 'lainnya'];
+        
+        if (!in_array($type, $validTypes)) {
+            return response()->json(['error' => 'Invalid location type'], 400);
+        }
+        
         $locations = Location::where('location_type', $type)->get(['location_id', 'location_name', 'address']);
         
         return response()->json($locations);

@@ -11,193 +11,142 @@
     </li>
 @endsection
 @section('content')
-    <!-- Page Header -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1><i class="fas fa-clipboard-list text-primary"></i> Manajemen Kasus</h1>
-        <a href="{{ route('dashboard.cases.create') }}" class="btn btn-primary">
-            <i class="fas fa-plus"></i> Tambah Kasus Baru
-        </a>
-    </div>
+    @php
+        $statsData = [
+            [
+                'title' => 'Total Kasus',
+                'value' => $stats['total'] ?? 0,
+                'icon' => 'fas fa-clipboard-list',
+                'iconColor' => 'linear-gradient(135deg, #3b82f6, #1d4ed8)'
+            ],
+            [
+                'title' => 'Kasus Aktif',
+                'value' => $stats['active'] ?? 0,
+                'icon' => 'fas fa-hourglass-half',
+                'iconColor' => 'linear-gradient(135deg, #f59e0b, #d97706)'
+            ],
+            [
+                'title' => 'Kasus Selesai',
+                'value' => $stats['completed'] ?? 0,
+                'icon' => 'fas fa-check-circle',
+                'iconColor' => 'linear-gradient(135deg, #10b981, #059669)'
+            ],
+            [
+                'title' => 'Kasus Pengadilan',
+                'value' => $stats['court'] ?? 0,
+                'icon' => 'fas fa-gavel',
+                'iconColor' => 'linear-gradient(135deg, #8b5cf6, #7c3aed)'
+            ]
+        ];
+    @endphp
 
-    <!-- Statistics Cards -->
-    <div class="row mb-4">
-        <div class="col-lg-2 col-md-4 mb-3">
-            <div class="card bg-primary text-white">
-                <div class="card-body text-center">
-                    <h5 class="card-title">{{ $stats['total'] ?? 0 }}</h5>
-                    <p class="card-text">Total Kasus</p>
-                </div>
-            </div>
-        </div>
-        <div class="col-lg-2 col-md-4 mb-3">
-            <div class="card bg-info text-white">
-                <div class="card-body text-center">
-                    <h5 class="card-title">{{ $stats['in_reported'] ?? 0 }}</h5>
-                    <p class="card-text">Dilaporkan</p>
-                </div>
-            </div>
-        </div>
-        <div class="col-lg-2 col-md-4 mb-3">
-            <div class="card bg-warning text-white">
-                <div class="card-body text-center">
-                    <h5 class="card-title">{{ $stats['in_investigation'] ?? 0 }}</h5>
-                    <p class="card-text">Investigasi</p>
-                </div>
-            </div>
-        </div>
-        <div class="col-lg-2 col-md-4 mb-3">
-            <div class="card bg-secondary text-white">
-                <div class="card-body text-center">
-                    <h5 class="card-title">{{ $stats['in_court'] ?? 0 }}</h5>
-                    <p class="card-text">Kasasi</p>
-                </div>
-            </div>
-        </div>
-        <div class="col-lg-2 col-md-4 mb-3">
-            <div class="card bg-success text-white">
-                <div class="card-body text-center">
-                    <h5 class="card-title">{{ $stats['closed'] ?? 0 }}</h5>
-                    <p class="card-text">Ditutup</p>
-                </div>
-            </div>
-        </div>
-        <div class="col-lg-2 col-md-4 mb-3">
-            <div class="card bg-dark text-white">
-                <div class="card-body text-center">
-                    <h5 class="card-title">{{ $stats['this_month'] ?? 0 }}</h5>
-                    <p class="card-text">Bulan Ini</p>
-                </div>
-            </div>
-        </div>
-    </div>
+    <x-page-layout 
+        title="Manajemen Kasus" 
+        icon="fas fa-clipboard-list"
+        :breadcrumb="$breadcrumb ?? null"
+        :stats="$statsData"
+    >
+        <x-slot name="actions">
+            <x-modern-button href="{{ route('dashboard.cases.create') }}" variant="primary" icon="fas fa-plus">
+                Tambah Kasus
+            </x-modern-button>
+        </x-slot>
 
-    <!-- Filters -->
-    <div class="card mb-4">
-        <div class="card-header">
-            <h5 class="mb-0"><i class="fas fa-filter"></i> Filter & Pencarian</h5>
-        </div>
-        <div class="card-body">
-            <form method="GET" action="{{ route('dashboard.cases.index') }}">
-                <div class="row">
-                    <div class="col-md-3 mb-3">
-                        <label class="form-label">Pencarian</label>
-                        <input type="text" class="form-control" name="search" 
-                               value="{{ request('search') }}" 
-                               placeholder="Cari nomor kasus, deskripsi...">
-                    </div>
-                    <div class="col-md-3 mb-3">
-                        <label class="form-label">Status</label>
-                        <select class="form-select" name="status">
-                            <option value="">Semua Status</option>
-                            <option value="dilaporkan" {{ request('status') == 'dilaporkan' ? 'selected' : '' }}>Dilaporkan</option>
-                            <option value="investigasi" {{ request('status') == 'investigasi' ? 'selected' : '' }}>Investigasi</option>
-                            <option value="pengembangan" {{ request('status') == 'pengembangan' ? 'selected' : '' }}>Pengembangan</option>
-                            <option value="kasasi" {{ request('status') == 'kasasi' ? 'selected' : '' }}>Kasasi</option>
-                            <option value="ditutup" {{ request('status') == 'ditutup' ? 'selected' : '' }}>Ditutup</option>
-                        </select>
-                    </div>
-                    <div class="col-md-2 mb-3">
-                        <label class="form-label">Tanggal Dari</label>
-                        <input type="date" class="form-control" name="date_from" value="{{ request('date_from') }}">
-                    </div>
-                    <div class="col-md-2 mb-3">
-                        <label class="form-label">Tanggal Sampai</label>
-                        <input type="date" class="form-control" name="date_to" value="{{ request('date_to') }}">
-                    </div>
-                    <div class="col-md-2 mb-3 d-flex align-items-end">
-                        <button type="submit" class="btn btn-primary me-2">
-                            <i class="fas fa-search"></i> Cari
-                        </button>
-                        <a href="{{ route('dashboard.cases.index') }}" class="btn btn-secondary">
-                            <i class="fas fa-undo"></i> Reset
-                        </a>
-                    </div>
-                </div>
-            </form>
-        </div>
-    </div>
+        <x-slot name="filters">
+            <x-filter-form :action="route('dashboard.cases.index')">
+                <x-form-field 
+                    label="Pencarian" 
+                    name="search" 
+                    :value="request('search')" 
+                    placeholder="No. kasus, lokasi..."
+                />
+                
+                <x-form-field 
+                    label="Status" 
+                    name="status" 
+                    type="select"
+                    placeholder="Semua Status"
+                    :value="request('status')"
+                    :options="['dilaporkan' => 'Dilaporkan', 'investigasi' => 'Investigasi', 'pengembangan' => 'Pengembangan', 'kasasi' => 'Kasasi', 'ditutup' => 'Ditutup']"
+                />
+                
+                <x-form-field 
+                    label="Tanggal Mulai" 
+                    name="start_date" 
+                    type="date"
+                    :value="request('start_date')"
+                />
+            </x-filter-form>
+        </x-slot>
 
-    <!-- Cases Table -->
-    <div class="card">
-        <div class="card-body">
-            <div class="table-responsive">
-                <table class="table table-hover">
-                    <thead class="table-dark">
-                        <tr>
-                            <th>No. Kasus</th>
-                            <th>Tanggal Kejadian</th>
-                            <th>Lokasi</th>
-                            <th>Status</th>
-                            <th>Pelapor</th>
-                            <th>Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse($cases as $case)
-                            @php
-                                $statusColors = [
-                                    'dilaporkan' => 'bg-info',
-                                    'investigasi' => 'bg-warning', 
-                                    'pengembangan' => 'bg-primary',
-                                    'kasasi' => 'bg-secondary',
-                                    'ditutup' => 'bg-success'
-                                ];
-                                $statusLabels = [
-                                    'dilaporkan' => 'Dilaporkan',
-                                    'investigasi' => 'Investigasi',
-                                    'pengembangan' => 'Pengembangan',
-                                    'kasasi' => 'Kasasi',
-                                    'ditutup' => 'Ditutup'
-                                ];
-                            @endphp
+        <x-slot name="content">
+            <div class="modern-table">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
                             <tr>
-                                <td><strong>{{ $case->case_number }}</strong></td>
-                                <td>{{ \Carbon\Carbon::parse($case->incident_date)->format('d M Y') }}</td>
-                                <td>{{ $case->district }}, {{ $case->regency }}</td>
-                                <td>
-                                    <span class="badge {{ $statusColors[$case->status] ?? 'bg-secondary' }}">
-                                        {{ $statusLabels[$case->status] ?? ucfirst($case->status) }}
-                                    </span>
-                                </td>
-                                <td>{{ $case->reporter->full_name ?? '-' }}</td>
-                                <td>
-                                    <div class="btn-group btn-group-sm">
-                                        <a href="{{ route('dashboard.cases.show', $case->case_id) }}" 
-                                           class="btn btn-outline-primary">
-                                            <i class="fas fa-eye"></i>
-                                        </a>
-                                        <a href="{{ route('dashboard.cases.edit', $case->case_id) }}" 
-                                           class="btn btn-outline-success">
-                                            <i class="fas fa-edit"></i>
-                                        </a>
-                                        <form method="POST" action="{{ route('dashboard.cases.destroy', $case->case_id) }}" 
-                                              class="d-inline" onsubmit="return confirm('Yakin ingin menghapus kasus ini?')">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="btn btn-outline-danger">
-                                                <i class="fas fa-trash"></i>
-                                            </button>
-                                        </form>
-                                    </div>
-                                </td>
+                                <th>No. Kasus</th>
+                                <th>Tanggal Kejadian</th>
+                                <th>Lokasi</th>
+                                <th>Status</th>
+                                <th>Pelapor</th>
+                                <th class="text-center">Aksi</th>
                             </tr>
-                        @empty
-                            <tr>
-                                <td colspan="6" class="text-center py-4">
-                                    <i class="fas fa-info-circle fa-2x text-muted mb-2"></i>
-                                    <p class="text-muted">Tidak ada kasus ditemukan</p>
-                                </td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
-
-            @if($cases->hasPages())
-                <div class="d-flex justify-content-center mt-4">
-                    {{ $cases->links() }}
+                        </thead>
+                        <tbody>
+                            @forelse($cases as $case)
+                                <tr>
+                                    <td><strong>{{ $case->case_number }}</strong></td>
+                                    <td>{{ $case->incident_date ? \Carbon\Carbon::parse($case->incident_date)->format('d M Y') : '-' }}</td>
+                                    <td>{{ $case->regency }}, {{ $case->district }}</td>
+                                    <td>
+                                        @php
+                                            $statusColors = [
+                                                'dilaporkan' => 'primary',
+                                                'investigasi' => 'warning',
+                                                'pengembangan' => 'info',
+                                                'kasasi' => 'secondary',
+                                                'ditutup' => 'success'
+                                            ];
+                                        @endphp
+                                        <x-modern-badge variant="{{ $statusColors[$case->status] ?? 'secondary' }}">
+                                            {{ ucfirst($case->status) }}
+                                        </x-modern-badge>
+                                    </td>
+                                    <td>{{ $case->reporter->full_name ?? '-' }}</td>
+                                    <td class="text-center">
+                                        <x-action-group>
+                                            <a href="{{ route('dashboard.cases.show', $case->case_id) }}" class="btn btn-outline-primary btn-sm">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            <a href="{{ route('dashboard.cases.edit', $case->case_id) }}" class="btn btn-outline-success btn-sm">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <a href="{{ route('dashboard.cases.pdf', $case->case_id) }}" class="btn btn-outline-info btn-sm">
+                                                <i class="fas fa-file-pdf"></i>
+                                            </a>
+                                        </x-action-group>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="6" class="empty-state">
+                                        <i class="fas fa-clipboard-list"></i>
+                                        <h5>Belum ada kasus</h5>
+                                        <p>Mulai dengan menambahkan kasus pertama</p>
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
                 </div>
-            @endif
-        </div>
-    </div>
+
+                @if($cases->hasPages())
+                    <div class="d-flex justify-content-center mt-4">
+                        {{ $cases->links() }}
+                    </div>
+                @endif
+            </div>
+        </x-slot>
+    </x-page-layout>
 @endsection
