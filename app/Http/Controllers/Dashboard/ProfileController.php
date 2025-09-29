@@ -20,38 +20,78 @@ class ProfileController extends Controller
     {
         $user = Auth::user();
         
-        $request->validate([
-            'full_name' => 'required|string|max:255',
-            'email' => 'required|string|email|max:255|unique:users,email,' . $user->user_id . ',user_id',
-            'phone_number' => 'required|string|max:15',
-        ]);
+        try {
+            $request->validate([
+                'full_name' => 'required|string|max:255',
+                'email' => 'required|string|email|max:255|unique:users,email,' . $user->user_id . ',user_id',
+                'phone_number' => 'required|string|max:15',
+            ]);
 
-        $user->update([
-            'full_name' => $request->full_name,
-            'email' => $request->email,
-            'phone_number' => $request->phone_number,
-        ]);
+            $user->update([
+                'full_name' => $request->full_name,
+                'email' => $request->email,
+                'phone_number' => $request->phone_number,
+            ]);
 
-        return redirect()->route('dashboard.profile')->with('success', 'Profile updated successfully');
+            if ($request->ajax()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Profile updated successfully'
+                ]);
+            }
+
+            return redirect()->route('profile')->with('success', 'Profile updated successfully');
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            if ($request->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'errors' => $e->errors()
+                ], 422);
+            }
+            throw $e;
+        }
     }
 
     public function updatePassword(Request $request)
     {
-        $request->validate([
-            'current_password' => 'required',
-            'password' => 'required|string|min:8|confirmed',
-        ]);
+        try {
+            $request->validate([
+                'current_password' => 'required',
+                'password' => 'required|string|min:8|confirmed',
+            ]);
 
-        $user = Auth::user();
+            $user = Auth::user();
 
-        if (!Hash::check($request->current_password, $user->password)) {
-            return back()->withErrors(['current_password' => 'The current password is incorrect']);
+            if (!Hash::check($request->current_password, $user->password)) {
+                if ($request->ajax()) {
+                    return response()->json([
+                        'success' => false,
+                        'errors' => ['current_password' => ['The current password is incorrect']]
+                    ], 422);
+                }
+                return back()->withErrors(['current_password' => 'The current password is incorrect']);
+            }
+
+            $user->update([
+                'password' => Hash::make($request->password),
+            ]);
+
+            if ($request->ajax()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Password updated successfully'
+                ]);
+            }
+
+            return redirect()->route('profile')->with('success', 'Password updated successfully');
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            if ($request->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'errors' => $e->errors()
+                ], 422);
+            }
+            throw $e;
         }
-
-        $user->update([
-            'password' => Hash::make($request->password),
-        ]);
-
-        return redirect()->route('dashboard.profile')->with('success', 'Password updated successfully');
     }
 }

@@ -2,6 +2,19 @@
 
 @section('title', 'Profile')
 
+@section('breadcrumb')
+    <li class="breadcrumb-item">
+        <a href="{{ route('dashboard') }}">
+            <i class="fas fa-home"></i>
+            Dashboard
+        </a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page">
+        <i class="fas fa-user-circle"></i>
+        Profile
+    </li>
+@endsection
+
 @section('content')
 <div class="container py-4">
     <div class="profile-header card mb-4">
@@ -17,11 +30,6 @@
         </div>
     </div>
 
-    @if(session('success'))
-        <div class="alert alert-success">
-            {{ session('success') }}
-        </div>
-    @endif
 
     <div class="row">
         <div class="col-md-6 mb-4">
@@ -32,7 +40,7 @@
                     </h5>
                 </div>
                 <div class="card-body">
-                    <form action="{{ route('dashboard.profile.update') }}" method="POST">
+                    <form id="profileUpdateForm" action="{{ route('profile.update') }}" method="POST">
                         @csrf
                         @method('PUT')
                         
@@ -82,13 +90,13 @@
 
         <div class="col-md-6">
             <div class="card profile-form-card">
-                <div class="card-header bg-gradient-warning text-white">
+                <div class="card-header bg-gradient-primary text-white">
                     <h5 class="card-title mb-0 d-flex align-items-center">
                         <i class="fas fa-lock me-2"></i>Change Password
                     </h5>
                 </div>
                 <div class="card-body">
-                    <form action="{{ route('dashboard.profile.password') }}" method="POST">
+                    <form id="passwordChangeForm" action="{{ route('profile.password') }}" method="POST">
                         @csrf
                         @method('PUT')
                         
@@ -137,7 +145,7 @@
                             </div>
                         </div>
 
-                        <button type="submit" class="btn btn-warning btn-lg w-100">
+                        <button type="submit" class="btn btn-primary btn-lg w-100">
                             <i class="fas fa-shield-alt me-2"></i>Change Password
                         </button>
                     </form>
@@ -162,5 +170,150 @@ function togglePassword(fieldId) {
         button.classList.add('fa-eye');
     }
 }
+
+// Profile Update Form Handler
+document.getElementById('profileUpdateForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    const submitButton = this.querySelector('button[type="submit"]');
+    const originalText = submitButton.innerHTML;
+    
+    // Show loading
+    const loadingAlert = showLoading('Memperbarui Profile...', 'Mohon tunggu sebentar');
+    
+    // Disable submit button
+    submitButton.disabled = true;
+    submitButton.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Memproses...';
+    
+    try {
+        const response = await fetch(this.action, {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+            }
+        });
+        
+        const result = await response.json();
+        
+        if (response.ok) {
+            // Close loading
+            loadingAlert.close();
+            
+            // Show success notification
+            showSuccess('Berhasil!', 'Profile berhasil diperbarui');
+            
+            // Reset form state
+            submitButton.disabled = false;
+            submitButton.innerHTML = originalText;
+            
+            // Reload page after a short delay to show updated data
+            setTimeout(() => {
+                window.location.reload();
+            }, 1500);
+        } else {
+            // Close loading
+            loadingAlert.close();
+            
+            // Show error notification
+            if (result.errors) {
+                showValidationError(result.errors);
+            } else {
+                showError('Gagal!', result.message || 'Terjadi kesalahan saat memperbarui profile');
+            }
+            
+            // Reset form state
+            submitButton.disabled = false;
+            submitButton.innerHTML = originalText;
+        }
+    } catch (error) {
+        // Close loading
+        loadingAlert.close();
+        
+        // Show error notification
+        showError('Gagal!', 'Terjadi kesalahan jaringan. Silakan coba lagi.');
+        
+        // Reset form state
+        submitButton.disabled = false;
+        submitButton.innerHTML = originalText;
+    }
+});
+
+// Password Change Form Handler
+document.getElementById('passwordChangeForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    const submitButton = this.querySelector('button[type="submit"]');
+    const originalText = submitButton.innerHTML;
+    
+    // Show loading
+    const loadingAlert = showLoading('Mengubah Password...', 'Mohon tunggu sebentar');
+    
+    // Disable submit button
+    submitButton.disabled = true;
+    submitButton.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Memproses...';
+    
+    try {
+        const response = await fetch(this.action, {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+            }
+        });
+        
+        const result = await response.json();
+        
+        if (response.ok) {
+            // Close loading
+            loadingAlert.close();
+            
+            // Show success notification
+            showSuccess('Berhasil!', 'Password berhasil diubah');
+            
+            // Reset form
+            this.reset();
+            
+            // Reset form state
+            submitButton.disabled = false;
+            submitButton.innerHTML = originalText;
+        } else {
+            // Close loading
+            loadingAlert.close();
+            
+            // Show error notification
+            if (result.errors) {
+                showValidationError(result.errors);
+            } else {
+                showError('Gagal!', result.message || 'Terjadi kesalahan saat mengubah password');
+            }
+            
+            // Reset form state
+            submitButton.disabled = false;
+            submitButton.innerHTML = originalText;
+        }
+    } catch (error) {
+        // Close loading
+        loadingAlert.close();
+        
+        // Show error notification
+        showError('Gagal!', 'Terjadi kesalahan jaringan. Silakan coba lagi.');
+        
+        // Reset form state
+        submitButton.disabled = false;
+        submitButton.innerHTML = originalText;
+    }
+});
+
+// Show success notification if redirected with success message
+@if(session('success'))
+    document.addEventListener('DOMContentLoaded', function() {
+        showSuccess('Berhasil!', '{{ session('success') }}');
+    });
+@endif
 </script>
 @endsection
