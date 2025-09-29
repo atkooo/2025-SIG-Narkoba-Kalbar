@@ -47,8 +47,7 @@
         :stats="$statsData"
     >
         <x-slot name="actions">
-            <x-modern-button href="{{ route('dashboard.cases.create') }}" variant="primary" icon="fas fa-plus">
-                Add Case
+            <x-modern-button href="{{ route('dashboard.cases.create') }}" variant="primary" icon="fas fa-plus">Kasus Baru
             </x-modern-button>
         </x-slot>
 
