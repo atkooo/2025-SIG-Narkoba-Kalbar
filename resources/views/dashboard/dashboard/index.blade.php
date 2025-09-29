@@ -24,47 +24,55 @@
     <!-- Statistics Cards -->
     <div class="row mb-5">
         <div class="col-lg-3 col-md-6 mb-4">
-            <x-stats-card 
-                title="Total Kasus"
-                :value="$stats['total_cases']"
-                icon="fas fa-clipboard-list"
-                icon-color="linear-gradient(135deg, #3b82f6, #1d4ed8)"
-                change="Semua kasus yang tercatat"
-                change-type="positive"
-            />
+            <div class="stats-card clickable-stats-card" data-route="{{ route('dashboard.cases.index') }}">
+                <x-stats-card 
+                    title="Total Kasus"
+                    :value="$stats['total_cases']"
+                    icon="fas fa-clipboard-list"
+                    icon-color="linear-gradient(135deg, #3b82f6, #1d4ed8)"
+                    change="Semua kasus yang tercatat"
+                    change-type="positive"
+                />
+            </div>
         </div>
 
         <div class="col-lg-3 col-md-6 mb-4">
-            <x-stats-card 
-                title="Kasus Ditangani"
-                :value="$stats['cases_closed'] + $stats['cases_court']"
-                icon="fas fa-check-circle"
-                icon-color="linear-gradient(135deg, #10b981, #059669)"
-                change="Kasus selesai & pengadilan"
-                change-type="positive"
-            />
+            <div class="stats-card clickable-stats-card" data-route="{{ route('dashboard.cases.index') }}">
+                <x-stats-card 
+                    title="Kasus Ditangani"
+                    :value="$stats['cases_closed'] + $stats['cases_court']"
+                    icon="fas fa-check-circle"
+                    icon-color="linear-gradient(135deg, #10b981, #059669)"
+                    change="Kasus selesai & pengadilan"
+                    change-type="positive"
+                />
+            </div>
         </div>
 
         <div class="col-lg-3 col-md-6 mb-4">
-            <x-stats-card 
-                title="Tersangka"
-                :value="$stats['total_suspects']"
-                icon="fas fa-user-times"
-                icon-color="linear-gradient(135deg, #8b5cf6, #7c3aed)"
-                change="Total tersangka terdaftar"
-                change-type="neutral"
-            />
+            <div class="stats-card clickable-stats-card" data-route="{{ route('dashboard.suspects.index') }}">
+                <x-stats-card 
+                    title="Tersangka"
+                    :value="$stats['total_suspects']"
+                    icon="fas fa-user-times"
+                    icon-color="linear-gradient(135deg, #8b5cf6, #7c3aed)"
+                    change="Total tersangka terdaftar"
+                    change-type="neutral"
+                />
+            </div>
         </div>
 
         <div class="col-lg-3 col-md-6 mb-4">
-            <x-stats-card 
-                title="Sedang Investigasi"
-                :value="$stats['cases_investigation'] + $stats['cases_development']"
-                icon="fas fa-hourglass-half"
-                icon-color="linear-gradient(135deg, #f59e0b, #d97706)"
-                change="Kasus dalam proses"
-                change-type="neutral"
-            />
+            <div class="stats-card clickable-stats-card" data-route="{{ route('dashboard.cases.index') }}">
+                <x-stats-card 
+                    title="Sedang Investigasi"
+                    :value="$stats['cases_investigation'] + $stats['cases_development']"
+                    icon="fas fa-hourglass-half"
+                    icon-color="linear-gradient(135deg, #f59e0b, #d97706)"
+                    change="Kasus dalam proses"
+                    change-type="neutral"
+                />
+            </div>
         </div>
     </div>
 
@@ -683,6 +691,21 @@ $(document).ready(function() {
 
     // Initialize with the active tab (cases)
     updateTabInfo('cases');
+
+    // Add click functionality to stats cards
+    $('.clickable-stats-card').on('click', function() {
+        const targetRoute = $(this).data('route');
+        
+        if (targetRoute) {
+            // Add visual feedback
+            $(this).addClass('clicked');
+            
+            // Redirect to the route after a short delay for visual feedback
+            setTimeout(() => {
+                window.location.href = targetRoute;
+            }, 150);
+        }
+    });
 });
 </script>
 @endpush
