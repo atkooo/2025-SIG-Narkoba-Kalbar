@@ -1,0 +1,214 @@
+<?php
+
+namespace App\Http\Controllers\Dashboard;
+
+use App\Http\Controllers\Controller;
+use App\Models\CaseModel;
+use App\Models\CaseSuspect;
+use App\Models\Evidence;
+use App\Models\CaseStatusLog;
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+
+class CasesController extends Controller
+{
+    public function index(Request $request)
+    {
+        $query = CaseModel::with(['reporter', 'handler', 'caseSuspects.suspect'])
+            ->orderBy('created_at', 'desc');
+
+        // Search functionality
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('case_number', 'like', "%{$search}%")
+                  ->orWhere('description', 'like', "%{$search}%")
+                  ->orWhere('district', 'like', "%{$search}%")
+                  ->orWhere('regency', 'like', "%{$search}%");
+            });
+        }
+
+        // Filter by status
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        // Filter by date range
+        if ($request->filled('date_from')) {
+            $query->where('incident_date', '>=', $request->date_from);
+        }
+        if ($request->filled('date_to')) {
+            $query->where('incident_date', '<=', $request->date_to);
+        }
+
+        $cases = $query->paginate(15);
+        $stats = $this->getCaseStats();
+
+        return view('dashboard.cases.index', compact('cases', 'stats'));
+    }
+
+    public function create()
+    {
+        $users = User::where('is_active', true)->get(['user_id', 'full_name', 'role']);
+        return view('dashboard.cases.create', compact('users'));
+    }
+
+    public function store(Request $request)
+    {
+        $request->validate([
+            'incident_date' => 'required|date',
+            'incident_time' => 'required',
+            'district' => 'required|string|max:255',
+            'regency' => 'required|string|max:255',
+            'province' => 'required|string|max:255',
+            'description' => 'required|string',
+            'reported_by' => 'required|exists:users,user_id',
+            'status' => 'required|in:dilaporkan,investigasi,pengembangan,kasasi,ditutup',
+        ]);
+
+        try {
+            DB::beginTransaction();
+
+            // Generate case number
+            $year = date('Y');
+            $month = date('m');
+            $sequence = CaseModel::whereYear('created_at', $year)
+                ->whereMonth('created_at', $month)
+                ->count() + 1;
+            
+            $caseNumber = 'KLS-' . $year . '-' . str_pad($sequence, 3, '0', STR_PAD_LEFT);
+
+            // Create case
+            $case = CaseModel::create([
+                'case_number' => $caseNumber,
+                'incident_date' => $request->incident_date . ' ' . $request->incident_time,
+                'district' => $request->district,
+                'regency' => $request->regency,
+                'province' => $request->province,
+                'description' => $request->description,
+                'reported_by' => $request->reported_by,
+                'status' => $request->status,
+                'handled_by' => auth()->id(),
+            ]);
+
+            // Create initial status log
+            CaseStatusLog::create([
+                'case_id' => $case->case_id,
+                'old_status' => null,
+                'new_status' => $request->status,
+                'changed_by' => auth()->id(),
+                'changed_at' => now(),
+                'reason_for_change' => 'Kasus baru dibuat',
+            ]);
+
+            DB::commit();
+
+            return redirect()->route('dashboard.cases.show', $case->case_id)
+                ->with('success', 'Kasus berhasil dibuat dengan nomor: ' . $caseNumber);
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return back()->withErrors(['error' => 'Terjadi kesalahan saat menyimpan kasus: ' . $e->getMessage()]);
+        }
+    }
+
+    public function show(CaseModel $case)
+    {
+        $case->load([
+            'reporter', 'handler', 'caseSuspects.suspect', 
+            'evidence.drugType', 'caseLocations', 'reports.reporter',
+            'statusLogs.changedBy'
+        ]);
+
+        return view('dashboard.cases.show', compact('case'));
+    }
+
+    public function edit(CaseModel $case)
+    {
+        $users = User::where('is_active', true)->get(['user_id', 'full_name', 'role']);
+        return view('dashboard.cases.edit', compact('case', 'users'));
+    }
+
+    public function update(Request $request, CaseModel $case)
+    {
+        $request->validate([
+            'incident_date' => 'required|date',
+            'incident_time' => 'required',
+            'district' => 'required|string|max:255',
+            'regency' => 'required|string|max:255',
+            'province' => 'required|string|max:255',
+            'description' => 'required|string',
+            'reported_by' => 'required|exists:users,user_id',
+            'status' => 'required|in:dilaporkan,investigasi,pengembangan,kasasi,ditutup',
+        ]);
+
+        try {
+            DB::beginTransaction();
+
+            $oldStatus = $case->status;
+            $newStatus = $request->status;
+
+            // Create status log if status changed
+            if ($oldStatus != $newStatus) {
+                CaseStatusLog::create([
+                    'case_id' => $case->case_id,
+                    'old_status' => $oldStatus,
+                    'new_status' => $newStatus,
+                    'changed_by' => auth()->id(),
+                    'changed_at' => now(),
+                    'reason_for_change' => $request->status_change_reason ?? 'Status diperbarui',
+                ]);
+            }
+
+            // Update case
+            $case->update([
+                'incident_date' => $request->incident_date . ' ' . $request->incident_time,
+                'district' => $request->district,
+                'regency' => $request->regency,
+                'province' => $request->province,
+                'description' => $request->description,
+                'reported_by' => $request->reported_by,
+                'status' => $newStatus,
+            ]);
+
+            DB::commit();
+
+            return redirect()->route('dashboard.cases.show', $case->case_id)
+                ->with('success', 'Kasus berhasil diperbarui');
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return back()->withErrors(['error' => 'Terjadi kesalahan saat memperbarui kasus: ' . $e->getMessage()]);
+        }
+    }
+
+    public function destroy(CaseModel $case)
+    {
+        try {
+            $caseName = $case->case_number;
+            $case->delete();
+
+            return redirect()->route('dashboard.cases.index')
+                ->with('success', 'Kasus ' . $caseName . ' berhasil dihapus');
+                
+        } catch (\Exception $e) {
+            return back()->withErrors(['error' => 'Terjadi kesalahan saat menghapus kasus: ' . $e->getMessage()]);
+        }
+    }
+
+    private function getCaseStats()
+    {
+        return [
+            'total' => CaseModel::count(),
+            'in_reported' => CaseModel::where('status', 'dilaporkan')->count(),
+            'in_investigation' => CaseModel::where('status', 'investigasi')->count(),
+            'in_development' => CaseModel::where('status', 'pengembangan')->count(),
+            'in_court' => CaseModel::where('status', 'kasasi')->count(),
+            'closed' => CaseModel::where('status', 'ditutup')->count(),
+            'this_month' => CaseModel::whereMonth('created_at', now()->month)
+                ->whereYear('created_at', now()->year)->count(),
+        ];
+    }
+}
