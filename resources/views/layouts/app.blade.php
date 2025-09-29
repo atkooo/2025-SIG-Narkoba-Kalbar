@@ -13,6 +13,9 @@
     {{-- SweetAlert2 CSS --}}
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
     
+    {{-- DataTables CSS --}}
+    <link rel="stylesheet" href="{{ asset('css/datatables/dataTables.dataTables.min.css') }}">
+    
     {{-- Additional CSS --}}
     @stack('styles')
     
@@ -105,6 +108,12 @@
         @yield('content')
     </main>
 
+    {{-- jQuery --}}
+    <script src="{{ asset('js/jquery.min.js') }}"></script>
+    
+    {{-- DataTables JS --}}
+    <script src="{{ asset('js/datatables/dataTables.min.js') }}"></script>
+    
     {{-- SweetAlert2 JS --}}
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     

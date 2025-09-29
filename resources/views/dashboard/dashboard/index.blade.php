@@ -132,7 +132,7 @@
                 <div class="tab-pane fade show active" id="cases" role="tabpanel">
                     <div class="modern-table">
                         <div class="table-responsive">
-                            <table class="table table-hover">
+                            <table id="casesTable" class="table table-hover">
                                 <thead>
                                     <tr>
                                         <th>No. Kasus</th>
@@ -197,7 +197,7 @@
                 <div class="tab-pane fade" id="suspects" role="tabpanel">
                     <div class="modern-table">
                         <div class="table-responsive">
-                            <table class="table table-hover">
+                            <table id="suspectsTable" class="table table-hover">
                                 <thead>
                                     <tr>
                                         <th>Nama</th>
@@ -253,7 +253,7 @@
                 <div class="tab-pane fade" id="reporting" role="tabpanel">
                     <div class="modern-table">
                         <div class="table-responsive">
-                            <table class="table table-hover">
+                            <table id="reportsTable" class="table table-hover">
                                 <thead>
                                     <tr>
                                         <th>ID</th>
@@ -319,7 +319,7 @@
                 <div class="tab-pane fade" id="evidence" role="tabpanel">
                     <div class="modern-table">
                         <div class="table-responsive">
-                            <table class="table table-hover">
+                            <table id="evidenceTable" class="table table-hover">
                                 <thead>
                                     <tr>
                                         <th>ID</th>
@@ -371,7 +371,7 @@
                 <div class="tab-pane fade" id="locations" role="tabpanel">
                     <div class="modern-table">
                         <div class="table-responsive">
-                            <table class="table table-hover">
+                            <table id="locationsTable" class="table table-hover">
                                 <thead>
                                     <tr>
                                         <th>Nama Lokasi</th>
@@ -488,7 +488,73 @@
 
 @push('scripts')
 <script>
-document.addEventListener('DOMContentLoaded', function() {
+$(document).ready(function() {
+    // Initialize DataTables for all tables
+    const tables = {
+        'casesTable': {
+            language: {
+                url: '{{ asset("js/datatables/Indonesian.json") }}'
+            },
+            pageLength: 5,
+            lengthMenu: [[5, 10, 25, 50], [5, 10, 25, 50]],
+            order: [[1, 'desc']], // Sort by date descending
+            columnDefs: [
+                { orderable: false, targets: -1 } // Disable sorting on action column
+            ]
+        },
+        'suspectsTable': {
+            language: {
+                url: '{{ asset("js/datatables/Indonesian.json") }}'
+            },
+            pageLength: 5,
+            lengthMenu: [[5, 10, 25, 50], [5, 10, 25, 50]],
+            order: [[0, 'asc']], // Sort by name ascending
+            columnDefs: [
+                { orderable: false, targets: -1 } // Disable sorting on action column
+            ]
+        },
+        'reportsTable': {
+            language: {
+                url: '{{ asset("js/datatables/Indonesian.json") }}'
+            },
+            pageLength: 5,
+            lengthMenu: [[5, 10, 25, 50], [5, 10, 25, 50]],
+            order: [[0, 'desc']], // Sort by ID descending
+            columnDefs: [
+                { orderable: false, targets: -1 } // Disable sorting on action column
+            ]
+        },
+        'evidenceTable': {
+            language: {
+                url: '{{ asset("js/datatables/Indonesian.json") }}'
+            },
+            pageLength: 5,
+            lengthMenu: [[5, 10, 25, 50], [5, 10, 25, 50]],
+            order: [[0, 'desc']], // Sort by ID descending
+            columnDefs: [
+                { orderable: false, targets: -1 } // Disable sorting on action column
+            ]
+        },
+        'locationsTable': {
+            language: {
+                url: '{{ asset("js/datatables/Indonesian.json") }}'
+            },
+            pageLength: 5,
+            lengthMenu: [[5, 10, 25, 50], [5, 10, 25, 50]],
+            order: [[0, 'asc']], // Sort by name ascending
+            columnDefs: [
+                { orderable: false, targets: -1 } // Disable sorting on action column
+            ]
+        }
+    };
+
+    // Initialize each table
+    Object.keys(tables).forEach(tableId => {
+        if ($('#' + tableId).length) {
+            $('#' + tableId).DataTable(tables[tableId]);
+        }
+    });
+
     // Tab configuration with titles and descriptions
     const tabConfig = {
         'cases': {
@@ -553,44 +619,41 @@ document.addEventListener('DOMContentLoaded', function() {
         const config = tabConfig[tabId];
         if (!config) return;
 
-        const titleElement = document.getElementById('tabTitle');
-        const descriptionElement = document.getElementById('tabDescription');
-        const actionsElement = document.getElementById('tabActions');
+        const titleElement = $('#tabTitle');
+        const descriptionElement = $('#tabDescription');
+        const actionsElement = $('#tabActions');
 
         // Update title with icon
-        titleElement.innerHTML = `
+        titleElement.html(`
             <i class="${config.icon} ${config.iconColor} me-2"></i>
             ${config.title}
-        `;
+        `);
 
         // Update description
-        descriptionElement.textContent = config.description;
+        descriptionElement.text(config.description);
 
         // Update action button
         if (config.actionDisabled) {
-            actionsElement.innerHTML = `
+            actionsElement.html(`
                 <button class="btn btn-outline-secondary btn-sm" disabled>
                     <i class="${config.actionIcon} me-1"></i>
                     ${config.actionText}
                 </button>
-            `;
+            `);
         } else {
-            actionsElement.innerHTML = `
+            actionsElement.html(`
                 <a href="${config.actionUrl}" class="btn btn-outline-primary btn-sm">
                     <i class="${config.actionIcon} me-1"></i>
                     ${config.actionText}
                 </a>
-            `;
+            `);
         }
     }
 
     // Add event listeners to all tab buttons
-    const tabButtons = document.querySelectorAll('#dashboardTabs button[data-bs-toggle="tab"]');
-    tabButtons.forEach(button => {
-        button.addEventListener('shown.bs.tab', function(event) {
-            const targetTab = event.target.getAttribute('data-bs-target').substring(1); // Remove #
-            updateTabInfo(targetTab);
-        });
+    $('#dashboardTabs button[data-bs-toggle="tab"]').on('shown.bs.tab', function(event) {
+        const targetTab = $(event.target).attr('data-bs-target').substring(1); // Remove #
+        updateTabInfo(targetTab);
     });
 
     // Initialize with the active tab (cases)
