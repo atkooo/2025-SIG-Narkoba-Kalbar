@@ -39,15 +39,15 @@ body {
 
 /* Common Button Styles */
 .btn {
-    border-radius: 15px;
-    border: none;
+    border-radius: 0;
+    border: 1px solid #ccc;
     transition: var(--transition-base);
 }
 
 /* Common Card Styles */
 .card {
-    border: none;
-    border-radius: 10px;
+    border: 1px solid #ddd;
+    border-radius: 0;
     box-shadow: var(--shadow-md);
     transition: var(--transition-base);
 }

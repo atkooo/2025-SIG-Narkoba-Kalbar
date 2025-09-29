@@ -129,9 +129,9 @@
                 <div class="tab-pane fade show active" id="cases" role="tabpanel">
                     <div class="d-flex justify-content-between align-items-center mb-3">
                         <h5><i class="fas fa-clipboard-list text-primary"></i> Daftar Kasus</h5>
-                        <button class="btn btn-sm btn-primary">
+                        <a href="{{ route('dashboard.cases.create') }}" class="btn btn-sm btn-primary">
                             <i class="fas fa-plus"></i> Tambah
-                        </button>
+                        </a>
                     </div>
                     
                     <div class="table-responsive">
@@ -171,7 +171,7 @@
                                         <div class="btn-group btn-group-sm">
                                                 <a href="{{ route('dashboard.cases.show', $case->case_id) }}" class="btn btn-outline-primary"><i class="fas fa-eye"></i></a>
                                                 <a href="{{ route('dashboard.cases.edit', $case->case_id) }}" class="btn btn-outline-success"><i class="fas fa-edit"></i></a>
-                                            <button class="btn btn-outline-info"><i class="fas fa-file-pdf"></i></button>
+                                            <a href="{{ route('dashboard.cases.pdf', $case->case_id) }}" class="btn btn-outline-info"><i class="fas fa-file-pdf"></i></a>
                                         </div>
                                     </td>
                                 </tr>

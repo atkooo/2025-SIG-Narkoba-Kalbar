@@ -15,8 +15,49 @@
     </li>
 @endsection
 
+@section('styles')
+<style>
+/* Override Bootstrap form controls for formal government design */
+.profile-page .form-control,
+.profile-page .form-control-lg {
+    border-radius: 0 !important;
+    border: 1px solid #ccc !important;
+}
+
+.profile-page .btn {
+    border-radius: 0 !important;
+    border: 1px solid #ccc !important;
+}
+
+.profile-page .btn-primary {
+    border-color: var(--primary-blue) !important;
+}
+
+.profile-page .btn-outline-secondary {
+    border-color: #ccc !important;
+}
+
+.profile-page .badge {
+    border-radius: 0 !important;
+}
+
+.profile-page .card {
+    border-radius: 0 !important;
+    border: 1px solid #ddd !important;
+}
+
+.profile-page .input-group .form-control {
+    border-radius: 0 !important;
+}
+
+.profile-page .input-group .btn {
+    border-radius: 0 !important;
+}
+</style>
+@endsection
+
 @section('content')
-<div class="container py-4">
+<div class="container py-4 profile-page">
     <div class="profile-header card mb-4">
         <div class="card-body d-flex align-items-center">
             <div class="profile-avatar me-3">
@@ -26,7 +67,7 @@
                 <h4 class="mb-1">{{ $user->full_name }}</h4>
                 <div class="text-muted small">{{ $user->email }}</div>
             </div>
-            <span class="badge bg-primary rounded-pill text-uppercase">{{ $user->role }}</span>
+            <span class="badge bg-primary text-uppercase">{{ $user->role }}</span>
         </div>
     </div>
 

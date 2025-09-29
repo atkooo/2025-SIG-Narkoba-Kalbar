@@ -62,7 +62,7 @@ body::before {
     font-weight: 500;
     margin: 0 10px;
     transition: all 0.3s ease;
-    border-radius: 8px;
+    border-radius: 0;
     padding: 8px 16px !important;
 }
 
@@ -86,10 +86,10 @@ body::before {
     background: rgba(30, 58, 138, 0.9);
     backdrop-filter: blur(15px);
     border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 10px;
+    border-radius: 0;
     margin-top: 10px;
     min-width: 200px;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
 }
 
 .auth-dropdown .dropdown-item {
@@ -160,9 +160,9 @@ body::before {
 .action-btn {
     background: var(--primary-blue);
     color: white;
-    border: none;
+    border: 1px solid var(--primary-blue);
     padding: 15px 30px;
-    border-radius: 50px;
+    border-radius: 0;
     font-weight: 600;
     font-size: 1.1rem;
     text-decoration: none;
@@ -170,7 +170,7 @@ body::before {
     align-items: center;
     gap: 10px;
     transition: all 0.3s ease;
-    box-shadow: 0 4px 15px rgba(30, 58, 138, 0.2);
+    box-shadow: 0 2px 8px rgba(30, 58, 138, 0.2);
 }
 
 .action-btn:hover {
@@ -207,14 +207,14 @@ body::before {
 
 .info-card {
     background: white;
-    border: 2px solid var(--light-blue);
-    border-radius: 20px;
+    border: 1px solid var(--light-blue);
+    border-radius: 0;
     padding: 30px;
     text-align: center;
     color: var(--primary-blue);
     min-width: 200px;
     transition: all 0.3s ease;
-    box-shadow: 0 4px 15px rgba(30, 58, 138, 0.05);
+    box-shadow: 0 2px 8px rgba(30, 58, 138, 0.05);
 }
 
 .info-card:hover {
@@ -271,7 +271,7 @@ body::before {
     transition: all 0.3s ease;
     width: 40px;
     height: 40px;
-    border-radius: 50%;
+    border-radius: 0;
     display: inline-flex;
     align-items: center;
     justify-content: center;

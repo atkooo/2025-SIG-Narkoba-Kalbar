@@ -13,6 +13,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class CasesController extends Controller
 {
@@ -243,6 +244,20 @@ class CasesController extends Controller
         } catch (\Exception $e) {
             return back()->withErrors(['error' => 'Terjadi kesalahan saat menghapus kasus: ' . $e->getMessage()]);
         }
+    }
+
+    public function generatePdf(CaseModel $case)
+    {
+        $case->load([
+            'reporter', 'handler', 'caseSuspects.suspect', 
+            'evidence.drugType', 'caseLocations.location', 'reports.reporter',
+            'statusLogs.changedBy'
+        ]);
+
+        $pdf = Pdf::loadView('dashboard.cases.pdf', compact('case'));
+        $pdf->setPaper('A4', 'portrait');
+        
+        return $pdf->download('kasus-' . $case->case_number . '.pdf');
     }
 
     private function getCaseStats()

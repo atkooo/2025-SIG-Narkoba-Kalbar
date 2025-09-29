@@ -52,6 +52,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/{case}/edit', [CasesController::class, 'edit'])->name('dashboard.cases.edit');
         Route::put('/{case}', [CasesController::class, 'update'])->name('dashboard.cases.update');
         Route::delete('/{case}', [CasesController::class, 'destroy'])->name('dashboard.cases.destroy');
+        Route::get('/{case}/pdf', [CasesController::class, 'generatePdf'])->name('dashboard.cases.pdf');
     });
 
     // Suspect Management routes
