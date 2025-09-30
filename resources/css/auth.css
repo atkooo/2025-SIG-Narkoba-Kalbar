@@ -9,7 +9,7 @@
     max-width: 480px;
     margin: 2rem auto;
     padding: 3rem;
-    border-radius: 0;
+    border-radius: 20px;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(255, 255, 255, 0.05);
     position: relative;
     backdrop-filter: blur(10px);
@@ -48,7 +48,7 @@
 }
 
 .form-control {
-    border-radius: 0;
+    border-radius: 12px;
     padding: 0.875rem 1.25rem;
     border: 1px solid #ccc;
     font-size: 0.95rem;
@@ -79,7 +79,7 @@
     background-color: var(--primary-blue);
     padding: 0.75rem 2rem;
     font-weight: 500;
-    border-radius: 0;
+    border-radius: 12px;
     border: 1px solid var(--primary-blue);
     font-size: 0.95rem;
     height: 48px;
@@ -169,7 +169,7 @@
     background: white;
     width: 45px;
     height: 45px;
-    border-radius: 0;
+    border-radius: 12px;
     border: 2px solid #e2e8f0;
     display: flex;
     align-items: center;
@@ -215,7 +215,7 @@
     white-space: nowrap;
     background: rgba(255, 255, 255, 0.9);
     padding: 0.25rem 0.5rem;
-    border-radius: 0;
+    border-radius: 8px;
     backdrop-filter: blur(4px);
 }
 
@@ -305,7 +305,7 @@
     color: #64748b;
     padding: 0.75rem 2rem;
     font-weight: 500;
-    border-radius: 0;
+    border-radius: 12px;
     border: 1px solid #e2e8f0;
     font-size: 0.95rem;
     height: 48px;
@@ -332,7 +332,7 @@
 
 /* SweetAlert2 Custom Styles */
 .swal2-popup-custom {
-    border-radius: 0 !important;
+    border-radius: 16px !important;
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif !important;
 }
 
@@ -343,7 +343,7 @@
 
 .swal2-popup-custom .swal2-confirm {
     background-color: var(--primary-blue) !important;
-    border-radius: 0 !important;
+    border-radius: 12px !important;
     padding: 0.75rem 1.5rem !important;
     font-weight: 500 !important;
 }
@@ -355,7 +355,7 @@
 .swal2-popup-custom .swal2-cancel {
     background-color: #e2e8f0 !important;
     color: #1e293b !important;
-    border-radius: 0 !important;
+    border-radius: 12px !important;
     padding: 0.75rem 1.5rem !important;
     font-weight: 500 !important;
 }
@@ -366,7 +366,7 @@
 
 /* Toast notifications */
 .swal2-toast .swal2-popup-custom {
-    border-radius: 0 !important;
+    border-radius: 12px !important;
     box-shadow: var(--shadow-lg) !important;
 }
 

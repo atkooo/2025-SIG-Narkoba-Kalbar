@@ -62,7 +62,7 @@ body::before {
     font-weight: 500;
     margin: 0 10px;
     transition: all 0.3s ease;
-    border-radius: 0;
+    border-radius: 8px;
     padding: 8px 16px !important;
 }
 
@@ -86,7 +86,7 @@ body::before {
     background: rgba(30, 58, 138, 0.9);
     backdrop-filter: blur(15px);
     border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 0;
+    border-radius: 12px;
     margin-top: 10px;
     min-width: 200px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
@@ -162,7 +162,7 @@ body::before {
     color: white;
     border: 1px solid var(--primary-blue);
     padding: 15px 30px;
-    border-radius: 0;
+    border-radius: 12px;
     font-weight: 600;
     font-size: 1.1rem;
     text-decoration: none;
@@ -208,7 +208,7 @@ body::before {
 .info-card {
     background: white;
     border: 1px solid var(--light-blue);
-    border-radius: var(--radius-lg);
+    border-radius: 16px;
     padding: 30px;
     text-align: center;
     color: var(--primary-blue);
@@ -271,7 +271,7 @@ body::before {
     transition: all 0.3s ease;
     width: 40px;
     height: 40px;
-    border-radius: 0;
+    border-radius: 12px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
