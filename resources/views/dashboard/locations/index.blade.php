@@ -24,36 +24,44 @@
 
     <!-- Statistics Cards -->
     <div class="row mb-5">
-        <div class="col-lg-3 col-md-6 mb-3">
+        <div class="col-lg-2 col-md-4 mb-3">
             <x-stats-card 
                 title="Total Lokasi"
                 :value="$stats['total'] ?? 0"
                 icon="fas fa-map-marker-alt"
-                icon-color="linear-gradient(135deg, #10b981, #059669)"
+                icon-color="linear-gradient(135deg, #f59e0b, #d97706)"
             />
         </div>
-        <div class="col-lg-3 col-md-6 mb-3">
+        <div class="col-lg-2 col-md-4 mb-3">
             <x-stats-card 
                 title="Rumah"
                 :value="$stats['rumah'] ?? 0"
                 icon="fas fa-home"
-                icon-color="linear-gradient(135deg, #3b82f6, #1d4ed8)"
+                icon-color="linear-gradient(135deg, #10b981, #059669)"
             />
         </div>
-        <div class="col-lg-3 col-md-6 mb-3">
+        <div class="col-lg-2 col-md-4 mb-3">
             <x-stats-card 
                 title="Kantor"
                 :value="$stats['kantor'] ?? 0"
                 icon="fas fa-building"
-                icon-color="linear-gradient(135deg, #8b5cf6, #7c3aed)"
+                icon-color="linear-gradient(135deg, #3b82f6, #2563eb)"
             />
         </div>
-        <div class="col-lg-3 col-md-6 mb-3">
+        <div class="col-lg-2 col-md-4 mb-3">
             <x-stats-card 
                 title="Tempat Umum"
                 :value="$stats['tempat_umum'] ?? 0"
                 icon="fas fa-map"
-                icon-color="linear-gradient(135deg, #f59e0b, #d97706)"
+                icon-color="linear-gradient(135deg, #8b5cf6, #7c3aed)"
+            />
+        </div>
+        <div class="col-lg-4 col-md-4 mb-3">
+            <x-stats-card 
+                title="Dengan Koordinat"
+                :value="$stats['with_coordinates'] ?? 0"
+                icon="fas fa-crosshairs"
+                icon-color="linear-gradient(135deg, #1f2937, #111827)"
             />
         </div>
     </div>
@@ -80,8 +88,8 @@
             <div class="card-body pt-0">
                 <div class="search-filters">
                     <div class="row g-4">
-                        <!-- Search Input -->
-                        <div class="col-xl-4 col-lg-6 col-md-12">
+                        <!-- Primary Search Input -->
+                        <div class="col-xl-3 col-lg-6 col-md-12">
                             <div class="form-floating">
                                 <input type="text" id="liveSearch" class="form-control" 
                                        placeholder="Type to search locations..."
@@ -92,8 +100,20 @@
                             </div>
                         </div>
                         
+                        <!-- Advanced Search Input -->
+                        <div class="col-xl-3 col-lg-6 col-md-12">
+                            <div class="form-floating">
+                                <input type="text" id="advancedSearch" class="form-control" 
+                                       placeholder="Advanced search..."
+                                       style="height: 3.5rem;">
+                                <label for="advancedSearch" class="fw-semibold">
+                                    <i class="fas fa-search-plus me-2 text-primary"></i>Advanced Search...
+                                </label>
+                            </div>
+                        </div>
+                        
                         <!-- Location Type Filter -->
-                        <div class="col-xl-3 col-lg-6 col-md-6">
+                        <div class="col-xl-2 col-lg-6 col-md-6">
                             <div class="form-floating">
                                 <select id="locationTypeFilter" class="form-select" style="height: 3.5rem;">
                                     <option value="">All Types</option>
@@ -109,7 +129,7 @@
                         </div>
                         
                         <!-- Province Filter -->
-                        <div class="col-xl-3 col-lg-6 col-md-6">
+                        <div class="col-xl-2 col-lg-6 col-md-6">
                             <div class="form-floating">
                                 <select id="provinceFilter" class="form-select" style="height: 3.5rem;">
                                     <option value="">All Provinces</option>
@@ -154,51 +174,81 @@
             <!-- Table Section -->
             <div class="card-body pt-3">
                 @if($locations->count() > 0)
-                <div class="table-responsive">
+                    <div class="table-responsive">
                         <table id="locationsTable" class="table table-hover">
-                    <thead>
-                        <tr>
-                            <th>Nama Lokasi</th>
-                            <th>Tipe</th>
-                            <th>Alamat</th>
-                            <th>Koordinat</th>
-                            <th class="text-center">Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody>
+                            <thead>
+                                <tr>
+                                    <th>ID Lokasi</th>
+                                    <th>Nama Lokasi</th>
+                                    <th>Tipe</th>
+                                    <th>Alamat</th>
+                                    <th>Provinsi</th>
+                                    <th>Koordinat</th>
+                                    <th>Status</th>
+                                    <th class="text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
                                 @foreach($locations as $location)
-                            <tr>
-                                <td><strong>{{ $location->location_name }}</strong></td>
-                                <td>
-                                    <x-modern-badge variant="info">
-                                        {{ ucfirst($location->location_type) }}
-                                    </x-modern-badge>
-                                </td>
-                                <td>{{ Str::limit($location->address, 30) }}</td>
-                                <td>
-                                    @if($location->latitude && $location->longitude)
-                                        <small class="text-muted">{{ $location->latitude }}, {{ $location->longitude }}</small>
-                                    @else
-                                        <span class="text-muted">-</span>
-                                    @endif
-                                </td>
-                                <td class="text-center">
-                                    <x-action-group>
-                                        <a href="{{ route('dashboard.locations.show', $location->location_id) }}" 
-                                           class="btn btn-outline-primary btn-sm" title="Lihat Detail">
-                                            <i class="fas fa-eye"></i>
-                                        </a>
-                                        <a href="{{ route('dashboard.locations.edit', $location->location_id) }}" 
-                                           class="btn btn-outline-success btn-sm" title="Edit">
-                                            <i class="fas fa-edit"></i>
-                                        </a>
-                                    </x-action-group>
-                                </td>
-                            </tr>
+                                    <tr>
+                                        <td><strong>#{{ $location->location_id }}</strong></td>
+                                        <td><strong>{{ $location->location_name }}</strong></td>
+                                        <td>
+                                            @php
+                                                $typeColors = [
+                                                    'rumah' => 'success',
+                                                    'kantor' => 'info',
+                                                    'tempat_umum' => 'warning',
+                                                    'lainnya' => 'secondary'
+                                                ];
+                                                $typeLabels = [
+                                                    'rumah' => '🏠 Rumah',
+                                                    'kantor' => '🏢 Kantor',
+                                                    'tempat_umum' => '🏛️ Tempat Umum',
+                                                    'lainnya' => '📍 Lainnya'
+                                                ];
+                                            @endphp
+                                            <x-modern-badge variant="{{ $typeColors[$location->location_type] ?? 'secondary' }}">
+                                                {{ $typeLabels[$location->location_type] ?? ucfirst($location->location_type) }}
+                                            </x-modern-badge>
+                                        </td>
+                                        <td>{{ Str::limit($location->address, 30) }}</td>
+                                        <td>{{ Str::limit($location->province ?? 'N/A', 20) }}</td>
+                                        <td>
+                                            @if($location->latitude && $location->longitude)
+                                                <small class="text-muted">{{ $location->latitude }}, {{ $location->longitude }}</small>
+                                            @else
+                                                <span class="text-muted">-</span>
+                                            @endif
+                                        </td>
+                                        <td>
+                                            @if($location->latitude && $location->longitude)
+                                                <x-modern-badge variant="success">Aktif</x-modern-badge>
+                                            @else
+                                                <x-modern-badge variant="warning">Belum Lengkap</x-modern-badge>
+                                            @endif
+                                        </td>
+                                        <td class="text-center">
+                                            <x-action-group>
+                                                <a href="{{ route('dashboard.locations.show', $location->location_id) }}" 
+                                                   class="btn btn-outline-primary btn-sm" title="Lihat Detail">
+                                                    <i class="fas fa-eye"></i>
+                                                </a>
+                                                <a href="{{ route('dashboard.locations.edit', $location->location_id) }}" 
+                                                   class="btn btn-outline-success btn-sm" title="Edit">
+                                                    <i class="fas fa-edit"></i>
+                                                </a>
+                                                <a href="https://maps.google.com/?q={{ $location->latitude }},{{ $location->longitude }}" 
+                                                   target="_blank" class="btn btn-outline-info btn-sm" title="Lihat di Maps">
+                                                    <i class="fas fa-map"></i>
+                                                </a>
+                                            </x-action-group>
+                                        </td>
+                                    </tr>
                                 @endforeach
-                    </tbody>
-                </table>
-                </div>
+                            </tbody>
+                        </table>
+                    </div>
                 @else
                     <!-- Empty State Display -->
                     <div class="empty-state-container text-center py-5">
@@ -289,37 +339,46 @@ $(document).ready(function() {
     
     // Initialize DataTable
     if ($('#locationsTable').length) {
-        table = $('#locationsTable').DataTable({
-            responsive: true,
+        try {
+            table = $('#locationsTable').DataTable({
             pageLength: 10,
             lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
+            order: [[0, 'desc']],
+            columnDefs: [
+                { orderable: false, targets: -1 }, // Disable sorting on action column
+                { targets: '_all', defaultContent: '' } // Handle missing data gracefully
+            ],
+            responsive: true,
+            autoWidth: false,
+            destroy: true, // Allow reinitialization
+            searching: true, // Enable built-in search for live filtering
             language: {
-                search: "",
-                searchPlaceholder: "Search in table...",
+                emptyTable: "No data available in table",
+                info: "Showing _START_ to _END_ of _TOTAL_ entries",
+                infoEmpty: "Showing 0 to 0 of 0 entries",
+                infoFiltered: "(filtered from _MAX_ total entries)",
                 lengthMenu: "Show _MENU_ entries",
-                info: "Showing _START_ to _END_ of _TOTAL_ locations",
-                infoEmpty: "Showing 0 to 0 of 0 locations",
-                infoFiltered: "(filtered from _MAX_ total locations)",
+                loadingRecords: "Loading...",
+                processing: "Processing...",
+                search: "Search:",
+                zeroRecords: "No matching records found",
                 paginate: {
                     first: "First",
                     last: "Last",
                     next: "Next",
                     previous: "Previous"
-                },
-                emptyTable: "No locations available in table"
+                }
             },
-            dom: '<"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>' +
-                 '<"row"<"col-sm-12"tr>>' +
-                 '<"row"<"col-sm-12 col-md-5"i><"col-sm-12 col-md-7"p>>',
-            order: [[0, 'asc']],
-            columnDefs: [
-                { targets: [4], orderable: false }, // Action column
-                { targets: [2, 3], orderable: false } // Address and Coordinates columns (truncated content)
-            ]
+            dom: '<"dt-layout-row"<"dt-layout-cell dt-layout-start"l>>rt<"dt-layout-row"<"dt-layout-cell dt-layout-start"p><"dt-layout-cell dt-layout-end"i>>',
+            layout: {
+                topStart: 'length',
+                bottomStart: 'paging',
+                bottomEnd: 'info'
+            }
         });
-        
-        // Hide default search box
-        $('.dataTables_filter').hide();
+        } catch (error) {
+            console.log('DataTables initialization error:', error);
+        }
     }
     
     // Live search functionality
@@ -330,15 +389,31 @@ $(document).ready(function() {
         updateActiveFilters();
     });
     
+    // Advanced search functionality
+    $('#advancedSearch').on('keyup', function() {
+        const searchValue = this.value;
+        if (table) {
+            // Advanced search across multiple columns
+            if (searchValue === '') {
+                table.search('').draw();
+            } else {
+                // Search in name, address, and province columns
+                const searchPattern = searchValue;
+                table.columns([1, 3, 4]).search(searchPattern).draw();
+            }
+        }
+        updateActiveFilters();
+    });
+    
     // Location Type filter
     $('#locationTypeFilter').on('change', function() {
         const value = this.value;
         if (table) {
             if (value === '') {
-                table.column(1).search('').draw();
+                table.column(2).search('').draw();
             } else {
                 const searchTerm = value.charAt(0).toUpperCase() + value.slice(1);
-                table.column(1).search(searchTerm).draw();
+                table.column(2).search(searchTerm).draw();
             }
         }
         updateActiveFilters();
@@ -349,9 +424,9 @@ $(document).ready(function() {
         const value = this.value;
         if (table) {
             if (value === '') {
-                table.column(2).search('').draw();
+                table.column(4).search('').draw();
             } else {
-                table.column(2).search(value).draw();
+                table.column(4).search(value).draw();
             }
         }
         updateActiveFilters();
@@ -362,11 +437,11 @@ $(document).ready(function() {
         const value = this.value;
         if (table) {
             if (value === '') {
-                table.column(3).search('').draw();
+                table.column(5).search('').draw();
             } else if (value === 'has-coordinates') {
-                table.column(3).search('^(?!.*-).*$', true, false).draw(); // Not just "-"
+                table.column(5).search('^(?!.*-).*$', true, false).draw(); // Not just "-"
             } else if (value === 'no-coordinates') {
-                table.column(3).search('^-$', true, false).draw(); // Exactly "-"
+                table.column(5).search('^-$', true, false).draw(); // Exactly "-"
             }
         }
         updateActiveFilters();
@@ -384,6 +459,15 @@ $(document).ready(function() {
             badges.push(`<span class="filter-badge">
                 <span>Search: "${searchValue}"</span>
                 <button type="button" class="remove-filter" data-filter="search">&times;</button>
+            </span>`);
+        }
+        
+        // Advanced search filter
+        const advancedSearchValue = $('#advancedSearch').val();
+        if (advancedSearchValue) {
+            badges.push(`<span class="filter-badge">
+                <span>Advanced: "${advancedSearchValue}"</span>
+                <button type="button" class="remove-filter" data-filter="advancedSearch">&times;</button>
             </span>`);
         }
         
@@ -441,17 +525,21 @@ $(document).ready(function() {
                 $('#liveSearch').val('');
                 if (table) table.search('').draw();
                 break;
+            case 'advancedSearch':
+                $('#advancedSearch').val('');
+                if (table) table.columns([1, 3, 4]).search('').draw();
+                break;
             case 'locationType':
                 $('#locationTypeFilter').val('');
-                if (table) table.column(1).search('').draw();
+                if (table) table.column(2).search('').draw();
                 break;
             case 'province':
                 $('#provinceFilter').val('');
-                if (table) table.column(2).search('').draw();
+                if (table) table.column(4).search('').draw();
                 break;
             case 'coordinate':
                 $('#coordinateFilter').val('');
-                if (table) table.column(3).search('').draw();
+                if (table) table.column(5).search('').draw();
                 break;
         }
         updateActiveFilters();
@@ -460,6 +548,7 @@ $(document).ready(function() {
     // Clear all filters
     $('#clearAllFilters').on('click', function() {
         $('#liveSearch').val('');
+        $('#advancedSearch').val('');
         $('#locationTypeFilter').val('');
         $('#provinceFilter').val('');
         $('#coordinateFilter').val('');
@@ -485,10 +574,21 @@ $(document).ready(function() {
             $('#liveSearch').focus();
         }
         
+        // Ctrl/Cmd + Shift + K to focus advanced search
+        if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === 'K') {
+            e.preventDefault();
+            $('#advancedSearch').focus();
+        }
+        
         // Escape to clear search
-        if (e.key === 'Escape' && $('#liveSearch').is(':focus')) {
-            $('#liveSearch').val('');
-            if (table) table.search('').draw();
+        if (e.key === 'Escape' && ($('#liveSearch').is(':focus') || $('#advancedSearch').is(':focus'))) {
+            if ($('#liveSearch').is(':focus')) {
+                $('#liveSearch').val('');
+                if (table) table.search('').draw();
+            } else if ($('#advancedSearch').is(':focus')) {
+                $('#advancedSearch').val('');
+                if (table) table.columns([1, 3, 4]).search('').draw();
+            }
             updateActiveFilters();
         }
     });

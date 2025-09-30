@@ -24,36 +24,44 @@
 
     <!-- Statistics Cards -->
     <div class="row mb-5">
-        <div class="col-lg-3 col-md-6 mb-3">
+        <div class="col-lg-2 col-md-4 mb-3">
             <x-stats-card 
                 title="Total Laporan"
                 :value="$stats['total'] ?? 0"
                 icon="fas fa-file-alt"
-                icon-color="linear-gradient(135deg, #3b82f6, #2563eb)"
+                icon-color="linear-gradient(135deg, #f59e0b, #d97706)"
             />
         </div>
-        <div class="col-lg-3 col-md-6 mb-3">
+        <div class="col-lg-2 col-md-4 mb-3">
             <x-stats-card 
                 title="Pending"
                 :value="$stats['pending'] ?? 0"
                 icon="fas fa-clock"
-                icon-color="linear-gradient(135deg, #f59e0b, #d97706)"
+                icon-color="linear-gradient(135deg, #10b981, #059669)"
             />
         </div>
-        <div class="col-lg-3 col-md-6 mb-3">
+        <div class="col-lg-2 col-md-4 mb-3">
             <x-stats-card 
                 title="Disetujui"
                 :value="$stats['approved'] ?? 0"
                 icon="fas fa-check-circle"
-                icon-color="linear-gradient(135deg, #10b981, #059669)"
+                icon-color="linear-gradient(135deg, #3b82f6, #2563eb)"
             />
         </div>
-        <div class="col-lg-3 col-md-6 mb-3">
+        <div class="col-lg-2 col-md-4 mb-3">
             <x-stats-card 
                 title="Ditolak"
                 :value="$stats['rejected'] ?? 0"
                 icon="fas fa-times-circle"
                 icon-color="linear-gradient(135deg, #ef4444, #dc2626)"
+            />
+        </div>
+        <div class="col-lg-4 col-md-4 mb-3">
+            <x-stats-card 
+                title="Bulan Ini"
+                :value="$stats['this_month'] ?? 0"
+                icon="fas fa-calendar-alt"
+                icon-color="linear-gradient(135deg, #1f2937, #111827)"
             />
         </div>
     </div>
@@ -80,8 +88,8 @@
             <div class="card-body pt-0">
                 <div class="search-filters">
                     <div class="row g-4">
-                        <!-- Search Input -->
-                        <div class="col-xl-4 col-lg-6 col-md-12">
+                        <!-- Primary Search Input -->
+                        <div class="col-xl-3 col-lg-6 col-md-12">
                             <div class="form-floating">
                                 <input type="text" id="liveSearch" class="form-control" 
                                        placeholder="Type to search reports..."
@@ -92,8 +100,20 @@
                             </div>
                         </div>
                         
+                        <!-- Advanced Search Input -->
+                        <div class="col-xl-3 col-lg-6 col-md-12">
+                            <div class="form-floating">
+                                <input type="text" id="advancedSearch" class="form-control" 
+                                       placeholder="Advanced search..."
+                                       style="height: 3.5rem;">
+                                <label for="advancedSearch" class="fw-semibold">
+                                    <i class="fas fa-search-plus me-2 text-primary"></i>Advanced Search...
+                                </label>
+                            </div>
+                        </div>
+                        
                         <!-- Report Type Filter -->
-                        <div class="col-xl-3 col-lg-6 col-md-6">
+                        <div class="col-xl-2 col-lg-6 col-md-6">
                             <div class="form-floating">
                                 <select id="reportTypeFilter" class="form-select" style="height: 3.5rem;">
                                     <option value="">All Types</option>
@@ -110,7 +130,7 @@
                         </div>
                         
                         <!-- Status Filter -->
-                        <div class="col-xl-3 col-lg-6 col-md-6">
+                        <div class="col-xl-2 col-lg-6 col-md-6">
                             <div class="form-floating">
                                 <select id="statusFilter" class="form-select" style="height: 3.5rem;">
                                     <option value="">All Status</option>
@@ -157,62 +177,87 @@
             <!-- Table Section -->
             <div class="card-body pt-3">
                 @if($reports->count() > 0)
-                <div class="table-responsive">
+                    <div class="table-responsive">
                         <table id="reportsTable" class="table table-hover">
-                        <thead>
-                            <tr>
-                                <th>ID Laporan</th>
-                                <th>No. Kasus</th>
-                                <th>Tipe</th>
-                                <th>Status</th>
-                                <th>Tanggal</th>
-                                <th class="text-center">Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                                @foreach($reports as $report)
+                            <thead>
                                 <tr>
-                                    <td><strong>#{{ $report->report_id }}</strong></td>
-                                    <td>{{ $report->case->case_number ?? '-' }}</td>
-                                    <td>
-                                        <x-modern-badge variant="info">
-                                            {{ ucfirst($report->report_type) }}
-                                        </x-modern-badge>
-                                    </td>
-                                    <td>
-                                        @php
-                                            $statusColors = [
-                                                'pending' => 'warning',
-                                                'approved' => 'success',
-                                                'rejected' => 'danger'
-                                            ];
-                                        @endphp
-                                        <x-modern-badge variant="{{ $statusColors[$report->status] ?? 'secondary' }}">
-                                            {{ ucfirst($report->status) }}
-                                        </x-modern-badge>
-                                    </td>
-                                    <td>{{ \Carbon\Carbon::parse($report->created_at)->format('d M Y') }}</td>
-                                    <td class="text-center">
-                                        <x-action-group>
-                                            <a href="{{ route('dashboard.reports.show', $report->report_id) }}" 
-                                               class="btn btn-outline-primary btn-sm" title="Lihat Detail">
-                                                <i class="fas fa-eye"></i>
-                                            </a>
-                                            <a href="{{ route('dashboard.reports.edit', $report->report_id) }}" 
-                                               class="btn btn-outline-success btn-sm" title="Edit">
-                                                <i class="fas fa-edit"></i>
-                                            </a>
-                                            <a href="{{ route('dashboard.reports.pdf', $report->report_id) }}" 
-                                               class="btn btn-outline-info btn-sm" title="Download PDF">
-                                                <i class="fas fa-file-pdf"></i>
-                                            </a>
-                                        </x-action-group>
-                                    </td>
+                                    <th>ID Laporan</th>
+                                    <th>No. Kasus</th>
+                                    <th>Tipe</th>
+                                    <th>Judul</th>
+                                    <th>Status</th>
+                                    <th>Tanggal</th>
+                                    <th>Pembuat</th>
+                                    <th class="text-center">Aksi</th>
                                 </tr>
+                            </thead>
+                            <tbody>
+                                @foreach($reports as $report)
+                                    <tr>
+                                        <td><strong>#{{ $report->report_id }}</strong></td>
+                                        <td>{{ $report->case->case_number ?? '-' }}</td>
+                                        <td>
+                                            @php
+                                                $typeColors = [
+                                                    'investigasi' => 'primary',
+                                                    'penyidikan' => 'info',
+                                                    'penuntutan' => 'warning',
+                                                    'technical_report' => 'success',
+                                                    'field_coordination' => 'secondary'
+                                                ];
+                                                $typeLabels = [
+                                                    'investigasi' => '🔍 Investigasi',
+                                                    'penyidikan' => '🕵️ Penyidikan',
+                                                    'penuntutan' => '⚖️ Penuntutan',
+                                                    'technical_report' => '📊 Technical Report',
+                                                    'field_coordination' => '🤝 Field Coordination'
+                                                ];
+                                            @endphp
+                                            <x-modern-badge variant="{{ $typeColors[$report->report_type] ?? 'secondary' }}">
+                                                {{ $typeLabels[$report->report_type] ?? ucfirst($report->report_type) }}
+                                            </x-modern-badge>
+                                        </td>
+                                        <td>{{ Str::limit($report->title ?? 'Untitled Report', 25) }}</td>
+                                        <td>
+                                            @php
+                                                $statusColors = [
+                                                    'pending' => 'warning',
+                                                    'approved' => 'success',
+                                                    'rejected' => 'danger'
+                                                ];
+                                                $statusLabels = [
+                                                    'pending' => '⏳ Pending',
+                                                    'approved' => '✅ Approved',
+                                                    'rejected' => '❌ Rejected'
+                                                ];
+                                            @endphp
+                                            <x-modern-badge variant="{{ $statusColors[$report->status] ?? 'secondary' }}">
+                                                {{ $statusLabels[$report->status] ?? ucfirst($report->status) }}
+                                            </x-modern-badge>
+                                        </td>
+                                        <td>{{ \Carbon\Carbon::parse($report->created_at)->format('d M Y') }}</td>
+                                        <td>{{ Str::limit($report->created_by ?? 'System', 15) }}</td>
+                                        <td class="text-center">
+                                            <x-action-group>
+                                                <a href="{{ route('dashboard.reports.show', $report->report_id) }}" 
+                                                   class="btn btn-outline-primary btn-sm" title="Lihat Detail">
+                                                    <i class="fas fa-eye"></i>
+                                                </a>
+                                                <a href="{{ route('dashboard.reports.edit', $report->report_id) }}" 
+                                                   class="btn btn-outline-success btn-sm" title="Edit">
+                                                    <i class="fas fa-edit"></i>
+                                                </a>
+                                                <a href="{{ route('dashboard.reports.pdf', $report->report_id) }}" 
+                                                   class="btn btn-outline-info btn-sm" title="Download PDF">
+                                                    <i class="fas fa-file-pdf"></i>
+                                                </a>
+                                            </x-action-group>
+                                        </td>
+                                    </tr>
                                 @endforeach
-                        </tbody>
-                    </table>
-                </div>
+                            </tbody>
+                        </table>
+                    </div>
                 @else
                     <!-- Empty State Display -->
                     <div class="empty-state-container text-center py-5">
@@ -303,42 +348,68 @@ $(document).ready(function() {
     
     // Initialize DataTable
     if ($('#reportsTable').length) {
-        table = $('#reportsTable').DataTable({
-            responsive: true,
+        try {
+            table = $('#reportsTable').DataTable({
             pageLength: 10,
             lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
+            order: [[0, 'desc']],
+            columnDefs: [
+                { orderable: false, targets: -1 }, // Disable sorting on action column
+                { targets: '_all', defaultContent: '' } // Handle missing data gracefully
+            ],
+            responsive: true,
+            autoWidth: false,
+            destroy: true, // Allow reinitialization
+            searching: true, // Enable built-in search for live filtering
             language: {
-                search: "",
-                searchPlaceholder: "Search in table...",
+                emptyTable: "No data available in table",
+                info: "Showing _START_ to _END_ of _TOTAL_ entries",
+                infoEmpty: "Showing 0 to 0 of 0 entries",
+                infoFiltered: "(filtered from _MAX_ total entries)",
                 lengthMenu: "Show _MENU_ entries",
-                info: "Showing _START_ to _END_ of _TOTAL_ reports",
-                infoEmpty: "Showing 0 to 0 of 0 reports",
-                infoFiltered: "(filtered from _MAX_ total reports)",
+                loadingRecords: "Loading...",
+                processing: "Processing...",
+                search: "Search:",
+                zeroRecords: "No matching records found",
                 paginate: {
                     first: "First",
                     last: "Last",
                     next: "Next",
                     previous: "Previous"
-                },
-                emptyTable: "No reports available in table"
+                }
             },
-            dom: '<"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>' +
-                 '<"row"<"col-sm-12"tr>>' +
-                 '<"row"<"col-sm-12 col-md-5"i><"col-sm-12 col-md-7"p>>',
-            order: [[0, 'desc']],
-            columnDefs: [
-                { targets: [5], orderable: false } // Action column
-            ]
+            dom: '<"dt-layout-row"<"dt-layout-cell dt-layout-start"l>>rt<"dt-layout-row"<"dt-layout-cell dt-layout-start"p><"dt-layout-cell dt-layout-end"i>>',
+            layout: {
+                topStart: 'length',
+                bottomStart: 'paging',
+                bottomEnd: 'info'
+            }
         });
-        
-        // Hide default search box
-        $('.dataTables_filter').hide();
+        } catch (error) {
+            console.log('DataTables initialization error:', error);
+        }
     }
     
     // Live search functionality
     $('#liveSearch').on('keyup', function() {
         if (table) {
             table.search(this.value).draw();
+        }
+        updateActiveFilters();
+    });
+    
+    // Advanced search functionality
+    $('#advancedSearch').on('keyup', function() {
+        const searchValue = this.value;
+        if (table) {
+            // Advanced search across multiple columns
+            if (searchValue === '') {
+                table.search('').draw();
+            } else {
+                // Search in title, case number, and creator columns
+                const searchPattern = searchValue;
+                table.columns([1, 3, 6]).search(searchPattern).draw();
+            }
         }
         updateActiveFilters();
     });
@@ -362,9 +433,9 @@ $(document).ready(function() {
         const value = this.value;
         if (table) {
             if (value === '') {
-                table.column(3).search('').draw();
+                table.column(4).search('').draw();
             } else {
-                table.column(3).search(value).draw();
+                table.column(4).search(value).draw();
             }
         }
         updateActiveFilters();
@@ -375,7 +446,7 @@ $(document).ready(function() {
         const value = this.value;
         if (table) {
             if (value === '') {
-                table.column(4).search('').draw();
+                table.column(5).search('').draw();
             } else {
                 const today = new Date();
                 let searchPattern = '';
@@ -400,7 +471,7 @@ $(document).ready(function() {
                         searchPattern = '.*' + yearStr + '$';
                         break;
                 }
-                table.column(4).search(searchPattern, true, false).draw();
+                table.column(5).search(searchPattern, true, false).draw();
             }
         }
         updateActiveFilters();
@@ -418,6 +489,15 @@ $(document).ready(function() {
             badges.push(`<span class="filter-badge">
                 <span>Search: "${searchValue}"</span>
                 <button type="button" class="remove-filter" data-filter="search">&times;</button>
+            </span>`);
+        }
+        
+        // Advanced search filter
+        const advancedSearchValue = $('#advancedSearch').val();
+        if (advancedSearchValue) {
+            badges.push(`<span class="filter-badge">
+                <span>Advanced: "${advancedSearchValue}"</span>
+                <button type="button" class="remove-filter" data-filter="advancedSearch">&times;</button>
             </span>`);
         }
         
@@ -483,17 +563,21 @@ $(document).ready(function() {
                 $('#liveSearch').val('');
                 if (table) table.search('').draw();
                 break;
+            case 'advancedSearch':
+                $('#advancedSearch').val('');
+                if (table) table.columns([1, 3, 6]).search('').draw();
+                break;
             case 'reportType':
                 $('#reportTypeFilter').val('');
                 if (table) table.column(2).search('').draw();
                 break;
             case 'status':
                 $('#statusFilter').val('');
-                if (table) table.column(3).search('').draw();
+                if (table) table.column(4).search('').draw();
                 break;
             case 'date':
                 $('#dateFilter').val('');
-                if (table) table.column(4).search('').draw();
+                if (table) table.column(5).search('').draw();
                 break;
         }
         updateActiveFilters();
@@ -502,6 +586,7 @@ $(document).ready(function() {
     // Clear all filters
     $('#clearAllFilters').on('click', function() {
         $('#liveSearch').val('');
+        $('#advancedSearch').val('');
         $('#reportTypeFilter').val('');
         $('#statusFilter').val('');
         $('#dateFilter').val('');
@@ -527,10 +612,21 @@ $(document).ready(function() {
             $('#liveSearch').focus();
         }
         
+        // Ctrl/Cmd + Shift + K to focus advanced search
+        if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === 'K') {
+            e.preventDefault();
+            $('#advancedSearch').focus();
+        }
+        
         // Escape to clear search
-        if (e.key === 'Escape' && $('#liveSearch').is(':focus')) {
-            $('#liveSearch').val('');
-            if (table) table.search('').draw();
+        if (e.key === 'Escape' && ($('#liveSearch').is(':focus') || $('#advancedSearch').is(':focus'))) {
+            if ($('#liveSearch').is(':focus')) {
+                $('#liveSearch').val('');
+                if (table) table.search('').draw();
+            } else if ($('#advancedSearch').is(':focus')) {
+                $('#advancedSearch').val('');
+                if (table) table.columns([1, 3, 6]).search('').draw();
+            }
             updateActiveFilters();
         }
     });
