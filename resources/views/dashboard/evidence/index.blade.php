@@ -66,122 +66,478 @@
         </div>
     </div>
 
-    <!-- Filters -->
-    <x-filter-form :action="route('dashboard.evidence.index')">
-        <x-form-field 
-            label="Pencarian" 
-            name="search" 
-            :value="request('search')" 
-            placeholder="Jenis narkoba, lokasi..."
-        />
-        
-        <x-form-field 
-            label="Jenis Narkoba" 
-            name="drug_type_id" 
-            type="select"
-            placeholder="Semua Jenis"
-            :value="request('drug_type_id')"
-            :options="collect($drugTypes)->pluck('drug_name', 'drug_type_id')->toArray()"
-        />
-        
-        <x-form-field 
-            label="Status" 
-            name="status" 
-            type="select"
-            placeholder="Semua Status"
-            :value="request('status')"
-            :options="['active' => 'Aktif', 'disposed' => 'Diafkir', 'destroyed' => 'Dimusnahkan']"
-        />
-    </x-filter-form>
-
-    <!-- Evidence Table -->
-    <div class="dashboard-tabs">
-        <div class="card-body">
-            <div class="modern-table">
-                <div class="table-responsive">
-                    <table class="table table-hover">
-                        <thead>
-                            <tr>
-                                <th>ID Bukti</th>
-                                <th>No. Kasus</th>
-                                <th>Jenis Narkoba</th>
-                                <th>Jumlah</th>
-                                <th>Deskripsi</th>
-                                <th>Lokasi</th>
-                                <th>Status</th>
-                                <th>Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @forelse($evidence as $item)
-                                <tr>
-                                    <td><strong>#{{ $item->evidence_id }}</strong></td>
-                                    <td>{{ $item->case->case_number ?? '-' }}</td>
-                                    <td>{{ $item->drugType->drug_name ?? '-' }}</td>
-                                    <td>{{ $item->quantity }} {{ $item->drugType->unit ?? '' }}</td>
-                                    <td>{{ Str::limit($item->description, 30) }}</td>
-                                    <td>{{ Str::limit($item->storage_location, 20) }}</td>
-                                    <td>
-                                        @php
-                                            $statusColors = [
-                                                'active' => 'success',
-                                                'disposed' => 'info',
-                                                'destroyed' => 'danger'
-                                            ];
-                                            $statusLabels = [
-                                                'active' => 'Aktif',
-                                                'disposed' => 'Diafkir',
-                                                'destroyed' => 'Dimusnahkan'
-                                            ];
-                                        @endphp
-                                        <x-modern-badge variant="{{ $statusColors[$item->status] ?? 'secondary' }}">
-                                            {{ $statusLabels[$item->status] ?? ucfirst($item->status) }}
-                                        </x-modern-badge>
-                                    </td>
-                                    <td>
-                                        <x-action-group>
-                                            <a href="{{ route('dashboard.evidence.show', $item->evidence_id) }}" 
-                                               class="btn btn-outline-primary btn-sm" title="Lihat Detail">
-                                                <i class="fas fa-eye"></i>
-                                            </a>
-                                            <a href="{{ route('dashboard.evidence.edit', $item->evidence_id) }}" 
-                                               class="btn btn-outline-success btn-sm" title="Edit">
-                                                <i class="fas fa-edit"></i>
-                                            </a>
-                                            <a href="{{ route('dashboard.evidence.label', $item->evidence_id) }}" 
-                                               class="btn btn-outline-info btn-sm" title="Cetak Label">
-                                                <i class="fas fa-print"></i>
-                                            </a>
-                                            <form method="POST" action="{{ route('dashboard.evidence.destroy', $item->evidence_id) }}" 
-                                                  class="d-inline" onsubmit="return confirm('Yakin ingin menghapus barang bukti ini?')">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" class="btn btn-outline-danger btn-sm" title="Hapus">
-                                                    <i class="fas fa-trash"></i>
-                                                </button>
-                                            </form>
-                                        </x-action-group>
-                                    </td>
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="8" class="empty-state">
-                                        <i class="fas fa-box-open"></i>
-                                        <h5>Tidak ada barang bukti ditemukan</h5>
-                                        <p>Mulai dengan menambahkan barang bukti pertama</p>
-                                    </td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
+    <!-- Evidence Table with Filters -->
+    <div class="modern-table">
+        <!-- Unified Card for Filter and Table -->
+        <div class="card border-0 shadow-sm bg-gradient-light">
+            <!-- Filter Section -->
+            <div class="card-header bg-transparent border-0 py-3">
+                <div class="d-flex align-items-center">
+                    <div class="flex-shrink-0">
+                        <div class="bg-primary rounded-circle p-2">
+                            <i class="fas fa-filter text-white"></i>
+                        </div>
+                    </div>
+                    <div class="flex-grow-1 ms-3">
+                        <h6 class="mb-0 fw-bold text-dark">Filter & Search</h6>
+                        <small class="text-muted">Find evidence easily using the filters below</small>
+                    </div>
                 </div>
             </div>
-
-            @if($evidence->hasPages())
-                <div class="d-flex justify-content-center mt-4">
-                    {{ $evidence->links() }}
+        
+            <div class="card-body pt-0">
+                <div class="search-filters">
+                    <div class="row g-4">
+                        <!-- Search Input -->
+                        <div class="col-xl-4 col-lg-6 col-md-12">
+                            <div class="form-floating">
+                                <input type="text" id="liveSearch" class="form-control" 
+                                       placeholder="Type to search evidence..."
+                                       style="height: 3.5rem;">
+                                <label for="liveSearch" class="fw-semibold">
+                                    <i class="fas fa-search me-2 text-primary"></i>Search...
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <!-- Drug Type Filter -->
+                        <div class="col-xl-3 col-lg-6 col-md-6">
+                            <div class="form-floating">
+                                <select id="drugTypeFilter" class="form-select" style="height: 3.5rem;">
+                                    <option value="">All Drug Types</option>
+                                    @foreach($drugTypes as $drugType)
+                                        <option value="{{ $drugType->drug_name }}">{{ $drugType->drug_name }}</option>
+                                    @endforeach
+                                </select>
+                                <label for="drugTypeFilter" class="fw-semibold">
+                                    <i class="fas fa-pills me-2 text-primary"></i>Drug Type Filter
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <!-- Status Filter -->
+                        <div class="col-xl-3 col-lg-6 col-md-6">
+                            <div class="form-floating">
+                                <select id="statusFilter" class="form-select" style="height: 3.5rem;">
+                                    <option value="">All Status</option>
+                                    <option value="Aktif">● Aktif</option>
+                                    <option value="Diafkir">● Diafkir</option>
+                                    <option value="Dimusnahkan">● Dimusnahkan</option>
+                                </select>
+                                <label for="statusFilter" class="fw-semibold">
+                                    <i class="fas fa-check-circle me-2 text-primary"></i>Status Filter
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <!-- Quantity Filter -->
+                        <div class="col-xl-2 col-lg-6 col-md-6">
+                            <div class="form-floating">
+                                <select id="quantityFilter" class="form-select" style="height: 3.5rem;">
+                                    <option value="">All Quantities</option>
+                                    <option value="low">< 10</option>
+                                    <option value="medium">10-100</option>
+                                    <option value="high">> 100</option>
+                                </select>
+                                <label for="quantityFilter" class="fw-semibold">
+                                    <i class="fas fa-weight me-2 text-primary"></i>Quantity
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Active Filters Display -->
+                    <div id="activeFilters" class="mt-4 pt-3 border-top" style="display: none;">
+                        <div class="d-flex align-items-center flex-wrap gap-2">
+                            <span class="text-muted fw-semibold me-2 align-self-center">Active Filters:</span>
+                            <div id="filterBadges" class="d-flex align-items-center flex-wrap gap-2"></div>
+                            <button id="clearAllFilters" class="btn btn-outline-secondary ms-2 align-self-center" style="padding: 0.375rem 0.75rem; font-size: 0.85rem;">
+                                <i class="fas fa-times me-1"></i>Clear All
+                            </button>
+                        </div>
+                    </div>
                 </div>
-            @endif
+            </div>
+            
+            <!-- Table Section -->
+            <div class="card-body pt-3">
+                @if($evidence->count() > 0)
+                    <div class="table-responsive">
+                        <table id="evidenceTable" class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>ID Bukti</th>
+                                    <th>No. Kasus</th>
+                                    <th>Jenis Narkoba</th>
+                                    <th>Jumlah</th>
+                                    <th>Deskripsi</th>
+                                    <th>Lokasi</th>
+                                    <th>Status</th>
+                                    <th class="text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach($evidence as $item)
+                                    <tr>
+                                        <td><strong>#{{ $item->evidence_id }}</strong></td>
+                                        <td>{{ $item->case->case_number ?? '-' }}</td>
+                                        <td>{{ $item->drugType->drug_name ?? '-' }}</td>
+                                        <td>{{ $item->quantity }} {{ $item->drugType->unit ?? '' }}</td>
+                                        <td>{{ Str::limit($item->description, 30) }}</td>
+                                        <td>{{ Str::limit($item->storage_location, 20) }}</td>
+                                        <td>
+                                            @php
+                                                $statusColors = [
+                                                    'active' => 'success',
+                                                    'disposed' => 'info',
+                                                    'destroyed' => 'danger'
+                                                ];
+                                                $statusLabels = [
+                                                    'active' => 'Aktif',
+                                                    'disposed' => 'Diafkir',
+                                                    'destroyed' => 'Dimusnahkan'
+                                                ];
+                                            @endphp
+                                            <x-modern-badge variant="{{ $statusColors[$item->status] ?? 'secondary' }}">
+                                                {{ $statusLabels[$item->status] ?? ucfirst($item->status) }}
+                                            </x-modern-badge>
+                                        </td>
+                                        <td class="text-center">
+                                            <x-action-group>
+                                                <a href="{{ route('dashboard.evidence.show', $item->evidence_id) }}" 
+                                                   class="btn btn-outline-primary btn-sm" title="Lihat Detail">
+                                                    <i class="fas fa-eye"></i>
+                                                </a>
+                                                <a href="{{ route('dashboard.evidence.edit', $item->evidence_id) }}" 
+                                                   class="btn btn-outline-success btn-sm" title="Edit">
+                                                    <i class="fas fa-edit"></i>
+                                                </a>
+                                                <a href="{{ route('dashboard.evidence.label', $item->evidence_id) }}" 
+                                                   class="btn btn-outline-info btn-sm" title="Cetak Label">
+                                                    <i class="fas fa-print"></i>
+                                                </a>
+                                                <form method="POST" action="{{ route('dashboard.evidence.destroy', $item->evidence_id) }}" 
+                                                      class="d-inline" onsubmit="return confirm('Yakin ingin menghapus barang bukti ini?')">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit" class="btn btn-outline-danger btn-sm" title="Hapus">
+                                                        <i class="fas fa-trash"></i>
+                                                    </button>
+                                                </form>
+                                            </x-action-group>
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                @else
+                    <!-- Empty State Display -->
+                    <div class="empty-state-container text-center py-5">
+                        <div class="empty-state-icon mb-3">
+                            <i class="fas fa-box-open text-muted" style="font-size: 4rem; opacity: 0.3;"></i>
+                        </div>
+                        <h5 class="text-muted mb-2">No evidence yet</h5>
+                        <p class="text-muted mb-4">Start by adding your first evidence or adjust your search filters</p>
+                        <x-modern-button href="{{ route('dashboard.evidence.create') }}" variant="primary" icon="fas fa-plus">
+                            Add New Evidence
+                        </x-modern-button>
+                    </div>
+                @endif
+            </div>
         </div>
     </div>
 @endsection
+
+@push('styles')
+<!-- DataTables CSS -->
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap5.min.css">
+<link rel="stylesheet" href="https://cdn.datatables.net/responsive/2.5.0/css/responsive.bootstrap5.min.css">
+
+<style>
+    .search-filters .form-floating.focused {
+        box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+        border-radius: 0.375rem;
+    }
+    
+    .filter-badge {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        color: white;
+        font-size: 0.8rem;
+        padding: 0.4rem 0.8rem;
+        border-radius: 20px;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+    }
+    
+    .filter-badge .remove-filter {
+        background: rgba(255, 255, 255, 0.3);
+        border: none;
+        color: white;
+        border-radius: 50%;
+        width: 18px;
+        height: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.7rem;
+        cursor: pointer;
+    }
+    
+    .filter-badge .remove-filter:hover {
+        background: rgba(255, 255, 255, 0.5);
+    }
+    
+    .bg-gradient-light {
+        background: linear-gradient(135deg, #f8f9ff 0%, #fff 100%);
+    }
+    
+    .dataTables_wrapper .dataTables_info {
+        color: #6c757d;
+        font-size: 0.875rem;
+    }
+    
+    .dataTables_wrapper .dataTables_paginate .paginate_button {
+        border: 1px solid #dee2e6;
+        border-radius: 0.375rem;
+        margin: 0 2px;
+    }
+    
+    .dataTables_wrapper .dataTables_paginate .paginate_button.current {
+        background: #0d6efd;
+        color: white !important;
+        border-color: #0d6efd;
+    }
+    
+    .table > :not(caption) > * > * {
+        padding: 0.75rem 0.5rem;
+        vertical-align: middle;
+    }
+</style>
+@endpush
+
+@push('scripts')
+<!-- DataTables JS -->
+<script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap5.min.js"></script>
+<script src="https://cdn.datatables.net/responsive/2.5.0/js/dataTables.responsive.min.js"></script>
+<script src="https://cdn.datatables.net/responsive/2.5.0/js/responsive.bootstrap5.min.js"></script>
+
+<script>
+$(document).ready(function() {
+    let table = null;
+    
+    // Initialize DataTable
+    if ($('#evidenceTable').length) {
+        table = $('#evidenceTable').DataTable({
+            responsive: true,
+            pageLength: 10,
+            lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
+            language: {
+                search: "",
+                searchPlaceholder: "Search in table...",
+                lengthMenu: "Show _MENU_ entries",
+                info: "Showing _START_ to _END_ of _TOTAL_ evidence",
+                infoEmpty: "Showing 0 to 0 of 0 evidence",
+                infoFiltered: "(filtered from _MAX_ total evidence)",
+                paginate: {
+                    first: "First",
+                    last: "Last",
+                    next: "Next",
+                    previous: "Previous"
+                },
+                emptyTable: "No evidence available in table"
+            },
+            dom: '<"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>' +
+                 '<"row"<"col-sm-12"tr>>' +
+                 '<"row"<"col-sm-12 col-md-5"i><"col-sm-12 col-md-7"p>>',
+            order: [[0, 'desc']],
+            columnDefs: [
+                { targets: [7], orderable: false }, // Action column
+                { targets: [4, 5], orderable: false } // Description and Location columns (truncated content)
+            ]
+        });
+        
+        // Hide default search box
+        $('.dataTables_filter').hide();
+    }
+    
+    // Live search functionality
+    $('#liveSearch').on('keyup', function() {
+        if (table) {
+            table.search(this.value).draw();
+        }
+        updateActiveFilters();
+    });
+    
+    // Drug Type filter
+    $('#drugTypeFilter').on('change', function() {
+        const value = this.value;
+        if (table) {
+            if (value === '') {
+                table.column(2).search('').draw();
+            } else {
+                table.column(2).search(value).draw();
+            }
+        }
+        updateActiveFilters();
+    });
+    
+    // Status filter
+    $('#statusFilter').on('change', function() {
+        const value = this.value;
+        if (table) {
+            if (value === '') {
+                table.column(6).search('').draw();
+            } else {
+                table.column(6).search(value).draw();
+            }
+        }
+        updateActiveFilters();
+    });
+    
+    // Quantity filter
+    $('#quantityFilter').on('change', function() {
+        const value = this.value;
+        if (table) {
+            if (value === '') {
+                table.column(3).search('').draw();
+            } else {
+                let searchPattern = '';
+                switch(value) {
+                    case 'low':
+                        searchPattern = '^([0-9](\\.\\d+)?|[0-9](\\.\\d+)?) ';
+                        break;
+                    case 'medium':
+                        searchPattern = '^(1[0-9](\\.\\d+)?|[2-9][0-9](\\.\\d+)?|100(\\.0+)?) ';
+                        break;
+                    case 'high':
+                        searchPattern = '^(1[0-9][1-9](\\.\\d+)?|[2-9][0-9][0-9](\\.\\d+)?|[1-9][0-9][0-9][0-9](\\.\\d+)?) ';
+                        break;
+                }
+                table.column(3).search(searchPattern, true, false).draw();
+            }
+        }
+        updateActiveFilters();
+    });
+    
+    // Update active filters display
+    function updateActiveFilters() {
+        const activeFiltersDiv = $('#activeFilters');
+        const filterBadgesDiv = $('#filterBadges');
+        const badges = [];
+        
+        // Search filter
+        const searchValue = $('#liveSearch').val();
+        if (searchValue) {
+            badges.push(`<span class="filter-badge">
+                <span>Search: "${searchValue}"</span>
+                <button type="button" class="remove-filter" data-filter="search">&times;</button>
+            </span>`);
+        }
+        
+        // Drug Type filter
+        const drugTypeValue = $('#drugTypeFilter').val();
+        if (drugTypeValue) {
+            badges.push(`<span class="filter-badge">
+                <span>Drug Type: ${drugTypeValue}</span>
+                <button type="button" class="remove-filter" data-filter="drugType">&times;</button>
+            </span>`);
+        }
+        
+        // Status filter
+        const statusValue = $('#statusFilter').val();
+        if (statusValue) {
+            badges.push(`<span class="filter-badge">
+                <span>Status: ${statusValue}</span>
+                <button type="button" class="remove-filter" data-filter="status">&times;</button>
+            </span>`);
+        }
+        
+        // Quantity filter
+        const quantityValue = $('#quantityFilter').val();
+        if (quantityValue) {
+            const quantityText = {
+                'low': '< 10',
+                'medium': '10-100',
+                'high': '> 100'
+            }[quantityValue] || quantityValue;
+            badges.push(`<span class="filter-badge">
+                <span>Quantity: ${quantityText}</span>
+                <button type="button" class="remove-filter" data-filter="quantity">&times;</button>
+            </span>`);
+        }
+        
+        if (badges.length > 0) {
+            filterBadgesDiv.html(badges.join(' '));
+            activeFiltersDiv.show();
+        } else {
+            activeFiltersDiv.hide();
+        }
+    }
+    
+    // Clear individual filters
+    $(document).on('click', '[data-filter]', function() {
+        const filterType = $(this).data('filter');
+        
+        switch(filterType) {
+            case 'search':
+                $('#liveSearch').val('');
+                if (table) table.search('').draw();
+                break;
+            case 'drugType':
+                $('#drugTypeFilter').val('');
+                if (table) table.column(2).search('').draw();
+                break;
+            case 'status':
+                $('#statusFilter').val('');
+                if (table) table.column(6).search('').draw();
+                break;
+            case 'quantity':
+                $('#quantityFilter').val('');
+                if (table) table.column(3).search('').draw();
+                break;
+        }
+        updateActiveFilters();
+    });
+    
+    // Clear all filters
+    $('#clearAllFilters').on('click', function() {
+        $('#liveSearch').val('');
+        $('#drugTypeFilter').val('');
+        $('#statusFilter').val('');
+        $('#quantityFilter').val('');
+        
+        if (table) {
+            table.search('').columns().search('').draw();
+        }
+        updateActiveFilters();
+    });
+    
+    // Add focus effects
+    $('.search-filters .form-control, .search-filters .form-select').on('focus', function() {
+        $(this).closest('.form-floating').addClass('focused');
+    }).on('blur', function() {
+        $(this).closest('.form-floating').removeClass('focused');
+    });
+    
+    // Keyboard shortcuts
+    $(document).on('keydown', function(e) {
+        // Ctrl/Cmd + K to focus search
+        if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+            e.preventDefault();
+            $('#liveSearch').focus();
+        }
+        
+        // Escape to clear search
+        if (e.key === 'Escape' && $('#liveSearch').is(':focus')) {
+            $('#liveSearch').val('');
+            if (table) table.search('').draw();
+            updateActiveFilters();
+        }
+    });
+});
+</script>
+@endpush

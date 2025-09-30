@@ -14,34 +14,8 @@ class EvidenceController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Evidence::with(['case', 'drugType', 'collectedBy']);
-
-        // Search functionality
-        if ($request->filled('search')) {
-            $search = $request->search;
-            $query->where(function($q) use ($search) {
-                $q->where('description', 'like', "%{$search}%")
-                  ->orWhere('storage_location', 'like', "%{$search}%")
-                  ->orWhereHas('drugType', function($subQ) use ($search) {
-                      $subQ->where('drug_name', 'like', "%{$search}%");
-                  })
-                  ->orWhereHas('case', function($subQ) use ($search) {
-                      $subQ->where('case_number', 'like', "%{$search}%");
-                  });
-            });
-        }
-
-        // Filter by drug type
-        if ($request->filled('drug_type_id')) {
-            $query->where('drug_type_id', $request->drug_type_id);
-        }
-
-        // Filter by status
-        if ($request->filled('status')) {
-            $query->where('status', $request->status);
-        }
-
-        $evidence = $query->orderBy('created_at', 'desc')->paginate(15);
+        // Load all evidence with their relationships for DataTables
+        $evidence = Evidence::with(['case', 'drugType', 'collectedBy'])->orderBy('evidence_id', 'desc')->get();
         
         $stats = [
             'total' => Evidence::count(),
