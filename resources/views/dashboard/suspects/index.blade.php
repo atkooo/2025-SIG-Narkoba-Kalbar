@@ -144,61 +144,116 @@
                         </div>
                     </div>
                     
-                    <!-- Table Section -->
+                    <!-- Card Grid Section -->
                     <div class="card-body pt-3">
                         @if($suspects->count() > 0)
-                            <div class="table-responsive">
-                                <table id="suspectsTable" class="table table-hover">
-                                    <thead>
-                                        <tr>
-                                            <th>Nama</th>
-                                            <th>NIK</th>
-                                            <th>Umur</th>
-                                            <th>Jenis Kelamin</th>
-                                            <th>Pekerjaan</th>
-                                            <th>Kasus</th>
-                                            <th class="text-center">Aksi</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
+                            <div id="suspectsGrid" class="row g-4">
                                         @foreach($suspects as $suspect)
-                                            <tr>
-                                                <td><strong>{{ $suspect->full_name }}</strong></td>
-                                                <td><code>{{ $suspect->nik }}</code></td>
-                                                <td>{{ $suspect->age }} thn</td>
-                                                <td>
-                                                    <span class="badge bg-{{ $suspect->gender == 'male' ? 'primary' : 'danger' }}">
+                                    <div class="col-xl-4 col-lg-6 col-md-6 col-sm-12 suspect-card" 
+                                         data-name="{{ strtolower($suspect->full_name) }}"
+                                         data-gender="{{ $suspect->gender }}"
+                                         data-age="{{ $suspect->age }}"
+                                         data-cases="{{ $suspect->caseSuspects->count() > 0 ? 'has-case' : 'no-case' }}">
+                                        <div class="card h-100 border-0 shadow-sm hover-card">
+                                            <div class="card-body">
+                                                <!-- Header with Avatar and Name -->
+                                                <div class="d-flex align-items-start mb-3">
+                                                    <div class="flex-shrink-0">
+                                                        <div class="suspect-avatar bg-{{ $suspect->gender == 'male' ? 'primary' : 'danger' }} text-white rounded-circle d-flex align-items-center justify-content-center">
+                                                            <i class="fas fa-user"></i>
+                                                        </div>
+                                                    </div>
+                                                    <div class="flex-grow-1 ms-3">
+                                                        <h6 class="card-title mb-1 fw-bold text-dark">{{ $suspect->full_name }}</h6>
+                                                        <p class="text-muted small mb-0">
+                                                            <i class="fas fa-id-card me-1"></i>{{ $suspect->nik }}
+                                                        </p>
+                                                    </div>
+                                                </div>
+
+                                                <!-- Details Grid -->
+                                                <div class="row g-2 mb-3">
+                                                    <div class="col-6">
+                                                        <div class="detail-item">
+                                                            <small class="text-muted d-block">Umur</small>
+                                                            <span class="fw-semibold">{{ $suspect->age }} thn</span>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-6">
+                                                        <div class="detail-item">
+                                                            <small class="text-muted d-block">Jenis Kelamin</small>
+                                                            <span class="badge bg-{{ $suspect->gender == 'male' ? 'primary' : 'danger' }} badge-sm">
                                                         {{ $suspect->gender == 'male' ? 'Laki-laki' : 'Perempuan' }}
                                                     </span>
-                                                </td>
-                                                <td>{{ $suspect->occupation }}</td>
-                                                <td>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <!-- Occupation -->
+                                                <div class="mb-3">
+                                                    <small class="text-muted d-block">Pekerjaan</small>
+                                                    <span class="fw-semibold">{{ $suspect->occupation }}</span>
+                                                </div>
+
+                                                <!-- Cases -->
+                                                <div class="mb-3">
+                                                    <small class="text-muted d-block">Kasus</small>
                                                     @if($suspect->caseSuspects->count() > 0)
-                                                        @foreach($suspect->caseSuspects as $index => $caseSuspect)
-                                                            @if($index > 0)<br>@endif
-                                                            <span class="badge bg-info me-1">
+                                                        <div class="d-flex flex-wrap gap-1">
+                                                            @foreach($suspect->caseSuspects as $caseSuspect)
+                                                                <span class="badge bg-info badge-sm">
                                                                 {{ $caseSuspect->case->case_number }}
                                                             </span>
-                                                            <small class="text-muted">({{ $caseSuspect->role_in_case }})</small>
+                                                            @endforeach
+                                                        </div>
+                                                        <small class="text-muted">
+                                                            @foreach($suspect->caseSuspects as $index => $caseSuspect)
+                                                                @if($index > 0), @endif{{ $caseSuspect->role_in_case }}
                                                         @endforeach
+                                                        </small>
                                                     @else
-                                                        <span class="text-muted">-</span>
+                                                        <span class="text-muted">Tidak ada kasus</span>
                                                     @endif
-                                                </td>
-                                                <td class="text-center">
-                                                    <x-action-group>
-                                                        <a href="{{ route('dashboard.suspects.show', $suspect->suspect_id) }}" class="btn btn-outline-primary btn-sm">
-                                                            <i class="fas fa-eye"></i>
-                                                        </a>
-                                                        <a href="{{ route('dashboard.suspects.edit', $suspect->suspect_id) }}" class="btn btn-outline-success btn-sm">
-                                                            <i class="fas fa-edit"></i>
-                                                        </a>
-                                                    </x-action-group>
-                                                </td>
-                                            </tr>
+                                                </div>
+
+                                                <!-- Actions -->
+                                                <div class="d-flex gap-2 pt-2 border-top">
+                                                    <a href="{{ route('dashboard.suspects.show', $suspect->suspect_id) }}" 
+                                                       class="btn btn-outline-primary btn-sm flex-fill">
+                                                        <i class="fas fa-eye me-1"></i>Detail
+                                                    </a>
+                                                    <a href="{{ route('dashboard.suspects.edit', $suspect->suspect_id) }}" 
+                                                       class="btn btn-outline-success btn-sm flex-fill">
+                                                        <i class="fas fa-edit me-1"></i>Edit
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
                                         @endforeach
-                                    </tbody>
-                                </table>
+                            </div>
+
+                            <!-- Pagination -->
+                            <div class="d-flex justify-content-center mt-4">
+                                <nav aria-label="Suspects pagination">
+                                    <ul class="pagination pagination-sm">
+                                        <li class="page-item disabled">
+                                            <span class="page-link">Previous</span>
+                                        </li>
+                                        <li class="page-item active">
+                                            <span class="page-link">1</span>
+                                        </li>
+                                        <li class="page-item">
+                                            <a class="page-link" href="#">2</a>
+                                        </li>
+                                        <li class="page-item">
+                                            <a class="page-link" href="#">3</a>
+                                        </li>
+                                        <li class="page-item">
+                                            <a class="page-link" href="#">Next</a>
+                                        </li>
+                                    </ul>
+                                </nav>
                             </div>
                         @else
                             <!-- Empty State Display -->
@@ -282,123 +337,246 @@
         border-color: #0d6efd;
     }
     
-    .table > :not(caption) > * > * {
-        padding: 0.75rem 0.5rem;
-        vertical-align: middle;
+    /* Card-based Layout Styles */
+    .suspect-card {
+        transition: all 0.3s ease;
+    }
+    
+    .suspect-card:hover {
+        transform: translateY(-2px);
+    }
+    
+    .hover-card {
+        transition: all 0.3s ease;
+        border: 1px solid #e9ecef !important;
+    }
+    
+    .hover-card:hover {
+        box-shadow: 0 8px 25px rgba(0,0,0,0.1) !important;
+        border-color: #0d6efd !important;
+    }
+    
+    .suspect-avatar {
+        width: 50px;
+        height: 50px;
+        font-size: 1.2rem;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+    }
+    
+    .detail-item {
+        padding: 0.5rem;
+        background: rgba(0,0,0,0.02);
+        border-radius: 0.375rem;
+        border-left: 3px solid #0d6efd;
+    }
+    
+    .badge-sm {
+        font-size: 0.75rem;
+        padding: 0.35em 0.65em;
+    }
+    
+    /* Grid Responsive */
+    @media (max-width: 768px) {
+        .suspect-card {
+            margin-bottom: 1rem;
+        }
+        
+        .suspect-avatar {
+            width: 40px;
+            height: 40px;
+            font-size: 1rem;
+        }
+    }
+    
+    /* Filter and Search Styles for Cards */
+    .suspect-card.hidden {
+        display: none !important;
+    }
+    
+    .suspect-card.fade-in {
+        animation: fadeIn 0.3s ease-in;
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    /* Pagination Styles */
+    .pagination .page-link {
+        border-radius: 0.375rem;
+        margin: 0 2px;
+        border: 1px solid #dee2e6;
+        color: #6c757d;
+    }
+    
+    .pagination .page-item.active .page-link {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-color: #667eea;
+        color: white;
+    }
+    
+    .pagination .page-link:hover {
+        background-color: #e9ecef;
+        border-color: #adb5bd;
     }
 </style>
 @endpush
 
 @push('scripts')
-<!-- DataTables JS -->
-<script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
-<script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap5.min.js"></script>
-<script src="https://cdn.datatables.net/responsive/2.5.0/js/dataTables.responsive.min.js"></script>
-<script src="https://cdn.datatables.net/responsive/2.5.0/js/responsive.bootstrap5.min.js"></script>
-
 <script>
 $(document).ready(function() {
-    let table = null;
+    let allCards = $('.suspect-card');
+    let visibleCards = allCards;
+    let currentPage = 1;
+    let cardsPerPage = 9; // 3x3 grid
     
-    // Initialize DataTable
-    if ($('#suspectsTable').length) {
-        table = $('#suspectsTable').DataTable({
-            responsive: true,
-            pageLength: 10,
-            lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
-            language: {
-                search: "",
-                searchPlaceholder: "Search in table...",
-                lengthMenu: "Show _MENU_ entries",
-                info: "Showing _START_ to _END_ of _TOTAL_ suspects",
-                infoEmpty: "Showing 0 to 0 of 0 suspects",
-                infoFiltered: "(filtered from _MAX_ total suspects)",
-                paginate: {
-                    first: "First",
-                    last: "Last",
-                    next: "Next",
-                    previous: "Previous"
-                },
-                emptyTable: "No suspects available in table"
-            },
-            dom: '<"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>' +
-                 '<"row"<"col-sm-12"tr>>' +
-                 '<"row"<"col-sm-12 col-md-5"i><"col-sm-12 col-md-7"p>>',
-            order: [[0, 'asc']],
-            columnDefs: [
-                { targets: [6], orderable: false }, // Action column
-                { targets: [5], orderable: false }  // Case column (complex content)
-            ]
-        });
-        
-        // Hide default search box
-        $('.dataTables_filter').hide();
+    // Initialize card display
+    function initializeCards() {
+        updateCardDisplay();
     }
+    
+    // Update card display based on current page
+    function updateCardDisplay() {
+        const startIndex = (currentPage - 1) * cardsPerPage;
+        const endIndex = startIndex + cardsPerPage;
+        
+        allCards.hide();
+        visibleCards.slice(startIndex, endIndex).show().addClass('fade-in');
+        
+        updatePagination();
+    }
+    
+    // Update pagination
+    function updatePagination() {
+        const totalPages = Math.ceil(visibleCards.length / cardsPerPage);
+        const pagination = $('.pagination');
+        
+        if (totalPages <= 1) {
+            pagination.hide();
+            return;
+        }
+        
+        pagination.show();
+        
+        let paginationHtml = '';
+        
+        // Previous button
+        if (currentPage > 1) {
+            paginationHtml += `<li class="page-item"><a class="page-link" href="#" data-page="${currentPage - 1}">Previous</a></li>`;
+        } else {
+            paginationHtml += `<li class="page-item disabled"><span class="page-link">Previous</span></li>`;
+        }
+        
+        // Page numbers
+        for (let i = 1; i <= totalPages; i++) {
+            if (i === currentPage) {
+                paginationHtml += `<li class="page-item active"><span class="page-link">${i}</span></li>`;
+            } else {
+                paginationHtml += `<li class="page-item"><a class="page-link" href="#" data-page="${i}">${i}</a></li>`;
+            }
+        }
+        
+        // Next button
+        if (currentPage < totalPages) {
+            paginationHtml += `<li class="page-item"><a class="page-link" href="#" data-page="${currentPage + 1}">Next</a></li>`;
+        } else {
+            paginationHtml += `<li class="page-item disabled"><span class="page-link">Next</span></li>`;
+        }
+        
+        pagination.html(paginationHtml);
+    }
+    
+    // Pagination click handler
+    $(document).on('click', '.pagination a', function(e) {
+        e.preventDefault();
+        const page = parseInt($(this).data('page'));
+        if (page && page !== currentPage) {
+            currentPage = page;
+            updateCardDisplay();
+        }
+    });
+    
+    // Initialize
+    initializeCards();
     
     // Live search functionality
     $('#liveSearch').on('keyup', function() {
-        if (table) {
-            table.search(this.value).draw();
-        }
+        filterCards();
         updateActiveFilters();
     });
     
     // Gender filter
     $('#genderFilter').on('change', function() {
-        const value = this.value;
-        if (table) {
-            if (value === '') {
-                table.column(3).search('').draw();
-            } else {
-                const searchTerm = value === 'male' ? 'Laki-laki' : 'Perempuan';
-                table.column(3).search(searchTerm).draw();
-            }
-        }
+        filterCards();
         updateActiveFilters();
     });
     
     // Age filter
     $('#ageFilter').on('change', function() {
-        const value = this.value;
-        if (table) {
-            if (value === '') {
-                table.column(2).search('').draw();
-            } else {
-                let searchPattern = '';
-                switch(value) {
-                    case '18-25':
-                        searchPattern = '^(1[8-9]|2[0-5]) thn$';
-                        break;
-                    case '26-35':
-                        searchPattern = '^(2[6-9]|3[0-5]) thn$';
-                        break;
-                    case '36-50':
-                        searchPattern = '^(3[6-9]|4[0-9]|50) thn$';
-                        break;
-                    case '50+':
-                        searchPattern = '^(5[0-9]|[6-9][0-9]|[1-9][0-9][0-9]) thn$';
-                        break;
-                }
-                table.column(2).search(searchPattern, true, false).draw();
-            }
-        }
+        filterCards();
         updateActiveFilters();
     });
     
     // Case filter
     $('#caseFilter').on('change', function() {
-        const value = this.value;
-        if (table) {
-            if (value === '') {
-                table.column(5).search('').draw();
-            } else if (value === 'has-case') {
-                table.column(5).search('^(?!.*-).*$', true, false).draw(); // Not just "-"
-            } else if (value === 'no-case') {
-                table.column(5).search('^-$', true, false).draw(); // Exactly "-"
-            }
-        }
+        filterCards();
         updateActiveFilters();
     });
+    
+    // Filter cards based on current filters
+    function filterCards() {
+        const searchTerm = $('#liveSearch').val().toLowerCase();
+        const genderFilter = $('#genderFilter').val();
+        const ageFilter = $('#ageFilter').val();
+        const caseFilter = $('#caseFilter').val();
+        
+        visibleCards = allCards.filter(function() {
+            const $card = $(this);
+            const name = $card.data('name') || '';
+            const gender = $card.data('gender') || '';
+            const age = parseInt($card.data('age')) || 0;
+            const cases = $card.data('cases') || '';
+            
+            // Search filter
+            if (searchTerm && !name.includes(searchTerm)) {
+                return false;
+            }
+            
+            // Gender filter
+            if (genderFilter && gender !== genderFilter) {
+                return false;
+            }
+            
+            // Age filter
+            if (ageFilter) {
+                switch(ageFilter) {
+                    case '18-25':
+                        if (age < 18 || age > 25) return false;
+                        break;
+                    case '26-35':
+                        if (age < 26 || age > 35) return false;
+                        break;
+                    case '36-50':
+                        if (age < 36 || age > 50) return false;
+                        break;
+                    case '50+':
+                        if (age < 50) return false;
+                        break;
+                }
+            }
+    
+    // Case filter
+            if (caseFilter && cases !== caseFilter) {
+                return false;
+            }
+            
+            return true;
+        });
+        
+        currentPage = 1; // Reset to first page
+        updateCardDisplay();
+    }
     
     // Update active filters display
     function updateActiveFilters() {
@@ -459,21 +637,18 @@ $(document).ready(function() {
         switch(filterType) {
             case 'search':
                 $('#liveSearch').val('');
-                if (table) table.search('').draw();
                 break;
             case 'gender':
                 $('#genderFilter').val('');
-                if (table) table.column(3).search('').draw();
                 break;
             case 'age':
                 $('#ageFilter').val('');
-                if (table) table.column(2).search('').draw();
                 break;
             case 'case':
                 $('#caseFilter').val('');
-                if (table) table.column(5).search('').draw();
                 break;
         }
+        filterCards();
         updateActiveFilters();
     });
     
@@ -484,9 +659,7 @@ $(document).ready(function() {
         $('#ageFilter').val('');
         $('#caseFilter').val('');
         
-        if (table) {
-            table.search('').columns().search('').draw();
-        }
+        filterCards();
         updateActiveFilters();
     });
     
@@ -508,7 +681,7 @@ $(document).ready(function() {
         // Escape to clear search
         if (e.key === 'Escape' && $('#liveSearch').is(':focus')) {
             $('#liveSearch').val('');
-            if (table) table.search('').draw();
+            filterCards();
             updateActiveFilters();
         }
     });
