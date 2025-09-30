@@ -290,21 +290,96 @@
         background: linear-gradient(135deg, #f8f9ff 0%, #fff 100%);
     }
     
-    .dataTables_wrapper .dataTables_info {
-        color: #6c757d;
-        font-size: 0.875rem;
+    /* Modern DataTables Pagination Styles */
+    .dataTables_wrapper .dataTables_paginate {
+        margin-top: 1.5rem;
     }
-    
+
     .dataTables_wrapper .dataTables_paginate .paginate_button {
-        border: 1px solid #dee2e6;
-        border-radius: 0.375rem;
-        margin: 0 2px;
+        border: 1px solid #e3e6f0;
+        border-radius: 0.5rem;
+        margin: 0 3px;
+        padding: 0.5rem 0.75rem;
+        background: linear-gradient(135deg, #ffffff 0%, #f8f9fc 100%);
+        color: #5a5c69;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
     }
-    
+
+    .dataTables_wrapper .dataTables_paginate .paginate_button:hover {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-color: #667eea;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 8px rgba(102, 126, 234, 0.3);
+    }
+
     .dataTables_wrapper .dataTables_paginate .paginate_button.current {
-        background: #0d6efd;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
         color: white !important;
-        border-color: #0d6efd;
+        border-color: #667eea;
+        font-weight: 600;
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    }
+
+    .dataTables_wrapper .dataTables_paginate .paginate_button.disabled {
+        background: #f8f9fc;
+        color: #adb5bd;
+        border-color: #e3e6f0;
+        cursor: not-allowed;
+    }
+
+    .dataTables_wrapper .dataTables_paginate .paginate_button.disabled:hover {
+        background: #f8f9fc;
+        color: #adb5bd;
+        transform: none;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+
+    /* Pagination Info Styling */
+    .dataTables_wrapper .dataTables_info {
+        color: #5a5c69;
+        font-size: 0.875rem;
+        font-weight: 500;
+        margin-top: 1rem;
+        padding: 0.75rem 1rem;
+        background: linear-gradient(135deg, #f8f9fc 0%, #ffffff 100%);
+        border-radius: 0.5rem;
+        border: 1px solid #e3e6f0;
+    }
+
+    /* Length Menu Styling */
+    .dataTables_wrapper .dataTables_length {
+        margin-bottom: 1rem;
+    }
+
+    .dataTables_wrapper .dataTables_length select {
+        border: 1px solid #e3e6f0;
+        border-radius: 0.5rem;
+        padding: 0.5rem 0.75rem;
+        background: white;
+        color: #5a5c69;
+        font-weight: 500;
+    }
+
+    .dataTables_wrapper .dataTables_length select:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+        .dataTables_wrapper .dataTables_paginate .paginate_button {
+            padding: 0.375rem 0.5rem;
+            font-size: 0.875rem;
+            margin: 0 1px;
+        }
+        
+        .dataTables_wrapper .dataTables_info {
+            font-size: 0.8rem;
+            padding: 0.5rem 0.75rem;
+        }
     }
     
     .table > :not(caption) > * > * {
@@ -334,6 +409,14 @@ $(document).ready(function() {
             autoWidth: false,
             destroy: true, // Allow reinitialization
             searching: true, // Enable built-in search for live filtering
+            dom: '<"dt-layout-row"<"dt-layout-cell dt-layout-start"l><"dt-layout-cell dt-layout-center"f>>rt<"dt-layout-row"<"dt-layout-cell dt-layout-start"p><"dt-layout-cell dt-layout-end"i>>',
+            layout: {
+                topStart: 'length',
+                topEnd: 'search',
+                bottomStart: 'paging',
+                bottomEnd: 'info'
+            },
+            pagingType: 'full_numbers',
             language: {
                 emptyTable: "No data available in table",
                 info: "Showing _START_ to _END_ of _TOTAL_ entries",
@@ -345,17 +428,11 @@ $(document).ready(function() {
                 search: "Search:",
                 zeroRecords: "No matching records found",
                 paginate: {
-                    first: "First",
-                    last: "Last",
-                    next: "Next",
-                    previous: "Previous"
+                    first: "<i class='fas fa-angle-double-left'></i>",
+                    last: "<i class='fas fa-angle-double-right'></i>",
+                    next: "<i class='fas fa-angle-right'></i>",
+                    previous: "<i class='fas fa-angle-left'></i>"
                 }
-            },
-            dom: '<"dt-layout-row"<"dt-layout-cell dt-layout-start"l>>rt<"dt-layout-row"<"dt-layout-cell dt-layout-start"p><"dt-layout-cell dt-layout-end"i>>',
-            layout: {
-                topStart: 'length',
-                bottomStart: 'paging',
-                bottomEnd: 'info'
             }
         });
         } catch (error) {

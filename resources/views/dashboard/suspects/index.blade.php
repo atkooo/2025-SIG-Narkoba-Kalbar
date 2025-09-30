@@ -398,23 +398,81 @@
         to { opacity: 1; transform: translateY(0); }
     }
     
-    /* Pagination Styles */
-    .pagination .page-link {
-        border-radius: 0.375rem;
-        margin: 0 2px;
-        border: 1px solid #dee2e6;
-        color: #6c757d;
+    /* Modern Pagination Styles */
+    .pagination {
+        margin-top: 1.5rem;
+        justify-content: center;
     }
-    
+
+    .pagination .page-link {
+        border: 1px solid #e3e6f0;
+        border-radius: 0.5rem;
+        margin: 0 3px;
+        padding: 0.5rem 0.75rem;
+        background: linear-gradient(135deg, #ffffff 0%, #f8f9fc 100%);
+        color: #5a5c69;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        text-decoration: none;
+    }
+
+    .pagination .page-link:hover {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-color: #667eea;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 8px rgba(102, 126, 234, 0.3);
+        text-decoration: none;
+    }
+
     .pagination .page-item.active .page-link {
         background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white !important;
         border-color: #667eea;
-        color: white;
+        font-weight: 600;
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
     }
-    
-    .pagination .page-link:hover {
-        background-color: #e9ecef;
-        border-color: #adb5bd;
+
+    .pagination .page-item.disabled .page-link {
+        background: #f8f9fc;
+        color: #adb5bd;
+        border-color: #e3e6f0;
+        cursor: not-allowed;
+    }
+
+    .pagination .page-item.disabled .page-link:hover {
+        background: #f8f9fc;
+        color: #adb5bd;
+        transform: none;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+
+    /* Pagination Info */
+    .pagination-info {
+        text-align: center;
+        margin-bottom: 1rem;
+        padding: 0.75rem 1rem;
+        background: linear-gradient(135deg, #f8f9fc 0%, #ffffff 100%);
+        border-radius: 0.5rem;
+        border: 1px solid #e3e6f0;
+        color: #5a5c69;
+        font-weight: 500;
+        font-size: 0.875rem;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+        .pagination .page-link {
+            padding: 0.375rem 0.5rem;
+            font-size: 0.875rem;
+            margin: 0 1px;
+        }
+        
+        .pagination-info {
+            font-size: 0.8rem;
+            padding: 0.5rem 0.75rem;
+        }
     }
 </style>
 @endpush
@@ -459,13 +517,28 @@ $(document).ready(function() {
         
         // Previous button
         if (currentPage > 1) {
-            paginationHtml += `<li class="page-item"><a class="page-link" href="#" data-page="${currentPage - 1}">Previous</a></li>`;
+            paginationHtml += `<li class="page-item"><a class="page-link" href="#" data-page="${currentPage - 1}"><i class="fas fa-angle-left"></i> Previous</a></li>`;
         } else {
-            paginationHtml += `<li class="page-item disabled"><span class="page-link">Previous</span></li>`;
+            paginationHtml += `<li class="page-item disabled"><span class="page-link"><i class="fas fa-angle-left"></i> Previous</span></li>`;
         }
         
-        // Page numbers
-        for (let i = 1; i <= totalPages; i++) {
+        // Page numbers with smart ellipsis
+        const maxVisiblePages = 5;
+        let startPage = Math.max(1, currentPage - Math.floor(maxVisiblePages / 2));
+        let endPage = Math.min(totalPages, startPage + maxVisiblePages - 1);
+        
+        if (endPage - startPage + 1 < maxVisiblePages) {
+            startPage = Math.max(1, endPage - maxVisiblePages + 1);
+        }
+        
+        if (startPage > 1) {
+            paginationHtml += `<li class="page-item"><a class="page-link" href="#" data-page="1">1</a></li>`;
+            if (startPage > 2) {
+                paginationHtml += `<li class="page-item disabled"><span class="page-link">...</span></li>`;
+            }
+        }
+        
+        for (let i = startPage; i <= endPage; i++) {
             if (i === currentPage) {
                 paginationHtml += `<li class="page-item active"><span class="page-link">${i}</span></li>`;
             } else {
@@ -473,14 +546,41 @@ $(document).ready(function() {
             }
         }
         
+        if (endPage < totalPages) {
+            if (endPage < totalPages - 1) {
+                paginationHtml += `<li class="page-item disabled"><span class="page-link">...</span></li>`;
+            }
+            paginationHtml += `<li class="page-item"><a class="page-link" href="#" data-page="${totalPages}">${totalPages}</a></li>`;
+        }
+        
         // Next button
         if (currentPage < totalPages) {
-            paginationHtml += `<li class="page-item"><a class="page-link" href="#" data-page="${currentPage + 1}">Next</a></li>`;
+            paginationHtml += `<li class="page-item"><a class="page-link" href="#" data-page="${currentPage + 1}">Next <i class="fas fa-angle-right"></i></a></li>`;
         } else {
-            paginationHtml += `<li class="page-item disabled"><span class="page-link">Next</span></li>`;
+            paginationHtml += `<li class="page-item disabled"><span class="page-link">Next <i class="fas fa-angle-right"></i></span></li>`;
         }
         
         pagination.html(paginationHtml);
+        
+        // Update pagination info
+        updatePaginationInfo();
+    }
+    
+    // Update pagination info
+    function updatePaginationInfo() {
+        const startIndex = (currentPage - 1) * cardsPerPage + 1;
+        const endIndex = Math.min(currentPage * cardsPerPage, visibleCards.length);
+        const totalItems = visibleCards.length;
+        
+        let infoHtml = `
+            <div class="pagination-info">
+                <i class="fas fa-info-circle text-primary me-2"></i>
+                Showing ${startIndex} to ${endIndex} of ${totalItems} suspects
+                <small class="d-block text-muted mt-1">Page ${currentPage} of ${Math.ceil(totalItems / cardsPerPage)}</small>
+            </div>
+        `;
+        
+        $('.pagination').before(infoHtml);
     }
     
     // Pagination click handler
