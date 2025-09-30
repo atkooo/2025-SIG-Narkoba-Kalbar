@@ -250,10 +250,6 @@
 @endsection
 
 @push('styles')
-<!-- DataTables CSS -->
-<link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap5.min.css">
-<link rel="stylesheet" href="https://cdn.datatables.net/responsive/2.5.0/css/responsive.bootstrap5.min.css">
-
 <style>
     .search-filters .form-floating.focused {
         box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
@@ -319,49 +315,52 @@
 @endpush
 
 @push('scripts')
-<!-- DataTables JS -->
-<script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
-<script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap5.min.js"></script>
-<script src="https://cdn.datatables.net/responsive/2.5.0/js/dataTables.responsive.min.js"></script>
-<script src="https://cdn.datatables.net/responsive/2.5.0/js/responsive.bootstrap5.min.js"></script>
-
 <script>
 $(document).ready(function() {
     let table = null;
     
     // Initialize DataTable
     if ($('#evidenceTable').length) {
-        table = $('#evidenceTable').DataTable({
-            responsive: true,
+        try {
+            table = $('#evidenceTable').DataTable({
             pageLength: 10,
             lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
+            order: [[0, 'desc']],
+            columnDefs: [
+                { orderable: false, targets: -1 }, // Disable sorting on action column
+                { targets: '_all', defaultContent: '' } // Handle missing data gracefully
+            ],
+            responsive: true,
+            autoWidth: false,
+            destroy: true, // Allow reinitialization
+            searching: true, // Enable built-in search for live filtering
             language: {
-                search: "",
-                searchPlaceholder: "Search in table...",
+                emptyTable: "No data available in table",
+                info: "Showing _START_ to _END_ of _TOTAL_ entries",
+                infoEmpty: "Showing 0 to 0 of 0 entries",
+                infoFiltered: "(filtered from _MAX_ total entries)",
                 lengthMenu: "Show _MENU_ entries",
-                info: "Showing _START_ to _END_ of _TOTAL_ evidence",
-                infoEmpty: "Showing 0 to 0 of 0 evidence",
-                infoFiltered: "(filtered from _MAX_ total evidence)",
+                loadingRecords: "Loading...",
+                processing: "Processing...",
+                search: "Search:",
+                zeroRecords: "No matching records found",
                 paginate: {
                     first: "First",
                     last: "Last",
                     next: "Next",
                     previous: "Previous"
-                },
-                emptyTable: "No evidence available in table"
+                }
             },
-            dom: '<"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>' +
-                 '<"row"<"col-sm-12"tr>>' +
-                 '<"row"<"col-sm-12 col-md-5"i><"col-sm-12 col-md-7"p>>',
-            order: [[0, 'desc']],
-            columnDefs: [
-                { targets: [7], orderable: false }, // Action column
-                { targets: [4, 5], orderable: false } // Description and Location columns (truncated content)
-            ]
+            dom: '<"dt-layout-row"<"dt-layout-cell dt-layout-start"l>>rt<"dt-layout-row"<"dt-layout-cell dt-layout-start"p><"dt-layout-cell dt-layout-end"i>>',
+            layout: {
+                topStart: 'length',
+                bottomStart: 'paging',
+                bottomEnd: 'info'
+            }
         });
-        
-        // Hide default search box
-        $('.dataTables_filter').hide();
+        } catch (error) {
+            console.log('DataTables initialization error:', error);
+        }
     }
     
     // Live search functionality

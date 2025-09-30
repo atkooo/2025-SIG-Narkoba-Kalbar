@@ -276,10 +276,6 @@
 @endsection
 
 @push('styles')
-<!-- DataTables CSS -->
-<link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap5.min.css">
-<link rel="stylesheet" href="https://cdn.datatables.net/responsive/2.5.0/css/responsive.bootstrap5.min.css">
-
 <style>
     .search-filters .form-floating.focused {
         box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
