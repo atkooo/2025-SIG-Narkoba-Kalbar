@@ -12,40 +12,14 @@ class SuspectsController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Suspect::with('caseSuspects.case');
-
-        // Search functionality
-        if ($request->filled('search')) {
-            $search = $request->search;
-            $query->where(function($q) use ($search) {
-                $q->where('full_name', 'like', "%{$search}%")
-                  ->orWhere('nik', 'like', "%{$search}%")
-                  ->orWhere('address', 'like', "%{$search}%")
-                  ->orWhere('occupation', 'like', "%{$search}%");
-            });
-        }
-
-        // Filter by age range
-        if ($request->filled('age_from')) {
-            $query->where('age', '>=', $request->age_from);
-        }
-        if ($request->filled('age_to')) {
-            $query->where('age', '<=', $request->age_to);
-        }
-
-        // Filter by gender
-        if ($request->filled('gender')) {
-            $query->where('gender', $request->gender);
-        }
-
-        $suspects = $query->orderBy('created_at', 'desc')->paginate(15);
+        // Load all suspects with their case relationships for DataTables
+        $suspects = Suspect::with('caseSuspects.case')->orderBy('full_name', 'asc')->get();
         
         $stats = [
             'total' => Suspect::count(),
-            'male' => Suspect::where('gender', 'laki-laki')->count(),
-            'female' => Suspect::where('gender', 'perempuan')->count(),
-            'this_month' => Suspect::whereMonth('created_at', now()->month)
-                ->whereYear('created_at', now()->year)->count(),
+            'male' => Suspect::where('gender', 'male')->count(),
+            'female' => Suspect::where('gender', 'female')->count(),
+            'young' => Suspect::where('age', '<', 25)->count(),
         ];
 
         return view('dashboard.suspects.index', compact('suspects', 'stats'));
