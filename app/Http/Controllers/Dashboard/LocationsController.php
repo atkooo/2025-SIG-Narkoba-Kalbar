@@ -12,31 +12,8 @@ class LocationsController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Location::with('caseLocations.case');
-
-        // Search functionality
-        if ($request->filled('search')) {
-            $search = $request->search;
-            $query->where(function($q) use ($search) {
-                $q->where('location_name', 'like', "%{$search}%")
-                  ->orWhere('address', 'like', "%{$search}%")
-                  ->orWhere('district', 'like', "%{$search}%")
-                  ->orWhere('regency', 'like', "%{$search}%")
-                  ->orWhere('province', 'like', "%{$search}%");
-            });
-        }
-
-        // Filter by location type
-        if ($request->filled('location_type')) {
-            $query->where('location_type', $request->location_type);
-        }
-
-        // Filter by province
-        if ($request->filled('province')) {
-            $query->where('province', $request->province);
-        }
-
-        $locations = $query->orderBy('created_at', 'desc')->paginate(15);
+        // Load all locations with their relationships for DataTables
+        $locations = Location::with('caseLocations.case')->orderBy('location_name', 'asc')->get();
         
         $stats = [
             'total' => Location::count(),
@@ -47,9 +24,8 @@ class LocationsController extends Controller
         ];
 
         $provinces = Location::distinct()->pluck('province')->filter()->sort()->values();
-        $locationTypes = ['rumah', 'kantor', 'tempat_umum', 'lainnya'];
 
-        return view('dashboard.locations.index', compact('locations', 'stats', 'provinces', 'locationTypes'));
+        return view('dashboard.locations.index', compact('locations', 'stats', 'provinces'));
     }
 
     public function create()

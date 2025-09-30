@@ -14,50 +14,14 @@ class ReportsController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Report::with(['case', 'reporter', 'approver']);
-
-        // Search functionality
-        if ($request->filled('search')) {
-            $search = $request->search;
-            $query->where(function($q) use ($search) {
-                $q->where('report_content', 'like', "%{$search}%")
-                  ->orWhereHas('case', function($subQ) use ($search) {
-                      $subQ->where('case_number', 'like', "%{$search}%");
-                  })
-                  ->orWhereHas('reporter', function($subQ) use ($search) {
-                      $subQ->where('full_name', 'like', "%{$search}%");
-                  });
-            });
-        }
-
-        // Filter by report type
-        
-        if ($request->filled('status')) {
-            $query->where('status', $request->status);
-        }
-
-        // Filter by report type
-        if ($request->filled('report_type')) {
-            $query->where('report_type', $request->report_type);
-        }
-
-        // Filter by date range
-        if ($request->filled('date_from')) {
-            $query->where('submitted_at', '>=', $request->date_from);
-        }
-        if ($request->filled('date_to')) {
-            $query->where('submitted_at', '<=', $request->date_to);
-        }
-
-        $reports = $query->orderBy('created_at', 'desc')->paginate(15);
+        // Load all reports with their relationships for DataTables
+        $reports = Report::with(['case', 'reporter', 'approver'])->orderBy('report_id', 'desc')->get();
         
         $stats = [
             'total' => Report::count(),
             'pending' => Report::where('status', 'pending')->count(),
             'approved' => Report::where('status', 'approved')->count(),
             'rejected' => Report::where('status', 'rejected')->count(),
-            'this_month' => Report::whereMonth('created_at', now()->month)
-                ->whereYear('created_at', now()->year)->count(),
         ];
 
         return view('dashboard.reports.index', compact('reports', 'stats'));
