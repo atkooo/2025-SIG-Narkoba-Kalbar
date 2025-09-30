@@ -14,11 +14,15 @@ class Suspect extends Model
     
     protected $fillable = [
         'full_name',
+        'nik',
         'alias',
         'father_name',
         'nationality',
         'date_of_birth',
+        'birth_place',
+        'age',
         'address',
+        'occupation',
         'phone_number',
         'gender',
     ];

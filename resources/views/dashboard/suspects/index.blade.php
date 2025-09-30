@@ -91,6 +91,7 @@
                                 <th>Umur</th>
                                 <th>Jenis Kelamin</th>
                                 <th>Pekerjaan</th>
+                                <th>Kasus</th>
                                 <th class="text-center">Aksi</th>
                             </tr>
                         </thead>
@@ -106,6 +107,19 @@
                                         </span>
                                     </td>
                                     <td>{{ $suspect->occupation }}</td>
+                                    <td>
+                                        @if($suspect->caseSuspects->count() > 0)
+                                            @foreach($suspect->caseSuspects as $index => $caseSuspect)
+                                                @if($index > 0)<br>@endif
+                                                <span class="badge bg-info me-1">
+                                                    {{ $caseSuspect->case->case_number }}
+                                                </span>
+                                                <small class="text-muted">({{ $caseSuspect->role_in_case }})</small>
+                                            @endforeach
+                                        @else
+                                            <span class="text-muted">-</span>
+                                        @endif
+                                    </td>
                                     <td class="text-center">
                                         <x-action-group>
                                             <a href="{{ route('dashboard.suspects.show', $suspect->suspect_id) }}" class="btn btn-outline-primary btn-sm">
@@ -119,7 +133,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="6" class="empty-state">
+                                    <td colspan="7" class="empty-state">
                                         <i class="fas fa-user-slash"></i>
                                         <h5>Belum ada tersangka</h5>
                                         <p>Mulai dengan menambahkan tersangka pertama</p>

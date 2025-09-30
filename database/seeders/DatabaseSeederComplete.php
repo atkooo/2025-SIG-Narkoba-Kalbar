@@ -68,7 +68,7 @@ class DatabaseSeederComplete extends Seeder
                 'status' => 'investigasi',
                 'description' => 'Penangkapan tersangka dengan penyitaan sabu-sabu di daerah Pontianak Utara',
                 'reported_by' => 1, // Admin user
-                'handled_by' => 2, // First investigator
+                'handled_by' => 1, // Admin user
             ],
             [
                 'case_number' => 'KLS-2025-002',
@@ -78,8 +78,8 @@ class DatabaseSeederComplete extends Seeder
                 'province' => 'Kalimantan Barat',
                 'status' => 'dilaporkan',
                 'description' => 'Operasi penggerebekan tempat pemrosesan ganja di Sambas',
-                'reported_by' => 2, // First investigator
-                'handled_by' => 3, // Second investigator
+                'reported_by' => 1, // Admin user
+                'handled_by' => 1, // Admin user
             ],
             [
                 'case_number' => 'KLS-2025-003',
@@ -89,8 +89,8 @@ class DatabaseSeederComplete extends Seeder
                 'province' => 'Kalimantan Barat',
                 'status' => 'pengembangan',
                 'description' => 'Penangkapan jaringan penjualan ekstasi di Singkawang',
-                'reported_by' => 3, // Second investigator
-                'handled_by' => 4, // Third investigator
+                'reported_by' => 1, // Admin user
+                'handled_by' => 1, // Admin user
             ],
         ];
 
@@ -102,31 +102,43 @@ class DatabaseSeederComplete extends Seeder
         $suspectsData = [
             [
                 'full_name' => 'Budi Santoso',
+                'nik' => '6171031503900001',
                 'alias' => 'Budi',
                 'father_name' => 'Santoso Wijaya',
                 'nationality' => 'Indonesia',
                 'date_of_birth' => '1990-03-15',
+                'birth_place' => 'Pontianak',
+                'age' => 35,
                 'address' => 'Jl. Merdeka No. 123, Pontianak',
+                'occupation' => 'Buruh Lepas',
                 'phone_number' => '085212345678',
                 'gender' => 'male',
             ],
             [
                 'full_name' => 'Siti Aminah',
+                'nik' => '6171076207970002',
                 'alias' => 'Siti',
                 'father_name' => 'Amin Rachman',
                 'nationality' => 'Indonesia',
                 'date_of_birth' => '1997-07-22',
+                'birth_place' => 'Sambas',
+                'age' => 28,
                 'address' => 'Jl. Diponegoro No. 45, Sambas',
+                'occupation' => 'Ibu Rumah Tangga',
                 'phone_number' => '085312345678',
                 'gender' => 'female',
             ],
             [
                 'full_name' => 'Ahmad Wijaya',
+                'nik' => '6171030811830003',
                 'alias' => 'Ahmad',
                 'father_name' => 'Wijaya Sudirman',
                 'nationality' => 'Indonesia',
                 'date_of_birth' => '1983-11-08',
+                'birth_place' => 'Singkawang',
+                'age' => 42,
                 'address' => 'Jl. Gajah Mada No. 67, Singkawang',
+                'occupation' => 'Supir Angkot',
                 'phone_number' => '085412345678',
                 'gender' => 'male',
             ],
@@ -162,7 +174,7 @@ class DatabaseSeederComplete extends Seeder
                 'description' => 'Sabu-sabu dalam kemasan plastik transparan, terdapat kristal putih',
                 'storage_location' => 'Gudang BNN Kalbar - Rak A-1',
                 'collected_at' => '2025-01-15 11:00:00',
-                'collected_by' => 2, // First investigator
+                'collected_by' => 1, // Admin user
                 'status' => 'active',
                 'notes' => 'Bukti dalam kondisi baik, disimpan pada suhu ruangan',
             ],
@@ -173,7 +185,7 @@ class DatabaseSeederComplete extends Seeder
                 'description' => 'Daun ganja dalam kondisi kering, kemasan karung plastik',
                 'storage_location' => 'Gudang BNN Kalbar - Rak B-3',
                 'collected_at' => '2025-01-16 15:30:00',
-                'collected_by' => 3, // Second investigator
+                'collected_by' => 1, // Admin user
                 'status' => 'active',
                 'notes' => 'Ditimbang ulang setelah penyimpanan',
             ],
@@ -184,7 +196,7 @@ class DatabaseSeederComplete extends Seeder
                 'description' => 'Tablet ekstasi warna kuning dan merah, diameter 0.8 cm',
                 'storage_location' => 'Gudang BNN Kalbar - Rak C-2',
                 'collected_at' => '2025-01-17 10:15:00',
-                'collected_by' => 4, // Third investigator
+                'collected_by' => 1, // Admin user
                 'status' => 'active',
                 'notes' => 'Dikemas dalam kantong plastik tertutup',
             ],
@@ -198,7 +210,7 @@ class DatabaseSeederComplete extends Seeder
         $reportsData = [
             [
                 'case_id' => 1,
-                'reporter_id' => 2, // First investigator
+                'reporter_id' => 1, // Admin user
                 'report_type' => 'technical_report',
                 'report_content' => 'Hasil investigasi kasus KLS-2025-001 menunjukkan tersangka Budi Santoso telah melakukan transaksi narkoba jenis sabu-sabu sebanyak 15.5 gram. Tersangka ditangkap di daerah Pontianak Utara pada tanggal 15 Januari 2025. Barang bukti telah disita dan disimpan dengan aman di gudang BNN Kalbar.',
                 'submitted_at' => now(),
@@ -209,7 +221,7 @@ class DatabaseSeederComplete extends Seeder
             ],
             [
                 'case_id' => 2,
-                'reporter_id' => 3, // Second investigator
+                'reporter_id' => 1, // Admin user
                 'report_type' => 'field_coordination',
                 'report_content' => 'Pengamatan pada kasus KLS-2025-002 menunjukkan pola operasi tersangka dalam mengelola tempat pemrosesan ganja. Tersangka menggunakan modus operandi yang terorganisir dengan jaringan distribusi yang luas di wilayah Sambas.',
                 'submitted_at' => now(),
