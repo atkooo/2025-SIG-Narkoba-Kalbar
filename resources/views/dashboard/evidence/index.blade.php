@@ -408,11 +408,10 @@ $(document).ready(function() {
             responsive: true,
             autoWidth: false,
             destroy: true, // Allow reinitialization
-            searching: true, // Enable built-in search for live filtering
-            dom: '<"dt-layout-row"<"dt-layout-cell dt-layout-start"l><"dt-layout-cell dt-layout-center"f>>rt<"dt-layout-row"<"dt-layout-cell dt-layout-start"p><"dt-layout-cell dt-layout-end"i>>',
+            searching: false, // Disable built-in search since we have custom search
+            dom: '<"dt-layout-row"<"dt-layout-cell dt-layout-start"l>>rt<"dt-layout-row"<"dt-layout-cell dt-layout-start"p><"dt-layout-cell dt-layout-end"i>>',
             layout: {
                 topStart: 'length',
-                topEnd: 'search',
                 bottomStart: 'paging',
                 bottomEnd: 'info'
             },

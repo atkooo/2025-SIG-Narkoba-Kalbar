@@ -89,7 +89,7 @@
                 <div class="search-filters">
                     <div class="row g-4">
                         <!-- Primary Search Input -->
-                        <div class="col-xl-3 col-lg-6 col-md-12">
+                        <div class="col-xl-4 col-lg-6 col-md-12">
                             <div class="form-floating">
                                 <input type="text" id="liveSearch" class="form-control" 
                                        placeholder="Type to search reports..."
@@ -100,20 +100,9 @@
                             </div>
                         </div>
                         
-                        <!-- Advanced Search Input -->
-                        <div class="col-xl-3 col-lg-6 col-md-12">
-                            <div class="form-floating">
-                                <input type="text" id="advancedSearch" class="form-control" 
-                                       placeholder="Advanced search..."
-                                       style="height: 3.5rem;">
-                                <label for="advancedSearch" class="fw-semibold">
-                                    <i class="fas fa-search-plus me-2 text-primary"></i>Advanced Search...
-                                </label>
-                            </div>
-                        </div>
                         
                         <!-- Report Type Filter -->
-                        <div class="col-xl-2 col-lg-6 col-md-6">
+                        <div class="col-xl-3 col-lg-6 col-md-6">
                             <div class="form-floating">
                                 <select id="reportTypeFilter" class="form-select" style="height: 3.5rem;">
                                     <option value="">All Types</option>
@@ -130,7 +119,7 @@
                         </div>
                         
                         <!-- Status Filter -->
-                        <div class="col-xl-2 col-lg-6 col-md-6">
+                        <div class="col-xl-3 col-lg-6 col-md-6">
                             <div class="form-floating">
                                 <select id="statusFilter" class="form-select" style="height: 3.5rem;">
                                     <option value="">All Status</option>
@@ -435,11 +424,10 @@ $(document).ready(function() {
             responsive: true,
             autoWidth: false,
             destroy: true, // Allow reinitialization
-            searching: true, // Enable built-in search for live filtering
-            dom: '<"dt-layout-row"<"dt-layout-cell dt-layout-start"l><"dt-layout-cell dt-layout-center"f>>rt<"dt-layout-row"<"dt-layout-cell dt-layout-start"p><"dt-layout-cell dt-layout-end"i>>',
+            searching: false, // Disable built-in search since we have custom search
+            dom: '<"dt-layout-row"<"dt-layout-cell dt-layout-start"l>>rt<"dt-layout-row"<"dt-layout-cell dt-layout-start"p><"dt-layout-cell dt-layout-end"i>>',
             layout: {
                 topStart: 'length',
-                topEnd: 'search',
                 bottomStart: 'paging',
                 bottomEnd: 'info'
             },
@@ -475,21 +463,6 @@ $(document).ready(function() {
         updateActiveFilters();
     });
     
-    // Advanced search functionality
-    $('#advancedSearch').on('keyup', function() {
-        const searchValue = this.value;
-        if (table) {
-            // Advanced search across multiple columns
-            if (searchValue === '') {
-                table.search('').draw();
-            } else {
-                // Search in title, case number, and creator columns
-                const searchPattern = searchValue;
-                table.columns([1, 3, 6]).search(searchPattern).draw();
-            }
-        }
-        updateActiveFilters();
-    });
     
     // Report Type filter
     $('#reportTypeFilter').on('change', function() {
@@ -569,14 +542,6 @@ $(document).ready(function() {
             </span>`);
         }
         
-        // Advanced search filter
-        const advancedSearchValue = $('#advancedSearch').val();
-        if (advancedSearchValue) {
-            badges.push(`<span class="filter-badge">
-                <span>Advanced: "${advancedSearchValue}"</span>
-                <button type="button" class="remove-filter" data-filter="advancedSearch">&times;</button>
-            </span>`);
-        }
         
         // Report Type filter
         const reportTypeValue = $('#reportTypeFilter').val();
@@ -640,10 +605,6 @@ $(document).ready(function() {
                 $('#liveSearch').val('');
                 if (table) table.search('').draw();
                 break;
-            case 'advancedSearch':
-                $('#advancedSearch').val('');
-                if (table) table.columns([1, 3, 6]).search('').draw();
-                break;
             case 'reportType':
                 $('#reportTypeFilter').val('');
                 if (table) table.column(2).search('').draw();
@@ -663,7 +624,6 @@ $(document).ready(function() {
     // Clear all filters
     $('#clearAllFilters').on('click', function() {
         $('#liveSearch').val('');
-        $('#advancedSearch').val('');
         $('#reportTypeFilter').val('');
         $('#statusFilter').val('');
         $('#dateFilter').val('');
@@ -689,21 +649,10 @@ $(document).ready(function() {
             $('#liveSearch').focus();
         }
         
-        // Ctrl/Cmd + Shift + K to focus advanced search
-        if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === 'K') {
-            e.preventDefault();
-            $('#advancedSearch').focus();
-        }
-        
         // Escape to clear search
-        if (e.key === 'Escape' && ($('#liveSearch').is(':focus') || $('#advancedSearch').is(':focus'))) {
-            if ($('#liveSearch').is(':focus')) {
-                $('#liveSearch').val('');
-                if (table) table.search('').draw();
-            } else if ($('#advancedSearch').is(':focus')) {
-                $('#advancedSearch').val('');
-                if (table) table.columns([1, 3, 6]).search('').draw();
-            }
+        if (e.key === 'Escape' && $('#liveSearch').is(':focus')) {
+            $('#liveSearch').val('');
+            if (table) table.search('').draw();
             updateActiveFilters();
         }
     });
