@@ -2,6 +2,8 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Public\HomeController;
+use App\Http\Controllers\Public\AboutController;
+use App\Http\Controllers\Public\ReportsController as PublicReportsController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Dashboard\DashboardController;
@@ -24,7 +26,12 @@ use App\Http\Controllers\Dashboard\LocationsController;
 */
 
 // root
-Route::get('/', [HomeController::class, 'index']);
+Route::get('/', [HomeController::class, 'index'])->name('public.index');
+Route::get('/about', [AboutController::class, 'index'])->name('public.about');
+Route::prefix('reports')->group(function () {
+    Route::get('/create', [PublicReportsController::class, 'create'])->name('public.reports.create');
+    Route::post('/create', [PublicReportsController::class, 'store'])->name('public.reports.store');
+});
 
 // Authentication Routes
 Route::middleware('guest')->group(function () {
