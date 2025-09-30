@@ -90,7 +90,7 @@
     </nav>
 
     <!-- Main Content -->
-    <div class="main-content">
+    <div class="main-content {{ request()->is('/') ? 'home-page' : '' }}">
         @yield('content')
     </div>
 

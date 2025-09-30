@@ -9,8 +9,9 @@ body.public-page {
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
     color: white;
     position: relative;
-    min-height: 100vh;
-    padding-top: 80px;
+    height: 100vh;
+    display: flex;
+    align-items: center;
 }
 
 .hero-content {
@@ -45,14 +46,16 @@ body.public-page {
 
 .hero-subtitle-text {
     font-size: 2rem;
-    opacity: 0.9;
+    color: #fff;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.3);
 }
 
 .hero-description {
     font-size: 1.25rem;
     margin-bottom: 2rem;
-    opacity: 0.9;
+    color: #fff;
     line-height: 1.6;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.3);
 }
 
 .hero-stats {
@@ -70,11 +73,14 @@ body.public-page {
     font-weight: 700;
     color: #fff;
     margin-bottom: 0.25rem;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.3);
 }
 
 .hero-stats .stat-label {
     font-size: 0.9rem;
-    opacity: 0.8;
+    color: #fff;
+    font-weight: 500;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.3);
 }
 
 .hero-visual {
@@ -349,10 +355,14 @@ body.public-page {
         gap: 1rem;
     }
     
+    .hero-actions {
+        flex-direction: column;
+        align-items: center;
+    }
+    
     .hero-actions .btn {
-        display: block;
         width: 100%;
-        margin-bottom: 1rem;
+        max-width: 300px;
     }
     
     
@@ -500,6 +510,11 @@ body::before {
     z-index: 1;
     min-height: calc(100vh - 200px);
     padding: 0;
+}
+
+
+.main-content:not(.home-page) {
+    padding-top: 100px; 
 }
 
 .welcome-section {
@@ -742,8 +757,9 @@ body::before {
         padding: 40px 0;
     }
 
-    .main-content {
+    .main-content:not(.home-page) {
         padding: 0;
+        padding-top: 80px; /* Reduced padding for mobile */
     }
 
     .footer-info {
@@ -789,8 +805,9 @@ body::before {
         padding: 30px 0;
     }
 
-    .main-content {
+    .main-content:not(.home-page) {
         padding: 0;
+        padding-top: 70px; /* Further reduced padding for small mobile */
     }
 
     .footer-info {
