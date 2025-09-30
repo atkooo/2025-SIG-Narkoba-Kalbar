@@ -387,18 +387,19 @@
                                         <th>Alamat</th>
                                         <th>Koordinat</th>
                                         <th>Aksi</th>
+                                        
                                     </tr>
                                 </thead>
                                 <tbody>
                                     @forelse($recentLocations as $location)
                                         <tr>
-                                            <td><strong>{{ $location->location_name }}</strong></td>
+                                            <td><strong>{{ $location->location_name ?? '-' }}</strong></td>
                                             <td>
                                                 <x-modern-badge variant="info">
-                                                    {{ ucfirst($location->location_type) }}
+                                                    {{ ucfirst($location->location_type ?? 'tidak diketahui') }}
                                                 </x-modern-badge>
                                             </td>
-                                            <td>{{ \Illuminate\Support\Str::limit($location->address, 30) }}</td>
+                                            <td>{{ \Illuminate\Support\Str::limit($location->address ?? '-', 30) }}</td>
                                             <td>
                                                 @if($location->latitude && $location->longitude)
                                                     <small class="text-muted">{{ $location->latitude }}, {{ $location->longitude }}</small>
@@ -568,7 +569,8 @@ $(document).ready(function() {
             lengthMenu: [[5, 10, 25, 50], [5, 10, 25, 50]],
             order: [[0, 'asc']], // Sort by name ascending
             columnDefs: [
-                { orderable: false, targets: -1 } // Disable sorting on action column
+                { orderable: false, targets: -1 }, // Disable sorting on action column
+                { targets: '_all', defaultContent: '-' } // Default content for empty cells
             ],
             responsive: true,
             dom: '<"dt-layout-row"<"dt-layout-cell dt-layout-start"l><"dt-layout-cell dt-layout-center"f>>rt<"dt-layout-row"<"dt-layout-cell dt-layout-start"p><"dt-layout-cell dt-layout-end"i>>',
@@ -577,6 +579,10 @@ $(document).ready(function() {
                 topEnd: 'search',
                 bottomStart: 'paging',
                 bottomEnd: 'info'
+            },
+            language: {
+                emptyTable: "Tidak ada data lokasi yang tersedia",
+                zeroRecords: "Tidak ditemukan data yang sesuai"
             }
         }
     };
@@ -584,7 +590,39 @@ $(document).ready(function() {
     // Initialize each table
     Object.keys(tables).forEach(tableId => {
         if ($('#' + tableId).length) {
-            $('#' + tableId).DataTable(tables[tableId]);
+            try {
+                // Check if table has data before initializing DataTables
+                const table = $('#' + tableId);
+                const tbody = table.find('tbody');
+                const hasData = tbody.find('tr').length > 0 && !tbody.find('tr').hasClass('empty-state');
+                
+                if (hasData) {
+                    $('#' + tableId).DataTable(tables[tableId]);
+                } else {
+                    // Initialize with minimal config for empty tables
+                    $('#' + tableId).DataTable({
+                        ...tables[tableId],
+                        data: [],
+                        columns: table.find('thead th').map(function() {
+                            return { title: $(this).text() };
+                        }).get()
+                    });
+                }
+            } catch (error) {
+                console.warn('Error initializing DataTable for ' + tableId + ':', error);
+                // Fallback: initialize with basic config
+                try {
+                    $('#' + tableId).DataTable({
+                        pageLength: 5,
+                        responsive: true,
+                        language: {
+                            emptyTable: "Tidak ada data yang tersedia"
+                        }
+                    });
+                } catch (fallbackError) {
+                    console.error('Failed to initialize fallback DataTable for ' + tableId + ':', fallbackError);
+                }
+            }
         }
     });
 
