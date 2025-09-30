@@ -257,21 +257,4 @@ body {
     /* Removed transform: translateY(-2px) to prevent "jumping" effect */
 }
 
-.section-header {
-    margin-bottom: var(--space-6);
-    padding-bottom: var(--space-4);
-    border-bottom: 1px solid var(--gray-200);
-}
-
-.section-title {
-    font-size: var(--font-size-2xl);
-    font-weight: var(--font-weight-bold);
-    color: var(--gray-800);
-    margin-bottom: var(--space-2);
-}
-
-.section-subtitle {
-    font-size: var(--font-size-base);
-    color: var(--gray-600);
-    margin-bottom: 0;
-}
+/* Section styles moved to public.css to avoid duplication */

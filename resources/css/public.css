@@ -1,10 +1,16 @@
-/* Public specific styles */
+/* ========================================
+   PUBLIC PAGE STYLES
+   ======================================== */
+
+/* Base Public Styles */
 body.public-page {
     background: var(--white);
     color: var(--primary-blue);
 }
 
-/* Hero Section */
+/* ========================================
+   HERO SECTION
+   ======================================== */
 .hero-section {
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
     color: white;
@@ -98,7 +104,9 @@ body.public-page {
     filter: drop-shadow(0 20px 40px rgba(0,0,0,0.3));
 }
 
-/* Features Section */
+/* ========================================
+   FEATURES SECTION
+   ======================================== */
 .features-section {
     padding: 6rem 0;
     background: #f8f9fa;
@@ -191,7 +199,9 @@ body.public-page {
     font-weight: 500;
 }
 
-/* Statistics Section */
+/* ========================================
+   STATISTICS SECTION
+   ======================================== */
 .stats-section {
     padding: 6rem 0;
     background: white;
@@ -257,7 +267,9 @@ body.public-page {
     font-weight: 500;
 }
 
-/* CTA Section */
+/* ========================================
+   CTA SECTION
+   ======================================== */
 .cta-section {
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
     color: white;
@@ -365,7 +377,6 @@ body.public-page {
         max-width: 300px;
     }
     
-    
     .feature-card {
         padding: 2rem;
     }
@@ -393,7 +404,9 @@ body.public-page {
     }
 }
 
-/* Background Semua */
+/* ========================================
+   NAVIGATION & LAYOUT
+   ======================================== */
 body::before {
     content: '';
     position: fixed;
@@ -404,7 +417,7 @@ body::before {
     z-index: 0;
 }
 
-/* Header */
+/* Navigation */
 .navbar {
     background: rgba(30, 58, 138, 0.9) !important;
     backdrop-filter: blur(15px);
@@ -504,7 +517,7 @@ body::before {
     vertical-align: middle;
 }
 
-/* Isi */
+/* Main Content */
 .main-content {
     position: relative;
     z-index: 1;
@@ -517,124 +530,10 @@ body::before {
     padding-top: 100px; 
 }
 
-.welcome-section {
-    text-align: center;
-    color: var(--primary-blue);
-    padding: 60px 0;
-}
 
-.welcome-title {
-    font-size: 3.5 rem;
-    font-weight: 750;
-    margin-bottom: 30px;
-    color: var(--primary-blue);
-    text-shadow: 0 2px 4px rgba(30, 58, 138, 0.1);
-}
-
-.welcome-description {
-    font-size: 1.3rem;
-    line-height: 1.7;
-    margin-bottom: 50px;
-    max-width: 900px;
-    margin-left: auto;
-    margin-right: auto;
-    color: #4b5563;
-}
-
-/* Semua Button */
-.action-buttons {
-    display: flex;
-    justify-content: center;
-    gap: 20px;
-    flex-wrap: wrap;
-    margin-bottom: 60px;
-}
-
-.action-btn {
-    background: var(--primary-blue);
-    color: white;
-    border: 1px solid var(--primary-blue);
-    padding: 15px 30px;
-    border-radius: 12px;
-    font-weight: 600;
-    font-size: 1.1rem;
-    text-decoration: none;
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    transition: all 0.3s ease;
-    box-shadow: 0 2px 8px rgba(30, 58, 138, 0.2);
-}
-
-.action-btn:hover {
-    /* Removed transform: translateY(-5px) to prevent jumping effect */
-    box-shadow: 0 8px 25px rgba(30, 58, 138, 0.3);
-    color: white;
-    background: var(--secondary-blue);
-}
-
-.action-btn i {
-    font-size: 1.2rem;
-}
-
-.action-btn.secondary {
-    background: white;
-    color: var(--primary-blue);
-    border: 2px solid var(--primary-blue);
-    box-shadow: 0 4px 15px rgba(30, 58, 138, 0.1);
-}
-
-.action-btn.secondary:hover {
-    background: var(--primary-blue);
-    color: white;
-}
-
-/* Kotak Info */
-.quick-info {
-    display: flex;
-    justify-content: center;
-    gap: 30px;
-    flex-wrap: wrap;
-    margin-top: 40px;
-}
-
-.info-card {
-    background: white;
-    border: 1px solid var(--light-blue);
-    border-radius: 16px;
-    padding: 30px;
-    text-align: center;
-    color: var(--primary-blue);
-    min-width: 200px;
-    transition: all 0.3s ease;
-    box-shadow: 0 2px 8px rgba(30, 58, 138, 0.05);
-}
-
-.info-card:hover {
-    /* Removed transform: translateY(-5px) to prevent jumping effect */
-    border-color: var(--secondary-blue);
-    box-shadow: 0 8px 25px rgba(30, 58, 138, 0.15);
-    background: var(--lighter-blue);
-}
-
-.info-card i {
-    font-size: 3rem;
-    margin-bottom: 15px;
-    color: var(--secondary-blue);
-}
-
-.info-card h5 {
-    font-weight: 600;
-    margin-bottom: 10px;
-    color: var(--primary-blue);
-}
-
-.info-card p {
-    color: #6b7280;
-    margin: 0;
-}
-
-/* Footer */
+/* ========================================
+   FOOTER
+   ======================================== */
 .footer-info {
     position: relative;
     background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%);
@@ -692,74 +591,13 @@ body::before {
     box-shadow: 0 4px 12px rgba(96, 165, 250, 0.3);
 }
 
-/* Element */
-.blue-decoration {
-    position: absolute;
-    border-radius: 50%;
-    background: linear-gradient(45deg, var(--lighter-blue), rgba(30, 58, 138, 0.1));
-    z-index: 0;
-}
+/* Removed unused blue-decoration classes - they are commented out in templates */
 
-.blue-decoration-1 {
-    top: 15%;
-    right: 10%;
-    width: 150px;
-    height: 150px;
-}
-
-.blue-decoration-2 {
-    bottom: 20%;
-    left: 5%;
-    width: 100px;
-    height: 100px;
-}
-
-.blue-decoration-3 {
-    top: 50%;
-    left: 15%;
-    width: 80px;
-    height: 80px;
-}
-
-/* Responsive */
+/* Responsive - Mobile */
 @media (max-width: 768px) {
-    .welcome-title {
-        font-size: 2.5rem;
-    }
-
-    .welcome-description {
-        font-size: 1.1rem;
-        padding: 0 20px;
-    }
-
-    .action-buttons {
-        flex-direction: column;
-        align-items: center;
-    }
-
-    .action-btn {
-        width: 80%;
-        max-width: 300px;
-        justify-content: center;
-    }
-
-    .quick-info {
-        flex-direction: column;
-        align-items: center;
-    }
-
-    .info-card {
-        width: 90%;
-        max-width: 300px;
-    }
-
-    .welcome-section {
-        padding: 40px 0;
-    }
-
     .main-content:not(.home-page) {
         padding: 0;
-        padding-top: 80px; /* Reduced padding for mobile */
+        padding-top: 80px;
     }
 
     .footer-info {
@@ -789,10 +627,6 @@ body::before {
 }
 
 @media (max-width: 576px) {
-    .welcome-title {
-        font-size: 2rem;
-    }
-
     .navbar-nav {
         text-align: center;
     }
@@ -801,13 +635,9 @@ body::before {
         margin: 5px 0;
     }
 
-    .welcome-section {
-        padding: 30px 0;
-    }
-
     .main-content:not(.home-page) {
         padding: 0;
-        padding-top: 70px; /* Further reduced padding for small mobile */
+        padding-top: 70px;
     }
 
     .footer-info {
@@ -827,7 +657,9 @@ body::before {
     }
 }
 
-/* Animasi */
+/* ========================================
+   ANIMATIONS
+   ======================================== */
 .fade-in {
     animation: fadeIn 1s ease-out;
 }
