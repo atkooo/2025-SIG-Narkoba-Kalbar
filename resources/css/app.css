@@ -254,7 +254,5 @@ body {
 
 .component-card:hover {
     box-shadow: var(--shadow-lg);
-    /* Removed transform: translateY(-2px) to prevent "jumping" effect */
 }
 
-/* Section styles moved to public.css to avoid duplication */

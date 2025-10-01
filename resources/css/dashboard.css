@@ -300,7 +300,6 @@ body.dashboard-page {
 }
 
 
-/* Badge Text Color Variants for Better Readability */
 .modern-badge.bg-primary {
     background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%) !important;
     color: white !important;
@@ -387,7 +386,6 @@ body.dashboard-page {
     text-decoration: none !important;
 }
 
-/* Action Button Group */
 .action-btn-group {
     display: flex;
     gap: 0.25rem;
@@ -429,7 +427,6 @@ body.dashboard-page {
     margin: 0;
 }
 
-/* Loading states and animations */
 
 /* ========================================
    FOCUS STATES & ACCESSIBILITY
@@ -448,7 +445,6 @@ body.dashboard-page {
     outline-offset: -2px;
 }
 
-/* Improved Accessibility */
 .sr-only {
     position: absolute;
     width: 1px;
@@ -461,7 +457,6 @@ body.dashboard-page {
     border: 0;
 }
 
-/* Color variables moved to app.css to avoid duplication */
 
 /* ========================================
    DARK MODE SUPPORT
@@ -503,7 +498,6 @@ body.dashboard-page {
         background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(59, 130, 246, 0.05) 100%);
     }
     
-    /* Dark Mode Table Border Adjustments */
     .modern-table .table {
         border: 2px solid #6b7280;
     }
@@ -522,7 +516,6 @@ body.dashboard-page {
         border-bottom: 2px solid #6b7280;
     }
     
-    /* Dark Mode Badge Adjustments */
     .modern-badge.bg-light {
         background: linear-gradient(135deg, #374151 0%, #4b5563 100%) !important;
         color: #f9fafb !important;
@@ -552,9 +545,7 @@ body.dashboard-page {
     
 }
 
-/* Modern button variants - consolidated to avoid duplication */
 
-/* Ensure no text decoration on all modern button states */
 .modern-btn,
 .modern-btn:link,
 .modern-btn:visited,
@@ -564,7 +555,6 @@ body.dashboard-page {
     text-decoration: none !important;
 }
 
-/* Compact Button Sizes */
 .modern-btn-sm {
     padding: 0.375rem 0.75rem;
     font-size: 0.8rem;
@@ -577,7 +567,6 @@ body.dashboard-page {
     border-radius: 8px;
 }
 
-/* Badge Sizes */
 .badge-sm {
     padding: 0.25rem 0.5rem;
     font-size: 0.65rem;
@@ -658,7 +647,6 @@ body.dashboard-page {
     color: white;
 }
 
-/* Stats Card Enhancements */
 .stats-card .stats-description {
     margin-top: 0.5rem;
     font-size: 0.8rem;
@@ -674,7 +662,6 @@ body.dashboard-page {
     text-decoration: none;
 }
 
-/* Responsive Page Header */
 @media (max-width: 768px) {
     .page-title {
         font-size: 2rem;
@@ -706,7 +693,6 @@ body.dashboard-page {
         font-size: 1rem;
     }
     
-    /* Extra small screen profile image constraints */
     .profile-nav-image,
     .profile-nav-avatar {
         width: 30px !important;
@@ -780,7 +766,6 @@ body.dashboard-page {
     transform: none;
 }
 
-/* Responsive Pagination */
 @media (max-width: 576px) {
     .modern-pagination .page-link {
         padding: 0.5rem 0.75rem;
@@ -789,7 +774,6 @@ body.dashboard-page {
 }
 
 
-/* Responsive - Mobile */
 @media (max-width: 768px) {
     .dashboard-page h1 {
         font-size: 2rem;
@@ -907,7 +891,6 @@ body.dashboard-page {
        transform: translateX(-100%);
    }
 
-   /* Overlay for mobile sidebar */
    .sidebar-overlay {
        position: fixed;
        top: 0;
@@ -985,7 +968,6 @@ body.dashboard-page {
     margin-right: 0;
 }
 
-/* Tooltip for collapsed sidebar */
 .sidebar.collapsed a {
     position: relative;
 }
@@ -1039,7 +1021,6 @@ body.dashboard-page {
        transition: all 0.3s ease;
    }
 
-   /* Content adjustments for sidebar states */
    body.sidebar-collapsed .dashboard-page .content,
    body.sidebar-collapsed main.content {
        margin-left: 70px !important;
@@ -1069,7 +1050,6 @@ body.dashboard-page {
        transition: all 0.3s ease;
    }
 
-   /* Navbar adjustments for sidebar states */
    body.sidebar-collapsed .dashboard-page .navbar,
    body.sidebar-collapsed .navbar {
        margin-left: 70px !important;
@@ -1166,7 +1146,6 @@ body.dashboard-page {
        margin-top: 20px;
    }
 
-  /* Profile page - Fixed constant sizes */
   .profile-header .avatar-circle {
       width: 56px !important;
       height: 56px !important;
@@ -1186,7 +1165,6 @@ body.dashboard-page {
       flex-shrink: 0;
   }
   
-  /* Profile image responsive constraints */
   .profile-header .profile-image-large {
       width: 56px !important;
       height: 56px !important;
@@ -1208,7 +1186,6 @@ body.dashboard-page {
       background: var(--secondary-blue) !important;
   }
 
-  /* Profile form cards */
 .profile-form-card {
     border: 1px solid #ddd;
     border-radius: var(--radius-lg);
@@ -1329,12 +1306,10 @@ body.dashboard-page {
           margin-top: 5px;
       }
 
-      /* Hide tooltips on mobile */
       .sidebar.collapsed a:hover::after {
           display: none;
       }
        
-       /* Mobile profile image constraints */
        .profile-nav-image,
        .profile-nav-avatar {
            width: 35px !important;
@@ -1389,7 +1364,6 @@ body.dashboard-page {
     box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.3);
 }
 
-/* Make sure the toggle button is visible and properly positioned */
 .navbar .sidebar-toggle {
     margin-right: 15px;
     min-width: 44px;
@@ -1407,14 +1381,11 @@ body.dashboard-page {
 }
 
 
-   /* Ensure dropdown works properly */
    .dashboard-page .dropdown-toggle::after {
        margin-left: 8px;
    }
 
-  /* Open only on click (use Bootstrap's JS) */
-  
-  /* Ensure buttons are clickable */
+
   .btn {
       cursor: pointer !important;
       pointer-events: auto !important;
@@ -1422,7 +1393,6 @@ body.dashboard-page {
   }
   
   
-  /* Ensure links are clickable */
   a {
       cursor: pointer !important;
       pointer-events: auto !important;
@@ -1478,7 +1448,6 @@ body.dashboard-page {
 }
 
 
-/* Tab responsive adjustments */
 @media (max-width: 768px) {
     .tab-title-section {
         padding: 1rem;
@@ -1511,14 +1480,12 @@ div.dt-container {
     margin: 1rem 0;
 }
 
-/* DataTables Layout Row Improvements */
 div.dt-container div.dt-layout-row {
     margin: 1.5rem 0;
     padding: 0 0.5rem;
     gap: 1rem;
 }
 
-/* DataTables Search Input Improvements */
 div.dt-container .dt-search {
     margin-right: 1rem;
 }
@@ -1546,7 +1513,6 @@ div.dt-container .dt-search input::placeholder {
     font-style: italic;
 }
 
-/* DataTables Length Select Improvements */
 div.dt-container .dt-length {
     margin-right: 1rem;
     display: flex;
@@ -1580,7 +1546,6 @@ div.dt-container .dt-length select:focus {
     box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
 }
 
-/* DataTables Info Improvements */
 div.dt-container .dt-info {
     margin: 0 1rem;
     padding: 0.75rem 1rem;
@@ -1592,7 +1557,6 @@ div.dt-container .dt-info {
     font-weight: 500;
 }
 
-/* DataTables Pagination Improvements */
 div.dt-container .dt-paging {
     margin-left: 1rem;
 }
@@ -1634,7 +1598,6 @@ div.dt-container .dt-paging .dt-paging-button.disabled {
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
     }
     
-    /* Dark Mode Pagination Spacing */
     div.dt-container .dt-paging .dt-paging-button {
         margin: 0 0.5rem;
     }
@@ -1646,7 +1609,6 @@ div.dt-container .dt-paging .ellipsis {
     margin: 0 0.5rem;
 }
 
-/* DataTables Processing Indicator */
 div.dt-processing {
     background: rgba(255, 255, 255, 0.95);
     border-radius: 12px;
@@ -1659,13 +1621,11 @@ div.dt-processing > div:last-child > div {
     background: linear-gradient(135deg, var(--primary-blue) 0%, var(--secondary-blue) 100%);
 }
 
-/* Enhanced Table Container */
 .modern-table .table-responsive {
     overflow: hidden;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
 }
 
-/* DataTables specific table styling */
 .modern-table .dataTables_wrapper .dataTables_scrollBody {
     border: 2px solid #d1d5db !important;
 }
@@ -1688,7 +1648,6 @@ div.dt-processing > div:last-child > div {
     border-right: none !important;
 }
 
-/* DataTables Layout Cell Improvements */
 div.dt-container div.dt-layout-cell {
     align-items: center;
     gap: 0.75rem;
@@ -1704,7 +1663,6 @@ div.dt-container div.dt-layout-end {
     gap: 0.75rem;
 }
 
-/* DataTables responsive */
 @media screen and (max-width: 768px) {
     div.dt-container {
         padding: 0 0.5rem;
@@ -1792,7 +1750,6 @@ div.dt-container div.dt-layout-end {
     }
 }
 
-/* Dark Mode Support for DataTables */
 @media (prefers-color-scheme: dark) {
     div.dt-container .dt-search input {
         background-color: #374151;
@@ -1852,7 +1809,6 @@ div.dt-container div.dt-layout-end {
         border-color: rgba(75, 85, 99, 0.3);
     }
     
-    /* Dark Mode DataTables specific styling */
     .modern-table .dataTables_wrapper .dataTables_scrollBody {
         border: 2px solid #6b7280 !important;
     }

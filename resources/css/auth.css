@@ -8,7 +8,6 @@
     padding: 2rem 0;
 }
 
-/* Auth Container */
 .auth-container {
     background: var(--white);
     max-width: 480px;
@@ -21,7 +20,6 @@
     border: 1px solid rgba(255, 255, 255, 0.2);
 }
 
-/* Auth Header */
 .auth-header {
     text-align: center;
     margin-bottom: 2.5rem;
@@ -53,7 +51,6 @@
     margin-bottom: 2rem;
 }
 
-/* Form Controls */
 .form-control {
     border-radius: 12px;
     padding: 0.875rem 1.25rem;
@@ -67,7 +64,6 @@
     border-color: var(--secondary-blue);
     box-shadow: 0 0 0 0.1rem rgba(59, 130, 246, 0.15);
     background-color: #fff;
-    /* Removed transform: translateY(-1px) to prevent jumping effect */
 }
 
 .form-control:hover {
@@ -82,7 +78,6 @@
     font-size: 0.9rem;
 }
 
-/* Buttons */
 .btn-primary {
     background-color: var(--primary-blue);
     padding: 0.75rem 2rem;
@@ -101,16 +96,13 @@
 
 .btn-primary:hover {
     background-color: var(--secondary-blue);
-    /* Removed transform: translateY(-2px) to prevent jumping effect */
     box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
 }
 
 .btn-primary:active {
-    /* Removed transform: translateY(0) to prevent jumping effect */
     box-shadow: 0 2px 8px rgba(59, 130, 246, 0.2);
 }
 
-/* Auth Footer */
 .auth-footer {
     text-align: center;
     margin-top: 2rem;
@@ -272,7 +264,6 @@
     }
 }
 
-/* Form field animations */
 .mb-3 {
     animation: slideInUp 0.6s ease-out;
     animation-fill-mode: both;
@@ -332,12 +323,10 @@
     background-color: #f1f5f9;
     border-color: #cbd5e1;
     color: #475569;
-    /* Removed transform: translateY(-2px) to prevent jumping effect */
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
 
 .btn-prev:active {
-    /* Removed transform: translateY(0) to prevent jumping effect */
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
 
@@ -377,7 +366,6 @@
     background-color: #cbd5e1 !important;
 }
 
-/* Toast notifications */
 .swal2-toast .swal2-popup-custom {
     border-radius: 12px !important;
     box-shadow: var(--shadow-lg) !important;
@@ -424,14 +412,12 @@
     }
 }
 
-/* Loading state for buttons */
 .btn:disabled {
     opacity: 0.7;
     cursor: not-allowed;
     transform: none !important;
 }
 
-/* Focus states for accessibility */
 .btn:focus {
     outline: 2px solid var(--primary-blue);
     outline-offset: 2px;
