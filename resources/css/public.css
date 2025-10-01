@@ -139,7 +139,7 @@ body.public-page {
 
 .section-badge {
     display: inline-block;
-    background: linear-gradient(135deg, #667eea, #764ba2);
+    background: linear-gradient(135deg, #1e3a8a, #3b82f6);
     color: white;
     padding: 0.5rem 1.5rem;
     border-radius: 50px;
@@ -197,7 +197,7 @@ body.public-page {
 .feature-icon {
     width: 80px;
     height: 80px;
-    background: linear-gradient(135deg, #667eea, #764ba2);
+    background: linear-gradient(135deg, #1e3a8a, #3b82f6);
     border-radius: 20px;
     display: flex;
     align-items: center;
@@ -227,8 +227,8 @@ body.public-page {
 }
 
 .highlight-item {
-    background: rgba(102, 126, 234, 0.1);
-    color: #667eea;
+    background: rgba(30, 58, 138, 0.1);
+    color: #1e3a8a;
     padding: 0.25rem 0.75rem;
     border-radius: 15px;
     font-size: 0.8rem;
@@ -255,14 +255,14 @@ body.public-page {
 .stat-card:hover {
     transform: translateY(-5px);
     box-shadow: 0 15px 40px rgba(0,0,0,0.1);
-    background: linear-gradient(135deg, #667eea, #764ba2);
+    background: linear-gradient(135deg, #1e3a8a, #3b82f6);
     color: white;
 }
 
 .stat-icon {
     width: 60px;
     height: 60px;
-    background: linear-gradient(135deg, #667eea, #764ba2);
+    background: linear-gradient(135deg, #1e3a8a, #3b82f6);
     border-radius: 15px;
     display: flex;
     align-items: center;
@@ -279,7 +279,7 @@ body.public-page {
 .stat-number {
     font-size: 2.5rem;
     font-weight: 700;
-    color: #667eea;
+    color: #1e3a8a;
     margin-bottom: 0.5rem;
     animation: pulseNumber 3s ease-in-out infinite;
 }
@@ -877,7 +877,7 @@ body.custom-spacing .main-content {
 .card-icon {
     width: 80px;
     height: 80px;
-    background: linear-gradient(135deg, #667eea, #764ba2);
+    background: linear-gradient(135deg, #1e3a8a, #3b82f6);
     border-radius: 20px;
     display: flex;
     align-items: center;
@@ -916,7 +916,7 @@ body.custom-spacing .main-content {
 }
 
 .mission-list li i, .vision-list li i {
-    color: #667eea;
+    color: #1e3a8a;
     margin-right: 0.75rem;
     margin-top: 0.2rem;
     font-size: 0.9rem;
@@ -948,7 +948,7 @@ body.custom-spacing .main-content {
 .value-icon {
     width: 80px;
     height: 80px;
-    background: linear-gradient(135deg, #667eea, #764ba2);
+    background: linear-gradient(135deg, #1e3a8a, #3b82f6);
     border-radius: 20px;
     display: flex;
     align-items: center;
@@ -1016,7 +1016,7 @@ body.custom-spacing .main-content {
     left: 0;
     right: 0;
     bottom: 0;
-    background: linear-gradient(135deg, rgba(102, 126, 234, 0.8), rgba(118, 75, 162, 0.8));
+    background: linear-gradient(135deg, rgba(30, 58, 138, 0.8), rgba(59, 130, 246, 0.8));
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1049,7 +1049,7 @@ body.custom-spacing .main-content {
 
 .team-overlay .social-links a:hover {
     background: white;
-    color: #667eea;
+    color: #1e3a8a;
     transform: translateY(-3px);
 }
 
@@ -1066,7 +1066,7 @@ body.custom-spacing .main-content {
 }
 
 .team-position {
-    color: #667eea;
+    color: #1e3a8a;
     font-weight: 500;
     margin-bottom: 1rem;
     font-size: 1rem;
@@ -1105,7 +1105,7 @@ body.custom-spacing .main-content {
 .contact-icon {
     width: 80px;
     height: 80px;
-    background: linear-gradient(135deg, #667eea, #764ba2);
+    background: linear-gradient(135deg, #1e3a8a, #3b82f6);
     border-radius: 20px;
     display: flex;
     align-items: center;
