@@ -113,10 +113,8 @@
                                                         <small class="text-muted">{{ $report->case->district }}, {{ $report->case->regency }}</small>
                                                     @else
                                                         <span class="text-muted">
-                                                            <i class="fas fa-clock me-1"></i>Belum Dikaitkan
+                                                            <i class="fas fa-link me-1"></i>Belum Dikaitkan
                                                         </span>
-                                                        <br>
-                                                        <small class="text-muted">Menunggu review admin</small>
                                                     @endif
                                                 </div>
                                             </td>
