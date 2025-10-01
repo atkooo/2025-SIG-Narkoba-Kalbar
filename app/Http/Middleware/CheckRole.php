@@ -15,8 +15,15 @@ class CheckRole
      */
     public function handle(Request $request, Closure $next, ...$roles): Response
     {
-        if (!$request->user() || !in_array($request->user()->role, $roles)) {
-            abort(403, 'Unauthorized action.');
+        // Check if user is authenticated
+        if (!$request->user()) {
+            abort(403, 'Unauthorized action. Please login first.');
+        }
+
+        // Check if user has one of the required roles
+        $userRole = $request->user()->role;
+        if (!in_array($userRole, $roles)) {
+            abort(403, 'Unauthorized action. You do not have permission to access this resource.');
         }
 
         return $next($request);
