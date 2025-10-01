@@ -53,6 +53,21 @@
                                 <i class="fas fa-clipboard-list me-2"></i>Informasi Aduan
                             </h5>
                         
+                            <div class="mb-4">
+                                <label for="title" class="form-label fw-semibold">
+                                    <i class="fas fa-heading me-1 text-primary"></i>Judul Laporan
+                                </label>
+                                <input type="text" class="form-control @error('title') is-invalid @enderror" 
+                                    id="title" name="title" 
+                                    value="{{ old('title') }}" 
+                                    placeholder="Masukkan judul laporan yang singkat dan jelas..." required>
+                                <div class="form-text">
+                                    Judul harus menggambarkan inti dari laporan Anda (maksimal 100 karakter)
+                                </div>
+                                @error('title')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
 
                         <div class="mb-4">
                             <label for="report_content" class="form-label fw-semibold">
@@ -276,6 +291,10 @@
                                 <div class="col-md-6">
                                     <h6 class="text-primary mb-3">Informasi Aduan</h6>
                                     <div class="mb-3">
+                                        <strong>Judul Laporan:</strong>
+                                        <div id="review-title" class="border p-2 rounded bg-light fw-semibold">-</div>
+                                    </div>
+                                    <div class="mb-3">
                                         <strong>Tanggal & Waktu Kejadian:</strong>
                                         <span id="review-incident-datetime">-</span>
                                     </div>
@@ -463,17 +482,38 @@ function updateStepProgress(step) {
 
 // Validation functions
 function validateStep1() {
+    const title = document.getElementById('title').value;
     const reportContent = document.getElementById('report_content').value;
     const incidentDatetime = document.getElementById('incident_datetime').value;
     const detailedAddress = document.getElementById('detailed_address').value;
     const latitude = document.getElementById('latitude').value;
     const longitude = document.getElementById('longitude').value;
     
-    if (!reportContent || !incidentDatetime || !detailedAddress) {
+    if (!title || !reportContent || !incidentDatetime || !detailedAddress) {
         Swal.fire({
             icon: 'warning',
             title: 'Field Kosong',
             text: 'Silakan lengkapi semua field yang diperlukan',
+            confirmButtonText: 'OK'
+        });
+        return false;
+    }
+    
+    if (title.length < 5) {
+        Swal.fire({
+            icon: 'warning',
+            title: 'Judul Terlalu Pendek',
+            text: 'Judul laporan minimal 5 karakter',
+            confirmButtonText: 'OK'
+        });
+        return false;
+    }
+    
+    if (title.length > 100) {
+        Swal.fire({
+            icon: 'warning',
+            title: 'Judul Terlalu Panjang',
+            text: 'Judul laporan maksimal 100 karakter',
             confirmButtonText: 'OK'
         });
         return false;
@@ -552,6 +592,10 @@ function isValidPhoneNumber(phone) {
 
 // Update review data
 function updateReviewData() {
+    // Get title
+    const title = document.getElementById('title').value;
+    document.getElementById('review-title').textContent = title || '-';
+    
     // Get report content
     const reportContent = document.getElementById('report_content').value;
     document.getElementById('review-content').textContent = reportContent || '-';

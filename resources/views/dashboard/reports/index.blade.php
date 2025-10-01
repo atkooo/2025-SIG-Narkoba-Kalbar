@@ -114,11 +114,13 @@
                             <div class="form-floating">
                                 <select id="reportTypeFilter" class="form-select" style="height: 3.5rem;">
                                     <option value="">All Types</option>
-                                    <option value="investigasi">🔍 Investigasi</option>
-                                    <option value="penyidikan">🕵️ Penyidikan</option>
-                                    <option value="penuntutan">⚖️ Penuntutan</option>
-                                    <option value="technical_report">📊 Technical Report</option>
                                     <option value="field_coordination">🤝 Field Coordination</option>
+                                    <option value="informant_report">🕵️ Informant Report</option>
+                                    <option value="community_report">👥 Community Report</option>
+                                    <option value="anonymous_report">👤 Anonymous Report</option>
+                                    <option value="technical_report">📊 Technical Report</option>
+                                    <option value="case_summary">📋 Case Summary</option>
+                                    <option value="evidence_report">🔍 Evidence Report</option>
                                 </select>
                                 <label for="reportTypeFilter" class="fw-semibold">
                                     <i class="fas fa-file-alt me-2 text-primary"></i>Report Type
@@ -179,12 +181,11 @@
                         <table id="reportsTable" class="table table-hover">
                             <thead>
                                 <tr>
-                                    <th>ID Laporan</th>
-                                    <th>No. Kasus</th>
+                                    <th>No. Laporan</th>
                                     <th>Tipe</th>
                                     <th>Judul</th>
                                     <th>Status</th>
-                                    <th>Tanggal</th>
+                                    <th>Tanggal Dibuat</th>
                                     <th>Pembuat</th>
                                     <th class="text-center">Aksi</th>
                                 </tr>
@@ -192,30 +193,46 @@
                             <tbody>
                                 @foreach($reports as $report)
                                     <tr>
-                                        <td><strong>#{{ $report->report_id }}</strong></td>
-                                        <td>{{ $report->case->case_number ?? '-' }}</td>
+                                        <td>
+                                            @if($report->report_number)
+                                                <strong>{{ $report->report_number }}</strong>
+                                            @else
+                                                <strong>#{{ $report->report_id }}</strong>
+                                            @endif
+                                        </td>
                                         <td>
                                             @php
                                                 $typeColors = [
-                                                    'investigasi' => 'primary',
-                                                    'penyidikan' => 'info',
-                                                    'penuntutan' => 'warning',
-                                                    'technical_report' => 'success',
-                                                    'field_coordination' => 'secondary'
+                                                    'field_coordination' => 'primary',
+                                                    'informant_report' => 'info',
+                                                    'community_report' => 'success',
+                                                    'anonymous_report' => 'secondary',
+                                                    'technical_report' => 'warning',
+                                                    'case_summary' => 'dark',
+                                                    'evidence_report' => 'danger'
                                                 ];
                                                 $typeLabels = [
-                                                    'investigasi' => '🔍 Investigasi',
-                                                    'penyidikan' => '🕵️ Penyidikan',
-                                                    'penuntutan' => '⚖️ Penuntutan',
+                                                    'field_coordination' => '🤝 Field Coordination',
+                                                    'informant_report' => '🕵️ Informant Report',
+                                                    'community_report' => '👥 Community Report',
+                                                    'anonymous_report' => '👤 Anonymous Report',
                                                     'technical_report' => '📊 Technical Report',
-                                                    'field_coordination' => '🤝 Field Coordination'
+                                                    'case_summary' => '📋 Case Summary',
+                                                    'evidence_report' => '🔍 Evidence Report'
                                                 ];
                                             @endphp
                                             <x-modern-badge variant="{{ $typeColors[$report->report_type] ?? 'secondary' }}">
                                                 {{ $typeLabels[$report->report_type] ?? ucfirst($report->report_type) }}
                                             </x-modern-badge>
                                         </td>
-                                        <td>{{ Str::limit($report->title ?? 'Untitled Report', 25) }}</td>
+                                        <td>
+                                            <div class="d-flex flex-column">
+                                                <span class="fw-semibold">{{ Str::limit($report->title ?? 'Untitled Report', 30) }}</span>
+                                                @if($report->case)
+                                                    <small class="text-muted">Kasus: {{ $report->case->case_number }}</small>
+                                                @endif
+                                            </div>
+                                        </td>
                                         <td>
                                             @php
                                                 $statusColors = [
@@ -235,8 +252,26 @@
                                                 {{ $statusLabels[$report->status] ?? ucfirst($report->status) }}
                                             </x-modern-badge>
                                         </td>
-                                        <td>{{ \Carbon\Carbon::parse($report->created_at)->format('d M Y') }}</td>
-                                        <td>{{ Str::limit($report->created_by ?? 'System', 15) }}</td>
+                                        <td>
+                                            <div class="d-flex flex-column">
+                                                <span>{{ \Carbon\Carbon::parse($report->created_at)->format('d M Y') }}</span>
+                                                <small class="text-muted">{{ \Carbon\Carbon::parse($report->created_at)->format('H:i') }}</small>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div class="d-flex flex-column">
+                                                @if($report->reporter)
+                                                    <span>{{ Str::limit($report->reporter->name ?? 'Unknown', 20) }}</span>
+                                                @else
+                                                    <span class="text-muted">Anonim</span>
+                                                @endif
+                                                @if($report->is_anonymous)
+                                                    <small class="text-muted">👤 Anonim</small>
+                                                @elseif($report->is_confidential)
+                                                    <small class="text-muted">🔒 Rahasia</small>
+                                                @endif
+                                            </div>
+                                        </td>
                                         <td class="text-center">
                                             <x-action-group>
                                                 <a href="{{ route('dashboard.reports.show', $report->report_id) }}" 
@@ -482,8 +517,7 @@ $(document).ready(function() {
             if (value === '') {
                 table.column(2).search('').draw();
             } else {
-                const searchTerm = value.charAt(0).toUpperCase() + value.slice(1);
-                table.column(2).search(searchTerm).draw();
+                table.column(2).search(value).draw();
             }
         }
         updateActiveFilters();
@@ -494,9 +528,9 @@ $(document).ready(function() {
         const value = this.value;
         if (table) {
             if (value === '') {
-                table.column(4).search('').draw();
+                table.column(3).search('').draw();
             } else {
-                table.column(4).search(value).draw();
+                table.column(3).search(value).draw();
             }
         }
         updateActiveFilters();
@@ -507,7 +541,7 @@ $(document).ready(function() {
         const value = this.value;
         if (table) {
             if (value === '') {
-                table.column(5).search('').draw();
+                table.column(4).search('').draw();
             } else {
                 const today = new Date();
                 let searchPattern = '';
@@ -532,7 +566,7 @@ $(document).ready(function() {
                         searchPattern = '.*' + yearStr + '$';
                         break;
                 }
-                table.column(5).search(searchPattern, true, false).draw();
+                table.column(4).search(searchPattern, true, false).draw();
             }
         }
         updateActiveFilters();
@@ -558,11 +592,13 @@ $(document).ready(function() {
         const reportTypeValue = $('#reportTypeFilter').val();
         if (reportTypeValue) {
             const typeText = {
-                'investigasi': '🔍 Investigasi',
-                'penyidikan': '🕵️ Penyidikan',
-                'penuntutan': '⚖️ Penuntutan',
+                'field_coordination': '🤝 Field Coordination',
+                'informant_report': '🕵️ Informant Report',
+                'community_report': '👥 Community Report',
+                'anonymous_report': '👤 Anonymous Report',
                 'technical_report': '📊 Technical Report',
-                'field_coordination': '🤝 Field Coordination'
+                'case_summary': '📋 Case Summary',
+                'evidence_report': '🔍 Evidence Report'
             }[reportTypeValue] || reportTypeValue;
             badges.push(`<span class="filter-badge">
                 <span>Type: ${typeText}</span>
@@ -623,11 +659,11 @@ $(document).ready(function() {
                 break;
             case 'status':
                 $('#statusFilter').val('');
-                if (table) table.column(4).search('').draw();
+                if (table) table.column(3).search('').draw();
                 break;
             case 'date':
                 $('#dateFilter').val('');
-                if (table) table.column(5).search('').draw();
+                if (table) table.column(4).search('').draw();
                 break;
         }
         updateActiveFilters();

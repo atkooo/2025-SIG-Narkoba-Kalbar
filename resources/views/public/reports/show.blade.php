@@ -14,6 +14,9 @@
                                 <i class="fas fa-file-alt me-3"></i>
                                 Detail Laporan #{{ $report->report_id }}
                             </h3>
+                            @if($report->title)
+                                <h5 class="mb-0 mt-2 text-white">{{ $report->title }}</h5>
+                            @endif
                             <p class="mb-0 mt-2 opacity-75">Informasi lengkap laporan yang Anda kirimkan</p>
                         </div>
                         <a href="{{ route('public.reports.my-reports') }}" class="btn btn-light">
@@ -79,6 +82,12 @@
                                     <div class="mb-3">
                                         <label class="form-label fw-semibold">Nomor Laporan:</label>
                                         <p class="mb-0">#{{ $report->report_id }}</p>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label fw-semibold">Judul Laporan:</label>
+                                        <div class="border p-3 rounded bg-light">
+                                            <h6 class="mb-0 text-primary fw-bold">{{ $report->title ?? 'Tidak ada judul' }}</h6>
+                                        </div>
                                     </div>
                                     <div class="mb-3">
                                         <label class="form-label fw-semibold">Tipe Laporan:</label>

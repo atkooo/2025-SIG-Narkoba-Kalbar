@@ -86,6 +86,7 @@
                                 <thead class="table-light">
                                     <tr>
                                         <th>No. Laporan</th>
+                                        <th>Judul Laporan</th>
                                         <th>Kasus</th>
                                         <th>Tipe Laporan</th>
                                         <th>Status</th>
@@ -104,6 +105,15 @@
                                                 @else
                                                     <strong>#{{ $report->report_id }}</strong>
                                                 @endif
+                                            </td>
+                                            <td>
+                                                <div>
+                                                    <strong class="text-primary">{{ $report->title ?? 'Tidak ada judul' }}</strong>
+                                                    @if($report->title && strlen($report->title) > 50)
+                                                        <br>
+                                                        <small class="text-muted">{{ Str::limit($report->title, 50) }}</small>
+                                                    @endif
+                                                </div>
                                             </td>
                                             <td>
                                                 <div>

@@ -17,6 +17,7 @@ class Report extends Model
         'case_id',
         'reporter_id',
         'report_type',
+        'title',
         'report_content',
         'attachment',
         'submitted_at',
