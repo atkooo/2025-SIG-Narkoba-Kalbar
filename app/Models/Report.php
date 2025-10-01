@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use App\Models\CaseModel;
 
 class Report extends Model
@@ -61,6 +62,11 @@ class Report extends Model
     public function approver(): BelongsTo
     {
         return $this->belongsTo(User::class, 'approved_by', 'user_id');
+    }
+
+    public function followups(): HasMany
+    {
+        return $this->hasMany(ReportFollowup::class, 'report_id', 'report_id')->orderBy('submitted_at', 'desc');
     }
 
     // Helper methods
@@ -168,5 +174,16 @@ class Report extends Model
         } else {
             return 'success';
         }
+    }
+
+    // Follow-up helper methods
+    public function hasFollowups(): bool
+    {
+        return $this->followups()->exists();
+    }
+
+    public function getLatestFollowup(): ?ReportFollowup
+    {
+        return $this->followups()->latest('submitted_at')->first();
     }
 }

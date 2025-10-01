@@ -278,7 +278,86 @@
             </div>
             @endif
 
-            <!-- Requested Information -->
+            <!-- Report Follow-ups -->
+            @if($report->hasFollowups())
+            <div class="card mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="card-title mb-0 d-flex align-items-center">
+                        <i class="fas fa-reply me-2"></i>Informasi Tambahan yang Dikirim
+                    </h5>
+                </div>
+                <div class="card-body">
+                    @foreach($report->followups as $followup)
+                        <div class="followup-item mb-4 {{ !$loop->last ? 'border-bottom pb-4' : '' }}">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <div>
+                                    <h6 class="mb-1 text-success">
+                                        <i class="fas fa-clock me-1"></i>
+                                        {{ $followup->submitted_at->format('d F Y, H:i') }}
+                                    </h6>
+                                    <small class="text-muted">
+                                        Dikirim oleh: {{ $followup->submitter->full_name ?? 'User' }}
+                                    </small>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Informasi:</label>
+                                <div class="border p-3 rounded bg-light">
+                                    {!! nl2br(e($followup->additional_info)) !!}
+                                </div>
+                            </div>
+
+                            @if($followup->hasAttachment())
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Lampiran:</label>
+                                    <div class="border p-3 rounded bg-light">
+                                        @if($followup->isImage())
+                                            <!-- Image Preview -->
+                                            <div class="mb-3">
+                                                <img src="{{ $followup->getAttachmentUrl() }}" 
+                                                     alt="{{ $followup->getAttachmentName() }}"
+                                                     class="img-fluid rounded shadow-sm"
+                                                     style="max-height: 300px; max-width: 100%;"
+                                                     onclick="openImageModal('{{ $followup->getAttachmentUrl() }}', '{{ $followup->getAttachmentName() }}')">
+                                            </div>
+                                        @endif
+                                        
+                                        <!-- File Info -->
+                                        <div class="d-flex align-items-center">
+                                            <i class="fas fa-file fa-2x text-muted me-3"></i>
+                                            <div class="flex-grow-1">
+                                                <h6 class="mb-1">{{ $followup->getAttachmentName() }}</h6>
+                                                <small class="text-muted">
+                                                    Ukuran: {{ $followup->getAttachmentSize() }}
+                                                    @if($followup->isImage())
+                                                        | <span class="text-success">Gambar</span>
+                                                    @endif
+                                                </small>
+                                            </div>
+                                            <div>
+                                                <a href="{{ $followup->getAttachmentUrl() }}" 
+                                                   target="_blank" 
+                                                   class="btn btn-outline-primary btn-sm">
+                                                    <i class="fas fa-download me-1"></i> Download
+                                                </a>
+                                                @if($followup->isImage())
+                                                    <button type="button" 
+                                                            class="btn btn-outline-info btn-sm ms-1"
+                                                            onclick="openImageModal('{{ $followup->getAttachmentUrl() }}', '{{ $followup->getAttachmentName() }}')">
+                                                        <i class="fas fa-eye me-1"></i> Lihat
+                                                    </button>
+                                                @endif
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            @endif
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+            @endif
             @if($report->needsInfo() && $report->requested_info)
             <div class="card mb-4">
                 <div class="card-header bg-info text-white">
@@ -643,4 +722,38 @@ document.addEventListener('DOMContentLoaded', function() {
 </script>
 @endif
 @endsection
+
+<!-- Image Modal -->
+<div class="modal fade" id="imageModal" tabindex="-1" aria-labelledby="imageModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="imageModalLabel">Preview Gambar</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center">
+                <img id="modalImage" src="" alt="" class="img-fluid rounded">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
+                <a id="downloadImage" href="" download="" class="btn btn-primary">
+                    <i class="fas fa-download me-1"></i> Download
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function openImageModal(imageUrl, imageName) {
+    document.getElementById('modalImage').src = imageUrl;
+    document.getElementById('modalImage').alt = imageName;
+    document.getElementById('downloadImage').href = imageUrl;
+    document.getElementById('downloadImage').download = imageName;
+    document.getElementById('imageModalLabel').textContent = imageName;
+    
+    const modal = new bootstrap.Modal(document.getElementById('imageModal'));
+    modal.show();
+}
+</script>
 

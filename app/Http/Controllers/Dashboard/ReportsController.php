@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Dashboard;
 
 use App\Http\Controllers\Controller;
 use App\Models\Report;
+use App\Models\ReportFollowup;
 use App\Models\CaseModel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -82,7 +83,7 @@ class ReportsController extends Controller
 
     public function show(Report $report)
     {
-        $report->load(['case.reporter', 'case.handler', 'reporter', 'approver']);
+        $report->load(['case.reporter', 'case.handler', 'reporter', 'approver', 'followups.submitter']);
         
         // Get all cases for association dropdown if report doesn't have case
         $cases = null;
@@ -370,57 +371,6 @@ class ReportsController extends Controller
 
         } catch (\Exception $e) {
             return back()->withErrors(['error' => 'Terjadi kesalahan saat mengirim permintaan: ' . $e->getMessage()]);
-        }
-    }
-
-    /**
-     * Submit additional information by reporter
-     */
-    public function submitAdditionalInfo(Request $request, Report $report)
-    {
-        $request->validate([
-            'additional_info' => 'required|string|min:10',
-            'attachment' => 'nullable|file|mimes:pdf,doc,docx,xls,xlsx,jpg,jpeg,png|max:10240',
-        ]);
-
-        try {
-            DB::beginTransaction();
-
-            $attachmentPath = null;
-            if ($request->hasFile('attachment')) {
-                $attachmentPath = $request->file('attachment')->store('report_attachments', 'public');
-            }
-
-            // Update report with additional information
-            $additionalContent = "\n\n--- INFORMASI TAMBAHAN ---\n" . 
-                "Tanggal: " . now()->format('d/m/Y H:i') . "\n" .
-                "Informasi: " . $request->additional_info;
-
-            if ($attachmentPath) {
-                $additionalContent .= "\nLampiran: " . $request->file('attachment')->getClientOriginalName();
-            }
-
-            $report->update([
-                'report_content' => $report->report_content . $additionalContent,
-                'attachment' => $attachmentPath ?: $report->attachment,
-                'status' => 'pending', // Back to pending for admin review
-                'requested_info' => null, // Clear the request
-                'info_requested_at' => null,
-            ]);
-
-            DB::commit();
-
-            return redirect()->route('public.reports.show', $report->report_id)
-                ->with('success', 'Informasi tambahan berhasil disubmit dan menunggu review admin');
-
-        } catch (\Exception $e) {
-            DB::rollBack();
-            
-            if ($attachmentPath) {
-                Storage::disk('public')->delete($attachmentPath);
-            }
-            
-            return back()->withErrors(['error' => 'Terjadi kesalahan saat menyimpan informasi: ' . $e->getMessage()]);
         }
     }
 }

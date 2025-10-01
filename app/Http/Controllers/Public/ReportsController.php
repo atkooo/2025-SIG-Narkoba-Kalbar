@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Public;
 use App\Http\Controllers\Controller;
 use App\Models\CaseModel;
 use App\Models\Report;
+use App\Models\ReportFollowup;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -161,7 +162,7 @@ class ReportsController extends Controller
     public function show($id)
     {
         // Get report that belongs to the authenticated user
-        $report = Report::with(['case', 'approver'])
+        $report = Report::with(['case', 'approver', 'followups.submitter'])
             ->where('report_id', $id)
             ->where('reporter_id', auth()->id())
             ->firstOrFail();
@@ -189,23 +190,22 @@ class ReportsController extends Controller
 
             $attachmentPath = null;
             if ($request->hasFile('attachment')) {
-                $attachmentPath = $request->file('attachment')->store('report_attachments', 'public');
+                $attachmentPath = $request->file('attachment')->store('report_followups', 'public');
             }
 
-            // Update report with additional information
-            $additionalContent = "\n\n--- INFORMASI TAMBAHAN ---\n" . 
-                "Tanggal: " . now()->format('d/m/Y H:i') . "\n" .
-                "Informasi: " . $request->additional_info;
+            // Create a new follow-up record
+            ReportFollowup::create([
+                'report_id' => $report->report_id,
+                'additional_info' => $request->additional_info,
+                'attachment' => $attachmentPath,
+                'submitted_at' => now(),
+                'submitted_by' => auth()->id(),
+            ]);
 
-            if ($attachmentPath) {
-                $additionalContent .= "\nLampiran: " . $request->file('attachment')->getClientOriginalName();
-            }
-
+            // Update report status back to pending for admin review
             $report->update([
-                'report_content' => $report->report_content . $additionalContent,
-                'attachment' => $attachmentPath ?: $report->attachment,
-                'status' => 'pending', // Back to pending for admin review
-                'requested_info' => null, // Clear the request
+                'status' => 'pending',
+                'requested_info' => null,
                 'info_requested_at' => null,
             ]);
 
