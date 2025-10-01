@@ -1282,8 +1282,85 @@ body.custom-spacing .main-content {
 }
 
 /* ========================================
-   HERO VISUAL ENHANCEMENTS
+   PULSE BUTTON ANIMATION
    ======================================== */
+.pulse-btn {
+    animation: pulse-glow 2s infinite;
+    position: relative;
+    overflow: hidden;
+}
+
+.pulse-btn::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.3);
+    transform: translate(-50%, -50%);
+    animation: pulse-ripple 1.5s infinite;
+}
+
+@keyframes pulse-glow {
+    0% {
+        box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+    }
+    50% {
+        box-shadow: 0 6px 25px rgba(59, 130, 246, 0.6);
+    }
+    100% {
+        box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+    }
+}
+
+@keyframes pulse-ripple {
+    0% {
+        width: 0;
+        height: 0;
+        opacity: 1;
+    }
+    100% {
+        width: 200px;
+        height: 200px;
+        opacity: 0;
+    }
+}
+
+/* Success variant pulse */
+.modern-btn-success.pulse-btn {
+    animation: pulse-glow-success 2s infinite;
+}
+
+@keyframes pulse-glow-success {
+    0% {
+        box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+    }
+    50% {
+        box-shadow: 0 6px 25px rgba(16, 185, 129, 0.6);
+    }
+    100% {
+        box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+    }
+}
+
+/* Warning variant pulse */
+.modern-btn-warning.pulse-btn {
+    animation: pulse-glow-warning 2s infinite;
+}
+
+@keyframes pulse-glow-warning {
+    0% {
+        box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
+    }
+    50% {
+        box-shadow: 0 6px 25px rgba(245, 158, 11, 0.6);
+    }
+    100% {
+        box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
+    }
+}
 
 /* Hero decorations - static elements */
 .hero-decorations {

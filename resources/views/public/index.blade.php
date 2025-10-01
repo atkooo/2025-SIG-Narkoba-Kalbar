@@ -46,20 +46,17 @@
                     
                     <div class="hero-actions d-flex flex-wrap gap-3">
                         @auth
-                            <a href="{{ route('public.reports.create') }}" class="btn btn-primary btn-lg">
-                                <i class="fas fa-exclamation-triangle me-2"></i>
+                            <x-modern-button href="{{ route('public.reports.create') }}" variant="primary" size="lg" icon="fas fa-exclamation-triangle">
                                 Laporkan Kasus
-                            </a>
+                            </x-modern-button>
                         @else
-                            <a href="{{ route('login') }}" class="btn btn-primary btn-lg">
-                                <i class="fas fa-sign-in-alt me-2"></i>
+                            <x-modern-button href="{{ route('login') }}" variant="primary" size="lg" icon="fas fa-sign-in-alt">
                                 Login untuk Melaporkan
-                            </a>
+                            </x-modern-button>
                         @endauth
-                        <a href="{{ route('public.about') }}" class="btn btn-primary btn-lg">
-                            <i class="fas fa-info-circle me-2"></i>
+                        <x-modern-button href="{{ route('public.about') }}" variant="outline" size="lg" icon="fas fa-info-circle">
                             Pelajari Lebih Lanjut
-                        </a>
+                        </x-modern-button>
                     </div>
                 </div>
             </div>
@@ -233,15 +230,13 @@
                 <div class="col-lg-4">
                     <div class="cta-actions text-center">
                         @auth
-                            <a href="{{ route('public.reports.create') }}" class="btn btn-primary btn-lg mb-3 pulse-btn">
-                                <i class="fas fa-exclamation-triangle me-2"></i>
+                            <x-modern-button href="{{ route('public.reports.create') }}" variant="success" size="lg" icon="fas fa-exclamation-triangle" class="mb-3 pulse-btn">
                                 Laporkan Sekarang
-                            </a>
+                            </x-modern-button>
                         @else
-                            <a href="{{ route('login') }}" class="btn btn-primary btn-lg mb-3 pulse-btn">
-                                <i class="fas fa-sign-in-alt me-2"></i>
+                            <x-modern-button href="{{ route('login') }}" variant="warning" size="lg" icon="fas fa-sign-in-alt" class="mb-3 pulse-btn">
                                 Login untuk Melaporkan
-                            </a>
+                            </x-modern-button>
                         @endauth
                         <p class="cta-note">
                             <i class="fas fa-info-circle me-1"></i>
