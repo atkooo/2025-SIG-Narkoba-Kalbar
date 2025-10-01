@@ -364,55 +364,151 @@
                     </h5>
                 </div>
                 <div class="card-body">
-                    <form method="POST" action="{{ route('dashboard.reports.approve', $report->report_id) }}" class="mb-3">
-                        @csrf
-                        <div class="mb-3">
-                            <label class="form-label">Catatan Admin (Opsional)</label>
-                            <textarea class="form-control" name="admin_notes" rows="3" 
-                                placeholder="Tambahkan catatan untuk persetujuan...">{{ old('admin_notes') }}</textarea>
-                        </div>
-                        <button type="submit" class="btn btn-success w-100" 
-                            onclick="return confirm('Setujui laporan ini?')">
-                            <i class="fas fa-check me-1"></i>Setujui Laporan
-                        </button>
-                    </form>
+                    <!-- Action Selection -->
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Pilih Aksi:</label>
+                        <div class="btn-group w-100" role="group" aria-label="Admin Actions">
+                            <input type="radio" class="btn-check" name="adminAction" id="actionApprove" value="approve">
+                            <label class="btn btn-outline-success" for="actionApprove">
+                                <i class="fas fa-check me-1"></i>Setujui
+                            </label>
 
-                    <!-- Request Additional Information -->
-                    <form method="POST" action="{{ route('dashboard.reports.request-info', $report->report_id) }}" class="mb-3">
-                        @csrf
-                        <div class="mb-3">
-                            <label class="form-label">Informasi Tambahan yang Diminta</label>
-                            <textarea class="form-control @error('requested_info') is-invalid @enderror" 
-                                name="requested_info" rows="3" required 
-                                placeholder="Jelaskan informasi tambahan yang dibutuhkan...">{{ old('requested_info') }}</textarea>
-                            @error('requested_info')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
-                        <button type="submit" class="btn btn-info w-100" 
-                            onclick="return confirm('Kirim permintaan informasi tambahan?')">
-                            <i class="fas fa-question-circle me-1"></i>Request Info Tambahan
-                        </button>
-                    </form>
+                            <input type="radio" class="btn-check" name="adminAction" id="actionNeedInfo" value="need_info">
+                            <label class="btn btn-outline-info" for="actionNeedInfo">
+                                <i class="fas fa-question-circle me-1"></i>Perlu Info
+                            </label>
 
-                    <form method="POST" action="{{ route('dashboard.reports.reject', $report->report_id) }}">
-                        @csrf
-                        <div class="mb-3">
-                            <label class="form-label">Alasan Penolakan</label>
-                            <textarea class="form-control @error('admin_notes') is-invalid @enderror" 
-                                name="admin_notes" rows="3" required 
-                                placeholder="Berikan alasan penolakan...">{{ old('admin_notes') }}</textarea>
-                            @error('admin_notes')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
+                            <input type="radio" class="btn-check" name="adminAction" id="actionReject" value="reject">
+                            <label class="btn btn-outline-danger" for="actionReject">
+                                <i class="fas fa-times me-1"></i>Tolak
+                            </label>
                         </div>
-                        <button type="submit" class="btn btn-danger w-100" 
-                            onclick="return confirm('Tolak laporan ini?')">
-                            <i class="fas fa-times me-1"></i>Tolak Laporan
-                        </button>
-                    </form>
+                    </div>
+
+                    <!-- Approval Form -->
+                    <div id="approveForm" class="action-form" style="display: none;">
+                        <div class="alert alert-success">
+                            <i class="fas fa-check-circle me-2"></i>
+                            <strong>Konfirmasi Persetujuan</strong><br>
+                            <small>Anda akan menyetujui laporan ini. Tambahkan catatan jika diperlukan.</small>
+                        </div>
+                        <form method="POST" action="{{ route('dashboard.reports.approve', $report->report_id) }}">
+                            @csrf
+                            <div class="mb-3">
+                                <label class="form-label">Catatan Admin (Opsional)</label>
+                                <textarea class="form-control" name="admin_notes" rows="3" 
+                                    placeholder="Tambahkan catatan untuk persetujuan...">{{ old('admin_notes') }}</textarea>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-success flex-fill" 
+                                    onclick="return confirm('Setujui laporan ini?')">
+                                    <i class="fas fa-check me-1"></i>Konfirmasi Setujui
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary" onclick="resetActionForm()">
+                                    <i class="fas fa-times me-1"></i>Batal
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Need More Info Form -->
+                    <div id="needInfoForm" class="action-form" style="display: none;">
+                        <div class="alert alert-info">
+                            <i class="fas fa-question-circle me-2"></i>
+                            <strong>Permintaan Informasi Tambahan</strong><br>
+                            <small>Kirim permintaan informasi tambahan kepada pelapor.</small>
+                        </div>
+                        <form method="POST" action="{{ route('dashboard.reports.request-info', $report->report_id) }}">
+                            @csrf
+                            <div class="mb-3">
+                                <label class="form-label">Informasi Tambahan yang Diminta <span class="text-danger">*</span></label>
+                                <textarea class="form-control @error('requested_info') is-invalid @enderror" 
+                                    name="requested_info" rows="4" required 
+                                    placeholder="Jelaskan informasi tambahan yang dibutuhkan...">{{ old('requested_info') }}</textarea>
+                                @error('requested_info')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                                <div class="form-text">Pastikan permintaan informasi jelas dan spesifik.</div>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-info flex-fill" 
+                                    onclick="return confirm('Kirim permintaan informasi tambahan?')">
+                                    <i class="fas fa-paper-plane me-1"></i>Kirim Permintaan
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary" onclick="resetActionForm()">
+                                    <i class="fas fa-times me-1"></i>Batal
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Rejection Form -->
+                    <div id="rejectForm" class="action-form" style="display: none;">
+                        <div class="alert alert-danger">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            <strong>Penolakan Laporan</strong><br>
+                            <small>Berikan alasan yang jelas untuk penolakan laporan ini.</small>
+                        </div>
+                        <form method="POST" action="{{ route('dashboard.reports.reject', $report->report_id) }}">
+                            @csrf
+                            <div class="mb-3">
+                                <label class="form-label">Alasan Penolakan <span class="text-danger">*</span></label>
+                                <textarea class="form-control @error('admin_notes') is-invalid @enderror" 
+                                    name="admin_notes" rows="4" required 
+                                    placeholder="Berikan alasan penolakan yang jelas dan konstruktif...">{{ old('admin_notes') }}</textarea>
+                                @error('admin_notes')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                                <div class="form-text">Alasan penolakan akan dikirim kepada pelapor.</div>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-danger flex-fill" 
+                                    onclick="return confirm('Tolak laporan ini?')">
+                                    <i class="fas fa-times me-1"></i>Konfirmasi Tolak
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary" onclick="resetActionForm()">
+                                    <i class="fas fa-times me-1"></i>Batal
+                                </button>
+                            </div>
+                        </form>
+                    </div>
                 </div>
             </div>
+
+            <!-- JavaScript for form switching -->
+            <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                const actionRadios = document.querySelectorAll('input[name="adminAction"]');
+                const actionForms = document.querySelectorAll('.action-form');
+                
+                actionRadios.forEach(radio => {
+                    radio.addEventListener('change', function() {
+                        // Hide all forms
+                        actionForms.forEach(form => {
+                            form.style.display = 'none';
+                        });
+                        
+                        // Show selected form
+                        const selectedForm = document.getElementById(this.value + 'Form');
+                        if (selectedForm) {
+                            selectedForm.style.display = 'block';
+                        }
+                    });
+                });
+            });
+            
+            function resetActionForm() {
+                // Uncheck all radio buttons
+                document.querySelectorAll('input[name="adminAction"]').forEach(radio => {
+                    radio.checked = false;
+                });
+                
+                // Hide all forms
+                document.querySelectorAll('.action-form').forEach(form => {
+                    form.style.display = 'none';
+                });
+            }
+            </script>
             @endif
 
             <!-- Admin Notes -->
@@ -455,6 +551,67 @@
     padding: 15px;
     border-left: 4px solid #0dcaf0;
     border-radius: 4px;
+}
+
+/* Admin Action Forms Styling */
+.action-form {
+    animation: fadeIn 0.3s ease-in-out;
+    border: 1px solid #e9ecef;
+    border-radius: 8px;
+    padding: 20px;
+    background-color: #f8f9fa;
+    margin-top: 15px;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.btn-group .btn-check:checked + .btn {
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+.btn-group .btn {
+    transition: all 0.2s ease-in-out;
+}
+
+.btn-group .btn:hover {
+    transform: translateY(-1px);
+}
+
+.action-form .alert {
+    border-radius: 6px;
+    border: none;
+    margin-bottom: 20px;
+}
+
+.action-form .form-control {
+    border-radius: 6px;
+    border: 1px solid #ced4da;
+    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+
+.action-form .form-control:focus {
+    border-color: #80bdff;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+.action-form .btn {
+    border-radius: 6px;
+    font-weight: 500;
+    transition: all 0.2s ease-in-out;
+}
+
+.action-form .btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.form-text {
+    font-size: 0.875rem;
+    color: #6c757d;
+    margin-top: 5px;
 }
 </style>
 
