@@ -98,10 +98,16 @@ class ReportsController extends Controller
 
     public function edit(Report $report)
     {
-        // Only allow edit if status is pending
+        // Only allow edit if status is pending AND user is the original reporter
         if ($report->status !== 'pending') {
             return redirect()->route('dashboard.reports.show', $report->report_id)
                 ->withErrors(['error' => 'Laporan yang sudah disetujui tidak dapat diedit']);
+        }
+
+        // Only the original reporter can edit their report
+        if ($report->reporter_id !== auth()->id()) {
+            return redirect()->route('dashboard.reports.show', $report->report_id)
+                ->withErrors(['error' => 'Anda hanya dapat mengedit laporan yang Anda buat sendiri']);
         }
 
         $cases = CaseModel::orderBy('case_number')->get(['case_id', 'case_number']);
@@ -111,10 +117,16 @@ class ReportsController extends Controller
 
     public function update(Request $request, Report $report)
     {
-        // Only allow update if status is pending
+        // Only allow update if status is pending AND user is the original reporter
         if ($report->status !== 'pending') {
             return redirect()->route('dashboard.reports.show', $report->report_id)
                 ->withErrors(['error' => 'Laporan yang sudah disetujui tidak dapat diedit']);
+        }
+
+        // Only the original reporter can update their report
+        if ($report->reporter_id !== auth()->id()) {
+            return redirect()->route('dashboard.reports.show', $report->report_id)
+                ->withErrors(['error' => 'Anda hanya dapat mengedit laporan yang Anda buat sendiri']);
         }
 
         $request->validate([

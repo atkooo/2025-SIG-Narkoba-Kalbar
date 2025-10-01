@@ -75,7 +75,7 @@
             @endif
         </h1>
         <div>
-            @if($report->status === 'pending')
+            @if($report->status === 'pending' && $report->reporter_id === auth()->id())
                 <a href="{{ route('dashboard.reports.edit', $report->report_id) }}" class="btn btn-warning">
                     <i class="fas fa-edit"></i> Edit
                 </a>

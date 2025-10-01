@@ -277,10 +277,12 @@
                                                    class="btn btn-outline-primary btn-sm" title="Lihat Detail">
                                                     <i class="fas fa-eye"></i>
                                                 </a>
-                                                <a href="{{ route('dashboard.reports.edit', $report->report_id) }}" 
-                                                   class="btn btn-outline-success btn-sm" title="Edit">
-                                                    <i class="fas fa-edit"></i>
-                                                </a>
+                                                @if($report->status === 'pending' && $report->reporter_id === auth()->id())
+                                                    <a href="{{ route('dashboard.reports.edit', $report->report_id) }}" 
+                                                       class="btn btn-outline-success btn-sm" title="Edit">
+                                                        <i class="fas fa-edit"></i>
+                                                    </a>
+                                                @endif
                                                 <a href="{{ route('dashboard.reports.pdf', $report->report_id) }}" 
                                                    class="btn btn-outline-info btn-sm" title="Download PDF">
                                                     <i class="fas fa-file-pdf"></i>
