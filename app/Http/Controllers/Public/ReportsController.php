@@ -22,9 +22,14 @@ class ReportsController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'report_type' => 'required|in:community_report,anonymous_report,informant_report',
             'report_content' => 'required|string|min:10',
-            'attachment' => 'nullable|file|mimes:pdf,doc,docx,xls,xlsx|max:10240', // 10MB
+            'attachment' => 'nullable|file|mimes:pdf,doc,docx,xls,xlsx,jpg,jpeg,png|max:10240', // 10MB
+            'incident_datetime' => 'required|date',
+            'latitude' => 'required|numeric|between:-90,90',
+            'longitude' => 'required|numeric|between:-180,180',
+            'detailed_address' => 'required|string|max:1000',
+            'is_confidential' => 'boolean',
+            'is_anonymous' => 'boolean',
             'reporter_name' => 'required|string|max:255',
             'reporter_phone' => 'required|string|max:20',
             'reporter_email' => 'required|email|max:255',
@@ -47,12 +52,18 @@ class ReportsController extends Controller
             $report = Report::create([
                 'case_id' => null, // No case association required
                 'reporter_id' => auth()->id(),
-                'report_type' => $request->report_type,
+                'report_type' => 'community_report', // Default untuk laporan masyarakat
                 'report_content' => $request->report_content,
                 'attachment' => $attachmentPath,
                 'submitted_at' => now(),
                 'status' => 'pending',
                 'report_number' => $reportNumber,
+                'incident_datetime' => $request->incident_datetime,
+                'latitude' => $request->latitude,
+                'longitude' => $request->longitude,
+                'detailed_address' => $request->detailed_address,
+                'is_confidential' => $request->boolean('is_confidential'),
+                'is_anonymous' => $request->boolean('is_anonymous'),
             ]);
 
             // Store reporter information in session or create a separate table if needed

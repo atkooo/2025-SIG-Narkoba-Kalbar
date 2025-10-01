@@ -27,12 +27,21 @@ class Report extends Model
         'requested_info',
         'info_requested_at',
         'report_number',
+        'incident_datetime',
+        'latitude',
+        'longitude',
+        'detailed_address',
+        'is_confidential',
+        'is_anonymous',
     ];
 
     protected $casts = [
         'submitted_at' => 'datetime',
         'approved_at' => 'datetime',
         'info_requested_at' => 'datetime',
+        'incident_datetime' => 'datetime',
+        'is_confidential' => 'boolean',
+        'is_anonymous' => 'boolean',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
     ];
@@ -104,5 +113,59 @@ class Report extends Model
             'need_info' => 'info',
             default => 'secondary'
         };
+    }
+
+    // New helper methods for additional fields
+    public function isConfidential(): bool
+    {
+        return $this->is_confidential;
+    }
+
+    public function isAnonymous(): bool
+    {
+        return $this->is_anonymous;
+    }
+
+    public function hasLocation(): bool
+    {
+        return !is_null($this->latitude) && !is_null($this->longitude);
+    }
+
+    public function getLocationString(): string
+    {
+        if ($this->hasLocation()) {
+            return $this->latitude . ', ' . $this->longitude;
+        }
+        return 'Lokasi tidak tersedia';
+    }
+
+    public function getFormattedIncidentDateTime(): string
+    {
+        if ($this->incident_datetime) {
+            return $this->incident_datetime->format('d F Y, H:i');
+        }
+        return 'Tanggal tidak tersedia';
+    }
+
+    public function getConfidentialityLabel(): string
+    {
+        if ($this->is_anonymous) {
+            return 'Laporan Anonim';
+        } elseif ($this->is_confidential) {
+            return 'Laporan Rahasia';
+        } else {
+            return 'Laporan Publik';
+        }
+    }
+
+    public function getConfidentialityColor(): string
+    {
+        if ($this->is_anonymous) {
+            return 'secondary';
+        } elseif ($this->is_confidential) {
+            return 'warning';
+        } else {
+            return 'success';
+        }
     }
 }

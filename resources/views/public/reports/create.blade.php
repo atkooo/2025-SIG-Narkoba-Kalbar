@@ -53,27 +53,6 @@
                                 <i class="fas fa-clipboard-list me-2"></i>Informasi Aduan
                             </h5>
                         
-                        <div class="mb-4">
-                            <label for="report_type" class="form-label fw-semibold">
-                                <i class="fas fa-tags me-1 text-primary"></i>Tipe Laporan
-                            </label>
-                            <select class="form-select @error('report_type') is-invalid @enderror" 
-                                id="report_type" name="report_type" required>
-                                <option value="">-- Pilih Tipe Laporan --</option>
-                                    <option value="community_report" {{ old('report_type') == 'community_report' ? 'selected' : '' }}>
-                                        Laporan Masyarakat
-                                </option>
-                                    <option value="informant_report" {{ old('report_type') == 'informant_report' ? 'selected' : '' }}>
-                                        Laporan Informan
-                                </option>
-                                    <option value="anonymous_report" {{ old('report_type') == 'anonymous_report' ? 'selected' : '' }}>
-                                        Laporan Anonim
-                                </option>
-                            </select>
-                            @error('report_type')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
 
                         <div class="mb-4">
                             <label for="report_content" class="form-label fw-semibold">
@@ -93,13 +72,89 @@
                             </label>
                             <input type="file" class="form-control @error('attachment') is-invalid @enderror" 
                                 id="attachment" name="attachment" 
-                                accept=".pdf,.doc,.docx,.xls,.xlsx">
+                                accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png">
                             <div class="form-text">
-                                Format yang didukung: PDF, DOC, DOCX, XLS, XLSX (Maksimal 10MB)
+                                Format yang didukung: PDF, DOC, DOCX, XLS, XLSX, JPG, JPEG, PNG (Maksimal 10MB)
                             </div>
                             @error('attachment')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
+                        </div>
+
+                        <!-- Tanggal dan Waktu Kejadian -->
+                        <div class="mb-4">
+                            <label for="incident_datetime" class="form-label fw-semibold">
+                                <i class="fas fa-calendar-alt me-1 text-primary"></i>Tanggal dan Waktu Kejadian
+                            </label>
+                            <input type="datetime-local" class="form-control @error('incident_datetime') is-invalid @enderror" 
+                                id="incident_datetime" name="incident_datetime" 
+                                value="{{ old('incident_datetime') }}" required>
+                            @error('incident_datetime')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <!-- Lokasi dengan Map -->
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">
+                                <i class="fas fa-map-marker-alt me-1 text-primary"></i>Lokasi Kejadian
+                            </label>
+                            
+                            <!-- Map Container -->
+                            <div id="map" style="height: 300px; width: 100%; border-radius: 8px; border: 1px solid #ddd;" class="mb-3"></div>
+                            
+                            <!-- Koordinat Input (Hidden) -->
+                            <input type="hidden" id="latitude" name="latitude" value="{{ old('latitude') }}">
+                            <input type="hidden" id="longitude" name="longitude" value="{{ old('longitude') }}">
+                            
+                            <!-- Alamat Detail -->
+                            <div class="mb-3">
+                                <label for="detailed_address" class="form-label fw-semibold">
+                                    <i class="fas fa-map me-1 text-primary"></i>Alamat Detail
+                                </label>
+                                <textarea class="form-control @error('detailed_address') is-invalid @enderror" 
+                                    id="detailed_address" name="detailed_address" rows="3" 
+                                    placeholder="Jelaskan alamat detail lokasi kejadian..." required>{{ old('detailed_address') }}</textarea>
+                                @error('detailed_address')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                            
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle me-2"></i>
+                                <strong>Petunjuk:</strong> Klik pada peta untuk menentukan lokasi kejadian, kemudian lengkapi alamat detail di bawahnya.
+                            </div>
+                        </div>
+
+                        <!-- Status Rahasia/Anonim -->
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">
+                                <i class="fas fa-shield-alt me-1 text-primary"></i>Status Laporan
+                            </label>
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="is_confidential" name="is_confidential" 
+                                            value="1" {{ old('is_confidential') ? 'checked' : '' }}>
+                                        <label class="form-check-label fw-semibold" for="is_confidential">
+                                            <i class="fas fa-lock me-1 text-warning"></i>Laporan Rahasia
+                                        </label>
+                                        <div class="form-text">Laporan akan dirahasiakan dan tidak akan dipublikasikan</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="is_anonymous" name="is_anonymous" 
+                                            value="1" {{ old('is_anonymous') ? 'checked' : '' }}>
+                                        <label class="form-check-label fw-semibold" for="is_anonymous">
+                                            <i class="fas fa-user-secret me-1 text-secondary"></i>Laporan Anonim
+                                        </label>
+                                        <div class="form-text">Identitas pelapor akan disembunyikan</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
                         </div>
 
                             <div class="public-step-buttons">
@@ -221,8 +276,16 @@
                                 <div class="col-md-6">
                                     <h6 class="text-primary mb-3">Informasi Aduan</h6>
                                     <div class="mb-3">
-                                        <strong>Tipe Laporan:</strong>
-                                        <span id="review-type">-</span>
+                                        <strong>Tanggal & Waktu Kejadian:</strong>
+                                        <span id="review-incident-datetime">-</span>
+                                    </div>
+                                    <div class="mb-3">
+                                        <strong>Lokasi:</strong>
+                                        <div id="review-location" class="border p-2 rounded bg-light" style="max-height: 80px; overflow-y: auto;">-</div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <strong>Koordinat:</strong>
+                                        <span id="review-coordinates">-</span>
                                     </div>
                                     <div class="mb-3">
                                         <strong>Isi Laporan:</strong>
@@ -255,6 +318,12 @@
                                         <strong>Hubungan:</strong>
                                         <span id="review-relation">-</span>
                                     </div>
+                                    
+                                    <h6 class="text-primary mb-3 mt-4">Status Laporan</h6>
+                                    <div class="mb-3">
+                                        <strong>Kerahasiaan:</strong>
+                                        <span id="review-confidentiality">-</span>
+                                    </div>
                                 </div>
                             </div>
 
@@ -278,7 +347,54 @@
 
 @section('scripts')
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <script>
+// Initialize map when page loads
+let map;
+let marker;
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize map centered on Kalimantan Barat
+    map = L.map('map').setView([-0.7893, 113.9213], 8);
+    
+    // Add OpenStreetMap tiles
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors'
+    }).addTo(map);
+    
+    // Add click event to map
+    map.on('click', function(e) {
+        const lat = e.latlng.lat;
+        const lng = e.latlng.lng;
+        
+        // Update hidden inputs
+        document.getElementById('latitude').value = lat;
+        document.getElementById('longitude').value = lng;
+        
+        // Remove existing marker
+        if (marker) {
+            map.removeLayer(marker);
+        }
+        
+        // Add new marker
+        marker = L.marker([lat, lng]).addTo(map);
+        
+        // Show coordinates in popup
+        marker.bindPopup(`Koordinat: ${lat.toFixed(6)}, ${lng.toFixed(6)}`).openPopup();
+    });
+    
+    // Set default location if coordinates exist
+    const existingLat = document.getElementById('latitude').value;
+    const existingLng = document.getElementById('longitude').value;
+    
+    if (existingLat && existingLng) {
+        map.setView([existingLat, existingLng], 15);
+        marker = L.marker([existingLat, existingLng]).addTo(map);
+        marker.bindPopup(`Koordinat: ${existingLat}, ${existingLng}`).openPopup();
+    }
+});
+
 // Step navigation functions
 function nextStep(currentStep) {
     if (currentStep === 1) {
@@ -347,10 +463,13 @@ function updateStepProgress(step) {
 
 // Validation functions
 function validateStep1() {
-    const reportType = document.getElementById('report_type').value;
     const reportContent = document.getElementById('report_content').value;
+    const incidentDatetime = document.getElementById('incident_datetime').value;
+    const detailedAddress = document.getElementById('detailed_address').value;
+    const latitude = document.getElementById('latitude').value;
+    const longitude = document.getElementById('longitude').value;
     
-    if (!reportType || !reportContent) {
+    if (!reportContent || !incidentDatetime || !detailedAddress) {
         Swal.fire({
             icon: 'warning',
             title: 'Field Kosong',
@@ -365,6 +484,16 @@ function validateStep1() {
             icon: 'warning',
             title: 'Isi Laporan Terlalu Pendek',
             text: 'Isi laporan minimal 10 karakter',
+            confirmButtonText: 'OK'
+        });
+        return false;
+    }
+    
+    if (!latitude || !longitude) {
+        Swal.fire({
+            icon: 'warning',
+            title: 'Lokasi Belum Dipilih',
+            text: 'Silakan klik pada peta untuk menentukan lokasi kejadian',
             confirmButtonText: 'OK'
         });
         return false;
@@ -423,11 +552,6 @@ function isValidPhoneNumber(phone) {
 
 // Update review data
 function updateReviewData() {
-    // Get report type
-    const reportTypeSelect = document.getElementById('report_type');
-    const selectedType = reportTypeSelect.options[reportTypeSelect.selectedIndex];
-    document.getElementById('review-type').textContent = selectedType.text || '-';
-    
     // Get report content
     const reportContent = document.getElementById('report_content').value;
     document.getElementById('review-content').textContent = reportContent || '-';
@@ -435,6 +559,30 @@ function updateReviewData() {
     // Get attachment
     const attachment = document.getElementById('attachment').files[0];
     document.getElementById('review-attachment').textContent = attachment ? attachment.name : 'Tidak ada lampiran';
+    
+    // Get incident datetime
+    const incidentDatetime = document.getElementById('incident_datetime').value;
+    document.getElementById('review-incident-datetime').textContent = incidentDatetime ? new Date(incidentDatetime).toLocaleString('id-ID') : '-';
+    
+    // Get location data
+    const latitude = document.getElementById('latitude').value;
+    const longitude = document.getElementById('longitude').value;
+    const detailedAddress = document.getElementById('detailed_address').value;
+    document.getElementById('review-location').textContent = detailedAddress || '-';
+    document.getElementById('review-coordinates').textContent = (latitude && longitude) ? `${latitude}, ${longitude}` : '-';
+    
+    // Get confidentiality status
+    const isConfidential = document.getElementById('is_confidential').checked;
+    const isAnonymous = document.getElementById('is_anonymous').checked;
+    
+    let confidentialityStatus = 'Publik';
+    if (isAnonymous) {
+        confidentialityStatus = 'Anonim';
+    } else if (isConfidential) {
+        confidentialityStatus = 'Rahasia';
+    }
+    
+    document.getElementById('review-confidentiality').textContent = confidentialityStatus;
     
     // Get reporter data
     document.getElementById('review-name').textContent = document.getElementById('reporter_name').value || '-';

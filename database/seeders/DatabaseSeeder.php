@@ -14,10 +14,6 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             AdminSeeder::class,
-            PublicUserSeeder::class,
-            LocationSeeder::class,
-            DatabaseSeederComplete::class,
-            SuspectSeeder::class,
         ]);
     }
 }

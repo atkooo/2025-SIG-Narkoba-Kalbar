@@ -108,6 +108,18 @@
                                         <p class="mb-0">{{ $report->submitted_at->format('d F Y, H:i') }}</p>
                                     </div>
                                     <div class="mb-3">
+                                        <label class="form-label fw-semibold">Tanggal Kejadian:</label>
+                                        <p class="mb-0">{{ $report->getFormattedIncidentDateTime() }}</p>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label fw-semibold">Status Kerahasiaan:</label>
+                                        <p class="mb-0">
+                                            <span class="badge bg-{{ $report->getConfidentialityColor() }}">
+                                                {{ $report->getConfidentialityLabel() }}
+                                            </span>
+                                        </p>
+                                    </div>
+                                    <div class="mb-3">
                                         <label class="form-label fw-semibold">Status:</label>
                                         <p class="mb-0">
                                             @switch($report->status)
@@ -191,6 +203,44 @@
                             </div>
                         </div>
                     </div>
+
+                    <!-- Location Information -->
+                    @if($report->hasLocation())
+                    <div class="card mt-4">
+                        <div class="card-header bg-info text-white">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-map-marker-alt me-2"></i>Informasi Lokasi
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label fw-semibold">Alamat Detail:</label>
+                                        <div class="border p-3 rounded bg-light">
+                                            {{ $report->detailed_address }}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label fw-semibold">Koordinat:</label>
+                                        <div class="border p-3 rounded bg-light">
+                                            <strong>Latitude:</strong> {{ $report->latitude }}<br>
+                                            <strong>Longitude:</strong> {{ $report->longitude }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Map Display -->
+                            <div class="mt-3">
+                                <label class="form-label fw-semibold">Peta Lokasi:</label>
+                                <div id="map" style="height: 300px; width: 100%; border-radius: 8px; border: 1px solid #ddd;"></div>
+                            </div>
+                        </div>
+                    </div>
+                    @endif
 
                     <!-- Attachment -->
                     @if($report->attachment)
@@ -320,4 +370,28 @@
         </div>
     </div>
 </div>
+
+@if($report->hasLocation())
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize map
+    const map = L.map('map').setView([{{ $report->latitude }}, {{ $report->longitude }}], 15);
+    
+    // Add OpenStreetMap tiles
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors'
+    }).addTo(map);
+    
+    // Add marker for the incident location
+    const marker = L.marker([{{ $report->latitude }}, {{ $report->longitude }}]).addTo(map);
+    marker.bindPopup(`
+        <strong>Lokasi Kejadian</strong><br>
+        {{ $report->detailed_address }}<br>
+        <small>Koordinat: {{ $report->latitude }}, {{ $report->longitude }}</small>
+    `).openPopup();
+});
+</script>
+@endif
 @endsection
