@@ -32,7 +32,7 @@
 
                     <!-- Statistics Cards -->
                     <div class="row mb-4">
-                        <div class="col-md-3 mb-3">
+                        <div class="col-md-2 mb-3">
                             <div class="card bg-primary text-white">
                                 <div class="card-body text-center">
                                     <i class="fas fa-file-alt fa-2x mb-2"></i>
@@ -41,7 +41,7 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="col-md-3 mb-3">
+                        <div class="col-md-2 mb-3">
                             <div class="card bg-warning text-white">
                                 <div class="card-body text-center">
                                     <i class="fas fa-clock fa-2x mb-2"></i>
@@ -50,7 +50,16 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="col-md-3 mb-3">
+                        <div class="col-md-2 mb-3">
+                            <div class="card bg-info text-white">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-info-circle fa-2x mb-2"></i>
+                                    <h4 class="mb-0">{{ $stats['need_info'] }}</h4>
+                                    <small>Perlu Info</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2 mb-3">
                             <div class="card bg-success text-white">
                                 <div class="card-body text-center">
                                     <i class="fas fa-check-circle fa-2x mb-2"></i>
@@ -59,7 +68,7 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="col-md-3 mb-3">
+                        <div class="col-md-2 mb-3">
                             <div class="card bg-danger text-white">
                                 <div class="card-body text-center">
                                     <i class="fas fa-times-circle fa-2x mb-2"></i>
@@ -88,13 +97,27 @@
                                     @foreach($reports as $report)
                                         <tr>
                                             <td>
-                                                <strong>#{{ $report->report_id }}</strong>
+                                                @if($report->report_number)
+                                                    <strong>{{ $report->report_number }}</strong>
+                                                    <br>
+                                                    <small class="text-muted">#{{ $report->report_id }}</small>
+                                                @else
+                                                    <strong>#{{ $report->report_id }}</strong>
+                                                @endif
                                             </td>
                                             <td>
                                                 <div>
-                                                    <strong>{{ $report->case->case_number }}</strong>
-                                                    <br>
-                                                    <small class="text-muted">{{ $report->case->district }}, {{ $report->case->regency }}</small>
+                                                    @if($report->case)
+                                                        <strong>{{ $report->case->case_number }}</strong>
+                                                        <br>
+                                                        <small class="text-muted">{{ $report->case->district }}, {{ $report->case->regency }}</small>
+                                                    @else
+                                                        <span class="text-muted">
+                                                            <i class="fas fa-clock me-1"></i>Belum Dikaitkan
+                                                        </span>
+                                                        <br>
+                                                        <small class="text-muted">Menunggu review admin</small>
+                                                    @endif
                                                 </div>
                                             </td>
                                             <td>
@@ -111,6 +134,9 @@
                                                             @break
                                                         @case('statistik')
                                                             Statistik
+                                                            @break
+                                                        @case('community_report')
+                                                            Laporan Masyarakat
                                                             @break
                                                         @default
                                                             {{ ucfirst($report->report_type) }}
@@ -134,6 +160,15 @@
                                                             <i class="fas fa-times me-1"></i>Ditolak
                                                         </span>
                                                         @break
+                                                    @case('need_info')
+                                                        <span class="badge bg-info">
+                                                            <i class="fas fa-info-circle me-1"></i>Perlu Info Tambahan
+                                                        </span>
+                                                        @break
+                                                    @default
+                                                        <span class="badge bg-secondary">
+                                                            {{ ucfirst($report->status) }}
+                                                        </span>
                                                 @endswitch
                                             </td>
                                             <td>

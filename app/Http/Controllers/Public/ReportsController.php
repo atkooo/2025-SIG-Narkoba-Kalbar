@@ -93,7 +93,12 @@ class ReportsController extends Controller
         } catch (\Exception $e) {
             DB::rollBack();
             
-            if ($attachmentPath) {
+            // Log the error for debugging
+            \Log::error('Error creating report: ' . $e->getMessage());
+            \Log::error('Stack trace: ' . $e->getTraceAsString());
+            
+            // Only delete attachment if it was created
+            if (isset($attachmentPath) && $attachmentPath) {
                 Storage::disk('public')->delete($attachmentPath);
             }
             
@@ -109,20 +114,26 @@ class ReportsController extends Controller
         $year = date('Y');
         $month = date('m');
         
-        // Get the last report number for this year/month
-        $lastReport = Report::where('report_number', 'like', "RPT-{$year}{$month}%")
-            ->orderBy('report_number', 'desc')
-            ->first();
-        
-        if ($lastReport) {
-            // Extract the sequence number and increment
-            $lastNumber = (int) substr($lastReport->report_number, -4);
-            $newNumber = $lastNumber + 1;
-        } else {
-            $newNumber = 1;
+        try {
+            // Get the last report number for this year/month
+            $lastReport = Report::where('report_number', 'like', "RPT-{$year}{$month}%")
+                ->orderBy('report_number', 'desc')
+                ->first();
+            
+            if ($lastReport && $lastReport->report_number) {
+                // Extract the sequence number and increment
+                $lastNumber = (int) substr($lastReport->report_number, -4);
+                $newNumber = $lastNumber + 1;
+            } else {
+                $newNumber = 1;
+            }
+            
+            return "RPT-{$year}{$month}" . str_pad($newNumber, 4, '0', STR_PAD_LEFT);
+        } catch (\Exception $e) {
+            // Fallback if there's any database error
+            \Log::error('Error generating report number: ' . $e->getMessage());
+            return "RPT-{$year}{$month}0001";
         }
-        
-        return "RPT-{$year}{$month}" . str_pad($newNumber, 4, '0', STR_PAD_LEFT);
     }
 
     public function myReports()
@@ -139,6 +150,7 @@ class ReportsController extends Controller
             'pending' => $reports->where('status', 'pending')->count(),
             'approved' => $reports->where('status', 'approved')->count(),
             'rejected' => $reports->where('status', 'rejected')->count(),
+            'need_info' => $reports->where('status', 'need_info')->count(),
         ];
 
         return view('public.reports.my-reports', compact('reports', 'stats'));

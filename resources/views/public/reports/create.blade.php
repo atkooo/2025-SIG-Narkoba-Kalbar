@@ -600,20 +600,39 @@ function updateReviewData() {
 document.getElementById('reportForm').addEventListener('submit', function(e) {
     e.preventDefault();
     
-    // Show loading
+    // Validate all steps before submission
+    if (!validateStep1() || !validateStep2()) {
+        return false;
+    }
+    
+    // Show confirmation dialog
     Swal.fire({
-        title: 'Mengirim Laporan...',
-        text: 'Mohon tunggu sebentar',
-        allowOutsideClick: false,
-        allowEscapeKey: false,
-        showConfirmButton: false,
-        didOpen: () => {
-            Swal.showLoading();
+        title: 'Kirim Laporan?',
+        text: 'Pastikan semua informasi sudah benar',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Ya, Kirim!',
+        cancelButtonText: 'Batal'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            // Show loading
+            Swal.fire({
+                title: 'Mengirim Laporan...',
+                text: 'Mohon tunggu sebentar',
+                allowOutsideClick: false,
+                allowEscapeKey: false,
+                showConfirmButton: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+            });
+            
+            // Submit form
+            this.submit();
         }
     });
-    
-    // Submit form
-    this.submit();
 });
 
 // Prevent form submission on enter key
