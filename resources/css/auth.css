@@ -51,7 +51,32 @@
     margin-bottom: 2rem;
 }
 
-/* Form control styles now handled by app.css */
+.form-control {
+    border-radius: 12px;
+    padding: 0.875rem 1.25rem;
+    border: 1px solid #ccc;
+    font-size: 0.95rem;
+    transition: all 0.3s ease;
+    background-color: #fafbfc;
+}
+
+.form-control:focus {
+    border-color: var(--secondary-blue);
+    box-shadow: 0 0 0 0.1rem rgba(59, 130, 246, 0.15);
+    background-color: #fff;
+}
+
+.form-control:hover {
+    border-color: #cbd5e1;
+    background-color: #fff;
+}
+
+.form-label {
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 0.75rem;
+    font-size: 0.9rem;
+}
 
 /* Button styles now handled by app.css */
 
@@ -76,7 +101,57 @@
    STEP PROGRESS STYLES - Now handled by component
    ======================================== */
 
-/* Animation styles now handled by app.css */
+.form-step {
+    display: none;
+    animation: fadeOut 0.3s ease-out;
+}
+
+.form-step.active {
+    display: block;
+    animation: fadeIn 0.5s ease-in;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeOut {
+    from {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    to {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+}
+
+.mb-3 {
+    animation: slideInUp 0.6s ease-out;
+    animation-fill-mode: both;
+}
+
+.mb-3:nth-child(1) { animation-delay: 0.1s; }
+.mb-3:nth-child(2) { animation-delay: 0.2s; }
+.mb-3:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes slideInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
 
 /* Step buttons styling */
 .step-buttons {
