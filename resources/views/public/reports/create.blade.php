@@ -117,7 +117,7 @@
                         </div>
 
                         <div class="d-grid gap-2 d-md-flex justify-content-md-end">
-                            <a href="{{ route('public.index') }}" class="btn btn-outline-secondary me-md-2">
+                            <a href="{{ route('public.index') }}" class="btn btn-primary me-md-2">
                                 <i class="fas fa-arrow-left me-1"></i> Kembali
                             </a>
                             <button type="submit" class="btn btn-primary">
