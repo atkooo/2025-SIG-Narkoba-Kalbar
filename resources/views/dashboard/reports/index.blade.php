@@ -114,13 +114,13 @@
                             <div class="form-floating">
                                 <select id="reportTypeFilter" class="form-select" style="height: 3.5rem;">
                                     <option value="">All Types</option>
-                                    <option value="field_coordination">🤝 Field Coordination</option>
-                                    <option value="informant_report">🕵️ Informant Report</option>
-                                    <option value="community_report">👥 Community Report</option>
-                                    <option value="anonymous_report">👤 Anonymous Report</option>
-                                    <option value="technical_report">📊 Technical Report</option>
-                                    <option value="case_summary">📋 Case Summary</option>
-                                    <option value="evidence_report">🔍 Evidence Report</option>
+                                    <option value="field_coordination">Field Coordination</option>
+                                    <option value="informant_report">Informant Report</option>
+                                    <option value="community_report">Community Report</option>
+                                    <option value="anonymous_report">Anonymous Report</option>
+                                    <option value="technical_report">Technical Report</option>
+                                    <option value="case_summary">Case Summary</option>
+                                    <option value="evidence_report">Evidence Report</option>
                                 </select>
                                 <label for="reportTypeFilter" class="fw-semibold">
                                     <i class="fas fa-file-alt me-2 text-primary"></i>Report Type
@@ -133,10 +133,10 @@
                             <div class="form-floating">
                                 <select id="statusFilter" class="form-select" style="height: 3.5rem;">
                                     <option value="">All Status</option>
-                                    <option value="Pending">⏳ Pending</option>
-                                    <option value="Approved">✅ Approved</option>
-                                    <option value="Rejected">❌ Rejected</option>
-                                    <option value="Need Info">📋 Perlu Info</option>
+                                    <option value="Pending">Pending</option>
+                                    <option value="Approved">Approved</option>
+                                    <option value="Rejected">Rejected</option>
+                                    <option value="Need Info">Perlu Info</option>
                                 </select>
                                 <label for="statusFilter" class="fw-semibold">
                                     <i class="fas fa-check-circle me-2 text-primary"></i>Status Filter
@@ -212,16 +212,15 @@
                                                     'evidence_report' => 'danger'
                                                 ];
                                                 $typeLabels = [
-                                                    'field_coordination' => '🤝 Field Coordination',
-                                                    'informant_report' => '🕵️ Informant Report',
-                                                    'community_report' => '👥 Community Report',
-                                                    'anonymous_report' => '👤 Anonymous Report',
-                                                    'technical_report' => '📊 Technical Report',
-                                                    'case_summary' => '📋 Case Summary',
-                                                    'evidence_report' => '🔍 Evidence Report'
+                                                    'field_coordination' => 'Field Coordination',
+                                                    'informant_report' => 'Informant',
+                                                    'community_report' => 'Community',
+                                                    'technical_report' => 'Technical',
+                                                    'case_summary' => 'Case',
+                                                    'evidence_report' => 'Evidence'
                                                 ];
                                             @endphp
-                                            <x-modern-badge variant="{{ $typeColors[$report->report_type] ?? 'secondary' }}">
+                                            <x-modern-badge variant="{{ $typeColors[$report->report_type] ?? 'secondary' }}" class="small">
                                                 {{ $typeLabels[$report->report_type] ?? ucfirst($report->report_type) }}
                                             </x-modern-badge>
                                         </td>
@@ -242,10 +241,10 @@
                                                     'need_info' => 'info'
                                                 ];
                                                 $statusLabels = [
-                                                    'pending' => '⏳ Pending',
-                                                    'approved' => '✅ Approved',
-                                                    'rejected' => '❌ Rejected',
-                                                    'need_info' => '📋 Perlu Info'
+                                                    'pending' => 'Pending',
+                                                    'approved' => 'Approved',
+                                                    'rejected' => 'Rejected',
+                                                    'need_info' => 'Perlu Info'
                                                 ];
                                             @endphp
                                             <x-modern-badge variant="{{ $statusColors[$report->status] ?? 'secondary' }}">

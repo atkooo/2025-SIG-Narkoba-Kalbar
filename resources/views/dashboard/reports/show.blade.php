@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Detail Laporan')
+@section('title', $report->title ? 'Detail Laporan: ' . $report->title : 'Detail Laporan')
 
 @section('breadcrumb')
     <li class="breadcrumb-item">
@@ -14,7 +14,12 @@
         </a>
     </li>
     <li class="breadcrumb-item active" aria-current="page">
-        <i class="fas fa-eye"></i> Detail Laporan #{{ $report->report_id }}
+        <i class="fas fa-eye"></i> 
+        @if($report->title)
+            {{ Str::limit($report->title, 30) }} #{{ $report->report_id }}
+        @else
+            Detail Laporan #{{ $report->report_id }}
+        @endif
     </li>
 @endsection
 
@@ -60,7 +65,15 @@
 <div class="container py-4 reports-page">
     <!-- Header Actions -->
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1><i class="fas fa-file-alt text-info"></i> Detail Laporan #{{ $report->report_id }}</h1>
+        <h1>
+            <i class="fas fa-file-alt text-info"></i> 
+            @if($report->title)
+                {{ $report->title }}
+                <small class="text-muted">#{{ $report->report_id }}</small>
+            @else
+                Detail Laporan #{{ $report->report_id }}
+            @endif
+        </h1>
         <div>
             @if($report->status === 'pending')
                 <a href="{{ route('dashboard.reports.edit', $report->report_id) }}" class="btn btn-warning">
@@ -86,6 +99,13 @@
                     </h5>
                 </div>
                 <div class="card-body">
+                    @if($report->title)
+                    <div class="mb-4">
+                        <h4 class="text-primary mb-2">
+                            <i class="fas fa-heading me-2"></i>{{ $report->title }}
+                        </h4>
+                    </div>
+                    @endif
                     <div class="row">
                         <div class="col-md-6">
                             <table class="table table-borderless">
