@@ -22,6 +22,7 @@ class ReportsController extends Controller
     public function store(Request $request)
     {
         $request->validate([
+            'title' => 'required|string|min:5|max:100',
             'report_content' => 'required|string|min:10',
             'attachment' => 'nullable|file|mimes:pdf,doc,docx,xls,xlsx,jpg,jpeg,png|max:10240', // 10MB
             'incident_datetime' => 'required|date',
@@ -53,6 +54,7 @@ class ReportsController extends Controller
                 'case_id' => null, // No case association required
                 'reporter_id' => auth()->id(),
                 'report_type' => 'community_report', // Default untuk laporan masyarakat
+                'title' => $request->title,
                 'report_content' => $request->report_content,
                 'attachment' => $attachmentPath,
                 'submitted_at' => now(),
