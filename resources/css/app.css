@@ -112,7 +112,7 @@ body {
 /* ========================================
    COMMON BUTTON STYLES - Consolidated
    ======================================== */
-.btn {
+.btn, .modern-btn {
     border-radius: var(--radius-lg);
     border: 1px solid #ccc;
     transition: var(--transition-base);
@@ -127,7 +127,7 @@ body {
     gap: 0.5rem;
 }
 
-.btn::before {
+.btn::before, .modern-btn::before {
     content: '';
     position: absolute;
     top: 0;
@@ -136,14 +136,15 @@ body {
     height: 100%;
     background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
     transition: left 0.5s;
+    pointer-events: none;
 }
 
-.btn:hover::before {
+.btn:hover::before, .modern-btn:hover::before {
     left: 100%;
 }
 
 /* Primary Button - Standardized across all pages */
-.btn-primary {
+.btn-primary, .modern-btn-primary {
     background: linear-gradient(135deg, var(--primary-blue) 0%, var(--secondary-blue) 100%);
     border: none;
     box-shadow: 0 4px 15px rgba(30, 58, 138, 0.3);
@@ -153,32 +154,32 @@ body {
     height: auto;
 }
 
-.btn-primary:hover {
+.btn-primary:hover, .modern-btn-primary:hover {
     background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%);
     box-shadow: 0 6px 20px rgba(30, 58, 138, 0.4);
     transform: translateY(-2px);
     color: white;
 }
 
-.btn-primary:active {
+.btn-primary:active, .modern-btn-primary:active {
     box-shadow: 0 2px 8px rgba(30, 58, 138, 0.2);
     transform: translateY(0);
 }
 
-.btn-primary:focus {
+.btn-primary:focus, .modern-btn-primary:focus {
     outline: 2px solid var(--primary-blue);
     outline-offset: 2px;
 }
 
 /* Secondary Button */
-.btn-secondary {
+.btn-secondary, .modern-btn-secondary {
     background-color: #f8fafc;
     color: #64748b;
     border: 1px solid #e2e8f0;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
 
-.btn-secondary:hover {
+.btn-secondary:hover, .modern-btn-secondary:hover {
     background-color: #f1f5f9;
     border-color: #cbd5e1;
     color: #475569;
@@ -220,14 +221,133 @@ body {
     outline-offset: 2px;
 }
 
+/* Modern Button Variants */
+.modern-btn-success {
+    background: linear-gradient(135deg, var(--success-green) 0%, #059669 100%);
+    border: none;
+    box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+    color: white;
+    padding: 0.75rem 1.5rem;
+    font-size: 0.95rem;
+    height: auto;
+}
+
+.modern-btn-success:hover {
+    background: linear-gradient(135deg, #059669 0%, #047857 100%);
+    box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+    transform: translateY(-2px);
+    color: white;
+}
+
+.modern-btn-danger {
+    background: linear-gradient(135deg, var(--danger-red) 0%, #dc2626 100%);
+    border: none;
+    box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+    color: white;
+    padding: 0.75rem 1.5rem;
+    font-size: 0.95rem;
+    height: auto;
+}
+
+.modern-btn-danger:hover {
+    background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+    box-shadow: 0 6px 20px rgba(239, 68, 68, 0.4);
+    transform: translateY(-2px);
+    color: white;
+}
+
+.modern-btn-warning {
+    background: linear-gradient(135deg, var(--warning-orange) 0%, #d97706 100%);
+    border: none;
+    box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
+    color: white;
+    padding: 0.75rem 1.5rem;
+    font-size: 0.95rem;
+    height: auto;
+}
+
+.modern-btn-warning:hover {
+    background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+    box-shadow: 0 6px 20px rgba(245, 158, 11, 0.4);
+    transform: translateY(-2px);
+    color: white;
+}
+
+.modern-btn-info {
+    background: linear-gradient(135deg, var(--info-blue) 0%, #1d4ed8 100%);
+    border: none;
+    box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+    color: white;
+    padding: 0.75rem 1.5rem;
+    font-size: 0.95rem;
+    height: auto;
+}
+
+.modern-btn-info:hover {
+    background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
+    box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+    transform: translateY(-2px);
+    color: white;
+}
+
+.modern-btn-light {
+    background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    color: #374151;
+    padding: 0.75rem 1.5rem;
+    font-size: 0.95rem;
+    height: auto;
+}
+
+.modern-btn-light:hover {
+    background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+    border-color: #cbd5e1;
+    color: #1f2937;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.modern-btn-dark {
+    background: linear-gradient(135deg, var(--gray-800) 0%, var(--gray-900) 100%);
+    border: none;
+    box-shadow: 0 4px 15px rgba(31, 41, 55, 0.3);
+    color: white;
+    padding: 0.75rem 1.5rem;
+    font-size: 0.95rem;
+    height: auto;
+}
+
+.modern-btn-dark:hover {
+    background: linear-gradient(135deg, var(--gray-900) 0%, #000000 100%);
+    box-shadow: 0 6px 20px rgba(31, 41, 55, 0.4);
+    transform: translateY(-2px);
+    color: white;
+}
+
+.modern-btn-outline {
+    background: transparent;
+    border: 2px solid var(--primary-blue);
+    color: var(--primary-blue);
+    padding: 0.75rem 1.5rem;
+    font-size: 0.95rem;
+    height: auto;
+}
+
+.modern-btn-outline:hover {
+    background: var(--primary-blue);
+    color: white;
+    box-shadow: 0 4px 12px rgba(30, 58, 138, 0.3);
+    transform: translateY(-2px);
+}
+
 /* Button Sizes */
-.btn-sm {
+.btn-sm, .modern-btn-sm {
     padding: 0.5rem 1rem;
     font-size: 0.875rem;
     border-radius: var(--radius-md);
 }
 
-.btn-lg {
+.btn-lg, .modern-btn-lg {
     padding: 0.875rem 2rem;
     font-size: 1rem;
     font-weight: 600;
@@ -235,13 +355,13 @@ body {
 }
 
 /* Button States */
-.btn:disabled {
+.btn:disabled, .modern-btn:disabled {
     opacity: 0.7;
     cursor: not-allowed;
     transform: none !important;
 }
 
-.btn:focus {
+.btn:focus, .modern-btn:focus {
     outline: 2px solid var(--primary-blue);
     outline-offset: 2px;
 }
@@ -425,12 +545,12 @@ body {
    COMMON RESPONSIVE UTILITIES - Consolidated
    ======================================== */
 @media (max-width: 768px) {
-    .btn {
+    .btn, .modern-btn {
         padding: 0.75rem 1.25rem;
         font-size: 0.9rem;
     }
     
-    .btn-lg {
+    .btn-lg, .modern-btn-lg {
         padding: 0.875rem 1.5rem;
         font-size: 0.95rem;
     }
@@ -447,12 +567,12 @@ body {
 }
 
 @media (max-width: 576px) {
-    .btn {
+    .btn, .modern-btn {
         padding: 0.625rem 1rem;
         font-size: 0.875rem;
     }
     
-    .btn-lg {
+    .btn-lg, .modern-btn-lg {
         padding: 0.75rem 1.25rem;
         font-size: 0.9rem;
     }
