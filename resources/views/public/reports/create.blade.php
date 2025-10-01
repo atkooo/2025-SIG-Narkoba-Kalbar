@@ -361,6 +361,11 @@ function updateProgressBar(step) {
     progressContainer.className = `public-step-progress mb-4 step-${step}`;
 }
 
+// Initialize progress bar on page load
+document.addEventListener('DOMContentLoaded', function() {
+    updateProgressBar(1);
+});
+
 // Validation functions
 function validateStep1() {
     const caseId = document.getElementById('case_id').value;
