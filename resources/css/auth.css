@@ -51,57 +51,9 @@
     margin-bottom: 2rem;
 }
 
-.form-control {
-    border-radius: 12px;
-    padding: 0.875rem 1.25rem;
-    border: 1px solid #ccc;
-    font-size: 0.95rem;
-    transition: all 0.3s ease;
-    background-color: #fafbfc;
-}
+/* Form control styles now handled by app.css */
 
-.form-control:focus {
-    border-color: var(--secondary-blue);
-    box-shadow: 0 0 0 0.1rem rgba(59, 130, 246, 0.15);
-    background-color: #fff;
-}
-
-.form-control:hover {
-    border-color: #cbd5e1;
-    background-color: #fff;
-}
-
-.form-label {
-    font-weight: 600;
-    color: #374151;
-    margin-bottom: 0.75rem;
-    font-size: 0.9rem;
-}
-
-.btn-primary {
-    background-color: var(--primary-blue);
-    padding: 0.75rem 2rem;
-    font-weight: 500;
-    border-radius: 12px;
-    border: 1px solid var(--primary-blue);
-    font-size: 0.95rem;
-    height: 48px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    transition: all 0.3s ease;
-    box-shadow: 0 2px 8px rgba(59, 130, 246, 0.2);
-}
-
-.btn-primary:hover {
-    background-color: var(--secondary-blue);
-    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
-}
-
-.btn-primary:active {
-    box-shadow: 0 2px 8px rgba(59, 130, 246, 0.2);
-}
+/* Button styles now handled by app.css */
 
 .auth-footer {
     text-align: center;
@@ -124,57 +76,7 @@
    STEP PROGRESS STYLES - Now handled by component
    ======================================== */
 
-.form-step {
-    display: none;
-    animation: fadeOut 0.3s ease-out;
-}
-
-.form-step.active {
-    display: block;
-    animation: fadeIn 0.5s ease-in;
-}
-
-@keyframes fadeIn {
-    from {
-        opacity: 0;
-        transform: translateY(20px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-@keyframes fadeOut {
-    from {
-        opacity: 1;
-        transform: translateY(0);
-    }
-    to {
-        opacity: 0;
-        transform: translateY(-20px);
-    }
-}
-
-.mb-3 {
-    animation: slideInUp 0.6s ease-out;
-    animation-fill-mode: both;
-}
-
-.mb-3:nth-child(1) { animation-delay: 0.1s; }
-.mb-3:nth-child(2) { animation-delay: 0.2s; }
-.mb-3:nth-child(3) { animation-delay: 0.3s; }
-
-@keyframes slideInUp {
-    from {
-        opacity: 0;
-        transform: translateY(30px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
+/* Animation styles now handled by app.css */
 
 /* Step buttons styling */
 .step-buttons {
@@ -197,33 +99,7 @@
     max-width: none;
 }
 
-.btn-prev {
-    background-color: #f8fafc;
-    color: #64748b;
-    padding: 0.75rem 2rem;
-    font-weight: 500;
-    border-radius: 12px;
-    border: 1px solid #e2e8f0;
-    font-size: 0.95rem;
-    height: 48px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    transition: all 0.3s ease;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-}
-
-.btn-prev:hover {
-    background-color: #f1f5f9;
-    border-color: #cbd5e1;
-    color: #475569;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-}
-
-.btn-prev:active {
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-}
+/* Back button styles now handled by app.css */
 
 /* ========================================
    SWEETALERT2 CUSTOM STYLES
@@ -286,22 +162,10 @@
         max-width: none;
     }
     
-    .btn-primary, .btn-prev {
-        padding: 0.875rem 1.5rem;
-        font-size: 0.9rem;
-    }
+    /* Button responsive styles now handled by app.css */
 }
 
-.btn:disabled {
-    opacity: 0.7;
-    cursor: not-allowed;
-    transform: none !important;
-}
-
-.btn:focus {
-    outline: 2px solid var(--primary-blue);
-    outline-offset: 2px;
-}
+/* Button states now handled by app.css */
 
 .form-control:focus {
     outline: none;

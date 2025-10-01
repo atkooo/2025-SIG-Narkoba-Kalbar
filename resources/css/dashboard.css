@@ -99,39 +99,7 @@ body.dashboard-page {
 
 
 
-.stats-card .card-body {
-    padding: 2rem;
-    position: relative;
-}
-
-.stats-card .stats-icon {
-    width: 60px;
-    height: 60px;
-    border-radius: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.5rem;
-    color: white;
-    margin-bottom: 1rem;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-}
-
-.stats-card .stats-number {
-    font-size: 2.5rem;
-    font-weight: 800;
-    color: #1e293b;
-    margin-bottom: 0.5rem;
-    line-height: 1;
-}
-
-.stats-card .stats-label {
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: #64748b;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-}
+/* Card styles now handled by app.css */
 
 .stats-card .stats-change {
     font-size: 0.75rem;
@@ -161,11 +129,7 @@ body.dashboard-page {
     overflow: hidden;
 }
 
-.dashboard-tabs .card-header {
-    background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
-    border-bottom: 1px solid rgba(226, 232, 240, 0.8);
-    padding: 0;
-}
+/* Dashboard tabs card styles - keeping only dashboard-specific styles */
 
 .dashboard-tabs .nav-tabs {
     border: none;
@@ -285,105 +249,9 @@ body.dashboard-page {
 }
 
 
-/* ========================================
-   BADGE STYLES
-   ======================================== */
-.modern-badge {
-    padding: 0.5rem 1rem;
-    border-radius: 8px;
-    font-weight: 600;
-    font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-}
+/* Badge styles now handled by app.css */
 
-
-.modern-badge.bg-primary {
-    background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%) !important;
-    color: white !important;
-}
-
-.modern-badge.bg-secondary {
-    background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%) !important;
-    color: white !important;
-}
-
-.modern-badge.bg-success {
-    background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
-    color: white !important;
-}
-
-.modern-badge.bg-danger {
-    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%) !important;
-    color: white !important;
-}
-
-.modern-badge.bg-warning {
-    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important;
-    color: white !important;
-}
-
-.modern-badge.bg-info {
-    background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%) !important;
-    color: white !important;
-}
-
-.modern-badge.bg-light {
-    background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%) !important;
-    color: #1e293b !important;
-    border: 1px solid #e2e8f0;
-}
-
-.modern-badge.bg-dark {
-    background: linear-gradient(135deg, #1f2937 0%, #111827 100%) !important;
-    color: white !important;
-}
-
-.modern-badge.bg-pink {
-    background: linear-gradient(135deg, #ec4899 0%, #db2777 100%) !important;
-    color: white !important;
-}
-
-/* ========================================
-   BUTTON STYLES
-   ======================================== */
-.modern-btn {
-    border-radius: 6px;
-    font-weight: 500;
-    font-size: 0.875rem;
-    padding: 0.5rem 1rem;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-    border: none;
-    position: relative;
-    overflow: hidden;
-    text-decoration: none !important;
-    line-height: 1.4;
-}
-
-
-.modern-btn-primary {
-    background: linear-gradient(135deg, var(--secondary-blue) 0%, var(--primary-blue) 100%);
-    color: white;
-}
-
-.modern-btn-primary:hover {
-    background: linear-gradient(135deg, var(--primary-blue) 0%, #1e40af 100%);
-    color: white;
-    text-decoration: none !important;
-}
-
-.modern-btn-outline {
-    background: transparent;
-    border: 2px solid var(--secondary-blue);
-    color: var(--secondary-blue);
-}
-
-.modern-btn-outline:hover {
-    background: var(--secondary-blue);
-    color: white;
-    text-decoration: none !important;
-}
+/* Modern button styles now handled by app.css - keeping only dashboard-specific overrides */
 
 .action-btn-group {
     display: flex;
@@ -391,12 +259,7 @@ body.dashboard-page {
     align-items: center;
 }
 
-.action-btn-group .btn {
-    padding: 0.375rem 0.5rem;
-    border-radius: 4px;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-    font-size: 0.8rem;
-}
+/* Action button group styles - keeping only layout-specific styles */
 
 
 /* ========================================
@@ -427,16 +290,7 @@ body.dashboard-page {
 }
 
 
-/* ========================================
-   FOCUS STATES & ACCESSIBILITY
-   ======================================== */
-.modern-btn:focus,
-.modern-btn:focus-visible {
-    outline: 2px solid var(--secondary-blue);
-    outline-offset: 2px;
-    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
-    text-decoration: none !important;
-}
+/* Focus states now handled by app.css */
 
 .modern-table .table tbody tr:focus-within {
     background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(59, 130, 246, 0.05) 100%);
@@ -537,7 +391,6 @@ body.dashboard-page {
         border: 1px solid #000 !important;
     }
     
-    .modern-btn,
     .action-btn-group {
         display: none !important;
     }
@@ -545,36 +398,9 @@ body.dashboard-page {
 }
 
 
-.modern-btn,
-.modern-btn:link,
-.modern-btn:visited,
-.modern-btn:hover,
-.modern-btn:active,
-.modern-btn:focus {
-    text-decoration: none !important;
-}
+/* Button styles now handled by app.css */
 
-.modern-btn-sm {
-    padding: 0.375rem 0.75rem;
-    font-size: 0.8rem;
-    border-radius: 4px;
-}
-
-.modern-btn-lg {
-    padding: 0.75rem 1.5rem;
-    font-size: 1rem;
-    border-radius: 8px;
-}
-
-.badge-sm {
-    padding: 0.25rem 0.5rem;
-    font-size: 0.65rem;
-}
-
-.badge-lg {
-    padding: 0.75rem 1.25rem;
-    font-size: 0.875rem;
-}
+/* Badge size styles now handled by app.css */
 
 /* ========================================
    PAGE HEADER STYLES
@@ -602,41 +428,7 @@ body.dashboard-page {
     align-items: center;
 }
 
-.action-btn-group .btn:hover {
-    background-color: rgba(59, 130, 246, 0.1);
-    border-color: rgba(59, 130, 246, 0.3);
-}
-
-
-.action-btn-group .btn-outline-primary:hover {
-    background-color: var(--primary-blue);
-    border-color: var(--primary-blue);
-    color: white;
-}
-
-.action-btn-group .btn-outline-success:hover {
-    background-color: #10b981;
-    border-color: #10b981;
-    color: white;
-}
-
-.action-btn-group .btn-outline-info:hover {
-    background-color: #3b82f6;
-    border-color: #3b82f6;
-    color: white;
-}
-
-.action-btn-group .btn-outline-warning:hover {
-    background-color: #f59e0b;
-    border-color: #f59e0b;
-    color: white;
-}
-
-.action-btn-group .btn-outline-danger:hover {
-    background-color: #ef4444;
-    border-color: #ef4444;
-    color: white;
-}
+/* Button hover styles now handled by app.css */
 
 .stats-card .stats-description {
     margin-top: 0.5rem;
@@ -664,9 +456,7 @@ body.dashboard-page {
         width: 100%;
     }
     
-    .page-actions .btn {
-        width: 100%;
-    }
+    /* Button responsive styles now handled by app.css */
     
     .page-header .d-flex {
         flex-direction: column;
@@ -797,18 +587,7 @@ body.dashboard-page {
         gap: 0.25rem;
     }
     
-    .action-btn-group .btn {
-        width: 100%;
-    }
-    
-    .d-flex.gap-3 {
-        flex-direction: column;
-        gap: 0.75rem !important;
-    }
-    
-    .d-flex.gap-3 .btn {
-        width: 100%;
-    }
+    /* Button responsive styles now handled by app.css */
 }
 
 @media (max-width: 576px) {
@@ -1023,114 +802,11 @@ body.dashboard-page {
        width: 100% !important;
    }
 
-   .dashboard-page .navbar {
-       background: linear-gradient(90deg, var(--primary-blue) 0%, var(--secondary-blue) 100%);
-       margin-left: 250px;
-       width: calc(100% - 250px);
-       box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-       position: fixed;
-       top: 0;
-       right: 0;
-       z-index: 999;
-       padding: 0 20px;
-       height: 70px;
-       display: flex;
-       align-items: center;
-       overflow: visible;
-       transition: all 0.3s ease;
-   }
+/* Navigation styles now handled by app.css */
 
-   body.sidebar-collapsed .dashboard-page .navbar,
-   body.sidebar-collapsed .navbar {
-       margin-left: 70px !important;
-       width: calc(100% - 70px) !important;
-   }
+/* Card styles now handled by app.css */
 
-   body.sidebar-hidden .dashboard-page .navbar,
-   body.sidebar-hidden .navbar {
-       margin-left: 0 !important;
-       width: 100% !important;
-   }
-
-   .dashboard-page .navbar-nav .nav-link {
-       color: #ecf0f1 !important;
-       padding: 8px 15px;
-       display: flex;
-       align-items: center;
-   }
-
-   .dashboard-page .navbar-nav {
-       flex-wrap: nowrap;
-       overflow: visible;
-       margin: 0;
-   }
-
-   .dashboard-page .navbar-nav .nav-item {
-       white-space: nowrap;
-       display: flex;
-       align-items: center;
-       position: relative;
-   }
-
-  .dashboard-page .navbar-nav .dropdown-menu {
-      margin-top: 5px;
-      z-index: 1050;
-      min-width: 220px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-      border: 1px solid #ddd;
-      border-radius: var(--radius-lg);
-  }
-
-.dashboard-page .navbar-nav .dropdown-item {
-    padding: 10px 15px;
-    color: #333;
-}
-
-.dashboard-page .navbar-nav .dropdown-item:hover {
-    background-color: #f8f9fa;
-    color: var(--primary-blue);
-}
-
-
-   .dashboard-page .navbar-nav .dropdown-item i {
-       width: 16px;
-       text-align: center;
-   }
-
-   .dashboard-page .navbar-brand {
-       color: var(--light-blue) !important;
-       font-weight: 600;
-       font-size: 1.2rem;
-       margin: 0;
-       padding: 0;
-   }
-
-.card {
-    border: 1px solid #ddd;
-    border-radius: var(--radius-lg);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-}
-
-   .btn-primary {
-       background: var(--secondary-blue);
-       border: 1px solid var(--primary-blue);
-       margin-top: 20px;
-   }
-
-   .btn-danger {
-       border: 1px solid #dc3545;
-       margin-top: 20px;
-   }
-
-   .btn-success {
-       border: 1px solid #198754;
-       margin-top: 20px;
-   }
-
-   .btn-secondary {
-       border: 1px solid #6c757d;
-       margin-top: 20px;
-   }
+/* Button styles now handled by app.css */
 
   .profile-header .avatar-circle {
       width: 56px !important;
@@ -1179,54 +855,11 @@ body.dashboard-page {
     overflow: hidden;
 }
 
-  .profile-form-card .card-header {
-      border: none;
-      padding: 1.25rem 1.5rem;
-      background: linear-gradient(135deg, var(--primary-blue), var(--secondary-blue)) !important;
-  }
+/* Profile form card styles - keeping only form-specific styles */
 
-  .profile-form-card .card-header.bg-gradient-warning {
-      background: linear-gradient(135deg, #f39c12, #e67e22) !important;
-  }
+/* Form control styles now handled by app.css */
 
-  .profile-form-card .card-header h5 {
-      font-weight: 600;
-      font-size: 1.1rem;
-  }
-
-  .profile-form-card .card-body {
-      padding: 2rem 1.5rem;
-  }
-
-.profile-form-card .form-control-lg {
-    border: 1px solid #ccc;
-    padding: 0.75rem 1rem;
-    font-size: 1rem;
-}
-
-  .profile-form-card .form-control-lg:focus {
-      border-color: var(--primary-blue);
-      box-shadow: 0 0 0 0.1rem rgba(52, 144, 220, 0.25);
-  }
-
-  .profile-form-card .form-label {
-      color: #495057;
-      margin-bottom: 0.5rem;
-  }
-
-  .profile-form-card .input-group .btn {
-      border: 1px solid #ccc;
-      border-left: none;
-  }
-
-  .profile-form-card .input-group .form-control {
-      border-radius: var(--radius-lg);
-  }
-
-.profile-form-card .btn-lg {
-    padding: 0.75rem 1.5rem;
-    font-weight: 600;
-}
+/* Profile form button styles - keeping only form-specific styles */
 
    @media (max-width: 768px) {
        .sidebar {
@@ -1277,17 +910,7 @@ body.dashboard-page {
            padding: 90px 15px 20px 15px;
        }
 
-       .dashboard-page .navbar {
-           margin-left: 0 !important;
-           width: 100% !important;
-           padding: 0 15px;
-           height: 70px;
-           overflow: visible;
-       }
-
-      .dashboard-page .navbar-nav .dropdown-menu {
-          margin-top: 5px;
-      }
+       /* Navigation responsive styles now handled by app.css */
 
       .sidebar.collapsed a:hover::after {
           display: none;
@@ -1325,61 +948,13 @@ body.dashboard-page {
        }
    }
 
-.sidebar-toggle {
-    display: block !important;
-    background: none;
-    border: 1px solid rgba(255, 255, 255, 0.3);
-    color: white;
-    font-size: 1.2rem;
-    padding: 8px 12px;
-    border-radius: 6px;
-    transition: all 0.3s ease;
-    cursor: pointer;
-}
-
-.sidebar-toggle:hover {
-    background: rgba(255, 255, 255, 0.1);
-    border-color: rgba(255, 255, 255, 0.5);
-}
-
-.sidebar-toggle:focus {
-    outline: none;
-    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.3);
-}
-
-.navbar .sidebar-toggle {
-    margin-right: 15px;
-    min-width: 44px;
-    min-height: 44px;
-    display: flex !important;
-    align-items: center;
-    justify-content: center;
-}
-
-.navbar .sidebar-toggle i {
-    font-size: 1.2rem;
-    color: white !important;
-    display: block !important;
-    line-height: 1;
-}
+/* Sidebar toggle styles - keeping only dashboard-specific styles */
 
 
-   .dashboard-page .dropdown-toggle::after {
-       margin-left: 8px;
-   }
+/* Dropdown toggle styles now handled by app.css */
 
 
-  .btn {
-      cursor: pointer !important;
-      pointer-events: auto !important;
-      user-select: none;
-  }
-  
-  
-  a {
-      cursor: pointer !important;
-      pointer-events: auto !important;
-  }
+/* Button styles now handled by app.css */
 
 /* ========================================
    TAB TITLE SECTION STYLES
@@ -1422,13 +997,7 @@ body.dashboard-page {
     gap: 0.75rem;
 }
 
-.tab-actions .btn {
-    font-size: 0.875rem;
-    padding: 0.5rem 1rem;
-    border-radius: 8px;
-    font-weight: 500;
-    border: 1px solid rgba(0, 0, 0, 0.1);
-}
+/* Tab action button styles - keeping only layout-specific styles */
 
 
 @media (max-width: 768px) {
