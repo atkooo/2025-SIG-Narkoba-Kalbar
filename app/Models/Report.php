@@ -24,6 +24,7 @@ class Report extends Model
         'approved_by',
         'approved_at',
         'admin_notes',
+        'report_number',
     ];
 
     protected $casts = [

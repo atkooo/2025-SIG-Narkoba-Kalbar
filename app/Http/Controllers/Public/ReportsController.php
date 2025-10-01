@@ -25,34 +25,62 @@ class ReportsController extends Controller
     {
         $request->validate([
             'case_id' => 'required|exists:cases,case_id',
-            'report_type' => 'required|in:investigasi,pengawasan,penutup,statistik',
-            'report_content' => 'required|string',
+            'report_type' => 'required|in:field_coordination,informant_report,community_report,anonymous_report,technical_report,case_summary,evidence_report',
+            'report_content' => 'required|string|min:10',
             'attachment' => 'nullable|file|mimes:pdf,doc,docx,xls,xlsx|max:10240', // 10MB
+            'reporter_name' => 'required|string|max:255',
+            'reporter_phone' => 'required|string|max:20',
+            'reporter_email' => 'required|email|max:255',
+            'reporter_address' => 'required|string',
+            'reporter_relation' => 'required|in:witness,victim,family,neighbor,community,other',
         ]);
 
         try {
             DB::beginTransaction();
+
+            // Generate report number
+            $reportNumber = $this->generateReportNumber();
 
             $attachmentPath = null;
             if ($request->hasFile('attachment')) {
                 $attachmentPath = $request->file('attachment')->store('report_attachments', 'public');
             }
 
-            // Create report - save reporter_id for authenticated users
+            // Create report
             $report = Report::create([
                 'case_id' => $request->case_id,
-                'reporter_id' => auth()->id(), // Save the authenticated user's ID
+                'reporter_id' => auth()->id(),
                 'report_type' => $request->report_type,
                 'report_content' => $request->report_content,
                 'attachment' => $attachmentPath,
                 'submitted_at' => now(),
                 'status' => 'pending',
+                'report_number' => $reportNumber,
+            ]);
+
+            // Store reporter information in session or create a separate table if needed
+            // For now, we'll store it in the report content as additional info
+            $additionalInfo = [
+                'reporter_name' => $request->reporter_name,
+                'reporter_phone' => $request->reporter_phone,
+                'reporter_email' => $request->reporter_email,
+                'reporter_address' => $request->reporter_address,
+                'reporter_relation' => $request->reporter_relation,
+            ];
+
+            $report->update([
+                'report_content' => $report->report_content . "\n\n--- INFORMASI PELAPOR ---\n" . 
+                    "Nama: " . $request->reporter_name . "\n" .
+                    "Telepon: " . $request->reporter_phone . "\n" .
+                    "Email: " . $request->reporter_email . "\n" .
+                    "Alamat: " . $request->reporter_address . "\n" .
+                    "Hubungan: " . $request->reporter_relation
             ]);
 
             DB::commit();
 
-            return redirect()->back()
-                ->with('success', 'Laporan berhasil disubmit dan menunggu persetujuan');
+            return redirect()->route('public.reports.my-reports')
+                ->with('success', 'Laporan berhasil disubmit dengan nomor laporan: ' . $reportNumber);
 
         } catch (\Exception $e) {
             DB::rollBack();
@@ -63,6 +91,30 @@ class ReportsController extends Controller
             
             return back()->withErrors(['error' => 'Terjadi kesalahan saat menyimpan laporan: ' . $e->getMessage()]);
         }
+    }
+
+    /**
+     * Generate unique report number
+     */
+    private function generateReportNumber()
+    {
+        $year = date('Y');
+        $month = date('m');
+        
+        // Get the last report number for this year/month
+        $lastReport = Report::where('report_number', 'like', "RPT-{$year}{$month}%")
+            ->orderBy('report_number', 'desc')
+            ->first();
+        
+        if ($lastReport) {
+            // Extract the sequence number and increment
+            $lastNumber = (int) substr($lastReport->report_number, -4);
+            $newNumber = $lastNumber + 1;
+        } else {
+            $newNumber = 1;
+        }
+        
+        return "RPT-{$year}{$month}" . str_pad($newNumber, 4, '0', STR_PAD_LEFT);
     }
 
     public function myReports()
