@@ -32,11 +32,7 @@
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav ms-auto align-items-center">
                     {{-- Public pages --}}
-                    <li class="nav-item">
-                        <a class="nav-link {{ request()->is('/') ? 'active' : '' }}" href="{{ route('public.index') }}">
-                            <i class="fas fa-home me-1"></i> Beranda
-                        </a>
-                    </li>
+                 
                     <li class="nav-item">
                         <a class="nav-link {{ request()->is('about') ? 'active' : '' }}" href="{{ route('public.about') }}">
                             <i class="fas fa-info-circle me-1"></i> Tentang Kami
@@ -80,7 +76,7 @@
                     @else
                         <li class="nav-item">
                             <a class="nav-link {{ request()->is('login') ? 'active' : '' }}" href="{{ route('login') }}">
-                                <i class="fas fa-sign-in-alt me-1"></i> Login
+                                <i class="fas fa-sign-in-alt me-1"></i> Login / Register
                             </a>
                         </li>
                     @endauth
