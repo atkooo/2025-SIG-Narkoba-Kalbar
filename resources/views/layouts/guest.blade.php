@@ -71,6 +71,11 @@
                                     <li><a class="dropdown-item" href="{{ route('public.profile') }}">
                                         <i class="fas fa-user-cog me-2"></i> Profil
                                     </a></li>
+                                    @if(Auth::user()->role === 'masyarakat')
+                                        <li><a class="dropdown-item" href="{{ route('public.reports.my-reports') }}">
+                                            <i class="fas fa-file-alt me-2"></i> Laporan Saya
+                                        </a></li>
+                                    @endif
                                 @endif
                                 <li><hr class="dropdown-divider"></li>
                                 <li>

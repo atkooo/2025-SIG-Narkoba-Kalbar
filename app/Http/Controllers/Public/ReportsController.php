@@ -8,6 +8,7 @@ use App\Models\Report;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Auth;
 
 class ReportsController extends Controller
 {
@@ -37,10 +38,10 @@ class ReportsController extends Controller
                 $attachmentPath = $request->file('attachment')->store('report_attachments', 'public');
             }
 
-            // Create report - for public reports, we might not have a reporter_id
+            // Create report - save reporter_id for authenticated users
             $report = Report::create([
                 'case_id' => $request->case_id,
-                'reporter_id' => null, // Anonymous report
+                'reporter_id' => auth()->id(), // Save the authenticated user's ID
                 'report_type' => $request->report_type,
                 'report_content' => $request->report_content,
                 'attachment' => $attachmentPath,
@@ -62,5 +63,35 @@ class ReportsController extends Controller
             
             return back()->withErrors(['error' => 'Terjadi kesalahan saat menyimpan laporan: ' . $e->getMessage()]);
         }
+    }
+
+    public function myReports()
+    {
+        // Get all reports created by the authenticated user
+        $reports = Report::with(['case', 'approver'])
+            ->where('reporter_id', auth()->id())
+            ->orderBy('submitted_at', 'desc')
+            ->get();
+
+        // Get statistics for the user's reports
+        $stats = [
+            'total' => $reports->count(),
+            'pending' => $reports->where('status', 'pending')->count(),
+            'approved' => $reports->where('status', 'approved')->count(),
+            'rejected' => $reports->where('status', 'rejected')->count(),
+        ];
+
+        return view('public.reports.my-reports', compact('reports', 'stats'));
+    }
+
+    public function show($id)
+    {
+        // Get report that belongs to the authenticated user
+        $report = Report::with(['case', 'approver'])
+            ->where('report_id', $id)
+            ->where('reporter_id', auth()->id())
+            ->firstOrFail();
+
+        return view('public.reports.show', compact('report'));
     }
 }

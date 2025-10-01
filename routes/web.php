@@ -33,6 +33,8 @@ Route::get('/about', [AboutController::class, 'index'])->name('public.about');
 Route::middleware('auth')->prefix('reports')->group(function () {
     Route::get('/create', [PublicReportsController::class, 'create'])->name('public.reports.create');
     Route::post('/create', [PublicReportsController::class, 'store'])->name('public.reports.store');
+    Route::get('/my-reports', [PublicReportsController::class, 'myReports'])->name('public.reports.my-reports');
+    Route::get('/{id}', [PublicReportsController::class, 'show'])->name('public.reports.show');
 });
 
 // Authentication Routes

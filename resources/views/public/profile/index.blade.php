@@ -11,23 +11,6 @@
 @section('content')
 <div class="public-profile-container">
     <div class="container">
-        <!-- Breadcrumb -->
-        <div class="profile-breadcrumb">
-            <nav aria-label="breadcrumb">
-                <ol class="breadcrumb mb-0">
-                    <li class="breadcrumb-item">
-                        <a href="{{ route('public.index') }}">
-                            <i class="fas fa-home"></i>
-                            Beranda
-                        </a>
-                    </li>
-                    <li class="breadcrumb-item active" aria-current="page">
-                        <i class="fas fa-user-circle"></i>
-                        Profile
-                    </li>
-                </ol>
-            </nav>
-        </div>
 
         <div class="profile-header card mb-4">
             <div class="card-body d-flex align-items-center">
