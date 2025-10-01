@@ -193,6 +193,8 @@
 
 .step-buttons .btn:only-child {
     margin-left: auto;
+    flex: none;
+    max-width: none;
 }
 
 .btn-prev {

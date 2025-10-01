@@ -47,7 +47,6 @@
             </div>
 
             <div class="step-buttons">
-                <div></div>
                 <button type="button" class="btn btn-primary" onclick="nextStep(1)">
                     Lanjutkan <i class="fas fa-arrow-right ms-2"></i>
                 </button>
@@ -75,7 +74,7 @@
             </div>
 
             <div class="step-buttons">
-                <button type="button" class="btn btn-prev" onclick="prevStep(2)">
+                <button type="button" class="btn btn-primary" onclick="prevStep(2)">
                     <i class="fas fa-arrow-left me-2"></i>Kembali
                 </button>
                 <button type="button" class="btn btn-primary" onclick="nextStep(2)">
