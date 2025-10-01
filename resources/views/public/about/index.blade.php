@@ -45,11 +45,6 @@
                 </div>
             </div>
         </div>
-        <div class="hero-decoration">
-            <div class="decoration-circle circle-1"></div>
-            <div class="decoration-circle circle-2"></div>
-            <div class="decoration-circle circle-3"></div>
-        </div>
     </section>
 
     <!-- Mission & Vision Section -->
