@@ -489,7 +489,11 @@
                         });
                         
                         // Show selected form
-                        const selectedForm = document.getElementById(this.value + 'Form');
+                        let formId = this.value;
+                        if (formId === 'need_info') {
+                            formId = 'needInfo';
+                        }
+                        const selectedForm = document.getElementById(formId + 'Form');
                         if (selectedForm) {
                             selectedForm.style.display = 'block';
                         }
