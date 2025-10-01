@@ -37,18 +37,18 @@
                     @endif
 
                     <!-- Step Progress -->
-                    <div class="step-progress mb-4">
-                        <div class="step-item active" id="step1">
-                            1
-                            <span class="step-label">Aduan</span>
+                    <div class="public-step-progress mb-4" id="stepProgress">
+                        <div class="public-step-item active" id="step1">
+                            <div class="public-step-circle">1</div>
+                            <span class="public-step-label">Aduan</span>
                         </div>
-                        <div class="step-item" id="step2">
-                            2
-                            <span class="step-label">Data Diri</span>
+                        <div class="public-step-item" id="step2">
+                            <div class="public-step-circle">2</div>
+                            <span class="public-step-label">Data Diri</span>
                         </div>
-                        <div class="step-item" id="step3">
-                            3
-                            <span class="step-label">Review</span>
+                        <div class="public-step-item" id="step3">
+                            <div class="public-step-circle">3</div>
+                            <span class="public-step-label">Review</span>
                         </div>
                     </div>
 
@@ -56,7 +56,7 @@
                         @csrf
                         
                         <!-- Step 1: Aduan -->
-                        <div class="form-step active" id="step1-content">
+                        <div class="public-form-step active" id="step1-content">
                             <h5 class="mb-4 text-primary">
                                 <i class="fas fa-clipboard-list me-2"></i>Informasi Aduan
                             </h5>
@@ -132,7 +132,7 @@
                             @enderror
                         </div>
 
-                            <div class="step-buttons">
+                            <div class="public-step-buttons">
                                 <div></div>
                                 <button type="button" class="btn btn-primary" onclick="nextStep(1)">
                                     Lanjutkan <i class="fas fa-arrow-right ms-2"></i>
@@ -141,7 +141,7 @@
                         </div>
 
                         <!-- Step 2: Data Diri -->
-                        <div class="form-step" id="step2-content">
+                        <div class="public-form-step" id="step2-content">
                             <h5 class="mb-4 text-primary">
                                 <i class="fas fa-user me-2"></i>Data Pelapor
                             </h5>
@@ -225,7 +225,7 @@
                                 @enderror
                             </div>
 
-                            <div class="step-buttons">
+                            <div class="public-step-buttons">
                                 <button type="button" class="btn btn-secondary" onclick="prevStep(2)">
                                     <i class="fas fa-arrow-left me-2"></i>Kembali
                                 </button>
@@ -236,7 +236,7 @@
                         </div>
 
                         <!-- Step 3: Review -->
-                        <div class="form-step" id="step3-content">
+                        <div class="public-form-step" id="step3-content">
                             <h5 class="mb-4 text-primary">
                                 <i class="fas fa-check-circle me-2"></i>Review & Konfirmasi
                             </h5>
@@ -292,7 +292,7 @@
                                 </div>
                             </div>
 
-                            <div class="step-buttons">
+                            <div class="public-step-buttons">
                                 <button type="button" class="btn btn-secondary" onclick="prevStep(3)">
                                     <i class="fas fa-arrow-left me-2"></i>Kembali
                                 </button>
@@ -308,107 +308,6 @@
     </div>
 </div>
 
-<style>
-.step-progress {
-    display: flex;
-    justify-content: center;
-    margin-bottom: 2rem;
-}
-
-.step-item {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    margin: 0 1rem;
-    position: relative;
-}
-
-.step-item::after {
-    content: '';
-    position: absolute;
-    top: 20px;
-    left: 50px;
-    width: 100px;
-    height: 2px;
-    background-color: #dee2e6;
-    z-index: -1;
-}
-
-.step-item:last-child::after {
-    display: none;
-}
-
-.step-item.active::after {
-    background-color: #0d6efd;
-}
-
-.step-item.completed::after {
-    background-color: #198754;
-}
-
-.step-item > div {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    background-color: #dee2e6;
-    color: #6c757d;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: bold;
-    margin-bottom: 0.5rem;
-    transition: all 0.3s ease;
-}
-
-.step-item.active > div {
-    background-color: #0d6efd;
-    color: white;
-}
-
-.step-item.completed > div {
-    background-color: #198754;
-    color: white;
-}
-
-.step-label {
-    font-size: 0.875rem;
-    font-weight: 500;
-    color: #6c757d;
-}
-
-.step-item.active .step-label {
-    color: #0d6efd;
-}
-
-.step-item.completed .step-label {
-    color: #198754;
-}
-
-.form-step {
-    display: none;
-}
-
-.form-step.active {
-    display: block;
-}
-
-.step-buttons {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-top: 2rem;
-    padding-top: 1rem;
-    border-top: 1px solid #dee2e6;
-}
-
-.step-buttons > div:first-child {
-    flex: 1;
-}
-
-.step-buttons button {
-    min-width: 120px;
-}
-</style>
 @endsection
 
 @section('scripts')
@@ -432,6 +331,9 @@ function nextStep(currentStep) {
     document.getElementById(`step${currentStep}`).classList.add('completed');
     document.getElementById(`step${currentStep + 1}`).classList.add('active');
 
+    // Update progress bar
+    updateProgressBar(currentStep + 1);
+
     // Update review data if going to step 3
     if (currentStep === 2) {
         updateReviewData();
@@ -448,6 +350,15 @@ function prevStep(currentStep) {
     document.getElementById(`step${currentStep}`).classList.remove('active');
     document.getElementById(`step${currentStep - 1}`).classList.remove('completed');
     document.getElementById(`step${currentStep - 1}`).classList.add('active');
+
+    // Update progress bar
+    updateProgressBar(currentStep - 1);
+}
+
+// Update progress bar
+function updateProgressBar(step) {
+    const progressContainer = document.getElementById('stepProgress');
+    progressContainer.className = `public-step-progress mb-4 step-${step}`;
 }
 
 // Validation functions

@@ -1249,6 +1249,151 @@ body.custom-spacing .main-content {
 }
 
 /* ========================================
+   PUBLIC STEP PROGRESS STYLES
+   ======================================== */
+.public-step-progress {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 2rem;
+    position: relative;
+    padding: 0 1rem;
+}
+
+.public-step-progress::before {
+    content: '';
+    position: absolute;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    height: 2px;
+    width: calc(100% - 2rem);
+    background: linear-gradient(90deg, #dee2e6 0%, #dee2e6 100%);
+    border-radius: 1px;
+    z-index: 1;
+}
+
+.public-step-progress::after {
+    content: '';
+    position: absolute;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    height: 2px;
+    width: 0%;
+    background: linear-gradient(90deg, var(--primary-blue) 0%, var(--secondary-blue) 100%);
+    border-radius: 1px;
+    z-index: 2;
+    transition: width 0.5s ease;
+}
+
+.public-step-progress.step-2::after {
+    width: 50%;
+}
+
+.public-step-progress.step-3::after {
+    width: 100%;
+}
+
+.public-step-item {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 0 1rem;
+}
+
+.public-step-circle {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: #dee2e6;
+    color: #6c757d;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    margin-bottom: 0.5rem;
+    transition: all 0.3s ease;
+    border: 2px solid #dee2e6;
+}
+
+.public-step-item.active .public-step-circle {
+    background-color: var(--primary-blue);
+    color: white;
+    border-color: var(--primary-blue);
+    transform: scale(1.1);
+    box-shadow: 0 4px 12px rgba(30, 58, 138, 0.3);
+}
+
+.public-step-item.completed .public-step-circle {
+    background-color: var(--success-green);
+    color: white;
+    border-color: var(--success-green);
+    transform: scale(1.05);
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+}
+
+.public-step-item.completed .public-step-circle::before {
+    content: '✓';
+    position: absolute;
+    font-size: 1.2rem;
+    font-weight: bold;
+}
+
+.public-step-label {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #6c757d;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.public-step-item.active .public-step-label {
+    color: var(--primary-blue);
+    font-weight: 600;
+}
+
+.public-step-item.completed .public-step-label {
+    color: var(--success-green);
+    font-weight: 600;
+}
+
+.public-form-step {
+    display: none;
+    animation: fadeOut 0.3s ease-out;
+}
+
+.public-form-step.active {
+    display: block;
+    animation: fadeIn 0.5s ease-in;
+}
+
+.public-step-buttons {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 2rem;
+    padding-top: 1rem;
+    border-top: 1px solid #dee2e6;
+    gap: 1rem;
+}
+
+.public-step-buttons > div:first-child {
+    flex: 1;
+}
+
+.public-step-buttons button {
+    min-width: 120px;
+    flex: 1;
+    max-width: 200px;
+}
+
+.public-step-buttons .btn:only-child {
+    margin-left: auto;
+}
+
+/* ========================================
    ANIMATIONS
    ======================================== */
 .fade-in {
@@ -1268,6 +1413,17 @@ body.custom-spacing .main-content {
     to {
         opacity: 1;
         transform: translateY(0);
+    }
+}
+
+@keyframes fadeOut {
+    from {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    to {
+        opacity: 0;
+        transform: translateY(-20px);
     }
 }
 
