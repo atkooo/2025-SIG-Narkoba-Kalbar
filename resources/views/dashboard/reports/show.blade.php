@@ -449,6 +449,20 @@
                                 <i class="fas fa-info-circle me-1"></i>
                                 Laporan ini belum dikaitkan dengan kasus. Admin dapat mengaitkan atau membuat kasus baru dari laporan ini.
                             </div>
+                            
+                            @if(auth()->user()->role === 'admin')
+                            <!-- Case Association Actions -->
+                            <div class="mt-3">
+                                <div class="d-grid gap-2">
+                                    <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#associateCaseModal">
+                                        <i class="fas fa-link me-1"></i>Kaitkan dengan Kasus Existing
+                                    </button>
+                                    <button type="button" class="btn btn-outline-success btn-sm" data-bs-toggle="modal" data-bs-target="#createCaseModal">
+                                        <i class="fas fa-plus me-1"></i>Buat Kasus Baru
+                                    </button>
+                                </div>
+                            </div>
+                            @endif
                         @endif
                     </div>
                 </div>
@@ -742,6 +756,145 @@ document.addEventListener('DOMContentLoaded', function() {
 </script>
 @endif
 @endsection
+
+<!-- Associate Case Modal -->
+<div class="modal fade" id="associateCaseModal" tabindex="-1" aria-labelledby="associateCaseModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="associateCaseModalLabel">
+                    <i class="fas fa-link me-2"></i>Kaitkan dengan Kasus Existing
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="POST" action="{{ route('dashboard.reports.associate-case', $report->report_id) }}">
+                @csrf
+                <div class="modal-body">
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Informasi:</strong> Pilih kasus yang sudah ada untuk dikaitkan dengan laporan ini.
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Pilih Kasus <span class="text-danger">*</span></label>
+                        <select class="form-select @error('case_id') is-invalid @enderror" name="case_id" required>
+                            <option value="">-- Pilih Kasus --</option>
+                            @if(isset($cases) && $cases->count() > 0)
+                                @foreach($cases as $case)
+                                    <option value="{{ $case->case_id }}" {{ old('case_id') == $case->case_id ? 'selected' : '' }}>
+                                        {{ $case->case_number }} - {{ $case->district }}, {{ $case->regency }}
+                                    </option>
+                                @endforeach
+                            @else
+                                <option value="" disabled>Tidak ada kasus yang tersedia</option>
+                            @endif
+                        </select>
+                        @error('case_id')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                        <div class="form-text">Hanya kasus dengan status investigasi, pengembangan, atau kasasi yang dapat dipilih.</div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-times me-1"></i>Batal
+                    </button>
+                    <button type="submit" class="btn btn-primary" onclick="return confirm('Kaitkan laporan dengan kasus yang dipilih?')">
+                        <i class="fas fa-link me-1"></i>Kaitkan Kasus
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Create Case Modal -->
+<div class="modal fade" id="createCaseModal" tabindex="-1" aria-labelledby="createCaseModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="createCaseModalLabel">
+                    <i class="fas fa-plus me-2"></i>Buat Kasus Baru dari Laporan
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="POST" action="{{ route('dashboard.reports.create-case', $report->report_id) }}">
+                @csrf
+                <div class="modal-body">
+                    <div class="alert alert-success">
+                        <i class="fas fa-check-circle me-2"></i>
+                        <strong>Informasi:</strong> Kasus baru akan dibuat dan otomatis dikaitkan dengan laporan ini.
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Tanggal Kejadian <span class="text-danger">*</span></label>
+                                <input type="date" class="form-control @error('incident_date') is-invalid @enderror" 
+                                       name="incident_date" value="{{ old('incident_date', $report->incident_datetime ? $report->incident_datetime->format('Y-m-d') : '') }}" required>
+                                @error('incident_date')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Distrik <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control @error('district') is-invalid @enderror" 
+                                       name="district" value="{{ old('district', $report->detailed_address ? explode(',', $report->detailed_address)[0] : '') }}" required>
+                                @error('district')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Kabupaten <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control @error('regency') is-invalid @enderror" 
+                                       name="regency" value="{{ old('regency') }}" required>
+                                @error('regency')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Provinsi <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control @error('province') is-invalid @enderror" 
+                                       name="province" value="{{ old('province', 'Kalimantan Barat') }}" required>
+                                @error('province')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Deskripsi Kasus <span class="text-danger">*</span></label>
+                        <textarea class="form-control @error('description') is-invalid @enderror" 
+                                  name="description" rows="4" required 
+                                  placeholder="Jelaskan detail kasus berdasarkan laporan...">{{ old('description', $report->report_content) }}</textarea>
+                        @error('description')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                        <div class="form-text">Deskripsi akan digunakan sebagai informasi awal kasus.</div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-times me-1"></i>Batal
+                    </button>
+                    <button type="submit" class="btn btn-success" onclick="return confirm('Buat kasus baru dari laporan ini?')">
+                        <i class="fas fa-plus me-1"></i>Buat Kasus
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
 
 <!-- Image Modal -->
 <div class="modal fade" id="imageModal" tabindex="-1" aria-labelledby="imageModalLabel" aria-hidden="true">

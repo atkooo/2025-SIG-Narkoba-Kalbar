@@ -139,6 +139,7 @@
                                 <th>Lokasi</th>
                                 <th>Status</th>
                                 <th>Pelapor</th>
+                                <th>Laporan</th>
                                 <th>Aksi</th>
                             </tr>
                         </thead>
@@ -163,6 +164,15 @@
                                         </x-modern-badge>
                                     </td>
                                     <td>{{ $case->reporter->full_name ?? '-' }}</td>
+                                    <td>
+                                        @if($case->reports->count() > 0)
+                                            <span class="badge bg-info">
+                                                <i class="fas fa-file-alt me-1"></i>{{ $case->reports->count() }}
+                                            </span>
+                                        @else
+                                            <span class="text-muted">-</span>
+                                        @endif
+                                    </td>
                                     <td>
                                         <x-action-group>
                                             <a href="{{ route('dashboard.cases.show', $case->case_id) }}" class="btn btn-outline-primary btn-sm">

@@ -129,4 +129,103 @@
             @endif
         </div>
     </div>
+
+    <!-- Reports Section -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">
+                <i class="fas fa-file-alt text-info"></i> Laporan Terkait
+                <span class="badge bg-info ms-2">{{ $case->reports->count() }}</span>
+            </h5>
+        </div>
+        <div class="card-body">
+            @if($case->reports->count() > 0)
+                <div class="row">
+                    @foreach($case->reports as $report)
+                        <div class="col-md-6 mb-3">
+                            <div class="card border">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <h6 class="card-title mb-0">
+                                            <i class="fas fa-file-alt text-info"></i> 
+                                            @if($report->title)
+                                                {{ Str::limit($report->title, 30) }}
+                                            @else
+                                                Laporan #{{ $report->report_id }}
+                                            @endif
+                                        </h6>
+                                        <span class="badge bg-{{ $report->status === 'approved' ? 'success' : ($report->status === 'pending' ? 'warning' : ($report->status === 'rejected' ? 'danger' : 'info')) }}">
+                                            {{ $report->status === 'approved' ? 'Disetujui' : ($report->status === 'pending' ? 'Pending' : ($report->status === 'rejected' ? 'Ditolak' : 'Perlu Info')) }}
+                                        </span>
+                                    </div>
+                                    <p class="card-text">
+                                        <strong>Tipe:</strong> 
+                                        <span class="badge bg-secondary small">
+                                            @switch($report->report_type)
+                                                @case('investigasi')
+                                                    Investigasi
+                                                    @break
+                                                @case('pengawasan')
+                                                    Pengawasan
+                                                    @break
+                                                @case('penutup')
+                                                    Penutup
+                                                    @break
+                                                @case('statistik')
+                                                    Statistik
+                                                    @break
+                                                @case('community_report')
+                                                    Laporan Masyarakat
+                                                    @break
+                                                @default
+                                                    {{ ucfirst($report->report_type) }}
+                                            @endswitch
+                                        </span><br>
+                                        <strong>Pelapor:</strong> {{ $report->reporter->full_name ?? 'Tidak diketahui' }}<br>
+                                        <strong>Tanggal Submit:</strong> {{ $report->submitted_at ? $report->submitted_at->format('d M Y H:i') : '-' }}<br>
+                                        @if($report->approved_at)
+                                            <strong>Disetujui:</strong> {{ $report->approved_at->format('d M Y H:i') }}<br>
+                                        @endif
+                                        @if($report->admin_notes)
+                                            <strong>Catatan Admin:</strong> {{ Str::limit($report->admin_notes, 50) }}<br>
+                                        @endif
+                                    </p>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <small class="text-muted">
+                                            @if($report->is_confidential)
+                                                <i class="fas fa-lock text-warning me-1"></i>Rahasia
+                                            @elseif($report->is_anonymous)
+                                                <i class="fas fa-user-secret text-secondary me-1"></i>Anonim
+                                            @else
+                                                <i class="fas fa-globe text-success me-1"></i>Publik
+                                            @endif
+                                        </small>
+                                        <div class="btn-group btn-group-sm">
+                                            <a href="{{ route('dashboard.reports.show', $report->report_id) }}" 
+                                               class="btn btn-outline-primary" title="Lihat Detail">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            <a href="{{ route('dashboard.reports.pdf', $report->report_id) }}" 
+                                               class="btn btn-outline-info" title="Download PDF" target="_blank">
+                                                <i class="fas fa-file-pdf"></i>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            @else
+                <div class="text-center py-4">
+                    <i class="fas fa-file-alt fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">Belum ada laporan terkait</h5>
+                    <p class="text-muted">Laporan yang terkait dengan kasus ini belum ada.</p>
+                    <a href="{{ route('dashboard.reports.create') }}" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Buat Laporan Baru
+                    </a>
+                </div>
+            @endif
+        </div>
+    </div>
 @endsection
