@@ -633,7 +633,7 @@ body::before {
 
     .main-content:not(.home-page) {
         padding: 0;
-        padding-top: 70px;
+        padding-top: 80px;
     }
 
     .footer-info {
