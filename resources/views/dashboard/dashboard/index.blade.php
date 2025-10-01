@@ -279,10 +279,36 @@
                                     @forelse($recentReports as $report)
                                         <tr>
                                             <td><strong>#{{ $report->report_id }}</strong></td>
-                                            <td>{{ $report->case->case_number ?? '-' }}</td>
+                                            <td>
+                                                @if($report->case)
+                                                    {{ $report->case->case_number }}
+                                                @else
+                                                    <span class="text-muted">
+                                                        <i class="fas fa-clock me-1"></i>Belum Dikaitkan
+                                                    </span>
+                                                @endif
+                                            </td>
                                             <td>
                                                 <x-modern-badge variant="info">
-                                                    {{ ucfirst($report->report_type) }}
+                                                    @switch($report->report_type)
+                                                        @case('investigasi')
+                                                            Investigasi
+                                                            @break
+                                                        @case('pengawasan')
+                                                            Pengawasan
+                                                            @break
+                                                        @case('penutup')
+                                                            Penutup
+                                                            @break
+                                                        @case('statistik')
+                                                            Statistik
+                                                            @break
+                                                        @case('community_report')
+                                                            Laporan Masyarakat
+                                                            @break
+                                                        @default
+                                                            {{ ucfirst($report->report_type) }}
+                                                    @endswitch
                                                 </x-modern-badge>
                                             </td>
                                             <td>
@@ -290,7 +316,8 @@
                                                     $statusColors = [
                                                         'pending' => 'warning',
                                                         'approved' => 'success',
-                                                        'rejected' => 'danger'
+                                                        'rejected' => 'danger',
+                                                        'need_info' => 'info'
                                                     ];
                                                 @endphp
                                                 <x-modern-badge variant="{{ $statusColors[$report->status] ?? 'secondary' }}">
@@ -601,7 +628,8 @@ $(document).ready(function() {
             lengthMenu: [[5, 10, 25, 50], [5, 10, 25, 50]],
             order: [[1, 'desc']], // Sort by date descending
             columnDefs: [
-                { orderable: false, targets: -1 } // Disable sorting on action column
+                { orderable: false, targets: -1 }, // Disable sorting on action column
+                { targets: '_all', defaultContent: '-' } // Default content for empty cells
             ],
             responsive: true,
             dom: '<"dt-layout-row"<"dt-layout-cell dt-layout-start"l><"dt-layout-cell dt-layout-center"f>>rt<"dt-layout-row"<"dt-layout-cell dt-layout-start"p><"dt-layout-cell dt-layout-end"i>>',
@@ -613,6 +641,8 @@ $(document).ready(function() {
             },
             pagingType: 'full_numbers',
             language: {
+                emptyTable: "Tidak ada data kasus yang tersedia",
+                zeroRecords: "Tidak ditemukan data yang sesuai",
                 paginate: {
                     first: "<i class='fas fa-angle-double-left'></i>",
                     last: "<i class='fas fa-angle-double-right'></i>",
@@ -626,7 +656,8 @@ $(document).ready(function() {
             lengthMenu: [[5, 10, 25, 50], [5, 10, 25, 50]],
             order: [[0, 'asc']], // Sort by name ascending
             columnDefs: [
-                { orderable: false, targets: -1 } // Disable sorting on action column
+                { orderable: false, targets: -1 }, // Disable sorting on action column
+                { targets: '_all', defaultContent: '-' } // Default content for empty cells
             ],
             responsive: true,
             dom: '<"dt-layout-row"<"dt-layout-cell dt-layout-start"l><"dt-layout-cell dt-layout-center"f>>rt<"dt-layout-row"<"dt-layout-cell dt-layout-start"p><"dt-layout-cell dt-layout-end"i>>',
@@ -638,6 +669,8 @@ $(document).ready(function() {
             },
             pagingType: 'full_numbers',
             language: {
+                emptyTable: "Tidak ada data tersangka yang tersedia",
+                zeroRecords: "Tidak ditemukan data yang sesuai",
                 paginate: {
                     first: "<i class='fas fa-angle-double-left'></i>",
                     last: "<i class='fas fa-angle-double-right'></i>",
@@ -651,7 +684,8 @@ $(document).ready(function() {
             lengthMenu: [[5, 10, 25, 50], [5, 10, 25, 50]],
             order: [[0, 'desc']], // Sort by ID descending
             columnDefs: [
-                { orderable: false, targets: -1 } // Disable sorting on action column
+                { orderable: false, targets: -1 }, // Disable sorting on action column
+                { targets: '_all', defaultContent: '-' } // Default content for empty cells
             ],
             responsive: true,
             dom: '<"dt-layout-row"<"dt-layout-cell dt-layout-start"l><"dt-layout-cell dt-layout-center"f>>rt<"dt-layout-row"<"dt-layout-cell dt-layout-start"p><"dt-layout-cell dt-layout-end"i>>',
@@ -663,6 +697,8 @@ $(document).ready(function() {
             },
             pagingType: 'full_numbers',
             language: {
+                emptyTable: "Tidak ada data laporan yang tersedia",
+                zeroRecords: "Tidak ditemukan data yang sesuai",
                 paginate: {
                     first: "<i class='fas fa-angle-double-left'></i>",
                     last: "<i class='fas fa-angle-double-right'></i>",
@@ -676,7 +712,8 @@ $(document).ready(function() {
             lengthMenu: [[5, 10, 25, 50], [5, 10, 25, 50]],
             order: [[0, 'desc']], // Sort by ID descending
             columnDefs: [
-                { orderable: false, targets: -1 } // Disable sorting on action column
+                { orderable: false, targets: -1 }, // Disable sorting on action column
+                { targets: '_all', defaultContent: '-' } // Default content for empty cells
             ],
             responsive: true,
             dom: '<"dt-layout-row"<"dt-layout-cell dt-layout-start"l><"dt-layout-cell dt-layout-center"f>>rt<"dt-layout-row"<"dt-layout-cell dt-layout-start"p><"dt-layout-cell dt-layout-end"i>>',
@@ -688,6 +725,8 @@ $(document).ready(function() {
             },
             pagingType: 'full_numbers',
             language: {
+                emptyTable: "Tidak ada data barang bukti yang tersedia",
+                zeroRecords: "Tidak ditemukan data yang sesuai",
                 paginate: {
                     first: "<i class='fas fa-angle-double-left'></i>",
                     last: "<i class='fas fa-angle-double-right'></i>",

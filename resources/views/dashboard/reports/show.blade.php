@@ -96,7 +96,27 @@
                                 <tr>
                                     <td class="fw-bold">Tipe Laporan:</td>
                                     <td>
-                                        <span class="badge bg-info">{{ ucfirst($report->report_type) }}</span>
+                                        <span class="badge bg-info">
+                                            @switch($report->report_type)
+                                                @case('investigasi')
+                                                    Investigasi
+                                                    @break
+                                                @case('pengawasan')
+                                                    Pengawasan
+                                                    @break
+                                                @case('penutup')
+                                                    Penutup
+                                                    @break
+                                                @case('statistik')
+                                                    Statistik
+                                                    @break
+                                                @case('community_report')
+                                                    Laporan Masyarakat
+                                                    @break
+                                                @default
+                                                    {{ ucfirst($report->report_type) }}
+                                            @endswitch
+                                        </span>
                                     </td>
                                 </tr>
                                 <tr>
@@ -154,9 +174,15 @@
                                 <tr>
                                     <td class="fw-bold">No. Kasus:</td>
                                     <td>
-                                        <a href="{{ route('dashboard.cases.show', $report->case->case_id) }}" class="text-decoration-none">
-                                            {{ $report->case->case_number }}
-                                        </a>
+                                        @if($report->case)
+                                            <a href="{{ route('dashboard.cases.show', $report->case->case_id) }}" class="text-decoration-none">
+                                                {{ $report->case->case_number }}
+                                            </a>
+                                        @else
+                                            <span class="text-muted">
+                                                <i class="fas fa-clock me-1"></i>Belum Dikaitkan
+                                            </span>
+                                        @endif
                                     </td>
                                 </tr>
                                 @if($report->approved_by)
@@ -283,40 +309,54 @@
                     </h5>
                 </div>
                 <div class="card-body">
-                    <table class="table table-borderless table-sm">
-                        <tr>
-                            <td class="fw-bold">No. Kasus:</td>
-                            <td>{{ $report->case->case_number }}</td>
-                        </tr>
-                        <tr>
-                            <td class="fw-bold">Tanggal Kejadian:</td>
-                            <td>{{ \Carbon\Carbon::parse($report->case->incident_date)->format('d M Y') }}</td>
-                        </tr>
-                        <tr>
-                            <td class="fw-bold">Lokasi:</td>
-                            <td>{{ $report->case->district }}, {{ $report->case->regency }}</td>
-                        </tr>
-                        <tr>
-                            <td class="fw-bold">Status Kasus:</td>
-                            <td>
-                                <span class="badge bg-primary">{{ ucfirst($report->case->status) }}</span>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td class="fw-bold">Penangani:</td>
-                            <td>{{ $report->case->handler->full_name ?? '-' }}</td>
-                        </tr>
-                    </table>
+                    @if($report->case)
+                        <table class="table table-borderless table-sm">
+                            <tr>
+                                <td class="fw-bold">No. Kasus:</td>
+                                <td>{{ $report->case->case_number }}</td>
+                            </tr>
+                            <tr>
+                                <td class="fw-bold">Tanggal Kejadian:</td>
+                                <td>{{ \Carbon\Carbon::parse($report->case->incident_date)->format('d M Y') }}</td>
+                            </tr>
+                            <tr>
+                                <td class="fw-bold">Lokasi:</td>
+                                <td>{{ $report->case->district }}, {{ $report->case->regency }}</td>
+                            </tr>
+                            <tr>
+                                <td class="fw-bold">Status Kasus:</td>
+                                <td>
+                                    <span class="badge bg-primary">{{ ucfirst($report->case->status) }}</span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="fw-bold">Penangani:</td>
+                                <td>{{ $report->case->handler->full_name ?? '-' }}</td>
+                            </tr>
+                        </table>
+                    @else
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-triangle me-1"></i>
+                            Laporan ini belum dikaitkan dengan kasus. Admin dapat mengaitkan dengan kasus yang ada atau membuat kasus baru.
+                        </div>
+                    @endif
                     <div class="mt-3">
-                        <a href="{{ route('dashboard.cases.show', $report->case->case_id) }}" class="btn btn-outline-success btn-sm w-100">
-                            <i class="fas fa-eye me-1"></i>Lihat Detail Kasus
-                        </a>
+                        @if($report->case)
+                            <a href="{{ route('dashboard.cases.show', $report->case->case_id) }}" class="btn btn-outline-success btn-sm w-100">
+                                <i class="fas fa-eye me-1"></i>Lihat Detail Kasus
+                            </a>
+                        @else
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle me-1"></i>
+                                Laporan ini belum dikaitkan dengan kasus. Admin dapat mengaitkan atau membuat kasus baru dari laporan ini.
+                            </div>
+                        @endif
                     </div>
                 </div>
             </div>
 
             <!-- Admin Actions -->
-            @if($report->status === 'pending' && auth()->user()->role === 'admin')
+            @if(in_array($report->status, ['pending', 'need_info']) && auth()->user()->role === 'admin')
             <div class="card mb-4">
                 <div class="card-header bg-warning text-dark">
                     <h5 class="card-title mb-0 d-flex align-items-center">
