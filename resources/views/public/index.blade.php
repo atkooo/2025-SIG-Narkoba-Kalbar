@@ -45,10 +45,17 @@
                     </div>
                     
                     <div class="hero-actions d-flex flex-wrap gap-3">
-                        <a href="{{ route('public.reports.create') }}" class="btn btn-primary btn-lg">
-                            <i class="fas fa-exclamation-triangle me-2"></i>
-                            Laporkan Kasus
-                        </a>
+                        @auth
+                            <a href="{{ route('public.reports.create') }}" class="btn btn-primary btn-lg">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                Laporkan Kasus
+                            </a>
+                        @else
+                            <a href="{{ route('login') }}" class="btn btn-primary btn-lg">
+                                <i class="fas fa-sign-in-alt me-2"></i>
+                                Login untuk Melaporkan
+                            </a>
+                        @endauth
                         <a href="{{ route('public.about') }}" class="btn btn-primary btn-lg">
                             <i class="fas fa-info-circle me-2"></i>
                             Pelajari Lebih Lanjut
@@ -296,10 +303,17 @@
                 </div>
                 <div class="col-lg-4">
                     <div class="cta-actions text-center">
-                        <a href="{{ route('public.reports.create') }}" class="btn btn-primary btn-lg mb-3 pulse-btn">
-                            <i class="fas fa-exclamation-triangle me-2"></i>
-                            Laporkan Sekarang
-                        </a>
+                        @auth
+                            <a href="{{ route('public.reports.create') }}" class="btn btn-primary btn-lg mb-3 pulse-btn">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                Laporkan Sekarang
+                            </a>
+                        @else
+                            <a href="{{ route('login') }}" class="btn btn-primary btn-lg mb-3 pulse-btn">
+                                <i class="fas fa-sign-in-alt me-2"></i>
+                                Login untuk Melaporkan
+                            </a>
+                        @endauth
                         <p class="cta-note">
                             <i class="fas fa-info-circle me-1"></i>
                             Hotline: <strong>119</strong> atau hubungi BNN terdekat

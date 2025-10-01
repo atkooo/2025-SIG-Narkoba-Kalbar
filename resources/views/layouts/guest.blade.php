@@ -38,30 +38,40 @@
                             <i class="fas fa-info-circle me-1"></i> Tentang Kami
                         </a>
                     </li>
-                    <li class="nav-item">
-                        <a class="nav-link {{ request()->is('reports/create') ? 'active' : '' }}" href="{{ route('public.reports.create') }}">
-                            <i class="fas fa-exclamation-triangle me-1"></i> Laporkan Kasus
-                        </a>
-                    </li>
+                    @auth
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->is('reports/create') ? 'active' : '' }}" href="{{ route('public.reports.create') }}">
+                                <i class="fas fa-exclamation-triangle me-1"></i> Laporkan Kasus
+                            </a>
+                        </li>
+                    @endauth
                     
                     <li class="nav-item px-2">
                         <div class="vr bg-light opacity-75 h-100"></div>
                     </li>
 
                     @auth
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->is('dashboard*') ? 'active' : '' }}" href="{{ route('dashboard') }}">
-                                <i class="fas fa-tachometer-alt me-1"></i> Dashboard
-                            </a>
-                        </li>
+                        @if(in_array(Auth::user()->role, ['admin', 'investigator', 'reporter']))
+                            <li class="nav-item">
+                                <a class="nav-link {{ request()->is('dashboard*') ? 'active' : '' }}" href="{{ route('dashboard') }}">
+                                    <i class="fas fa-tachometer-alt me-1"></i> Dashboard
+                                </a>
+                            </li>
+                        @endif
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
                                 <i class="fas fa-user me-1"></i> {{ Auth::user()->full_name }}
                             </a>
                             <ul class="dropdown-menu">
-                                <li><a class="dropdown-item" href="{{ route('profile') }}">
-                                    <i class="fas fa-user-cog me-2"></i> Profil
-                                </a></li>
+                                @if(in_array(Auth::user()->role, ['admin', 'investigator', 'reporter']))
+                                    <li><a class="dropdown-item" href="{{ route('profile') }}">
+                                        <i class="fas fa-user-cog me-2"></i> Profil
+                                    </a></li>
+                                @else
+                                    <li><a class="dropdown-item" href="{{ route('public.profile') }}">
+                                        <i class="fas fa-user-cog me-2"></i> Profil
+                                    </a></li>
+                                @endif
                                 <li><hr class="dropdown-divider"></li>
                                 <li>
                                     <form method="POST" action="{{ route('logout') }}" class="d-inline">

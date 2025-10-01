@@ -22,7 +22,15 @@ class LoginController extends Controller
 
         if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
-            return redirect()->intended('dashboard');
+            
+            // Redirect based on user role
+            $user = Auth::user();
+            if (in_array($user->role, ['admin', 'investigator', 'reporter'])) {
+                return redirect()->intended('dashboard');
+            } else {
+                // For masyarakat (public users), redirect to public page
+                return redirect()->intended('/');
+            }
         }
 
         return back()->withErrors([

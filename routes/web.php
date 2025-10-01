@@ -28,7 +28,9 @@ use App\Http\Controllers\Dashboard\LocationsController;
 // root
 Route::get('/', [HomeController::class, 'index'])->name('public.index');
 Route::get('/about', [AboutController::class, 'index'])->name('public.about');
-Route::prefix('reports')->group(function () {
+
+// Public reports routes - require authentication
+Route::middleware('auth')->prefix('reports')->group(function () {
     Route::get('/create', [PublicReportsController::class, 'create'])->name('public.reports.create');
     Route::post('/create', [PublicReportsController::class, 'store'])->name('public.reports.store');
 });
@@ -43,9 +45,21 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::post('logout', [LoginController::class, 'logout'])->name('logout');
+    
+    // Public profile routes - accessible by masyarakat users
+    Route::prefix('public')->group(function () {
+        Route::get('/profile', [App\Http\Controllers\Public\ProfileController::class, 'index'])->name('public.profile');
+        Route::put('/profile/update', [App\Http\Controllers\Public\ProfileController::class, 'update'])->name('public.profile.update');
+        Route::put('/profile/password', [App\Http\Controllers\Public\ProfileController::class, 'updatePassword'])->name('public.profile.password');
+        Route::delete('/profile/image', [App\Http\Controllers\Public\ProfileController::class, 'deleteProfileImage'])->name('public.profile.image.delete');
+    });
+});
+
+// Dashboard routes - only accessible by admin, investigator, and reporter
+Route::middleware(['auth', 'role:admin,investigator,reporter'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-    // Profile routes
+    // Dashboard profile routes - accessible by admin/staff
     Route::get('/profile', [ProfileController::class, 'index'])->name('profile');
     Route::put('/profile/update', [ProfileController::class, 'update'])->name('profile.update');
     Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
