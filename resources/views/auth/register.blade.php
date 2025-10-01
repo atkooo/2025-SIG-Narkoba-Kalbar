@@ -15,21 +15,13 @@
                 <p class="auth-subtitle">Sistem Informasi Geografis Narkoba<br>Badan Narkotika Nasional Provinsi Kalimantan Barat</p>
             </div>
 
-
-        <div class="step-progress">
-            <div class="step-item active" id="step1">
-                1
-                <span class="step-label">Akun</span>
-            </div>
-            <div class="step-item" id="step2">
-                2
-                <span class="step-label">Data Diri</span>
-            </div>
-            <div class="step-item" id="step3">
-                3
-                <span class="step-label">Keamanan</span>
-            </div>
-        </div>
+            {{-- Step Progress Component --}}
+            <x-step-progress 
+                :currentStep="$currentStep ?? 1" 
+                :totalSteps="3"
+                :labels="['Akun', 'Data Diri', 'Keamanan']"
+                class="auth-step-progress"
+            />
 
         <form method="POST" action="{{ route('register') }}" id="registerForm">
             @csrf
@@ -144,10 +136,8 @@ function nextStep(currentStep) {
     // Show next step
     document.getElementById(`step${currentStep + 1}-content`).classList.add('active');
     
-    // Update progress indicators
-    document.getElementById(`step${currentStep}`).classList.remove('active');
-    document.getElementById(`step${currentStep}`).classList.add('completed');
-    document.getElementById(`step${currentStep + 1}`).classList.add('active');
+    // Update progress indicators - using component data attributes
+    updateStepProgress(currentStep + 1);
 }
 
 function prevStep(currentStep) {
@@ -156,10 +146,40 @@ function prevStep(currentStep) {
     // Show previous step
     document.getElementById(`step${currentStep - 1}-content`).classList.add('active');
     
-    // Update progress indicators
-    document.getElementById(`step${currentStep}`).classList.remove('active');
-    document.getElementById(`step${currentStep - 1}`).classList.remove('completed');
-    document.getElementById(`step${currentStep - 1}`).classList.add('active');
+    // Update progress indicators - using component data attributes
+    updateStepProgress(currentStep - 1);
+}
+
+function updateStepProgress(step) {
+    // Get the step progress container
+    const stepContainer = document.querySelector('.step-progress-container');
+    if (!stepContainer) return;
+    
+    // Update data attribute
+    stepContainer.setAttribute('data-current-step', step);
+    
+    // Update step progress class
+    const stepProgress = stepContainer.querySelector('.step-progress');
+    if (stepProgress) {
+        // Remove all step classes
+        stepProgress.classList.remove('step-1', 'step-2', 'step-3');
+        // Add current step class
+        stepProgress.classList.add(`step-${step}`);
+        
+        // Update individual step items using ID
+        for (let i = 1; i <= 3; i++) {
+            const stepElement = document.getElementById(`step${i}`);
+            if (stepElement) {
+                stepElement.classList.remove('active', 'completed');
+                
+                if (i < step) {
+                    stepElement.classList.add('completed');
+                } else if (i === step) {
+                    stepElement.classList.add('active');
+                }
+            }
+        }
+    }
 }
 
 function validateStep1() {

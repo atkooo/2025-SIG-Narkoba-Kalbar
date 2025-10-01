@@ -36,21 +36,13 @@
                         </div>
                     @endif
 
-                    <!-- Step Progress -->
-                    <div class="public-step-progress mb-4" id="stepProgress">
-                        <div class="public-step-item active" id="step1">
-                            <div class="public-step-circle">1</div>
-                            <span class="public-step-label">Aduan</span>
-                        </div>
-                        <div class="public-step-item" id="step2">
-                            <div class="public-step-circle">2</div>
-                            <span class="public-step-label">Data Diri</span>
-                        </div>
-                        <div class="public-step-item" id="step3">
-                            <div class="public-step-circle">3</div>
-                            <span class="public-step-label">Review</span>
-                        </div>
-                    </div>
+                    {{-- Step Progress Component --}}
+                    <x-step-progress 
+                        :currentStep="$currentStep ?? 1" 
+                        :totalSteps="3"
+                        :labels="['Aduan', 'Data Diri', 'Review']"
+                        class="public-step-progress"
+                    />
 
                     <form action="{{ route('public.reports.store') }}" method="POST" enctype="multipart/form-data" id="reportForm">
                         @csrf
@@ -326,13 +318,8 @@ function nextStep(currentStep) {
     // Show next step
     document.getElementById(`step${currentStep + 1}-content`).classList.add('active');
     
-    // Update progress indicators
-    document.getElementById(`step${currentStep}`).classList.remove('active');
-    document.getElementById(`step${currentStep}`).classList.add('completed');
-    document.getElementById(`step${currentStep + 1}`).classList.add('active');
-
-    // Update progress bar
-    updateProgressBar(currentStep + 1);
+    // Update progress indicators - using component data attributes
+    updateStepProgress(currentStep + 1);
 
     // Update review data if going to step 3
     if (currentStep === 2) {
@@ -346,24 +333,45 @@ function prevStep(currentStep) {
     // Show previous step
     document.getElementById(`step${currentStep - 1}-content`).classList.add('active');
     
-    // Update progress indicators
-    document.getElementById(`step${currentStep}`).classList.remove('active');
-    document.getElementById(`step${currentStep - 1}`).classList.remove('completed');
-    document.getElementById(`step${currentStep - 1}`).classList.add('active');
-
-    // Update progress bar
-    updateProgressBar(currentStep - 1);
+    // Update progress indicators - using component data attributes
+    updateStepProgress(currentStep - 1);
 }
 
-// Update progress bar
-function updateProgressBar(step) {
-    const progressContainer = document.getElementById('stepProgress');
-    progressContainer.className = `public-step-progress mb-4 step-${step}`;
+function updateStepProgress(step) {
+    // Get the step progress container
+    const stepContainer = document.querySelector('.step-progress-container');
+    if (!stepContainer) return;
+    
+    // Update data attribute
+    stepContainer.setAttribute('data-current-step', step);
+    
+    // Update step progress class
+    const stepProgress = stepContainer.querySelector('.step-progress');
+    if (stepProgress) {
+        // Remove all step classes
+        stepProgress.classList.remove('step-1', 'step-2', 'step-3');
+        // Add current step class
+        stepProgress.classList.add(`step-${step}`);
+        
+        // Update individual step items using ID
+        for (let i = 1; i <= 3; i++) {
+            const stepElement = document.getElementById(`step${i}`);
+            if (stepElement) {
+                stepElement.classList.remove('active', 'completed');
+                
+                if (i < step) {
+                    stepElement.classList.add('completed');
+                } else if (i === step) {
+                    stepElement.classList.add('active');
+                }
+            }
+        }
+    }
 }
 
 // Initialize progress bar on page load
 document.addEventListener('DOMContentLoaded', function() {
-    updateProgressBar(1);
+    updateStepProgress(1);
 });
 
 // Validation functions
