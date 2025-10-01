@@ -1,5 +1,9 @@
 @extends('layouts.guest')
 
+@php
+    $pageClass = 'hero-page';
+@endphp
+
 @section('title', 'Tentang Kami - SIG Narkoba Kalbar')
 
 @section('content')

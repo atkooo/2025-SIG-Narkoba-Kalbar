@@ -517,13 +517,25 @@ body::before {
     vertical-align: middle;
 }
 
-/* Main Content */
+/* Main Content - Dynamic spacing system */
 .main-content {
     position: relative;
     z-index: 1;
     min-height: calc(100vh - 200px);
     padding: 0;
+    padding-top: 100px; /* Default spacing for fixed navbar */
 }
+
+/* Pages with hero sections (full height) don't need top padding */
+body.hero-page .main-content {
+    padding-top: 0;
+}
+
+/* Pages with custom spacing can override with specific classes */
+body.custom-spacing .main-content {
+    padding-top: var(--custom-spacing, 100px);
+}
+
 
 
 
@@ -591,9 +603,12 @@ body::before {
 
 /* Responsive - Mobile */
 @media (max-width: 768px) {
-    .main-content:not(.home-page) {
-        padding: 0;
-        padding-top: 80px;
+    .main-content {
+        padding-top: 90px; /* Less padding on mobile */
+    }
+    
+    body.hero-page .main-content {
+        padding-top: 0; /* Keep hero pages at 0 */
     }
 
     .footer-info {
@@ -631,9 +646,12 @@ body::before {
         margin: 5px 0;
     }
 
-    .main-content:not(.home-page) {
-        padding: 0;
-        padding-top: 80px;
+    .main-content {
+        padding-top: 85px; /* Even less padding on small mobile */
+    }
+    
+    body.hero-page .main-content {
+        padding-top: 0; /* Keep hero pages at 0 */
     }
 
     .footer-info {

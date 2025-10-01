@@ -11,7 +11,7 @@
     {{-- CSS tambahan per halaman (opsional) --}}
     @yield('styles')
 </head>
-<body class="public-page">
+<body class="public-page {{ $pageClass ?? '' }}">
     <!-- Decorative elements -->
     {{-- <div class="blue-decoration blue-decoration-1"></div>
     <div class="blue-decoration blue-decoration-2"></div>
@@ -90,7 +90,7 @@
     </nav>
 
     <!-- Main Content -->
-    <div class="main-content {{ request()->is('/') ? 'home-page' : '' }}">
+    <div class="main-content">
         @yield('content')
     </div>
 
