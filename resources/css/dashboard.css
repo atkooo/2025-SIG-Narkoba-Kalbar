@@ -1,11 +1,16 @@
-/* Dashboard specific styles */
+/* ========================================
+   DASHBOARD PAGE STYLES
+   ======================================== */
+
 body.dashboard-page {
     background: linear-gradient(135deg, var(--bg-light) 0%, var(--gray-200) 100%);
     overflow-x: hidden;
     font-family: var(--font-family-base);
 }
 
-/* Breadcrumb Styles */
+/* ========================================
+   BREADCRUMB STYLES
+   ======================================== */
 .breadcrumb-nav {
     background: rgba(255, 255, 255, 0.95);
     border-bottom: 1px solid rgba(0, 0, 0, 0.1);
@@ -67,7 +72,9 @@ body.dashboard-page {
     color: var(--secondary-blue);
 }
 
-/* Modern Statistics Cards */
+/* ========================================
+   STATISTICS CARDS
+   ======================================== */
 .stats-card {
     background: linear-gradient(135deg, var(--bg-white) 0%, var(--bg-light) 100%);
     border: 1px solid rgba(226, 232, 240, 0.8);
@@ -143,7 +150,9 @@ body.dashboard-page {
     color: #dc2626;
 }
 
-/* Enhanced Tab Navigation */
+/* ========================================
+   TAB NAVIGATION
+   ======================================== */
 .dashboard-tabs {
     background: white;
     border-radius: 16px;
@@ -199,7 +208,9 @@ body.dashboard-page {
     color: var(--primary-blue);
 }
 
-/* Enhanced Table Design */
+/* ========================================
+   TABLE DESIGN
+   ======================================== */
 .modern-table {
     background: white;
     overflow: hidden;
@@ -275,7 +286,9 @@ body.dashboard-page {
 }
 
 
-/* Enhanced Badge Styles */
+/* ========================================
+   BADGE STYLES
+   ======================================== */
 .modern-badge {
     padding: 0.5rem 1rem;
     border-radius: 8px;
@@ -334,7 +347,9 @@ body.dashboard-page {
     color: white !important;
 }
 
-/* Enhanced Button Styles */
+/* ========================================
+   BUTTON STYLES
+   ======================================== */
 .modern-btn {
     border-radius: 6px;
     font-weight: 500;
@@ -387,7 +402,9 @@ body.dashboard-page {
 }
 
 
-/* Empty State Styling */
+/* ========================================
+   EMPTY STATE STYLING
+   ======================================== */
 .empty-state {
     text-align: center;
     padding: 4rem 2rem;
@@ -412,17 +429,11 @@ body.dashboard-page {
     margin: 0;
 }
 
-/* Loading Animation */
+/* Loading states and animations */
 
-
-/* Enhanced Animations and Transitions */
-
-
-
-
-/* Loading States */
-
-/* Enhanced Focus States */
+/* ========================================
+   FOCUS STATES & ACCESSIBILITY
+   ======================================== */
 .modern-btn:focus,
 .modern-btn:focus-visible {
     outline: 2px solid var(--secondary-blue);
@@ -450,27 +461,11 @@ body.dashboard-page {
     border: 0;
 }
 
-/* Enhanced Color Scheme */
-:root {
-    --success-green: #10b981;
-    --warning-orange: #f59e0b;
-    --danger-red: #ef4444;
-    --info-blue: #3b82f6;
-    --purple: #8b5cf6;
-    --pink: #ec4899;
-    --gray-50: #f9fafb;
-    --gray-100: #f3f4f6;
-    --gray-200: #e5e7eb;
-    --gray-300: #d1d5db;
-    --gray-400: #9ca3af;
-    --gray-500: #6b7280;
-    --gray-600: #4b5563;
-    --gray-700: #374151;
-    --gray-800: #1f2937;
-    --gray-900: #111827;
-}
+/* Color variables moved to app.css to avoid duplication */
 
-/* Dark Mode Support (Optional) */
+/* ========================================
+   DARK MODE SUPPORT
+   ======================================== */
 @media (prefers-color-scheme: dark) {
     .dashboard-page {
         background: linear-gradient(135deg, #1f2937 0%, #111827 100%);
@@ -535,7 +530,9 @@ body.dashboard-page {
     }
 }
 
-/* Print Styles */
+/* ========================================
+   PRINT STYLES
+   ======================================== */
 @media print {
     .dashboard-page {
         background: white !important;
@@ -555,78 +552,7 @@ body.dashboard-page {
     
 }
 
-/* Modern Button Variants */
-.modern-btn-secondary {
-    background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%);
-    color: white;
-}
-
-.modern-btn-secondary:hover {
-    background: linear-gradient(135deg, #4b5563 0%, #374151 100%);
-    color: white;
-}
-
-.modern-btn-success {
-    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-    color: white;
-}
-
-.modern-btn-success:hover {
-    background: linear-gradient(135deg, #059669 0%, #047857 100%);
-    color: white;
-}
-
-.modern-btn-danger {
-    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
-    color: white;
-}
-
-.modern-btn-danger:hover {
-    background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
-    color: white;
-}
-
-.modern-btn-warning {
-    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-    color: white;
-}
-
-.modern-btn-warning:hover {
-    background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
-    color: white;
-}
-
-.modern-btn-info {
-    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
-    color: white;
-}
-
-.modern-btn-info:hover {
-    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
-    color: white;
-}
-
-.modern-btn-light {
-    background: linear-gradient(135deg, #f9fafb 0%, #f3f4f6 100%);
-    color: #374151;
-    border: 1px solid #d1d5db;
-}
-
-.modern-btn-light:hover {
-    background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
-    color: #1f2937;
-}
-
-.modern-btn-dark {
-    background: linear-gradient(135deg, #1f2937 0%, #111827 100%);
-    color: white;
-}
-
-.modern-btn-dark:hover {
-    background: linear-gradient(135deg, #111827 0%, #000000 100%);
-    color: white;
-    text-decoration: none !important;
-}
+/* Modern button variants - consolidated to avoid duplication */
 
 /* Ensure no text decoration on all modern button states */
 .modern-btn,
@@ -662,7 +588,9 @@ body.dashboard-page {
     font-size: 0.875rem;
 }
 
-/* Page Header Styles */
+/* ========================================
+   PAGE HEADER STYLES
+   ======================================== */
 .page-header {
     margin-bottom: 2rem;
 }
@@ -811,7 +739,9 @@ body.dashboard-page {
     }
 }
 
-/* Modern Pagination */
+/* ========================================
+   PAGINATION STYLES
+   ======================================== */
 .modern-pagination {
     margin: 0;
     border-radius: 8px;
@@ -859,7 +789,7 @@ body.dashboard-page {
 }
 
 
-/* Responsive Improvements */
+/* Responsive - Mobile */
 @media (max-width: 768px) {
     .dashboard-page h1 {
         font-size: 2rem;
@@ -883,7 +813,6 @@ body.dashboard-page {
         padding: 1rem 0.75rem;
     }
     
-    /* Mobile table border adjustments */
     .modern-table .table tbody td {
         border-right: 1.5px solid #d1d5db;
         border-bottom: 1.5px solid #d1d5db;
@@ -939,7 +868,6 @@ body.dashboard-page {
         font-size: 0.8rem;
     }
     
-    /* Small screen table border adjustments */
     .modern-table .table tbody td {
         border-right: 1px solid #d1d5db;
         border-bottom: 1px solid #d1d5db;
@@ -954,6 +882,9 @@ body.dashboard-page {
     }
 }
 
+/* ========================================
+   SIDEBAR STYLES
+   ======================================== */
    .sidebar {
        background: var(--primary-blue);
        min-height: 100vh;
@@ -1497,7 +1428,9 @@ body.dashboard-page {
       pointer-events: auto !important;
   }
 
-/* Tab Title Section Styles */
+/* ========================================
+   TAB TITLE SECTION STYLES
+   ======================================== */
 .tab-title-section {
     background: linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(248, 250, 252, 0.9) 100%);
     border: 1px solid rgba(0, 0, 0, 0.08);
@@ -1545,7 +1478,7 @@ body.dashboard-page {
 }
 
 
-/* Responsive adjustments */
+/* Tab responsive adjustments */
 @media (max-width: 768px) {
     .tab-title-section {
         padding: 1rem;
@@ -1570,7 +1503,9 @@ body.dashboard-page {
 
 
 
-/* Enhanced DataTables Styling */
+/* ========================================
+   DATATABLES STYLING
+   ======================================== */
 div.dt-container {
     padding: 0 1rem;
     margin: 1rem 0;
@@ -1769,7 +1704,7 @@ div.dt-container div.dt-layout-end {
     gap: 0.75rem;
 }
 
-/* Responsive DataTables Improvements */
+/* DataTables responsive */
 @media screen and (max-width: 768px) {
     div.dt-container {
         padding: 0 0.5rem;

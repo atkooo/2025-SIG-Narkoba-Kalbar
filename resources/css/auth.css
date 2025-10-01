@@ -1,9 +1,14 @@
+/* ========================================
+   AUTH PAGE STYLES
+   ======================================== */
+
 .auth-page {
     background: linear-gradient(135deg, var(--primary-blue), var(--secondary-blue));
     min-height: 100vh;
     padding: 2rem 0;
 }
 
+/* Auth Container */
 .auth-container {
     background: var(--white);
     max-width: 480px;
@@ -16,6 +21,7 @@
     border: 1px solid rgba(255, 255, 255, 0.2);
 }
 
+/* Auth Header */
 .auth-header {
     text-align: center;
     margin-bottom: 2.5rem;
@@ -47,6 +53,7 @@
     margin-bottom: 2rem;
 }
 
+/* Form Controls */
 .form-control {
     border-radius: 12px;
     padding: 0.875rem 1.25rem;
@@ -75,6 +82,7 @@
     font-size: 0.9rem;
 }
 
+/* Buttons */
 .btn-primary {
     background-color: var(--primary-blue);
     padding: 0.75rem 2rem;
@@ -102,6 +110,7 @@
     box-shadow: 0 2px 8px rgba(59, 130, 246, 0.2);
 }
 
+/* Auth Footer */
 .auth-footer {
     text-align: center;
     margin-top: 2rem;
@@ -119,7 +128,9 @@
     color: var(--primary-blue);
 }
 
-/* Step Progress Styles */
+/* ========================================
+   STEP PROGRESS STYLES
+   ======================================== */
 .step-progress {
     display: flex;
     justify-content: space-between;
@@ -330,7 +341,9 @@
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
 
-/* SweetAlert2 Custom Styles */
+/* ========================================
+   SWEETALERT2 CUSTOM STYLES
+   ======================================== */
 .swal2-popup-custom {
     border-radius: 16px !important;
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif !important;
@@ -370,7 +383,9 @@
     box-shadow: var(--shadow-lg) !important;
 }
 
-/* Responsive Design */
+/* ========================================
+   RESPONSIVE DESIGN
+   ======================================== */
 @media (max-width: 576px) {
     .auth-container {
         margin: 1rem;
