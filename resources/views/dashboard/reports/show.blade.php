@@ -106,12 +106,14 @@
                                             $statusColors = [
                                                 'pending' => 'bg-warning',
                                                 'approved' => 'bg-success',
-                                                'rejected' => 'bg-danger'
+                                                'rejected' => 'bg-danger',
+                                                'need_info' => 'bg-info'
                                             ];
                                             $statusLabels = [
                                                 'pending' => 'Menunggu',
                                                 'approved' => 'Disetujui',
-                                                'rejected' => 'Ditolak'
+                                                'rejected' => 'Ditolak',
+                                                'need_info' => 'Perlu Info'
                                             ];
                                         @endphp
                                         <span class="badge {{ $statusColors[$report->status] ?? 'bg-secondary' }}">
@@ -123,6 +125,12 @@
                                     <td class="fw-bold">Tanggal Submit:</td>
                                     <td>{{ $report->submitted_at ? \Carbon\Carbon::parse($report->submitted_at)->format('d F Y, H:i') : '-' }}</td>
                                 </tr>
+                                @if($report->needsInfo())
+                                <tr>
+                                    <td class="fw-bold">Info Diminta:</td>
+                                    <td>{{ $report->info_requested_at ? \Carbon\Carbon::parse($report->info_requested_at)->format('d F Y, H:i') : '-' }}</td>
+                                </tr>
+                                @endif
                             </table>
                         </div>
                         <div class="col-md-6">
@@ -193,6 +201,26 @@
                 </div>
             </div>
             @endif
+
+            <!-- Requested Information -->
+            @if($report->needsInfo() && $report->requested_info)
+            <div class="card mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="card-title mb-0 d-flex align-items-center">
+                        <i class="fas fa-question-circle me-2"></i>Informasi yang Diminta
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="requested-info">
+                        {!! nl2br(e($report->requested_info)) !!}
+                    </div>
+                    <small class="text-muted">
+                        <i class="fas fa-clock me-1"></i>
+                        Diminta pada: {{ $report->info_requested_at ? \Carbon\Carbon::parse($report->info_requested_at)->format('d F Y, H:i') : '-' }}
+                    </small>
+                </div>
+            </div>
+            @endif
         </div>
 
         <!-- Sidebar -->
@@ -259,6 +287,24 @@
                         </button>
                     </form>
 
+                    <!-- Request Additional Information -->
+                    <form method="POST" action="{{ route('dashboard.reports.request-info', $report->report_id) }}" class="mb-3">
+                        @csrf
+                        <div class="mb-3">
+                            <label class="form-label">Informasi Tambahan yang Diminta</label>
+                            <textarea class="form-control @error('requested_info') is-invalid @enderror" 
+                                name="requested_info" rows="3" required 
+                                placeholder="Jelaskan informasi tambahan yang dibutuhkan...">{{ old('requested_info') }}</textarea>
+                            @error('requested_info')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+                        <button type="submit" class="btn btn-info w-100" 
+                            onclick="return confirm('Kirim permintaan informasi tambahan?')">
+                            <i class="fas fa-question-circle me-1"></i>Request Info Tambahan
+                        </button>
+                    </form>
+
                     <form method="POST" action="{{ route('dashboard.reports.reject', $report->report_id) }}">
                         @csrf
                         <div class="mb-3">
@@ -310,6 +356,15 @@
     background-color: #f8f9fa;
     padding: 15px;
     border-left: 4px solid #17a2b8;
+}
+
+.requested-info {
+    line-height: 1.6;
+    font-size: 14px;
+    background-color: #e7f3ff;
+    padding: 15px;
+    border-left: 4px solid #0dcaf0;
+    border-radius: 4px;
 }
 </style>
 @endsection

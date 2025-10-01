@@ -54,25 +54,6 @@
                             </h5>
                         
                         <div class="mb-4">
-                            <label for="case_id" class="form-label fw-semibold">
-                                <i class="fas fa-clipboard-list me-1 text-primary"></i>Pilih Kasus
-                            </label>
-                            <select class="form-select @error('case_id') is-invalid @enderror" 
-                                id="case_id" name="case_id" required>
-                                <option value="">-- Pilih Kasus --</option>
-                                @foreach($cases as $case)
-                                    <option value="{{ $case->case_id }}" 
-                                        {{ old('case_id') == $case->case_id ? 'selected' : '' }}>
-                                        {{ $case->case_number }} - {{ $case->district }}, {{ $case->regency }}
-                                    </option>
-                                @endforeach
-                            </select>
-                            @error('case_id')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
-
-                        <div class="mb-4">
                             <label for="report_type" class="form-label fw-semibold">
                                 <i class="fas fa-tags me-1 text-primary"></i>Tipe Laporan
                             </label>
@@ -87,9 +68,6 @@
                                 </option>
                                     <option value="anonymous_report" {{ old('report_type') == 'anonymous_report' ? 'selected' : '' }}>
                                         Laporan Anonim
-                                </option>
-                                    <option value="field_coordination" {{ old('report_type') == 'field_coordination' ? 'selected' : '' }}>
-                                        Koordinasi Lapangan
                                 </option>
                             </select>
                             @error('report_type')
@@ -243,10 +221,6 @@
                                 <div class="col-md-6">
                                     <h6 class="text-primary mb-3">Informasi Aduan</h6>
                                     <div class="mb-3">
-                                        <strong>Kasus:</strong>
-                                        <span id="review-case">-</span>
-                                    </div>
-                                    <div class="mb-3">
                                         <strong>Tipe Laporan:</strong>
                                         <span id="review-type">-</span>
                                     </div>
@@ -373,11 +347,10 @@ function updateStepProgress(step) {
 
 // Validation functions
 function validateStep1() {
-    const caseId = document.getElementById('case_id').value;
     const reportType = document.getElementById('report_type').value;
     const reportContent = document.getElementById('report_content').value;
     
-    if (!caseId || !reportType || !reportContent) {
+    if (!reportType || !reportContent) {
         Swal.fire({
             icon: 'warning',
             title: 'Field Kosong',
@@ -450,11 +423,6 @@ function isValidPhoneNumber(phone) {
 
 // Update review data
 function updateReviewData() {
-    // Get case name
-    const caseSelect = document.getElementById('case_id');
-    const selectedCase = caseSelect.options[caseSelect.selectedIndex];
-    document.getElementById('review-case').textContent = selectedCase.text || '-';
-    
     // Get report type
     const reportTypeSelect = document.getElementById('report_type');
     const selectedType = reportTypeSelect.options[reportTypeSelect.selectedIndex];

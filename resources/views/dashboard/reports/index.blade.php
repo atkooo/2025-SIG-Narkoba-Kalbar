@@ -56,7 +56,15 @@
                 icon-color="linear-gradient(135deg, #ef4444, #dc2626)"
             />
         </div>
-        <div class="col-lg-4 col-md-4 mb-3">
+        <div class="col-lg-2 col-md-4 mb-3">
+            <x-stats-card 
+                title="Perlu Info"
+                :value="$stats['need_info'] ?? 0"
+                icon="fas fa-info-circle"
+                icon-color="linear-gradient(135deg, #06b6d4, #0891b2)"
+            />
+        </div>
+        <div class="col-lg-2 col-md-4 mb-3">
             <x-stats-card 
                 title="Bulan Ini"
                 :value="$stats['this_month'] ?? 0"
@@ -126,6 +134,7 @@
                                     <option value="Pending">⏳ Pending</option>
                                     <option value="Approved">✅ Approved</option>
                                     <option value="Rejected">❌ Rejected</option>
+                                    <option value="Need Info">📋 Perlu Info</option>
                                 </select>
                                 <label for="statusFilter" class="fw-semibold">
                                     <i class="fas fa-check-circle me-2 text-primary"></i>Status Filter
@@ -212,12 +221,14 @@
                                                 $statusColors = [
                                                     'pending' => 'warning',
                                                     'approved' => 'success',
-                                                    'rejected' => 'danger'
+                                                    'rejected' => 'danger',
+                                                    'need_info' => 'info'
                                                 ];
                                                 $statusLabels = [
                                                     'pending' => '⏳ Pending',
                                                     'approved' => '✅ Approved',
-                                                    'rejected' => '❌ Rejected'
+                                                    'rejected' => '❌ Rejected',
+                                                    'need_info' => '📋 Perlu Info'
                                                 ];
                                             @endphp
                                             <x-modern-badge variant="{{ $statusColors[$report->status] ?? 'secondary' }}">
@@ -565,7 +576,8 @@ $(document).ready(function() {
             const statusText = {
                 'Pending': '⏳ Pending',
                 'Approved': '✅ Approved',
-                'Rejected': '❌ Rejected'
+                'Rejected': '❌ Rejected',
+                'Need Info': '📋 Perlu Info'
             }[statusValue] || statusValue;
             badges.push(`<span class="filter-badge">
                 <span>Status: ${statusText}</span>

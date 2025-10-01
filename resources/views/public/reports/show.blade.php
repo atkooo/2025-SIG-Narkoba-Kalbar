@@ -54,6 +54,15 @@
                                 @endif
                             </div>
                             @break
+                        @case('need_info')
+                            <div class="alert alert-info" role="alert">
+                                <i class="fas fa-question-circle me-2"></i>
+                                <strong>Status:</strong> Tim BNN Kalbar memerlukan informasi tambahan dari Anda.
+                                @if($report->info_requested_at)
+                                    <br><small>Diminta pada: {{ $report->info_requested_at->format('d/m/Y H:i') }}</small>
+                                @endif
+                            </div>
+                            @break
                     @endswitch
 
                     <!-- Report Information -->
@@ -117,6 +126,11 @@
                                                         <i class="fas fa-times me-1"></i>Ditolak
                                                     </span>
                                                     @break
+                                                @case('need_info')
+                                                    <span class="badge bg-info">
+                                                        <i class="fas fa-question-circle me-1"></i>Perlu Info
+                                                    </span>
+                                                    @break
                                             @endswitch
                                         </p>
                                     </div>
@@ -132,24 +146,32 @@
                                     </h5>
                                 </div>
                                 <div class="card-body">
-                                    <div class="mb-3">
-                                        <label class="form-label fw-semibold">Nomor Kasus:</label>
-                                        <p class="mb-0">{{ $report->case->case_number }}</p>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label class="form-label fw-semibold">Lokasi:</label>
-                                        <p class="mb-0">{{ $report->case->district }}, {{ $report->case->regency }}</p>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label class="form-label fw-semibold">Status Kasus:</label>
-                                        <p class="mb-0">
-                                            <span class="badge bg-secondary">{{ ucfirst($report->case->status) }}</span>
-                                        </p>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label class="form-label fw-semibold">Tanggal Kasus:</label>
-                                        <p class="mb-0">{{ $report->case->case_date->format('d F Y') }}</p>
-                                    </div>
+                                    @if($report->hasCase())
+                                        <div class="mb-3">
+                                            <label class="form-label fw-semibold">Nomor Kasus:</label>
+                                            <p class="mb-0">{{ $report->case->case_number }}</p>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label fw-semibold">Lokasi:</label>
+                                            <p class="mb-0">{{ $report->case->district }}, {{ $report->case->regency }}</p>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label fw-semibold">Status Kasus:</label>
+                                            <p class="mb-0">
+                                                <span class="badge bg-secondary">{{ ucfirst($report->case->status) }}</span>
+                                            </p>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label fw-semibold">Tanggal Kasus:</label>
+                                            <p class="mb-0">{{ $report->case->incident_date->format('d F Y') }}</p>
+                                        </div>
+                                    @else
+                                        <div class="text-center py-4">
+                                            <i class="fas fa-info-circle fa-3x text-muted mb-3"></i>
+                                            <h6 class="text-muted">Laporan Belum Terkait dengan Kasus</h6>
+                                            <p class="text-muted small">Admin akan meninjau laporan ini dan menentukan tindakan selanjutnya.</p>
+                                        </div>
+                                    @endif
                                 </div>
                             </div>
                         </div>
@@ -194,6 +216,75 @@
                                         </a>
                                     </div>
                                 </div>
+                            </div>
+                        </div>
+                    @endif
+
+                    <!-- Requested Information -->
+                    @if($report->needsInfo() && $report->requested_info)
+                        <div class="card mt-4">
+                            <div class="card-header bg-info text-white">
+                                <h5 class="card-title mb-0">
+                                    <i class="fas fa-question-circle me-2"></i>
+                                    Informasi Tambahan yang Diminta
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="alert alert-info">
+                                    {!! nl2br(e($report->requested_info)) !!}
+                                </div>
+                                <small class="text-muted">
+                                    <i class="fas fa-clock me-1"></i>
+                                    Diminta pada: {{ $report->info_requested_at->format('d F Y, H:i') }}
+                                </small>
+                            </div>
+                        </div>
+
+                        <!-- Submit Additional Information Form -->
+                        <div class="card mt-4">
+                            <div class="card-header bg-success text-white">
+                                <h5 class="card-title mb-0">
+                                    <i class="fas fa-plus-circle me-2"></i>
+                                    Kirim Informasi Tambahan
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <form method="POST" action="{{ route('public.reports.submit-additional-info', $report->report_id) }}" enctype="multipart/form-data">
+                                    @csrf
+                                    <div class="mb-3">
+                                        <label for="additional_info" class="form-label fw-semibold">
+                                            <i class="fas fa-file-alt me-1 text-primary"></i>Informasi Tambahan
+                                        </label>
+                                        <textarea class="form-control @error('additional_info') is-invalid @enderror" 
+                                            id="additional_info" name="additional_info" rows="6" required 
+                                            placeholder="Silakan berikan informasi tambahan yang diminta...">{{ old('additional_info') }}</textarea>
+                                        @error('additional_info')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="attachment" class="form-label fw-semibold">
+                                            <i class="fas fa-paperclip me-1 text-primary"></i>Lampiran (Opsional)
+                                        </label>
+                                        <input type="file" class="form-control @error('attachment') is-invalid @enderror" 
+                                            id="attachment" name="attachment" 
+                                            accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png">
+                                        <div class="form-text">
+                                            Format yang didukung: PDF, DOC, DOCX, XLS, XLSX, JPG, JPEG, PNG (Maksimal 10MB)
+                                        </div>
+                                        @error('attachment')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+
+                                    <div class="d-grid">
+                                        <button type="submit" class="btn btn-success btn-lg" 
+                                            onclick="return confirm('Kirim informasi tambahan ini?')">
+                                            <i class="fas fa-paper-plane me-2"></i>Kirim Informasi Tambahan
+                                        </button>
+                                    </div>
+                                </form>
                             </div>
                         </div>
                     @endif

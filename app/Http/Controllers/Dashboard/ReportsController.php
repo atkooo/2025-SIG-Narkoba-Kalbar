@@ -22,6 +22,7 @@ class ReportsController extends Controller
             'pending' => Report::where('status', 'pending')->count(),
             'approved' => Report::where('status', 'approved')->count(),
             'rejected' => Report::where('status', 'rejected')->count(),
+            'need_info' => Report::where('status', 'need_info')->count(),
         ];
 
         return view('dashboard.reports.index', compact('reports', 'stats'));
@@ -83,7 +84,15 @@ class ReportsController extends Controller
     {
         $report->load(['case.reporter', 'case.handler', 'reporter', 'approver']);
         
-        return view('dashboard.reports.show', compact('report'));
+        // Get all cases for association dropdown if report doesn't have case
+        $cases = null;
+        if (!$report->hasCase()) {
+            $cases = CaseModel::whereIn('status', ['investigasi', 'pengembangan', 'kasasi'])
+                ->orderBy('case_number')
+                ->get(['case_id', 'case_number', 'district', 'regency']);
+        }
+        
+        return view('dashboard.reports.show', compact('report', 'cases'));
     }
 
     public function edit(Report $report)
@@ -253,5 +262,165 @@ class ReportsController extends Controller
         $filename = 'Laporan_Bulanan_' . $startDate->format('Y_m') . '.pdf';
         
         return $pdf->download($filename);
+    }
+
+    /**
+     * Associate report with existing case
+     */
+    public function associateWithCase(Request $request, Report $report)
+    {
+        $request->validate([
+            'case_id' => 'required|exists:cases,case_id',
+        ]);
+
+        try {
+            $report->update([
+                'case_id' => $request->case_id,
+                'status' => 'approved',
+                'approved_by' => auth()->id(),
+                'approved_at' => now(),
+                'admin_notes' => 'Laporan dikaitkan dengan kasus yang sudah ada',
+            ]);
+
+            return redirect()->route('dashboard.reports.show', $report->report_id)
+                ->with('success', 'Laporan berhasil dikaitkan dengan kasus');
+
+        } catch (\Exception $e) {
+            return back()->withErrors(['error' => 'Terjadi kesalahan saat mengaitkan laporan: ' . $e->getMessage()]);
+        }
+    }
+
+    /**
+     * Create new case from report
+     */
+    public function createCaseFromReport(Request $request, Report $report)
+    {
+        $request->validate([
+            'incident_date' => 'required|date',
+            'district' => 'required|string|max:100',
+            'regency' => 'required|string|max:100',
+            'province' => 'required|string|max:100',
+            'description' => 'required|string',
+        ]);
+
+        try {
+            DB::beginTransaction();
+
+            // Generate case number
+            $year = date('Y');
+            $month = date('m');
+            $sequence = CaseModel::whereYear('created_at', $year)
+                ->whereMonth('created_at', $month)
+                ->count() + 1;
+            
+            $caseNumber = 'KLS-' . $year . '-' . str_pad($sequence, 3, '0', STR_PAD_LEFT);
+
+            // Create case
+            $case = CaseModel::create([
+                'case_number' => $caseNumber,
+                'incident_date' => $request->incident_date,
+                'district' => $request->district,
+                'regency' => $request->regency,
+                'province' => $request->province,
+                'description' => $request->description,
+                'reported_by' => $report->reporter_id,
+                'status' => 'investigasi',
+                'handled_by' => auth()->id(),
+            ]);
+
+            // Update report to link with new case
+            $report->update([
+                'case_id' => $case->case_id,
+                'status' => 'approved',
+                'approved_by' => auth()->id(),
+                'approved_at' => now(),
+                'admin_notes' => 'Kasus baru dibuat dari laporan ini',
+            ]);
+
+            DB::commit();
+
+            return redirect()->route('dashboard.cases.show', $case->case_id)
+                ->with('success', 'Kasus baru berhasil dibuat dari laporan');
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return back()->withErrors(['error' => 'Terjadi kesalahan saat membuat kasus: ' . $e->getMessage()]);
+        }
+    }
+
+    /**
+     * Request additional information from reporter
+     */
+    public function requestInfo(Request $request, Report $report)
+    {
+        $request->validate([
+            'requested_info' => 'required|string|min:10|max:1000',
+        ]);
+
+        try {
+            $report->update([
+                'status' => 'need_info',
+                'requested_info' => $request->requested_info,
+                'info_requested_at' => now(),
+                'approved_by' => auth()->id(),
+            ]);
+
+            return redirect()->route('dashboard.reports.show', $report->report_id)
+                ->with('success', 'Permintaan informasi tambahan berhasil dikirim ke pelapor');
+
+        } catch (\Exception $e) {
+            return back()->withErrors(['error' => 'Terjadi kesalahan saat mengirim permintaan: ' . $e->getMessage()]);
+        }
+    }
+
+    /**
+     * Submit additional information by reporter
+     */
+    public function submitAdditionalInfo(Request $request, Report $report)
+    {
+        $request->validate([
+            'additional_info' => 'required|string|min:10',
+            'attachment' => 'nullable|file|mimes:pdf,doc,docx,xls,xlsx,jpg,jpeg,png|max:10240',
+        ]);
+
+        try {
+            DB::beginTransaction();
+
+            $attachmentPath = null;
+            if ($request->hasFile('attachment')) {
+                $attachmentPath = $request->file('attachment')->store('report_attachments', 'public');
+            }
+
+            // Update report with additional information
+            $additionalContent = "\n\n--- INFORMASI TAMBAHAN ---\n" . 
+                "Tanggal: " . now()->format('d/m/Y H:i') . "\n" .
+                "Informasi: " . $request->additional_info;
+
+            if ($attachmentPath) {
+                $additionalContent .= "\nLampiran: " . $request->file('attachment')->getClientOriginalName();
+            }
+
+            $report->update([
+                'report_content' => $report->report_content . $additionalContent,
+                'attachment' => $attachmentPath ?: $report->attachment,
+                'status' => 'pending', // Back to pending for admin review
+                'requested_info' => null, // Clear the request
+                'info_requested_at' => null,
+            ]);
+
+            DB::commit();
+
+            return redirect()->route('public.reports.show', $report->report_id)
+                ->with('success', 'Informasi tambahan berhasil disubmit dan menunggu review admin');
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            
+            if ($attachmentPath) {
+                Storage::disk('public')->delete($attachmentPath);
+            }
+            
+            return back()->withErrors(['error' => 'Terjadi kesalahan saat menyimpan informasi: ' . $e->getMessage()]);
+        }
     }
 }

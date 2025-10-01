@@ -35,6 +35,7 @@ Route::middleware('auth')->prefix('reports')->group(function () {
     Route::post('/create', [PublicReportsController::class, 'store'])->name('public.reports.store');
     Route::get('/my-reports', [PublicReportsController::class, 'myReports'])->name('public.reports.my-reports');
     Route::get('/{id}', [PublicReportsController::class, 'show'])->name('public.reports.show');
+    Route::post('/{id}/submit-additional-info', [PublicReportsController::class, 'submitAdditionalInfo'])->name('public.reports.submit-additional-info');
 });
 
 // Authentication Routes
@@ -113,6 +114,9 @@ Route::middleware(['auth', 'role:admin,investigator,reporter'])->group(function 
         Route::delete('/{report}', [ReportsController::class, 'destroy'])->name('dashboard.reports.destroy');
         Route::post('/{report}/approve', [ReportsController::class, 'approve'])->name('dashboard.reports.approve');
         Route::post('/{report}/reject', [ReportsController::class, 'reject'])->name('dashboard.reports.reject');
+        Route::post('/{report}/request-info', [ReportsController::class, 'requestInfo'])->name('dashboard.reports.request-info');
+        Route::post('/{report}/associate-case', [ReportsController::class, 'associateWithCase'])->name('dashboard.reports.associate-case');
+        Route::post('/{report}/create-case', [ReportsController::class, 'createCaseFromReport'])->name('dashboard.reports.create-case');
         Route::get('/{report}/pdf', [ReportsController::class, 'generatePdf'])->name('dashboard.reports.pdf');
         Route::get('/tools/monthly', [ReportsController::class, 'generateMonthlyReport'])->name('dashboard.reports.monthly');
     });

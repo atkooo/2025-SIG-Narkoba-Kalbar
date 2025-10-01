@@ -14,18 +14,15 @@ class ReportsController extends Controller
 {
     public function create()
     {
-        // For public reports, we might want to show different cases or allow anonymous reporting
-        $cases = CaseModel::whereIn('status', ['investigasi', 'pengembangan', 'kasasi', 'ditutup'])
-            ->orderBy('case_number')->get();
-        
-        return view('public.reports.create', compact('cases'));
+        // Public reports don't need to select existing cases
+        // Admin will handle case association and verification
+        return view('public.reports.create');
     }
 
     public function store(Request $request)
     {
         $request->validate([
-            'case_id' => 'required|exists:cases,case_id',
-            'report_type' => 'required|in:field_coordination,informant_report,community_report,anonymous_report,technical_report,case_summary,evidence_report',
+            'report_type' => 'required|in:community_report,anonymous_report,informant_report',
             'report_content' => 'required|string|min:10',
             'attachment' => 'nullable|file|mimes:pdf,doc,docx,xls,xlsx|max:10240', // 10MB
             'reporter_name' => 'required|string|max:255',
@@ -46,9 +43,9 @@ class ReportsController extends Controller
                 $attachmentPath = $request->file('attachment')->store('report_attachments', 'public');
             }
 
-            // Create report
+            // Create report without case_id - admin will handle case association
             $report = Report::create([
-                'case_id' => $request->case_id,
+                'case_id' => null, // No case association required
                 'reporter_id' => auth()->id(),
                 'report_type' => $request->report_type,
                 'report_content' => $request->report_content,
@@ -145,5 +142,61 @@ class ReportsController extends Controller
             ->firstOrFail();
 
         return view('public.reports.show', compact('report'));
+    }
+
+    /**
+     * Submit additional information for report that needs more info
+     */
+    public function submitAdditionalInfo(Request $request, $id)
+    {
+        $report = Report::where('report_id', $id)
+            ->where('reporter_id', auth()->id())
+            ->where('status', 'need_info')
+            ->firstOrFail();
+
+        $request->validate([
+            'additional_info' => 'required|string|min:10',
+            'attachment' => 'nullable|file|mimes:pdf,doc,docx,xls,xlsx,jpg,jpeg,png|max:10240',
+        ]);
+
+        try {
+            DB::beginTransaction();
+
+            $attachmentPath = null;
+            if ($request->hasFile('attachment')) {
+                $attachmentPath = $request->file('attachment')->store('report_attachments', 'public');
+            }
+
+            // Update report with additional information
+            $additionalContent = "\n\n--- INFORMASI TAMBAHAN ---\n" . 
+                "Tanggal: " . now()->format('d/m/Y H:i') . "\n" .
+                "Informasi: " . $request->additional_info;
+
+            if ($attachmentPath) {
+                $additionalContent .= "\nLampiran: " . $request->file('attachment')->getClientOriginalName();
+            }
+
+            $report->update([
+                'report_content' => $report->report_content . $additionalContent,
+                'attachment' => $attachmentPath ?: $report->attachment,
+                'status' => 'pending', // Back to pending for admin review
+                'requested_info' => null, // Clear the request
+                'info_requested_at' => null,
+            ]);
+
+            DB::commit();
+
+            return redirect()->route('public.reports.show', $report->report_id)
+                ->with('success', 'Informasi tambahan berhasil disubmit dan menunggu review admin');
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            
+            if ($attachmentPath) {
+                Storage::disk('public')->delete($attachmentPath);
+            }
+            
+            return back()->withErrors(['error' => 'Terjadi kesalahan saat menyimpan informasi: ' . $e->getMessage()]);
+        }
     }
 }
