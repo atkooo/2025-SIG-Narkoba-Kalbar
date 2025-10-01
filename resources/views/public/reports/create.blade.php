@@ -369,10 +369,7 @@ function updateStepProgress(step) {
     }
 }
 
-// Initialize progress bar on page load
-document.addEventListener('DOMContentLoaded', function() {
-    updateStepProgress(1);
-});
+// Step progress is initialized by the component on page load
 
 // Validation functions
 function validateStep1() {

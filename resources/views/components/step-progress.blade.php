@@ -65,7 +65,7 @@
 }
 
 .step-progress.step-3::after {
-    width: 100%;
+    width: calc(100% - 45px);
 }
 
 .step-item {
@@ -177,7 +177,7 @@
     }
     
     .step-progress.step-3::after {
-        width: calc(100% - 60px);
+        width: calc(100% - 40px);
     }
     
     .step-item {
@@ -212,7 +212,7 @@
     }
     
     .step-progress.step-3::after {
-        width: calc(100% - 50px);
+        width: calc(100% - 35px);
     }
     
     .step-item {

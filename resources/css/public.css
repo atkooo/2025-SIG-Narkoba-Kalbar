@@ -1299,6 +1299,28 @@ body.custom-spacing .main-content {
 }
 
 /* ========================================
+   FORM STEP STYLES
+   ======================================== */
+.public-form-step {
+    display: none;
+    animation: fadeOut 0.3s ease-out;
+}
+
+.public-form-step.active {
+    display: block;
+    animation: fadeIn 0.5s ease-in;
+}
+
+.public-step-buttons {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid #e5e7eb;
+}
+
+/* ========================================
    HERO VISUAL ENHANCEMENTS
    ======================================== */
 
