@@ -109,7 +109,9 @@ body {
     min-height: 100vh;
 }
 
-/* Common Button Styles */
+/* ========================================
+   COMMON BUTTON STYLES - Consolidated
+   ======================================== */
 .btn {
     border-radius: var(--radius-lg);
     border: 1px solid #ccc;
@@ -166,6 +168,21 @@ body {
 .btn-primary:focus {
     outline: 2px solid var(--primary-blue);
     outline-offset: 2px;
+}
+
+/* Secondary Button */
+.btn-secondary {
+    background-color: #f8fafc;
+    color: #64748b;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.btn-secondary:hover {
+    background-color: #f1f5f9;
+    border-color: #cbd5e1;
+    color: #475569;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
 
 /* Back/Previous Button - Standardized across all pages */
@@ -227,6 +244,228 @@ body {
 .btn:focus {
     outline: 2px solid var(--primary-blue);
     outline-offset: 2px;
+}
+
+/* ========================================
+   COMMON FORM STYLES - Consolidated
+   ======================================== */
+.form-control {
+    border-radius: var(--radius-md);
+    padding: 0.75rem 1rem;
+    border: 1px solid #d1d5db;
+    font-size: 0.95rem;
+    transition: var(--transition-base);
+    background-color: #fafbfc;
+}
+
+.form-control:focus {
+    border-color: var(--secondary-blue);
+    box-shadow: 0 0 0 0.1rem rgba(59, 130, 246, 0.15);
+    background-color: #fff;
+    outline: none;
+}
+
+.form-control:hover {
+    border-color: #cbd5e1;
+    background-color: #fff;
+}
+
+.form-label {
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 0.75rem;
+    font-size: 0.9rem;
+}
+
+.form-control-lg {
+    padding: 0.875rem 1.25rem;
+    font-size: 1rem;
+}
+
+/* ========================================
+   COMMON CARD STYLES - Consolidated
+   ======================================== */
+.card {
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    transition: var(--transition-base);
+}
+
+.card:hover {
+    box-shadow: var(--shadow-lg);
+}
+
+.component-card {
+    background: var(--bg-white);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    transition: var(--transition-base);
+}
+
+.component-card:hover {
+    box-shadow: var(--shadow-lg);
+}
+
+/* ========================================
+   COMMON BADGE STYLES - Consolidated
+   ======================================== */
+.modern-badge {
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.modern-badge.bg-primary {
+    background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%) !important;
+    color: white !important;
+}
+
+.modern-badge.bg-secondary {
+    background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%) !important;
+    color: white !important;
+}
+
+.modern-badge.bg-success {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+    color: white !important;
+}
+
+.modern-badge.bg-danger {
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%) !important;
+    color: white !important;
+}
+
+.modern-badge.bg-warning {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important;
+    color: white !important;
+}
+
+.modern-badge.bg-info {
+    background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%) !important;
+    color: white !important;
+}
+
+.modern-badge.bg-light {
+    background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%) !important;
+    color: #1e293b !important;
+    border: 1px solid #e2e8f0;
+}
+
+.modern-badge.bg-dark {
+    background: linear-gradient(135deg, #1f2937 0%, #111827 100%) !important;
+    color: white !important;
+}
+
+.modern-badge.bg-pink {
+    background: linear-gradient(135deg, #ec4899 0%, #db2777 100%) !important;
+    color: white !important;
+}
+
+.badge-sm {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.65rem;
+}
+
+.badge-lg {
+    padding: 0.75rem 1.25rem;
+    font-size: 0.875rem;
+}
+
+/* ========================================
+   COMMON ANIMATIONS - Consolidated
+   ======================================== */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeOut {
+    from {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    to {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+}
+
+@keyframes slideInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.fade-in {
+    animation: fadeIn 1s ease-out;
+}
+
+.slide-up {
+    animation: slideInUp 0.8s ease-out;
+}
+
+/* ========================================
+   COMMON RESPONSIVE UTILITIES - Consolidated
+   ======================================== */
+@media (max-width: 768px) {
+    .btn {
+        padding: 0.75rem 1.25rem;
+        font-size: 0.9rem;
+    }
+    
+    .btn-lg {
+        padding: 0.875rem 1.5rem;
+        font-size: 0.95rem;
+    }
+    
+    .form-control {
+        padding: 0.75rem 0.875rem;
+        font-size: 0.9rem;
+    }
+    
+    .form-control-lg {
+        padding: 0.875rem 1rem;
+        font-size: 0.95rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .btn {
+        padding: 0.625rem 1rem;
+        font-size: 0.875rem;
+    }
+    
+    .btn-lg {
+        padding: 0.75rem 1.25rem;
+        font-size: 0.9rem;
+    }
+    
+    .form-control {
+        padding: 0.625rem 0.75rem;
+        font-size: 0.875rem;
+    }
+    
+    .form-control-lg {
+        padding: 0.75rem 0.875rem;
+        font-size: 0.9rem;
+    }
 }
 
 /* Common Card Styles */

@@ -1,5 +1,5 @@
 /* ========================================
-   AUTH PAGE STYLES
+   AUTH PAGE STYLES - Auth-specific only
    ======================================== */
 
 .auth-page {
@@ -51,34 +51,27 @@
     margin-bottom: 2rem;
 }
 
-.form-control {
+/* Auth-specific form overrides */
+.auth-container .form-control {
     border-radius: 12px;
     padding: 0.875rem 1.25rem;
-    border: 1px solid #ccc;
-    font-size: 0.95rem;
-    transition: all 0.3s ease;
     background-color: #fafbfc;
 }
 
-.form-control:focus {
-    border-color: var(--secondary-blue);
-    box-shadow: 0 0 0 0.1rem rgba(59, 130, 246, 0.15);
+.auth-container .form-control:focus {
     background-color: #fff;
 }
 
-.form-control:hover {
-    border-color: #cbd5e1;
+.auth-container .form-control:hover {
     background-color: #fff;
 }
 
-.form-label {
+.auth-container .form-label {
     font-weight: 600;
     color: #374151;
     margin-bottom: 0.75rem;
     font-size: 0.9rem;
 }
-
-/* Button styles now handled by app.css */
 
 .auth-footer {
     text-align: center;
@@ -98,7 +91,7 @@
 }
 
 /* ========================================
-   STEP PROGRESS STYLES - Now handled by component
+   AUTH STEP PROGRESS STYLES
    ======================================== */
 
 .form-step {
@@ -111,28 +104,6 @@
     animation: fadeIn 0.5s ease-in;
 }
 
-@keyframes fadeIn {
-    from {
-        opacity: 0;
-        transform: translateY(20px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-@keyframes fadeOut {
-    from {
-        opacity: 1;
-        transform: translateY(0);
-    }
-    to {
-        opacity: 0;
-        transform: translateY(-20px);
-    }
-}
-
 .mb-3 {
     animation: slideInUp 0.6s ease-out;
     animation-fill-mode: both;
@@ -141,17 +112,6 @@
 .mb-3:nth-child(1) { animation-delay: 0.1s; }
 .mb-3:nth-child(2) { animation-delay: 0.2s; }
 .mb-3:nth-child(3) { animation-delay: 0.3s; }
-
-@keyframes slideInUp {
-    from {
-        opacity: 0;
-        transform: translateY(30px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
 
 /* Step buttons styling */
 .step-buttons {
@@ -173,8 +133,6 @@
     flex: none;
     max-width: none;
 }
-
-/* Back button styles now handled by app.css */
 
 /* ========================================
    SWEETALERT2 CUSTOM STYLES
@@ -218,7 +176,7 @@
 }
 
 /* ========================================
-   RESPONSIVE DESIGN
+   AUTH RESPONSIVE DESIGN
    ======================================== */
 @media (max-width: 576px) {
     .auth-container {
@@ -236,12 +194,4 @@
         width: 100%;
         max-width: none;
     }
-    
-    /* Button responsive styles now handled by app.css */
-}
-
-/* Button states now handled by app.css */
-
-.form-control:focus {
-    outline: none;
 }
