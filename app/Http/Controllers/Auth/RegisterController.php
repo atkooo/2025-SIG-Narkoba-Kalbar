@@ -30,12 +30,13 @@ class RegisterController extends Controller
             'password' => Hash::make($validated['password']),
             'full_name' => $validated['full_name'],
             'phone_number' => $validated['phone_number'],
-            'role' => 'reporter', // Default role
+            'role' => 'masyarakat', 
             'is_active' => true,
         ]);
 
         auth()->login($user);
 
-        return redirect()->route('dashboard');
+        // Redirect ke profile publik karena semua user register mendapat role masyarakat
+        return redirect()->route('public.index');
     }
 }
