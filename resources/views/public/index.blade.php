@@ -63,6 +63,53 @@
                     </div>
                 </div>
             </div>
+            <div class="col-lg-6">
+                <div class="hero-image text-center position-relative">
+                    <!-- Background decorative elements -->
+                    <div class="hero-decorations">
+                        <div class="decoration-circle decoration-1"></div>
+                        <div class="decoration-circle decoration-2"></div>
+                        <div class="decoration-circle decoration-3"></div>
+                    </div>
+                    
+                    <!-- Main logo with animation -->
+                    <div class="hero-logo-container">
+                        <img src="{{ asset('img/logo-bnn.png') }}" alt="Logo BNN Kalbar" class="img-fluid hero-logo" style="max-width: 350px; height: auto;">
+                        
+                        <!-- Floating elements around logo -->
+                        <div class="floating-elements">
+                            <div class="floating-icon floating-icon-1">
+                                <i class="fas fa-shield-alt"></i>
+                            </div>
+                            <div class="floating-icon floating-icon-2">
+                                <i class="fas fa-map-marker-alt"></i>
+                            </div>
+                            <div class="floating-icon floating-icon-3">
+                                <i class="fas fa-exclamation-triangle"></i>
+                            </div>
+                            <div class="floating-icon floating-icon-4">
+                                <i class="fas fa-users"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Trust indicators -->
+                    <div class="hero-trust-indicators mt-4">
+                        <div class="trust-item">
+                            <i class="fas fa-check-circle text-success"></i>
+                            <span>Sistem Resmi</span>
+                        </div>
+                        <div class="trust-item">
+                            <i class="fas fa-lock text-primary"></i>
+                            <span>Data Aman</span>
+                        </div>
+                        <div class="trust-item">
+                            <i class="fas fa-clock text-info"></i>
+                            <span>24/7 Online</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </div>

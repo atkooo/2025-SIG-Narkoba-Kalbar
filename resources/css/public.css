@@ -1282,3 +1282,176 @@ body.custom-spacing .main-content {
         transform: translateY(0);
     }
 }
+
+/* ========================================
+   HERO VISUAL ENHANCEMENTS
+   ======================================== */
+
+/* Hero decorations - static elements */
+.hero-decorations {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.decoration-circle {
+    position: absolute;
+    border-radius: 50%;
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.08), rgba(147, 51, 234, 0.08));
+    opacity: 0.6;
+}
+
+.decoration-circle.decoration-1 {
+    width: 100px;
+    height: 100px;
+    top: 15%;
+    right: 20%;
+}
+
+.decoration-circle.decoration-2 {
+    width: 80px;
+    height: 80px;
+    bottom: 25%;
+    left: 15%;
+}
+
+.decoration-circle.decoration-3 {
+    width: 60px;
+    height: 60px;
+    top: 65%;
+    right: 30%;
+}
+
+/* Hero logo container */
+.hero-logo-container {
+    position: relative;
+    z-index: 2;
+}
+
+.hero-logo {
+    filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.1));
+    transition: transform 0.2s ease;
+}
+
+.hero-logo:hover {
+    transform: scale(1.02);
+}
+
+/* Static feature icons */
+.floating-elements {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    pointer-events: none;
+}
+
+.floating-icon {
+    position: absolute;
+    width: 45px;
+    height: 45px;
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    border: 2px solid rgba(59, 130, 246, 0.1);
+}
+
+.floating-icon i {
+    font-size: 18px;
+    color: #3b82f6;
+}
+
+.floating-icon-1 {
+    top: 20%;
+    right: 25%;
+}
+
+.floating-icon-2 {
+    top: 30%;
+    left: 20%;
+}
+
+.floating-icon-3 {
+    bottom: 35%;
+    right: 15%;
+}
+
+.floating-icon-4 {
+    bottom: 25%;
+    left: 30%;
+}
+
+/* Trust indicators */
+.hero-trust-indicators {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    flex-wrap: wrap;
+    z-index: 2;
+    position: relative;
+}
+
+.trust-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #6b7280;
+    background: rgba(255, 255, 255, 0.8);
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    border: 1px solid rgba(59, 130, 246, 0.1);
+}
+
+.trust-item i {
+    font-size: 1rem;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .hero-trust-indicators {
+        gap: 1rem;
+    }
+    
+    .trust-item {
+        font-size: 0.8rem;
+        padding: 0.4rem 0.8rem;
+    }
+    
+    .floating-icon {
+        width: 35px;
+        height: 35px;
+    }
+    
+    .floating-icon i {
+        font-size: 14px;
+    }
+    
+    .decoration-circle {
+        opacity: 0.3;
+    }
+    
+    .decoration-circle.decoration-1 {
+        width: 60px;
+        height: 60px;
+    }
+    
+    .decoration-circle.decoration-2 {
+        width: 50px;
+        height: 50px;
+    }
+    
+    .decoration-circle.decoration-3 {
+        width: 40px;
+        height: 40px;
+    }
+}
