@@ -45,7 +45,7 @@
                             <i class="fas fa-exclamation-triangle me-2"></i>
                             Laporkan Kasus
                         </a>
-                        <a href="{{ route('public.about') }}" class="btn btn-outline-light btn-lg">
+                        <a href="{{ route('public.about') }}" class="btn btn-primary btn-lg">
                             <i class="fas fa-info-circle me-2"></i>
                             Pelajari Lebih Lanjut
                         </a>
