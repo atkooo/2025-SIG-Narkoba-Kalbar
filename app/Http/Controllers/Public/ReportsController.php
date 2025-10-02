@@ -49,6 +49,53 @@ class ReportsController extends Controller
         }
     }
 
+    /**
+     * Get existing locations for map visualization
+     */
+    public function getExistingLocations(Request $request)
+    {
+        try {
+            $locations = Location::select([
+                'location_id',
+                'location_name',
+                'address',
+                'latitude',
+                'longitude',
+                'location_type',
+                'district',
+                'regency',
+                'province'
+            ])
+            ->whereNotNull('latitude')
+            ->whereNotNull('longitude')
+            ->get()
+            ->map(function ($location) {
+                return [
+                    'id' => $location->location_id,
+                    'name' => $location->location_name,
+                    'address' => $location->address,
+                    'lat' => (float) $location->latitude,
+                    'lng' => (float) $location->longitude,
+                    'type' => $location->location_type,
+                    'district' => $location->district,
+                    'regency' => $location->regency,
+                    'province' => $location->province,
+                    'radius' => 100, // 100 meters radius
+                ];
+            });
+
+            return response()->json([
+                'success' => true,
+                'data' => $locations
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Gagal mengambil data lokasi: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
     public function store(Request $request)
     {
         $request->validate([
@@ -66,6 +113,7 @@ class ReportsController extends Controller
             'reporter_email' => 'required|email|max:255',
             'reporter_address' => 'required|string',
             'reporter_relation' => 'required|in:witness,victim,family,neighbor,community,other',
+            'selected_location_id' => 'nullable|exists:locations,location_id',
         ]);
 
         try {
@@ -79,12 +127,18 @@ class ReportsController extends Controller
                 $attachmentPath = $request->file('attachment')->store('report_attachments', 'public');
             }
 
-            // Create or find location based on coordinates
-            $location = $this->createOrFindLocation(
-                $request->latitude,
-                $request->longitude,
-                $request->detailed_address
-            );
+            // Handle location selection
+            if ($request->selected_location_id) {
+                // Use existing location
+                $location = Location::findOrFail($request->selected_location_id);
+            } else {
+                // Create or find location based on coordinates
+                $location = $this->createOrFindLocation(
+                    $request->latitude,
+                    $request->longitude,
+                    $request->detailed_address
+                );
+            }
 
             // Create report without case_id - admin will handle case association
             $report = Report::create([

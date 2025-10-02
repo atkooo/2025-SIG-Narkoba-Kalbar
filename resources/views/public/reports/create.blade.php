@@ -128,16 +128,40 @@
                                 <label class="form-label fw-semibold">
                                     <i class="fas fa-map me-1 text-primary"></i>Pilih Lokasi di Peta
                                 </label>
-                                <div id="map" style="height: 300px; border: 1px solid #ddd; border-radius: 8px;"></div>
+                                <div id="map" style="height: 400px; border: 1px solid #ddd; border-radius: 8px;"></div>
                                 <div class="form-text mt-2">
                                     <i class="fas fa-info-circle me-1"></i>
-                                    <strong>Petunjuk:</strong> Klik pada peta untuk menentukan lokasi kejadian. Koordinat akan otomatis terisi.
+                                    <strong>Petunjuk:</strong> 
+                                    <span class="text-success">●</span> Hijau = Lokasi yang sudah ada (klik untuk memilih)
+                                    <span class="text-primary ms-3">●</span> Biru = Lokasi baru (klik pada peta kosong)
+                                </div>
+                            </div>
+                            
+                            <!-- Existing Location Selection -->
+                            <div class="mb-3" id="existing-location-selection" style="display: none;">
+                                <div class="alert alert-info">
+                                    <h6 class="alert-heading">
+                                        <i class="fas fa-map-marker-alt me-2"></i>Lokasi yang Sudah Ada Ditemukan
+                                    </h6>
+                                    <p class="mb-2">Kami menemukan lokasi yang sudah terdaftar di area ini:</p>
+                                    <div id="existing-location-info" class="border p-3 rounded bg-light">
+                                        <!-- Location info will be populated here -->
+                                    </div>
+                                    <div class="mt-3">
+                                        <button type="button" class="btn btn-success btn-sm me-2" id="use-existing-location">
+                                            <i class="fas fa-check me-1"></i>Gunakan Lokasi Ini
+                                        </button>
+                                        <button type="button" class="btn btn-outline-secondary btn-sm" id="create-new-location">
+                                            <i class="fas fa-plus me-1"></i>Buat Lokasi Baru
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
                             
                             <!-- Hidden inputs untuk koordinat -->
                             <input type="hidden" id="latitude" name="latitude" value="{{ old('latitude') }}">
                             <input type="hidden" id="longitude" name="longitude" value="{{ old('longitude') }}">
+                            <input type="hidden" id="selected-location-id" name="selected_location_id" value="">
                             
                             <!-- Alamat Detail -->
                             <div class="mb-3">
@@ -409,6 +433,8 @@
 // Initialize map when page loads
 let map;
 let marker;
+let existingLocationMarkers = [];
+let selectedExistingLocation = null;
 
 document.addEventListener('DOMContentLoaded', function() {
     // Initialize map centered on Kalimantan Barat
@@ -419,14 +445,26 @@ document.addEventListener('DOMContentLoaded', function() {
         attribution: '© OpenStreetMap contributors'
     }).addTo(map);
     
+    // Load existing locations
+    loadExistingLocations();
+    
     // Add click event to map
     map.on('click', function(e) {
         const lat = e.latlng.lat;
         const lng = e.latlng.lng;
         
+        // Check if click is on existing location marker
+        if (isClickOnExistingLocation(e.latlng)) {
+            return; // Don't create new marker if clicking on existing location
+        }
+        
+        // Hide existing location selection
+        hideExistingLocationSelection();
+        
         // Update hidden inputs
         document.getElementById('latitude').value = lat;
         document.getElementById('longitude').value = lng;
+        document.getElementById('selected-location-id').value = '';
         
         // Remove existing marker
         if (marker) {
@@ -434,10 +472,17 @@ document.addEventListener('DOMContentLoaded', function() {
         }
         
         // Add new marker
-        marker = L.marker([lat, lng]).addTo(map);
+        marker = L.marker([lat, lng], {
+            icon: L.divIcon({
+                className: 'custom-marker-new',
+                html: '<div style="background-color: #007bff; width: 20px; height: 20px; border-radius: 50%; border: 3px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.3);"></div>',
+                iconSize: [20, 20],
+                iconAnchor: [10, 10]
+            })
+        }).addTo(map);
         
         // Show coordinates in popup
-        marker.bindPopup(`Koordinat: ${lat.toFixed(6)}, ${lng.toFixed(6)}`).openPopup();
+        marker.bindPopup(`<strong>Lokasi Baru</strong><br>Koordinat: ${lat.toFixed(6)}, ${lng.toFixed(6)}`).openPopup();
         
         // Show coordinates display
         const coordinatesDisplay = document.getElementById('coordinates-display');
@@ -464,6 +509,200 @@ document.addEventListener('DOMContentLoaded', function() {
         coordinatesText.textContent = `${existingLat}, ${existingLng}`;
         coordinatesDisplay.style.display = 'block';
     }
+});
+
+// Load existing locations and display them on map
+function loadExistingLocations() {
+    fetch('{{ route("public.reports.existing-locations") }}')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                data.data.forEach(location => {
+                    addExistingLocationMarker(location);
+                });
+            }
+        })
+        .catch(error => {
+            console.error('Error loading existing locations:', error);
+        });
+}
+
+// Add existing location marker to map
+function addExistingLocationMarker(location) {
+    const marker = L.marker([location.lat, location.lng], {
+        icon: L.divIcon({
+            className: 'custom-marker-existing',
+            html: '<div style="background-color: #28a745; width: 20px; height: 20px; border-radius: 50%; border: 3px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.3);"></div>',
+            iconSize: [20, 20],
+            iconAnchor: [10, 10]
+        })
+    }).addTo(map);
+    
+    // Add radius circle
+    const circle = L.circle([location.lat, location.lng], {
+        color: '#28a745',
+        fillColor: '#28a745',
+        fillOpacity: 0.1,
+        radius: location.radius
+    }).addTo(map);
+    
+    // Create popup content
+    const popupContent = `
+        <div style="min-width: 200px;">
+            <h6 class="mb-2 text-success">
+                <i class="fas fa-map-marker-alt me-1"></i>${location.name}
+            </h6>
+            <p class="mb-2 small">${location.address}</p>
+            <div class="small text-muted mb-2">
+                <div><strong>Kecamatan:</strong> ${location.district}</div>
+                <div><strong>Kab/Kota:</strong> ${location.regency}</div>
+                <div><strong>Provinsi:</strong> ${location.province}</div>
+                <div><strong>Tipe:</strong> ${getLocationTypeLabel(location.type)}</div>
+            </div>
+            <button class="btn btn-success btn-sm w-100" onclick="selectExistingLocation(${location.id})">
+                <i class="fas fa-check me-1"></i>Pilih Lokasi Ini
+            </button>
+        </div>
+    `;
+    
+    marker.bindPopup(popupContent);
+    
+    // Store marker reference
+    existingLocationMarkers.push({
+        marker: marker,
+        circle: circle,
+        location: location
+    });
+}
+
+// Check if click is on existing location marker
+function isClickOnExistingLocation(clickedLatLng) {
+    const tolerance = 0.0001; // Small tolerance for click detection
+    
+    for (let item of existingLocationMarkers) {
+        const markerLatLng = item.marker.getLatLng();
+        const distance = clickedLatLng.distanceTo(markerLatLng);
+        
+        if (distance < 50) { // 50 meters tolerance
+            return true;
+        }
+    }
+    
+    return false;
+}
+
+// Select existing location
+function selectExistingLocation(locationId) {
+    const locationItem = existingLocationMarkers.find(item => item.location.id === locationId);
+    
+    if (locationItem) {
+        selectedExistingLocation = locationItem.location;
+        
+        // Update hidden inputs
+        document.getElementById('latitude').value = locationItem.location.lat;
+        document.getElementById('longitude').value = locationItem.location.lng;
+        document.getElementById('selected-location-id').value = locationItem.location.id;
+        
+        // Update address field
+        document.getElementById('detailed_address').value = locationItem.location.address;
+        
+        // Remove existing marker
+        if (marker) {
+            map.removeLayer(marker);
+            marker = null;
+        }
+        
+        // Show existing location selection
+        showExistingLocationSelection(locationItem.location);
+        
+        // Show coordinates display
+        const coordinatesDisplay = document.getElementById('coordinates-display');
+        const coordinatesText = document.getElementById('coordinates-text');
+        coordinatesText.textContent = `${locationItem.location.lat.toFixed(6)}, ${locationItem.location.lng.toFixed(6)}`;
+        coordinatesDisplay.style.display = 'block';
+        
+        // Zoom to location
+        map.setView([locationItem.location.lat, locationItem.location.lng], 15);
+    }
+}
+
+// Show existing location selection UI
+function showExistingLocationSelection(location) {
+    const selectionDiv = document.getElementById('existing-location-selection');
+    const infoDiv = document.getElementById('existing-location-info');
+    
+    infoDiv.innerHTML = `
+        <div class="row">
+            <div class="col-md-8">
+                <h6 class="text-success mb-2">
+                    <i class="fas fa-map-marker-alt me-1"></i>${location.name}
+                </h6>
+                <p class="mb-2">${location.address}</p>
+                <div class="small text-muted">
+                    <div><strong>Kecamatan:</strong> ${location.district}</div>
+                    <div><strong>Kab/Kota:</strong> ${location.regency}</div>
+                    <div><strong>Provinsi:</strong> ${location.province}</div>
+                    <div><strong>Tipe:</strong> ${getLocationTypeLabel(location.type)}</div>
+                </div>
+            </div>
+            <div class="col-md-4 text-end">
+                <div class="small text-muted">
+                    <div><strong>Koordinat:</strong></div>
+                    <div>${location.lat.toFixed(6)}, ${location.lng.toFixed(6)}</div>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    selectionDiv.style.display = 'block';
+}
+
+// Hide existing location selection UI
+function hideExistingLocationSelection() {
+    const selectionDiv = document.getElementById('existing-location-selection');
+    selectionDiv.style.display = 'none';
+    selectedExistingLocation = null;
+}
+
+// Get location type label
+function getLocationTypeLabel(type) {
+    const labels = {
+        'tempat_kejadian': 'Tempat Kejadian',
+        'tempat_penyimpanan': 'Tempat Penyimpanan',
+        'tempat_penangkapan': 'Tempat Penangkapan',
+        'tempat_lainnya': 'Tempat Lainnya'
+    };
+    
+    return labels[type] || type;
+}
+
+// Event listeners for existing location selection buttons
+document.getElementById('use-existing-location').addEventListener('click', function() {
+    if (selectedExistingLocation) {
+        // Location is already selected, just hide the selection UI
+        hideExistingLocationSelection();
+    }
+});
+
+document.getElementById('create-new-location').addEventListener('click', function() {
+    // Clear selected location
+    document.getElementById('selected-location-id').value = '';
+    selectedExistingLocation = null;
+    
+    // Hide selection UI
+    hideExistingLocationSelection();
+    
+    // Clear address field
+    document.getElementById('detailed_address').value = '';
+    
+    // Show message
+    Swal.fire({
+        icon: 'info',
+        title: 'Lokasi Baru',
+        text: 'Silakan klik pada peta untuk menentukan lokasi baru',
+        timer: 2000,
+        showConfirmButton: false
+    });
 });
 
 // Step navigation functions

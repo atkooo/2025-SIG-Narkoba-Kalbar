@@ -34,6 +34,7 @@ Route::middleware('auth')->prefix('reports')->group(function () {
     Route::get('/create', [PublicReportsController::class, 'create'])->name('public.reports.create');
     Route::post('/create', [PublicReportsController::class, 'store'])->name('public.reports.store');
     Route::post('/get-location-info', [PublicReportsController::class, 'getLocationInfo'])->name('public.reports.get-location-info');
+    Route::get('/existing-locations', [PublicReportsController::class, 'getExistingLocations'])->name('public.reports.existing-locations');
     Route::get('/my-reports', [PublicReportsController::class, 'myReports'])->name('public.reports.my-reports');
     Route::get('/{id}', [PublicReportsController::class, 'show'])->name('public.reports.show');
     Route::post('/{id}/submit-additional-info', [PublicReportsController::class, 'submitAdditionalInfo'])->name('public.reports.submit-additional-info');

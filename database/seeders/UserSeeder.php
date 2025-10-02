@@ -19,7 +19,7 @@ class UserSeeder extends Seeder
             [
                 'email' => 'user@example.com',
                 'password' => Hash::make('user123'),
-                'full_name' => 'Regular User',
+                'full_name' => 'Okta Maulana',
                 'phone_number' => '081234567891',
                 'role' => 'masyarakat',
                 'is_active' => true,

@@ -7,6 +7,7 @@ use App\Models\Report;
 use App\Models\Location;
 use App\Models\User;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Hash;
 
 class ReportSeeder extends Seeder
 {
@@ -15,46 +16,13 @@ class ReportSeeder extends Seeder
      */
     public function run(): void
     {
-        // Get or create users for reporting
-        $reporter1 = User::firstOrCreate(
-            ['username' => 'reporter1'],
-            [
-                'email' => 'reporter1@example.com',
-                'password' => bcrypt('password123'),
-                'full_name' => 'Ahmad Wijaya',
-                'phone_number' => '081234567890',
-                'role' => 'masyarakat',
-                'is_active' => true,
-            ]
-        );
-
-        $reporter2 = User::firstOrCreate(
-            ['username' => 'reporter2'],
-            [
-                'email' => 'reporter2@example.com',
-                'password' => bcrypt('password123'),
-                'full_name' => 'Siti Nurhaliza',
-                'phone_number' => '081234567891',
-                'role' => 'masyarakat',
-                'is_active' => true,
-            ]
-        );
-
-        $reporter3 = User::firstOrCreate(
-            ['username' => 'reporter3'],
-            [
-                'email' => 'reporter3@example.com',
-                'password' => bcrypt('password123'),
-                'full_name' => 'Budi Santoso',
-                'phone_number' => '081234567892',
-                'role' => 'masyarakat',
-                'is_active' => true,
-            ]
-        );
-
         // Get admin user for approval
         $admin = User::where('role', 'admin')->first();
-
+        
+        // Get regular users from UserSeeder
+        $reporter = User::where('username', 'user')->first();
+        
+      
         // Create locations
         $location1 = Location::firstOrCreate(
             ['location_name' => 'Pasar Flamboyan'],
@@ -98,7 +66,7 @@ class ReportSeeder extends Seeder
         // Create reports
         $reports = [
             [
-                'reporter_id' => $reporter1->user_id,
+                'reporter_id' => $reporter->user_id,
                 'report_type' => 'laporan_masyarakat',
                 'title' => 'Laporan Dugaan Peredaran Narkoba di Pasar Flamboyan',
                 'report_content' => 'Saya melihat aktivitas mencurigakan di sekitar Pasar Flamboyan pada hari Minggu kemarin. Ada beberapa orang yang terlihat melakukan transaksi tidak wajar di area parkir belakang pasar. Mereka sering bertemu di jam-jam tertentu dan terlihat sangat waspada terhadap orang lain. Saya khawatir ini terkait dengan peredaran narkoba karena perilaku mereka sangat mencurigakan.',
@@ -117,7 +85,7 @@ class ReportSeeder extends Seeder
                 'is_anonymous' => false,
             ],
             [
-                'reporter_id' => $reporter2->user_id,
+                'reporter_id' => $reporter ->user_id,
                 'report_type' => 'laporan_masyarakat',
                 'title' => 'Kecurigaan Penjualan Obat Terlarang di Terminal Bus',
                 'report_content' => 'Sebagai warga yang sering menggunakan Terminal Bus Kapuas, saya melihat ada beberapa orang yang menawarkan obat-obatan terlarang kepada penumpang. Mereka biasanya mendekati penumpang yang terlihat lelah atau stress. Saya sudah melihat ini beberapa kali dalam seminggu terakhir. Mereka sangat licik dan cepat menghilang ketika ada petugas keamanan yang mendekat.',
@@ -136,7 +104,7 @@ class ReportSeeder extends Seeder
                 'is_anonymous' => false,
             ],
             [
-                'reporter_id' => $reporter3->user_id,
+                'reporter_id' => $reporter ->user_id,
                 'report_type' => 'laporan_masyarakat',
                 'title' => 'Aktivitas Mencurigakan di Taman Alun Kapuas',
                 'report_content' => 'Saya dan keluarga sedang berjalan-jalan di Taman Alun Kapuas pada malam hari dan melihat sekelompok remaja yang terlihat mengonsumsi sesuatu yang mencurigakan. Mereka duduk di bangku taman dan terlihat sangat mabuk atau under influence. Ada bau aneh yang tercium dari area tersebut. Saya khawatir ini terkait dengan penyalahgunaan narkoba di tempat umum yang seharusnya aman untuk keluarga.',
