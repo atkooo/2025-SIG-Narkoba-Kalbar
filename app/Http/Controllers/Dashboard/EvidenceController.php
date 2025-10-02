@@ -15,7 +15,7 @@ class EvidenceController extends Controller
     public function index(Request $request)
     {
         // Load all evidence with their relationships for DataTables
-        $evidence = Evidence::with(['case', 'drugType', 'collectedBy'])->orderBy('evidence_id', 'desc')->get();
+        $evidence = Evidence::with(['case', 'drugType', 'collectedBy', 'location'])->orderBy('evidence_id', 'desc')->get();
         
         $stats = [
             'total' => Evidence::count(),
@@ -36,8 +36,9 @@ class EvidenceController extends Controller
             ->orderBy('case_number')->get();
         
         $drugTypes = DrugType::where('active', true)->orderBy('drug_name')->get();
+        $locations = \App\Models\Location::orderBy('location_name')->get(['location_id', 'location_name', 'location_type']);
         
-        return view('dashboard.evidence.create', compact('cases', 'drugTypes'));
+        return view('dashboard.evidence.create', compact('cases', 'drugTypes', 'locations'));
     }
 
     public function store(Request $request)
@@ -47,7 +48,7 @@ class EvidenceController extends Controller
             'drug_type_id' => 'required|exists:drug_types,drug_type_id',
             'quantity' => 'required|numeric|min:0',
             'description' => 'required|string',
-            'storage_location' => 'required|string',
+            'location_id' => 'required|exists:locations,location_id',
             'collected_at' => 'required|date',
             'status' => 'required|in:active,disposed,destroyed',
             'photos.*' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
@@ -72,7 +73,7 @@ class EvidenceController extends Controller
                 'drug_type_id' => $request->drug_type_id,
                 'quantity' => $request->quantity,
                 'description' => $request->description,
-                'storage_location' => $request->storage_location,
+                'location_id' => $request->location_id,
                 'collected_at' => $request->collected_at,
                 'collected_by' => auth()->id(),
                 'status' => $request->status,
@@ -101,7 +102,7 @@ class EvidenceController extends Controller
 
     public function show(Evidence $evidence)
     {
-        $evidence->load(['case.reporter', 'case.handler', 'drugType', 'collectedBy']);
+        $evidence->load(['case.reporter', 'case.handler', 'drugType', 'collectedBy', 'location']);
         
         return view('dashboard.evidence.show', compact('evidence'));
     }
@@ -110,8 +111,9 @@ class EvidenceController extends Controller
     {
         $cases = CaseModel::orderBy('case_number')->get(['case_id', 'case_number']);
         $drugTypes = DrugType::where('active', true)->orderBy('drug_name')->get();
+        $locations = \App\Models\Location::orderBy('location_name')->get(['location_id', 'location_name', 'location_type']);
         
-        return view('dashboard.evidence.edit', compact('evidence', 'cases', 'drugTypes'));
+        return view('dashboard.evidence.edit', compact('evidence', 'cases', 'drugTypes', 'locations'));
     }
 
     public function update(Request $request, Evidence $evidence)
@@ -121,7 +123,7 @@ class EvidenceController extends Controller
             'drug_type_id' => 'required|exists:drug_types,drug_type_id',
             'quantity' => 'required|numeric|min:0',
             'description' => 'required|string',
-            'storage_location' => 'required|string',
+            'location_id' => 'required|exists:locations,location_id',
             'collected_at' => 'required|date',
             'status' => 'required|in:active,disposed,destroyed',
             'photos.*' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
@@ -159,7 +161,7 @@ class EvidenceController extends Controller
                 'drug_type_id' => $request->drug_type_id,
                 'quantity' => $request->quantity,
                 'description' => $request->description,
-                'storage_location' => $request->storage_location,
+                'location_id' => $request->location_id,
                 'collected_at' => $request->collected_at,
                 'status' => $request->status,
                 'photos' => json_encode($photoPaths),
@@ -198,7 +200,7 @@ class EvidenceController extends Controller
 
     public function printLabel(Evidence $evidence)
     {
-        $evidence->load(['case', 'drugType']);
+        $evidence->load(['case', 'drugType', 'location']);
         
         return view('dashboard.evidence.label', compact('evidence'));
     }

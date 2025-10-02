@@ -15,13 +15,14 @@ return new class extends Migration
             $table->id('case_location_id');
             $table->unsignedBigInteger('case_id');
             $table->unsignedBigInteger('location_id');
-            $table->string('location_role');
+            $table->enum('location_role', ['tempat_kejadian', 'tempat_penyimpanan', 'tempat_penangkapan', 'tempat_lainnya'])->default('tempat_kejadian');
             $table->text('description')->nullable();
             $table->timestamps();
-
-            // Foreign key constraints
+            
             $table->foreign('case_id')->references('case_id')->on('cases')->onDelete('cascade');
             $table->foreign('location_id')->references('location_id')->on('locations')->onDelete('cascade');
+            
+            $table->unique(['case_id', 'location_id', 'location_role'], 'unique_case_location_role');
         });
     }
 

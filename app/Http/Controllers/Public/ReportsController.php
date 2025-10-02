@@ -27,9 +27,7 @@ class ReportsController extends Controller
             'report_content' => 'required|string|min:10',
             'attachment' => 'nullable|file|mimes:pdf,doc,docx,xls,xlsx,jpg,jpeg,png|max:10240', // 10MB
             'incident_datetime' => 'required|date',
-            'latitude' => 'required|numeric|between:-90,90',
-            'longitude' => 'required|numeric|between:-180,180',
-            'detailed_address' => 'required|string|max:1000',
+            'location_id' => 'required|exists:locations,location_id',
             'is_confidential' => 'boolean',
             'is_anonymous' => 'boolean',
             'reporter_name' => 'required|string|max:255',
@@ -62,9 +60,7 @@ class ReportsController extends Controller
                 'status' => 'pending',
                 'report_number' => $reportNumber,
                 'incident_datetime' => $request->incident_datetime,
-                'latitude' => $request->latitude,
-                'longitude' => $request->longitude,
-                'detailed_address' => $request->detailed_address,
+                'location_id' => $request->location_id,
                 'is_confidential' => $request->boolean('is_confidential'),
                 'is_anonymous' => $request->boolean('is_anonymous'),
             ]);
@@ -142,7 +138,7 @@ class ReportsController extends Controller
     public function myReports()
     {
         // Get all reports created by the authenticated user
-        $reports = Report::with(['case', 'approver'])
+        $reports = Report::with(['case', 'approver', 'location'])
             ->where('reporter_id', auth()->id())
             ->orderBy('submitted_at', 'desc')
             ->get();
@@ -162,7 +158,7 @@ class ReportsController extends Controller
     public function show($id)
     {
         // Get report that belongs to the authenticated user
-        $report = Report::with(['case', 'approver', 'followups.submitter'])
+        $report = Report::with(['case', 'approver', 'followups.submitter', 'location'])
             ->where('report_id', $id)
             ->where('reporter_id', auth()->id())
             ->firstOrFail();

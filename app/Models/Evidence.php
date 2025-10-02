@@ -17,7 +17,7 @@ class Evidence extends Model
         'drug_type_id',
         'quantity',
         'description',
-        'storage_location',
+        'location_id',
         'collected_at',
         'collected_by',
         'status',
@@ -47,5 +47,10 @@ class Evidence extends Model
     public function collectedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'collected_by', 'user_id');
+    }
+
+    public function location(): BelongsTo
+    {
+        return $this->belongsTo(Location::class, 'location_id', 'location_id');
     }
 }

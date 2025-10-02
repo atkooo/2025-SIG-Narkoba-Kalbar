@@ -52,11 +52,16 @@
                 <div class="col-md-6">
                     <p><strong>No. Kasus:</strong> {{ $case->case_number }}</p>
                     <p><strong>Tanggal:</strong> {{ $case->incident_date }}</p>
-                    <p><strong>Distrik:</strong> {{ $case->district }}</p>
+                    <p><strong>Sumber:</strong> {{ ucfirst($case->source) }}</p>
                 </div>
                 <div class="col-md-6">
-                    <p><strong>Kabupaten:</strong> {{ $case->regency }}</p>
-                    <p><strong>Provinsi:</strong> {{ $case->province }}</p>
+                    @if($case->location)
+                        <p><strong>Lokasi:</strong> {{ $case->location->location_name }}</p>
+                        <p><strong>Alamat:</strong> {{ $case->location->address }}</p>
+                        <p><strong>Daerah:</strong> {{ $case->location->district }}, {{ $case->location->regency }}, {{ $case->location->province }}</p>
+                    @else
+                        <p><strong>Lokasi:</strong> <span class="text-muted">Tidak tersedia</span></p>
+                    @endif
                 </div>
             </div>
             <div class="mt-3">

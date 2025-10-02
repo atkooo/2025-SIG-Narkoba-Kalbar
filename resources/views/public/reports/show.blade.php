@@ -225,9 +225,15 @@
                             <div class="row">
                                 <div class="col-md-6">
                                     <div class="mb-3">
-                                        <label class="form-label fw-semibold">Alamat Detail:</label>
+                                        <label class="form-label fw-semibold">Lokasi:</label>
                                         <div class="border p-3 rounded bg-light">
-                                            {{ $report->detailed_address }}
+                                            @if($report->location)
+                                                <strong>Nama:</strong> {{ $report->location->location_name }}<br>
+                                                <strong>Alamat:</strong> {{ $report->location->address }}<br>
+                                                <strong>Daerah:</strong> {{ $report->location->district }}, {{ $report->location->regency }}, {{ $report->location->province }}
+                                            @else
+                                                <span class="text-muted">Lokasi tidak tersedia</span>
+                                            @endif
                                         </div>
                                     </div>
                                 </div>
@@ -235,8 +241,12 @@
                                     <div class="mb-3">
                                         <label class="form-label fw-semibold">Koordinat:</label>
                                         <div class="border p-3 rounded bg-light">
-                                            <strong>Latitude:</strong> {{ $report->latitude }}<br>
-                                            <strong>Longitude:</strong> {{ $report->longitude }}
+                                            @if($report->location && $report->location->latitude && $report->location->longitude)
+                                                <strong>Latitude:</strong> {{ $report->location->latitude }}<br>
+                                                <strong>Longitude:</strong> {{ $report->location->longitude }}
+                                            @else
+                                                <span class="text-muted">Koordinat tidak tersedia</span>
+                                            @endif
                                         </div>
                                     </div>
                                 </div>

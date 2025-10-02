@@ -47,7 +47,7 @@ class UserSeeder extends Seeder
                 'password' => Hash::make('user123'),
                 'full_name' => 'Community Reporter',
                 'phone_number' => '081234567893',
-                'role' => 'reporter',
+                'role' => 'masyarakat',
                 'is_active' => true,
             ]
         );

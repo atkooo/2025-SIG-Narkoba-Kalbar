@@ -15,17 +15,20 @@ return new class extends Migration
             $table->id('case_id');
             $table->string('case_number', 100)->unique();
             $table->date('incident_date');
-            $table->string('district', 100);
-            $table->string('regency', 100);
-            $table->string('province', 100);
-            $table->enum('status', ['reported', 'investigation', 'closed']);
-            $table->unsignedBigInteger('reported_by');
+            $table->unsignedBigInteger('location_id')->nullable();
+            $table->enum('status', ['dilaporkan', 'investigasi', 'ditutup'])->default('dilaporkan');
+            $table->enum('source', ['laporan', 'internal'])->default('laporan');
+            $table->unsignedBigInteger('reported_by')->nullable();
             $table->unsignedBigInteger('handled_by')->nullable();
             $table->text('description');
             $table->timestamps();
             
-            $table->foreign('reported_by')->references('user_id')->on('users');
-            $table->foreign('handled_by')->references('user_id')->on('users');
+            $table->foreign('location_id')->references('location_id')->on('locations')->onDelete('set null');
+            $table->foreign('reported_by')->references('user_id')->on('users')->onDelete('set null');
+            $table->foreign('handled_by')->references('user_id')->on('users')->onDelete('set null');
+            
+            $table->index(['status', 'incident_date']);
+            $table->index(['source', 'status']);
         });
     }
 

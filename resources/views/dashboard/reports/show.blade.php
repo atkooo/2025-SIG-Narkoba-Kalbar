@@ -247,9 +247,15 @@
                     <div class="row">
                         <div class="col-md-6">
                             <div class="mb-3">
-                                <label class="form-label fw-bold">Alamat Detail:</label>
+                                <label class="form-label fw-bold">Lokasi:</label>
                                 <div class="border p-3 rounded bg-light">
-                                    {{ $report->detailed_address }}
+                                    @if($report->location)
+                                        <strong>Nama:</strong> {{ $report->location->location_name }}<br>
+                                        <strong>Alamat:</strong> {{ $report->location->address }}<br>
+                                        <strong>Daerah:</strong> {{ $report->location->district }}, {{ $report->location->regency }}, {{ $report->location->province }}
+                                    @else
+                                        <span class="text-muted">Lokasi tidak tersedia</span>
+                                    @endif
                                 </div>
                             </div>
                         </div>
@@ -257,8 +263,12 @@
                             <div class="mb-3">
                                 <label class="form-label fw-bold">Koordinat:</label>
                                 <div class="border p-3 rounded bg-light">
-                                    <strong>Latitude:</strong> {{ $report->latitude }}<br>
-                                    <strong>Longitude:</strong> {{ $report->longitude }}
+                                    @if($report->location && $report->location->latitude && $report->location->longitude)
+                                        <strong>Latitude:</strong> {{ $report->location->latitude }}<br>
+                                        <strong>Longitude:</strong> {{ $report->location->longitude }}
+                                    @else
+                                        <span class="text-muted">Koordinat tidak tersedia</span>
+                                    @endif
                                 </div>
                             </div>
                         </div>
@@ -839,33 +849,17 @@ document.addEventListener('DOMContentLoaded', function() {
                         </div>
                         <div class="col-md-6">
                             <div class="mb-3">
-                                <label class="form-label fw-bold">Distrik <span class="text-danger">*</span></label>
-                                <input type="text" class="form-control @error('district') is-invalid @enderror" 
-                                       name="district" value="{{ old('district', $report->detailed_address ? explode(',', $report->detailed_address)[0] : '') }}" required>
-                                @error('district')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="row">
-                        <div class="col-md-6">
-                            <div class="mb-3">
-                                <label class="form-label fw-bold">Kabupaten <span class="text-danger">*</span></label>
-                                <input type="text" class="form-control @error('regency') is-invalid @enderror" 
-                                       name="regency" value="{{ old('regency') }}" required>
-                                @error('regency')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="mb-3">
-                                <label class="form-label fw-bold">Provinsi <span class="text-danger">*</span></label>
-                                <input type="text" class="form-control @error('province') is-invalid @enderror" 
-                                       name="province" value="{{ old('province', 'Kalimantan Barat') }}" required>
-                                @error('province')
+                                <label class="form-label fw-bold">Lokasi <span class="text-danger">*</span></label>
+                                <select class="form-control @error('location_id') is-invalid @enderror" 
+                                       name="location_id" required>
+                                    <option value="">-- Pilih Lokasi --</option>
+                                    @foreach(\App\Models\Location::orderBy('location_name')->get() as $location)
+                                        <option value="{{ $location->location_id }}" {{ old('location_id', $report->location_id) == $location->location_id ? 'selected' : '' }}>
+                                            {{ $location->location_name }} - {{ $location->address }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                @error('location_id')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
                             </div>

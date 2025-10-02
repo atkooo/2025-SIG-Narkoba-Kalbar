@@ -30,9 +30,7 @@ class Report extends Model
         'info_requested_at',
         'report_number',
         'incident_datetime',
-        'latitude',
-        'longitude',
-        'detailed_address',
+        'location_id',
         'is_confidential',
         'is_anonymous',
     ];
@@ -67,6 +65,11 @@ class Report extends Model
     public function followups(): HasMany
     {
         return $this->hasMany(ReportFollowup::class, 'report_id', 'report_id')->orderBy('submitted_at', 'desc');
+    }
+
+    public function location(): BelongsTo
+    {
+        return $this->belongsTo(Location::class, 'location_id', 'location_id');
     }
 
     // Helper methods
@@ -135,13 +138,13 @@ class Report extends Model
 
     public function hasLocation(): bool
     {
-        return !is_null($this->latitude) && !is_null($this->longitude);
+        return !is_null($this->location_id);
     }
 
     public function getLocationString(): string
     {
-        if ($this->hasLocation()) {
-            return $this->latitude . ', ' . $this->longitude;
+        if ($this->hasLocation() && $this->location) {
+            return $this->location->location_name . ' - ' . $this->location->address;
         }
         return 'Lokasi tidak tersedia';
     }

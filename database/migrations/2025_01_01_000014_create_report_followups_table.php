@@ -16,17 +16,14 @@ return new class extends Migration
             $table->unsignedBigInteger('report_id');
             $table->text('additional_info');
             $table->string('attachment')->nullable();
-            $table->timestamp('submitted_at');
+            $table->datetime('submitted_at');
             $table->unsignedBigInteger('submitted_by');
             $table->timestamps();
-
-            // Foreign key constraints
+            
             $table->foreign('report_id')->references('report_id')->on('reports')->onDelete('cascade');
             $table->foreign('submitted_by')->references('user_id')->on('users')->onDelete('cascade');
             
-            // Indexes
-            $table->index('report_id');
-            $table->index('submitted_at');
+            $table->index(['report_id', 'submitted_at']);
         });
     }
 

@@ -16,7 +16,7 @@ class ReportsController extends Controller
     public function index(Request $request)
     {
         // Load all reports with their relationships for DataTables
-        $reports = Report::with(['case', 'reporter', 'approver'])->orderBy('report_id', 'desc')->get();
+        $reports = Report::with(['case', 'reporter', 'approver', 'location'])->orderBy('report_id', 'desc')->get();
         
         $stats = [
             'total' => Report::count(),
@@ -83,14 +83,15 @@ class ReportsController extends Controller
 
     public function show(Report $report)
     {
-        $report->load(['case.reporter', 'case.handler', 'reporter', 'approver', 'followups.submitter']);
+        $report->load(['case.reporter', 'case.handler', 'reporter', 'approver', 'followups.submitter', 'location']);
         
         // Get all cases for association dropdown if report doesn't have case
         $cases = null;
         if (!$report->hasCase()) {
-            $cases = CaseModel::whereIn('status', ['investigasi', 'pengembangan', 'kasasi'])
+            $cases = CaseModel::with('location')
+                ->whereIn('status', ['investigasi', 'pengembangan', 'kasasi'])
                 ->orderBy('case_number')
-                ->get(['case_id', 'case_number', 'district', 'regency']);
+                ->get(['case_id', 'case_number', 'location_id']);
         }
         
         return view('dashboard.reports.show', compact('report', 'cases'));
@@ -110,7 +111,7 @@ class ReportsController extends Controller
                 ->withErrors(['error' => 'Anda hanya dapat mengedit laporan yang Anda buat sendiri']);
         }
 
-        $cases = CaseModel::orderBy('case_number')->get(['case_id', 'case_number']);
+        $cases = CaseModel::with('location')->orderBy('case_number')->get(['case_id', 'case_number', 'location_id']);
         
         return view('dashboard.reports.edit', compact('report', 'cases'));
     }
@@ -310,9 +311,7 @@ class ReportsController extends Controller
     {
         $request->validate([
             'incident_date' => 'required|date',
-            'district' => 'required|string|max:100',
-            'regency' => 'required|string|max:100',
-            'province' => 'required|string|max:100',
+            'location_id' => 'required|exists:locations,location_id',
             'description' => 'required|string',
         ]);
 
@@ -332,11 +331,10 @@ class ReportsController extends Controller
             $case = CaseModel::create([
                 'case_number' => $caseNumber,
                 'incident_date' => $request->incident_date,
-                'district' => $request->district,
-                'regency' => $request->regency,
-                'province' => $request->province,
+                'location_id' => $request->location_id,
                 'description' => $request->description,
                 'reported_by' => $report->reporter_id,
+                'source' => 'laporan',
                 'status' => 'investigasi',
                 'handled_by' => auth()->id(),
             ]);

@@ -18,7 +18,7 @@ class CaseSuspect extends Model
         'suspect_id',
         'role_in_case',
         'arrest_date',
-        'arrest_location',
+        'location_id',
         'notes',
     ];
 
@@ -37,5 +37,10 @@ class CaseSuspect extends Model
     public function suspect(): BelongsTo
     {
         return $this->belongsTo(Suspect::class, 'suspect_id', 'suspect_id');
+    }
+
+    public function location(): BelongsTo
+    {
+        return $this->belongsTo(Location::class, 'location_id', 'location_id');
     }
 }

@@ -11,22 +11,20 @@ return new class extends Migration
      */
     public function up(): void
     {
-        // Drop and recreate case_status_logs table with proper structure
-        Schema::dropIfExists('case_status_logs');
-        
         Schema::create('case_status_logs', function (Blueprint $table) {
             $table->id('log_id');
             $table->unsignedBigInteger('case_id');
-            $table->string('old_status')->nullable();
-            $table->string('new_status');
+            $table->enum('old_status', ['dilaporkan', 'investigasi', 'ditutup'])->nullable();
+            $table->enum('new_status', ['dilaporkan', 'investigasi', 'ditutup']);
             $table->unsignedBigInteger('changed_by');
-            $table->timestamp('changed_at');
+            $table->datetime('changed_at');
             $table->text('reason_for_change')->nullable();
             $table->timestamps();
-
-            // Foreign key constraints
+            
             $table->foreign('case_id')->references('case_id')->on('cases')->onDelete('cascade');
             $table->foreign('changed_by')->references('user_id')->on('users')->onDelete('cascade');
+            
+            $table->index(['case_id', 'changed_at']);
         });
     }
 

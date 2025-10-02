@@ -109,28 +109,26 @@
                             @enderror
                         </div>
 
-                        <!-- Lokasi dengan Map -->
+                        <!-- Lokasi -->
                         <div class="mb-4">
                             <label class="form-label fw-semibold">
                                 <i class="fas fa-map-marker-alt me-1 text-primary"></i>Lokasi Kejadian
                             </label>
                             
-                            <!-- Map Container -->
-                            <div id="map" style="height: 300px; width: 100%; border-radius: 8px; border: 1px solid #ddd;" class="mb-3"></div>
-                            
-                            <!-- Koordinat Input (Hidden) -->
-                            <input type="hidden" id="latitude" name="latitude" value="{{ old('latitude') }}">
-                            <input type="hidden" id="longitude" name="longitude" value="{{ old('longitude') }}">
-                            
-                            <!-- Alamat Detail -->
                             <div class="mb-3">
-                                <label for="detailed_address" class="form-label fw-semibold">
-                                    <i class="fas fa-map me-1 text-primary"></i>Alamat Detail
+                                <label for="location_id" class="form-label fw-semibold">
+                                    <i class="fas fa-map me-1 text-primary"></i>Pilih Lokasi
                                 </label>
-                                <textarea class="form-control @error('detailed_address') is-invalid @enderror" 
-                                    id="detailed_address" name="detailed_address" rows="3" 
-                                    placeholder="Jelaskan alamat detail lokasi kejadian..." required>{{ old('detailed_address') }}</textarea>
-                                @error('detailed_address')
+                                <select class="form-control @error('location_id') is-invalid @enderror" 
+                                    id="location_id" name="location_id" required>
+                                    <option value="">-- Pilih Lokasi --</option>
+                                    @foreach(\App\Models\Location::orderBy('location_name')->get() as $location)
+                                        <option value="{{ $location->location_id }}" {{ old('location_id') == $location->location_id ? 'selected' : '' }}>
+                                            {{ $location->location_name }} - {{ $location->address }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                @error('location_id')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
                             </div>

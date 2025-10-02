@@ -20,8 +20,10 @@ return new class extends Migration
             $table->string('province');
             $table->decimal('latitude', 10, 6)->nullable();
             $table->decimal('longitude', 10, 6)->nullable();
-            $table->string('location_type');
+            $table->enum('location_type', ['tempat_kejadian', 'tempat_penyimpanan', 'tempat_penangkapan', 'tempat_lainnya'])->default('tempat_lainnya');
             $table->timestamps();
+            
+            $table->unique(['location_name', 'address'], 'unique_location');
         });
     }
 
