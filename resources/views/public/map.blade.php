@@ -114,6 +114,17 @@
                             </div>
                         </div>
                     </div>
+                    
+                    <div class="control-group">
+                        <div class="boundary-control">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="showBoundary" checked>
+                                <label class="form-check-label" for="showBoundary">
+                                    <i class="fas fa-map-marked-alt me-2"></i>Tampilkan Batas Provinsi
+                                </label>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -152,6 +163,10 @@
                         <div class="legend-item">
                             <div class="legend-marker cluster-marker"></div>
                             <span>Cluster (Klik untuk zoom)</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-marker boundary-marker"></div>
+                            <span>Batas Provinsi</span>
                         </div>
                     </div>
                     
@@ -411,6 +426,11 @@
     background: #ffc107;
 }
 
+.boundary-marker {
+    background: #2c3e50;
+    border: 2px solid #3498db;
+}
+
 .legend-status {
     display: flex;
     align-items: center;
@@ -570,6 +590,29 @@
 .marker-cluster-large div {
     background-color: rgba(220, 53, 69, 0.8);
 }
+
+/* Province Boundary Popup Styles */
+.province-boundary-popup .leaflet-popup-content-wrapper {
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.province-popup h6 {
+    color: #2c3e50;
+    margin-bottom: 10px;
+    border-bottom: 2px solid #3498db;
+    padding-bottom: 5px;
+}
+
+.province-popup p {
+    margin: 5px 0;
+    font-size: 14px;
+    line-height: 1.4;
+}
+
+.province-popup strong {
+    color: #34495e;
+}
 </style>
 @endpush
 
@@ -610,6 +653,10 @@ document.addEventListener('DOMContentLoaded', function() {
     // Add cluster group to map
     map.addLayer(markers);
     
+    // Initialize boundary layer
+    let boundaryLayer = null;
+    let isBoundaryVisible = true;
+    
     // Force map to resize after a short delay to ensure proper rendering
     setTimeout(function() {
         map.invalidateSize();
@@ -634,6 +681,89 @@ document.addEventListener('DOMContentLoaded', function() {
     function hideLoading() {
         loadingOverlay.classList.remove('show');
         document.getElementById('hideLoadingBtn').style.display = 'none';
+    }
+    
+    // Load Kalimantan Barat boundary
+    function loadKalimantanBaratBoundary() {
+        if (boundaryLayer) {
+            map.removeLayer(boundaryLayer);
+        }
+        
+        fetch('/geojson/kalbar.geojson')
+            .then(response => response.json())
+            .then(data => {
+                // Styling untuk batas provinsi
+                const boundaryStyle = {
+                    color: '#2c3e50',
+                    weight: 3,
+                    opacity: 0.8,
+                    fillColor: '#3498db',
+                    fillOpacity: 0.1
+                };
+                
+                // Hover style
+                const hoverStyle = {
+                    color: '#e74c3c',
+                    weight: 4,
+                    opacity: 1,
+                    fillColor: '#e74c3c',
+                    fillOpacity: 0.2
+                };
+                
+                // Tambahkan GeoJSON layer ke peta
+                boundaryLayer = L.geoJSON(data, {
+                    style: boundaryStyle,
+                    onEachFeature: function(feature, layer) {
+                        // Popup informasi kabupaten/kota
+                        const props = feature.properties;
+                        const popupContent = `
+                            <div class="province-popup">
+                                <h6><strong>${props.NAME_2}</strong></h6>
+                                <p><strong>Provinsi:</strong> ${props.NAME_1}</p>
+                                <p><strong>Tipe:</strong> ${props.TYPE_2}</p>
+                                <p><strong>Kode Wilayah:</strong> ${props.CC_2}</p>
+                                <p><strong>HASC Code:</strong> ${props.HASC_2}</p>
+                            </div>
+                        `;
+                        
+                        layer.bindPopup(popupContent, {
+                            maxWidth: 300,
+                            className: 'province-boundary-popup'
+                        });
+                        
+                        // Hover effects
+                        layer.on('mouseover', function(e) {
+                            this.setStyle(hoverStyle);
+                        });
+                        
+                        layer.on('mouseout', function(e) {
+                            this.setStyle(boundaryStyle);
+                        });
+                    }
+                });
+                
+                // Tambahkan layer ke peta jika boundary visible
+                if (isBoundaryVisible) {
+                    map.addLayer(boundaryLayer);
+                }
+                
+                console.log('Batas Kalimantan Barat berhasil dimuat');
+            })
+            .catch(error => {
+                console.error('Error loading Kalimantan Barat boundary:', error);
+            });
+    }
+    
+    // Toggle boundary visibility
+    function toggleBoundaryVisibility(show) {
+        isBoundaryVisible = show;
+        if (boundaryLayer) {
+            if (show) {
+                map.addLayer(boundaryLayer);
+            } else {
+                map.removeLayer(boundaryLayer);
+            }
+        }
     }
     
     // Load map data
@@ -737,6 +867,11 @@ document.addEventListener('DOMContentLoaded', function() {
     document.getElementById('refreshData').addEventListener('click', loadMapData);
     document.getElementById('hideLoadingBtn').addEventListener('click', hideLoading);
     
+    // Boundary toggle event listener
+    document.getElementById('showBoundary').addEventListener('change', function() {
+        toggleBoundaryVisibility(this.checked);
+    });
+    
     // Auto refresh functionality
     let autoRefreshInterval;
     const autoRefreshCheckbox = document.getElementById('autoRefresh');
@@ -765,6 +900,9 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // Load initial data
     loadMapData();
+    
+    // Load boundary on page load
+    loadKalimantanBaratBoundary();
     
     // Start auto refresh if enabled
     if (autoRefreshCheckbox.checked) {
