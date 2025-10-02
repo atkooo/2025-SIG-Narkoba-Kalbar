@@ -189,7 +189,15 @@
                             <table class="table table-borderless">
                                 <tr>
                                     <td class="fw-bold">Pelapor:</td>
-                                    <td>{{ $report->reporter->full_name ?? '-' }}</td>
+                                    <td>
+                                        @if($report->is_anonymous)
+                                            <span class="text-muted">
+                                                <i class="fas fa-user-secret me-1"></i>Anonim
+                                            </span>
+                                        @else
+                                            {{ $report->reporter->full_name ?? '-' }}
+                                        @endif
+                                    </td>
                                 </tr>
                                 <tr>
                                     <td class="fw-bold">No. Kasus:</td>

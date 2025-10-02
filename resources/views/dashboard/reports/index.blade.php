@@ -259,14 +259,14 @@
                                         </td>
                                         <td>
                                             <div class="d-flex flex-column">
-                                                @if($report->reporter)
-                                                    <span>{{ Str::limit($report->reporter->name ?? 'Unknown', 20) }}</span>
-                                                @else
-                                                    <span class="text-muted">Anonim</span>
-                                                @endif
                                                 @if($report->is_anonymous)
-                                                    <small class="text-muted">👤 Anonim</small>
-                                                @elseif($report->is_confidential)
+                                                    <span class="text-muted">👤 Anonim</span>
+                                                @elseif($report->reporter)
+                                                    <span>{{ Str::limit($report->reporter->full_name ?? 'Unknown', 20) }}</span>
+                                                @else
+                                                    <span class="text-muted">Tidak Diketahui</span>
+                                                @endif
+                                                @if($report->is_confidential && !$report->is_anonymous)
                                                     <small class="text-muted">🔒 Rahasia</small>
                                                 @endif
                                             </div>

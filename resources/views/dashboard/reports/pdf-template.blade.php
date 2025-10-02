@@ -210,7 +210,13 @@
             </tr>
             <tr>
                 <td class="label">Pelapor</td>
-                <td class="value">{{ $report->reporter->full_name ?? '-' }}</td>
+                <td class="value">
+                    @if($report->is_anonymous)
+                        Anonim
+                    @else
+                        {{ $report->reporter->full_name ?? '-' }}
+                    @endif
+                </td>
             </tr>
             @if($report->approved_by)
             <tr>

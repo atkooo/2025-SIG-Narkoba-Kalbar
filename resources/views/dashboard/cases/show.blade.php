@@ -186,7 +186,13 @@
                                                     {{ ucfirst($report->report_type) }}
                                             @endswitch
                                         </span><br>
-                                        <strong>Pelapor:</strong> {{ $report->reporter->full_name ?? 'Tidak diketahui' }}<br>
+                                        <strong>Pelapor:</strong> 
+                                        @if($report->is_anonymous)
+                                            <span class="text-muted">Anonim</span>
+                                        @else
+                                            {{ $report->reporter->full_name ?? 'Tidak diketahui' }}
+                                        @endif
+                                        <br>
                                         <strong>Tanggal Submit:</strong> {{ $report->submitted_at ? $report->submitted_at->format('d M Y H:i') : '-' }}<br>
                                         @if($report->approved_at)
                                             <strong>Disetujui:</strong> {{ $report->approved_at->format('d M Y H:i') }}<br>
