@@ -13,6 +13,8 @@
             justify-content: center;
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             padding: 20px;
+            position: relative;
+            z-index: 1;
         }
         .error-card {
             background: white;
@@ -22,6 +24,8 @@
             box-shadow: 0 20px 40px rgba(0,0,0,0.1);
             max-width: 500px;
             width: 100%;
+            position: relative;
+            z-index: 2;
         }
         .error-icon {
             font-size: 80px;
@@ -48,10 +52,15 @@
             text-decoration: none;
             font-weight: 500;
             transition: transform 0.3s ease;
+            position: relative;
+            z-index: 10;
+            display: inline-block;
+            cursor: pointer;
         }
         .btn-home:hover {
             transform: translateY(-2px);
             color: white;
+            text-decoration: none;
         }
     </style>
 </head>
@@ -72,5 +81,23 @@
             </a>
         </div>
     </div>
+    
+    <script>
+        // Ensure the home button is clickable
+        document.addEventListener('DOMContentLoaded', function() {
+            const homeButton = document.querySelector('.btn-home');
+            if (homeButton) {
+                // Remove any potential event blocking
+                homeButton.style.pointerEvents = 'auto';
+                homeButton.style.cursor = 'pointer';
+                
+                // Add click event listener as backup
+                homeButton.addEventListener('click', function(e) {
+                    // Allow the default link behavior
+                    window.location.href = this.href;
+                });
+            }
+        });
+    </script>
 </body>
 </html>
