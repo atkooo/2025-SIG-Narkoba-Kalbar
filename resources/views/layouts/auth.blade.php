@@ -18,20 +18,21 @@
     <!-- SweetAlert2 CSS -->
     <link rel="stylesheet" href="{{ asset('css/cdn/sweetalert2.min.css') }}">
     
-    <!-- SweetAlert2 JS -->
-    <script src="{{ asset('js/cdn/sweetalert2.min.js') }}"></script>
-    
-    <!-- Global SweetAlert Utilities -->
-    <script src="{{ asset('js/sweetalert-global.js') }}"></script>
-    
-     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    @yield('styles')
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @stack('styles')
 </head>
 <body>
     @yield('content')
 
     <!-- Bootstrap JS -->
     <script src="{{ asset('js/cdn/bootstrap.bundle.min.js') }}"></script>
-    @yield('scripts')
+    
+    <!-- SweetAlert2 JS -->
+    <script src="{{ asset('js/cdn/sweetalert2.min.js') }}"></script>
+    
+    <!-- Global SweetAlert Utilities -->
+    <script src="{{ asset('js/sweetalert-global.js') }}"></script>
+    
+    @stack('scripts')
 </body>
 </html>
