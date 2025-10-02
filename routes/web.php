@@ -32,18 +32,6 @@ Route::get('/about', [AboutController::class, 'index'])->name('public.about');
 Route::get('/map', [MapController::class, 'index'])->name('public.map');
 
 // GeoJSON routes
-Route::get('/geojson/kalimantan-barat-simplified', function() {
-    return response()->file(public_path('geojson/kalimantan-barat-simplified.geojson'));
-})->name('geojson.kalbar.simplified');
-
-Route::get('/geojson/kalimantan-barat-accurate', function() {
-    return response()->file(public_path('geojson/kalimantan-barat-accurate.geojson'));
-})->name('geojson.kalbar.accurate');
-
-Route::get('/geojson/kalimantan-barat-boundary', function() {
-    return response()->file(public_path('geojson/kalimantan-barat-boundary.geojson'));
-})->name('geojson.kalbar.boundary');
-
 Route::get('/geojson/kalbar.geojson', function() {
     return response()->file(public_path('geojson/kalbar.geojson'));
 })->name('geojson.kalbar');
