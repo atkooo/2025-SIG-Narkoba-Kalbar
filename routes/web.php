@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Public\HomeController;
 use App\Http\Controllers\Public\AboutController;
+use App\Http\Controllers\Public\MapController;
 use App\Http\Controllers\Public\ReportsController as PublicReportsController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
@@ -28,6 +29,7 @@ use App\Http\Controllers\Dashboard\LocationsController;
 // root
 Route::get('/', [HomeController::class, 'index'])->name('public.index');
 Route::get('/about', [AboutController::class, 'index'])->name('public.about');
+Route::get('/map', [MapController::class, 'index'])->name('public.map');
 
 // Public reports routes - require authentication
 Route::middleware('auth')->prefix('reports')->group(function () {

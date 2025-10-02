@@ -45,6 +45,9 @@
                     </div>
                     
                     <div class="hero-actions d-flex flex-wrap gap-3">
+                        <x-modern-button href="{{ route('public.map') }}" variant="success" size="lg" icon="fas fa-map-marked-alt">
+                            Lihat Peta Interaktif
+                        </x-modern-button>
                         @auth
                             <x-modern-button href="{{ route('public.reports.create') }}" variant="primary" size="lg" icon="fas fa-exclamation-triangle">
                                 Laporkan Kasus

@@ -6,15 +6,20 @@ document.addEventListener('DOMContentLoaded', function () {
     const content = document.querySelector('.content');
     const navbar = document.querySelector('.navbar');
 
+    // Only run dashboard functionality if we're on a dashboard page
+    if (!sidebar && !sidebarToggle) {
+        return; // Exit early if not on dashboard page
+    }
+
     // Initialize sidebar state
     let sidebarState = localStorage.getItem('sidebarState') || 'expanded';
     
     // Apply saved state on page load
     if (window.innerWidth > 768) {
-        if (sidebarState === 'collapsed') {
+        if (sidebarState === 'collapsed' && sidebar) {
             sidebar.classList.add('collapsed');
             document.body.classList.add('sidebar-collapsed');
-        } else if (sidebarState === 'hidden') {
+        } else if (sidebarState === 'hidden' && sidebar) {
             sidebar.classList.add('hidden');
             document.body.classList.add('sidebar-hidden');
         }
@@ -24,25 +29,25 @@ document.addEventListener('DOMContentLoaded', function () {
         sidebarToggle.addEventListener('click', function () {
             if (window.innerWidth <= 768) {
                 // Mobile behavior - just toggle show/hide
-                sidebar.classList.toggle('show');
-                sidebarOverlay.classList.toggle('show');
+                if (sidebar) sidebar.classList.toggle('show');
+                if (sidebarOverlay) sidebarOverlay.classList.toggle('show');
             } else {
                 // Desktop behavior - cycle through states
                 // Remove all body classes first
                 document.body.classList.remove('sidebar-collapsed', 'sidebar-hidden');
                 
-                if (sidebar.classList.contains('hidden')) {
+                if (sidebar && sidebar.classList.contains('hidden')) {
                     // Hidden -> Expanded
                     sidebar.classList.remove('hidden');
                     sidebar.classList.remove('collapsed');
                     sidebarState = 'expanded';
-                } else if (sidebar.classList.contains('collapsed')) {
+                } else if (sidebar && sidebar.classList.contains('collapsed')) {
                     // Collapsed -> Hidden
                     sidebar.classList.remove('collapsed');
                     sidebar.classList.add('hidden');
                     document.body.classList.add('sidebar-hidden');
                     sidebarState = 'hidden';
-                } else {
+                } else if (sidebar) {
                     // Expanded -> Collapsed
                     sidebar.classList.add('collapsed');
                     sidebar.classList.remove('hidden');
@@ -60,23 +65,23 @@ document.addEventListener('DOMContentLoaded', function () {
     window.addEventListener('resize', function() {
         if (window.innerWidth <= 768) {
             // Mobile - remove desktop classes and hide sidebar
-            sidebar.classList.remove('collapsed', 'hidden');
-            sidebar.classList.remove('show');
-            sidebarOverlay.classList.remove('show');
+            if (sidebar) sidebar.classList.remove('collapsed', 'hidden');
+            if (sidebar) sidebar.classList.remove('show');
+            if (sidebarOverlay) sidebarOverlay.classList.remove('show');
             document.body.classList.remove('sidebar-collapsed', 'sidebar-hidden');
         } else {
             // Desktop - apply saved state
-            sidebar.classList.remove('show');
-            sidebarOverlay.classList.remove('show');
+            if (sidebar) sidebar.classList.remove('show');
+            if (sidebarOverlay) sidebarOverlay.classList.remove('show');
             const savedState = localStorage.getItem('sidebarState') || 'expanded';
-            sidebar.classList.remove('collapsed', 'hidden');
+            if (sidebar) sidebar.classList.remove('collapsed', 'hidden');
             document.body.classList.remove('sidebar-collapsed', 'sidebar-hidden');
             
             if (savedState === 'collapsed') {
-                sidebar.classList.add('collapsed');
+                if (sidebar) sidebar.classList.add('collapsed');
                 document.body.classList.add('sidebar-collapsed');
             } else if (savedState === 'hidden') {
-                sidebar.classList.add('hidden');
+                if (sidebar) sidebar.classList.add('hidden');
                 document.body.classList.add('sidebar-hidden');
             }
         }
@@ -84,10 +89,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // Close sidebar on mobile when clicking outside or on overlay
     document.addEventListener('click', function(event) {
-        if (window.innerWidth <= 768 && sidebar.classList.contains('show')) {
-            if (!sidebar.contains(event.target) && !sidebarToggle.contains(event.target)) {
+        if (window.innerWidth <= 768 && sidebar && sidebar.classList.contains('show')) {
+            if (!sidebar.contains(event.target) && sidebarToggle && !sidebarToggle.contains(event.target)) {
                 sidebar.classList.remove('show');
-                sidebarOverlay.classList.remove('show');
+                if (sidebarOverlay) sidebarOverlay.classList.remove('show');
             }
         }
     });
@@ -95,7 +100,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // Close sidebar when clicking on overlay
     if (sidebarOverlay) {
         sidebarOverlay.addEventListener('click', function() {
-            sidebar.classList.remove('show');
+            if (sidebar) sidebar.classList.remove('show');
             sidebarOverlay.classList.remove('show');
         });
     }
