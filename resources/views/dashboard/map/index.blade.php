@@ -68,7 +68,7 @@
                     </div>
 
                     <!-- Map Container -->
-                    <div id="map" style="height: 600px; width: 100%;"></div>
+                    <div id="map" style="height: 400px; width: 90%; margin: 0 auto;"></div>
                 </div>
             </div>
         </div>
