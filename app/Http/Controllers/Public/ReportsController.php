@@ -21,6 +21,34 @@ class ReportsController extends Controller
         return view('public.reports.create');
     }
 
+    /**
+     * Get location information from coordinates for preview
+     */
+    public function getLocationInfo(Request $request)
+    {
+        $request->validate([
+            'latitude' => 'required|numeric|between:-90,90',
+            'longitude' => 'required|numeric|between:-180,180',
+        ]);
+
+        try {
+            $locationInfo = $this->getLocationFromCoordinates(
+                $request->latitude, 
+                $request->longitude
+            );
+
+            return response()->json([
+                'success' => true,
+                'data' => $locationInfo
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Gagal mendapatkan informasi lokasi: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
     public function store(Request $request)
     {
         $request->validate([
@@ -172,17 +200,15 @@ class ReportsController extends Controller
         if ($existingLocation) {
             return $existingLocation;
         }
-        
-        // Try to determine district and regency from address
-        $district = $this->extractDistrict($detailedAddress);
-        $regency = $this->extractRegency($detailedAddress);
+
+        $locationInfo = $this->getLocationFromCoordinates($latitude, $longitude);
         
         return Location::create([
             'location_name' => $locationName,
             'address' => $detailedAddress,
-            'district' => $district,
-            'regency' => $regency,
-            'province' => 'Kalimantan Barat',
+            'district' => $locationInfo['district'],
+            'regency' => $locationInfo['regency'],
+            'province' => $locationInfo['province'],
             'latitude' => $latitude,
             'longitude' => $longitude,
             'location_type' => 'tempat_kejadian',
@@ -206,34 +232,201 @@ class ReportsController extends Controller
     }
 
     /**
-     * Extract district from address
+     * Get location information from coordinates using reverse geocoding
      */
-    private function extractDistrict($address)
+    private function getLocationFromCoordinates($latitude, $longitude)
     {
-        // Common district keywords in Kalimantan Barat
-        $districts = [
-            'Pontianak', 'Singkawang', 'Ketapang', 'Sintang', 'Kapuas Hulu',
-            'Bengkayang', 'Landak', 'Mempawah', 'Sambas', 'Sanggau',
-            'Sekadau', 'Melawi', 'Kayong Utara', 'Kubu Raya'
+        try {
+            // Use Nominatim (OpenStreetMap) for reverse geocoding
+            $url = "https://nominatim.openstreetmap.org/reverse?format=json&lat={$latitude}&lon={$longitude}&zoom=18&addressdetails=1";
+            
+            $context = stream_context_create([
+                'http' => [
+                    'method' => 'GET',
+                    'header' => [
+                        'User-Agent: NarcWatch-Kalbar/1.0'
+                    ],
+                    'timeout' => 10
+                ]
+            ]);
+            
+            $response = file_get_contents($url, false, $context);
+            
+            if ($response === false) {
+                throw new \Exception('Failed to get location data from coordinates');
+            }
+            
+            $data = json_decode($response, true);
+            
+            if (!$data || !isset($data['address'])) {
+                throw new \Exception('Invalid response from geocoding service');
+            }
+            
+            $address = $data['address'];
+            
+            // Extract location information
+            $district = $this->extractLocationComponent($address, ['suburb', 'village', 'town', 'city_district']);
+            $regency = $this->extractLocationComponent($address, ['city', 'municipality', 'county']);
+            $province = $this->extractLocationComponent($address, ['state', 'province']);
+            
+            // Default to Kalimantan Barat if province not found or not in West Kalimantan
+            if (!$province || !$this->isInWestKalimantan($province)) {
+                $province = 'Kalimantan Barat';
+            }
+            
+            // If regency not found, try to determine from coordinates
+            if (!$regency || $regency === 'Tidak Diketahui') {
+                $regency = $this->determineRegencyFromCoordinates($latitude, $longitude);
+            }
+            
+            // If district not found, try to determine from coordinates
+            if (!$district || $district === 'Tidak Diketahui') {
+                $district = $this->determineDistrictFromCoordinates($latitude, $longitude);
+            }
+            
+            return [
+                'district' => $district ?: 'Tidak Diketahui',
+                'regency' => $regency ?: 'Tidak Diketahui',
+                'province' => $province
+            ];
+            
+        } catch (\Exception $e) {
+            \Log::warning('Reverse geocoding failed: ' . $e->getMessage());
+            
+            // Fallback: determine location from coordinates using predefined boundaries
+            return [
+                'district' => $this->determineDistrictFromCoordinates($latitude, $longitude),
+                'regency' => $this->determineRegencyFromCoordinates($latitude, $longitude),
+                'province' => 'Kalimantan Barat'
+            ];
+        }
+    }
+    
+    /**
+     * Extract location component from address array
+     */
+    private function extractLocationComponent($address, $keys)
+    {
+        foreach ($keys as $key) {
+            if (isset($address[$key]) && !empty($address[$key])) {
+                return $address[$key];
+            }
+        }
+        return null;
+    }
+    
+    /**
+     * Check if the location is in West Kalimantan
+     */
+    private function isInWestKalimantan($province)
+    {
+        $westKalimantanNames = [
+            'Kalimantan Barat',
+            'West Kalimantan',
+            'Kalbar'
         ];
         
-        foreach ($districts as $district) {
-            if (stripos($address, $district) !== false) {
-                return $district;
+        foreach ($westKalimantanNames as $name) {
+            if (stripos($province, $name) !== false) {
+                return true;
+            }
+        }
+        
+        return false;
+    }
+    
+    /**
+     * Determine regency from coordinates using predefined boundaries
+     */
+    private function determineRegencyFromCoordinates($latitude, $longitude)
+    {
+        // Approximate boundaries for regencies in West Kalimantan
+        $regencyBoundaries = [
+            'Kota Pontianak' => [
+                'min_lat' => -0.2, 'max_lat' => 0.1,
+                'min_lon' => 109.2, 'max_lon' => 109.5
+            ],
+            'Kota Singkawang' => [
+                'min_lat' => 0.7, 'max_lat' => 1.0,
+                'min_lon' => 108.8, 'max_lon' => 109.2
+            ],
+            'Kabupaten Kubu Raya' => [
+                'min_lat' => -0.5, 'max_lat' => 0.2,
+                'min_lon' => 109.0, 'max_lon' => 109.8
+            ],
+            'Kabupaten Mempawah' => [
+                'min_lat' => 0.0, 'max_lat' => 0.5,
+                'min_lon' => 108.8, 'max_lon' => 109.2
+            ],
+            'Kabupaten Sambas' => [
+                'min_lat' => 0.5, 'max_lat' => 1.5,
+                'min_lon' => 108.5, 'max_lon' => 109.5
+            ],
+            'Kabupaten Bengkayang' => [
+                'min_lat' => 0.5, 'max_lat' => 1.2,
+                'min_lon' => 108.8, 'max_lon' => 109.5
+            ],
+            'Kabupaten Landak' => [
+                'min_lat' => 0.0, 'max_lat' => 0.8,
+                'min_lon' => 109.2, 'max_lon' => 110.0
+            ],
+            'Kabupaten Sanggau' => [
+                'min_lat' => 0.0, 'max_lat' => 1.0,
+                'min_lon' => 109.5, 'max_lon' => 110.5
+            ],
+            'Kabupaten Sekadau' => [
+                'min_lat' => -0.5, 'max_lat' => 0.5,
+                'min_lon' => 110.0, 'max_lon' => 111.0
+            ],
+            'Kabupaten Sintang' => [
+                'min_lat' => -0.5, 'max_lat' => 1.0,
+                'min_lon' => 110.5, 'max_lon' => 112.0
+            ],
+            'Kabupaten Kapuas Hulu' => [
+                'min_lat' => -1.0, 'max_lat' => 0.5,
+                'min_lon' => 111.5, 'max_lon' => 113.5
+            ],
+            'Kabupaten Melawi' => [
+                'min_lat' => -1.0, 'max_lat' => 0.0,
+                'min_lon' => 110.5, 'max_lon' => 112.0
+            ],
+            'Kabupaten Ketapang' => [
+                'min_lat' => -2.0, 'max_lat' => -0.5,
+                'min_lon' => 109.5, 'max_lon' => 111.5
+            ],
+            'Kabupaten Kayong Utara' => [
+                'min_lat' => -2.0, 'max_lat' => -1.0,
+                'min_lon' => 109.5, 'max_lon' => 110.5
+            ]
+        ];
+        
+        foreach ($regencyBoundaries as $regency => $bounds) {
+            if ($latitude >= $bounds['min_lat'] && $latitude <= $bounds['max_lat'] &&
+                $longitude >= $bounds['min_lon'] && $longitude <= $bounds['max_lon']) {
+                return $regency;
             }
         }
         
         return 'Tidak Diketahui';
     }
-
+    
     /**
-     * Extract regency from address
+     * Determine district from coordinates (simplified version)
      */
-    private function extractRegency($address)
+    private function determineDistrictFromCoordinates($latitude, $longitude)
     {
-        // For now, return the same as district
-        // In a real implementation, you might want to use a more sophisticated approach
-        return $this->extractDistrict($address);
+        // For now, return the regency name as district
+        // In a more sophisticated implementation, you could have district boundaries
+        $regency = $this->determineRegencyFromCoordinates($latitude, $longitude);
+        
+        if ($regency === 'Kota Pontianak') {
+            return 'Pontianak';
+        } elseif ($regency === 'Kota Singkawang') {
+            return 'Singkawang';
+        } else {
+            // For kabupaten, extract the name without "Kabupaten"
+            return str_replace('Kabupaten ', '', $regency);
+        }
     }
 
     public function myReports()

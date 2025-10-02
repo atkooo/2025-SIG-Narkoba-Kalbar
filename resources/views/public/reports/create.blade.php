@@ -313,12 +313,24 @@
                                         <span id="review-incident-datetime">-</span>
                                     </div>
                                     <div class="mb-3">
-                                        <strong>Lokasi:</strong>
+                                        <strong>Alamat Detail:</strong>
                                         <div id="review-location" class="border p-2 rounded bg-light" style="max-height: 80px; overflow-y: auto;">-</div>
                                     </div>
                                     <div class="mb-3">
                                         <strong>Koordinat:</strong>
                                         <span id="review-coordinates">-</span>
+                                    </div>
+                                    <div class="mb-3">
+                                        <strong>Provinsi:</strong>
+                                        <span id="review-province">-</span>
+                                    </div>
+                                    <div class="mb-3">
+                                        <strong>Kabupaten/Kota:</strong>
+                                        <span id="review-regency">-</span>
+                                    </div>
+                                    <div class="mb-3">
+                                        <strong>Kecamatan:</strong>
+                                        <span id="review-district">-</span>
                                     </div>
                                     <div class="mb-3">
                                         <strong>Isi Laporan:</strong>
@@ -654,6 +666,16 @@ function updateReviewData() {
     document.getElementById('review-location').textContent = detailedAddress || '-';
     document.getElementById('review-coordinates').textContent = (latitude && longitude) ? `${parseFloat(latitude).toFixed(6)}, ${parseFloat(longitude).toFixed(6)}` : '-';
     
+    // Get location info from coordinates
+    if (latitude && longitude) {
+        getLocationInfoForPreview(latitude, longitude);
+    } else {
+        // Reset location info if no coordinates
+        document.getElementById('review-province').textContent = '-';
+        document.getElementById('review-regency').textContent = '-';
+        document.getElementById('review-district').textContent = '-';
+    }
+    
     // Get confidentiality status
     const isConfidential = document.getElementById('is_confidential').checked;
     const isAnonymous = document.getElementById('is_anonymous').checked;
@@ -677,6 +699,47 @@ function updateReviewData() {
     const relationSelect = document.getElementById('reporter_relation');
     const selectedRelation = relationSelect.options[relationSelect.selectedIndex];
     document.getElementById('review-relation').textContent = selectedRelation.text || '-';
+}
+
+// Get location info from coordinates for preview
+function getLocationInfoForPreview(latitude, longitude) {
+    // Show loading state
+    document.getElementById('review-province').innerHTML = '<i class="fas fa-spinner fa-spin"></i> Memuat...';
+    document.getElementById('review-regency').innerHTML = '<i class="fas fa-spinner fa-spin"></i> Memuat...';
+    document.getElementById('review-district').innerHTML = '<i class="fas fa-spinner fa-spin"></i> Memuat...';
+    
+    // Make AJAX request to get location info
+    fetch('{{ route("public.reports.get-location-info") }}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+        },
+        body: JSON.stringify({
+            latitude: parseFloat(latitude),
+            longitude: parseFloat(longitude)
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            document.getElementById('review-province').textContent = data.data.province || 'Tidak Diketahui';
+            document.getElementById('review-regency').textContent = data.data.regency || 'Tidak Diketahui';
+            document.getElementById('review-district').textContent = data.data.district || 'Tidak Diketahui';
+        } else {
+            // Show error state
+            document.getElementById('review-province').textContent = 'Gagal memuat';
+            document.getElementById('review-regency').textContent = 'Gagal memuat';
+            document.getElementById('review-district').textContent = 'Gagal memuat';
+        }
+    })
+    .catch(error => {
+        console.error('Error getting location info:', error);
+        // Show error state
+        document.getElementById('review-province').textContent = 'Gagal memuat';
+        document.getElementById('review-regency').textContent = 'Gagal memuat';
+        document.getElementById('review-district').textContent = 'Gagal memuat';
+    });
 }
 
 // Handle form submission with SweetAlert
