@@ -8,6 +8,19 @@
 
     {{-- Main CSS & JS dari Vite --}}
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    
+    {{-- Font Awesome CSS --}}
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    {{-- SweetAlert2 CSS --}}
+    <link rel="stylesheet" href="{{ asset('css/cdn/sweetalert2.min.css') }}">
+    
+    {{-- Leaflet CSS --}}
+    <link rel="stylesheet" href="{{ asset('css/cdn/leaflet.css') }}">
+    
+    {{-- Leaflet MarkerCluster CSS --}}
+    <link rel="stylesheet" href="{{ asset('css/cdn/markercluster.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/cdn/markercluster-default.css') }}">
 
     {{-- CSS tambahan per halaman (opsional) --}}
     @stack('styles')
@@ -190,6 +203,18 @@
         </div>
     </footer>
 
+    {{-- SweetAlert2 JS --}}
+    <script src="{{ asset('js/cdn/sweetalert2.min.js') }}"></script>
+    
+    {{-- Leaflet JS --}}
+    <script src="{{ asset('js/cdn/leaflet.js') }}"></script>
+    
+    {{-- Leaflet MarkerCluster JS --}}
+    <script src="{{ asset('js/cdn/leaflet.markercluster.js') }}"></script>
+    
+    {{-- Global SweetAlert Utilities --}}
+    <script src="{{ asset('js/sweetalert-global.js') }}"></script>
+    
     @stack('scripts')
 </body>
 </html>

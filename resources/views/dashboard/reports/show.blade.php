@@ -751,8 +751,6 @@
 </style>
 
 @if($report->hasLocation())
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     // Get coordinates from location relationship

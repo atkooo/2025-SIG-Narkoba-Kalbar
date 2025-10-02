@@ -10,16 +10,16 @@
     <link rel="icon" href="{{ asset('img/logo-bnn.png') }}" type="image/png">
     
     <!-- Bootstrap CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="{{ asset('css/cdn/bootstrap.min.css') }}" rel="stylesheet">
     
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
     <!-- SweetAlert2 CSS -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+    <link rel="stylesheet" href="{{ asset('css/cdn/sweetalert2.min.css') }}">
     
     <!-- SweetAlert2 JS -->
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="{{ asset('js/cdn/sweetalert2.min.js') }}"></script>
     
     <!-- Global SweetAlert Utilities -->
     <script src="{{ asset('js/sweetalert-global.js') }}"></script>
@@ -31,7 +31,7 @@
     @yield('content')
 
     <!-- Bootstrap JS -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ asset('js/cdn/bootstrap.bundle.min.js') }}"></script>
     @yield('scripts')
 </body>
 </html>

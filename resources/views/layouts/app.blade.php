@@ -14,7 +14,14 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
     {{-- SweetAlert2 CSS --}}
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+    <link rel="stylesheet" href="{{ asset('css/cdn/sweetalert2.min.css') }}">
+    
+    {{-- Leaflet CSS --}}
+    <link rel="stylesheet" href="{{ asset('css/cdn/leaflet.css') }}">
+    
+    {{-- Leaflet MarkerCluster CSS --}}
+    <link rel="stylesheet" href="{{ asset('css/cdn/markercluster.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/cdn/markercluster-default.css') }}">
     
     {{-- DataTables CSS --}}
     <link rel="stylesheet" href="{{ asset('css/datatables/dataTables.dataTables.min.css') }}">
@@ -151,7 +158,13 @@
     <script src="{{ asset('js/datatables/dataTables.min.js') }}"></script>
     
     {{-- SweetAlert2 JS --}}
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="{{ asset('js/cdn/sweetalert2.min.js') }}"></script>
+    
+    {{-- Leaflet JS --}}
+    <script src="{{ asset('js/cdn/leaflet.js') }}"></script>
+    
+    {{-- Leaflet MarkerCluster JS --}}
+    <script src="{{ asset('js/cdn/leaflet.markercluster.js') }}"></script>
     
     {{-- Global SweetAlert Utilities --}}
     <script src="{{ asset('js/sweetalert-global.js') }}"></script>
