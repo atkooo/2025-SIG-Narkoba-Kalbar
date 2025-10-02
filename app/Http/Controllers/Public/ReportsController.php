@@ -150,6 +150,18 @@ class ReportsController extends Controller
      */
     private function createOrFindLocation($latitude, $longitude, $detailedAddress)
     {
+        // Extract location name from address (first part before comma or first 50 chars)
+        $locationName = $this->extractLocationName($detailedAddress);
+        
+        // First check if location already exists by unique constraint (location_name + address)
+        $existingLocation = Location::where('location_name', $locationName)
+            ->where('address', $detailedAddress)
+            ->first();
+        
+        if ($existingLocation) {
+            return $existingLocation;
+        }
+        
         // Check if location already exists within 100 meters (approximately 0.001 degrees)
         $tolerance = 0.001;
         
@@ -160,10 +172,6 @@ class ReportsController extends Controller
         if ($existingLocation) {
             return $existingLocation;
         }
-        
-        // Create new location
-        // Extract location name from address (first part before comma or first 50 chars)
-        $locationName = $this->extractLocationName($detailedAddress);
         
         // Try to determine district and regency from address
         $district = $this->extractDistrict($detailedAddress);
