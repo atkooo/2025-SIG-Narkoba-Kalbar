@@ -747,21 +747,31 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    // Initialize map
-    const map = L.map('map').setView([{{ $report->latitude }}, {{ $report->longitude }}], 15);
+    // Get coordinates from location relationship
+    const latitude = {{ $report->location->latitude ?? 'null' }};
+    const longitude = {{ $report->location->longitude ?? 'null' }};
     
-    // Add OpenStreetMap tiles
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '© OpenStreetMap contributors'
-    }).addTo(map);
-    
-    // Add marker for the incident location
-    const marker = L.marker([{{ $report->latitude }}, {{ $report->longitude }}]).addTo(map);
-    marker.bindPopup(`
-        <strong>Lokasi Kejadian</strong><br>
-        {{ $report->detailed_address }}<br>
-        <small>Koordinat: {{ $report->latitude }}, {{ $report->longitude }}</small>
-    `).openPopup();
+    // Check if coordinates are valid
+    if (latitude && longitude) {
+        // Initialize map
+        const map = L.map('map').setView([latitude, longitude], 15);
+        
+        // Add OpenStreetMap tiles
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors'
+        }).addTo(map);
+        
+        // Add marker for the incident location
+        const marker = L.marker([latitude, longitude]).addTo(map);
+        marker.bindPopup(`
+            <strong>Lokasi Kejadian</strong><br>
+            {{ $report->location->location_name ?? 'Lokasi tidak tersedia' }}<br>
+            <small>Koordinat: ${latitude}, ${longitude}</small>
+        `).openPopup();
+    } else {
+        // Show error message if coordinates are not available
+        document.getElementById('map').innerHTML = '<div class="alert alert-warning text-center"><i class="fas fa-exclamation-triangle me-2"></i>Koordinat lokasi tidak tersedia</div>';
+    }
 });
 </script>
 @endif
