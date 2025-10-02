@@ -86,7 +86,7 @@
                                     </div>
                                     
                                     <!-- Status Filter -->
-                                    <div class="col-xl-3 col-lg-6 col-md-6">
+                                    <div class="col-xl-2 col-lg-6 col-md-6">
                                         <div class="form-floating">
                                         <select id="statusFilter" class="form-select" style="height: 3.5rem;">
                                             <option value="">All Status</option>
@@ -98,6 +98,36 @@
                                             </select>
                                         <label for="statusFilter" class="fw-semibold">
                                             <i class="fas fa-tasks me-2 text-primary"></i>Status Filter
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                    <!-- Report Status Filter -->
+                                    <div class="col-xl-2 col-lg-6 col-md-6">
+                                        <div class="form-floating">
+                                        <select id="reportStatusFilter" class="form-select" style="height: 3.5rem;">
+                                            <option value="">All Report Status</option>
+                                            <option value="pending">● Pending</option>
+                                            <option value="approved">● Approved</option>
+                                            <option value="rejected">● Rejected</option>
+                                            <option value="need_info">● Need Info</option>
+                                            </select>
+                                        <label for="reportStatusFilter" class="fw-semibold">
+                                            <i class="fas fa-file-alt me-2 text-primary"></i>Report Status
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                    <!-- Has Reports Filter -->
+                                    <div class="col-xl-2 col-lg-6 col-md-6">
+                                        <div class="form-floating">
+                                        <select id="hasReportsFilter" class="form-select" style="height: 3.5rem;">
+                                            <option value="">All Cases</option>
+                                            <option value="yes">● With Reports</option>
+                                            <option value="no">● Without Reports</option>
+                                            </select>
+                                        <label for="hasReportsFilter" class="fw-semibold">
+                                            <i class="fas fa-list me-2 text-primary"></i>Has Reports
                                             </label>
                                         </div>
                                     </div>
@@ -179,12 +209,30 @@
                                     </td>
                                     <td>{{ $case->reporter->full_name ?? '-' }}</td>
                                     <td>
-                                        @if($case->reports->count() > 0)
-                                            <span class="badge bg-info">
-                                                <i class="fas fa-file-alt me-1"></i>{{ $case->reports->count() }}
-                                            </span>
+                                        @if($case->reports_count > 0)
+                                            <div class="d-flex flex-column gap-1">
+                                                <span class="badge bg-info">
+                                                    <i class="fas fa-file-alt me-1"></i>{{ $case->reports_count }} Laporan
+                                                </span>
+                                                @php
+                                                    $approvedCount = $case->reports->where('status', 'approved')->count();
+                                                    $pendingCount = $case->reports->where('status', 'pending')->count();
+                                                @endphp
+                                                @if($approvedCount > 0)
+                                                    <small class="text-success">
+                                                        <i class="fas fa-check-circle me-1"></i>{{ $approvedCount }} Disetujui
+                                                    </small>
+                                                @endif
+                                                @if($pendingCount > 0)
+                                                    <small class="text-warning">
+                                                        <i class="fas fa-clock me-1"></i>{{ $pendingCount }} Menunggu
+                                                    </small>
+                                                @endif
+                                            </div>
                                         @else
-                                            <span class="text-muted">-</span>
+                                            <span class="text-muted">
+                                                <i class="fas fa-exclamation-circle me-1"></i>Belum ada laporan
+                                            </span>
                                         @endif
                                     </td>
                                     <td>

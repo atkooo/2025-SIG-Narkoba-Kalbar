@@ -27,11 +27,33 @@
             <div class="card">
                 <div class="card-body">
                     <div class="row align-items-center">
-                        <div class="col-md-6">
+                        <div class="col-md-4">
                             <h5 class="mb-2">Status Kasus</h5>
                             <span class="badge bg-primary fs-6">{{ ucfirst($case->status) }}</span>
                         </div>
-                        <div class="col-md-6 text-end">
+                        <div class="col-md-4">
+                            <h5 class="mb-2">Status Berdasarkan Laporan</h5>
+                            @php
+                                $reportStatusColors = [
+                                    'no_reports' => 'secondary',
+                                    'investigated' => 'success',
+                                    'under_review' => 'warning',
+                                    'needs_info' => 'info',
+                                    'in_progress' => 'primary'
+                                ];
+                                $reportStatusLabels = [
+                                    'no_reports' => 'Belum Ada Laporan',
+                                    'investigated' => 'Telah Diinvestigasi',
+                                    'under_review' => 'Sedang Direview',
+                                    'needs_info' => 'Perlu Info Tambahan',
+                                    'in_progress' => 'Dalam Proses'
+                                ];
+                            @endphp
+                            <span class="badge bg-{{ $reportStatusColors[$caseStatusFromReports] ?? 'secondary' }} fs-6">
+                                {{ $reportStatusLabels[$caseStatusFromReports] ?? 'Tidak Diketahui' }}
+                            </span>
+                        </div>
+                        <div class="col-md-4 text-end">
                             <small class="text-muted">
                                 Dibuat: {{ $case->created_at->format('d M Y H:i') }}
                             </small>
@@ -41,6 +63,49 @@
             </div>
         </div>
     </div>
+
+    <!-- Report Summary -->
+    @if(isset($reportSummary) && $reportSummary['total'] > 0)
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-bar text-info"></i> Ringkasan Laporan
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <h4 class="text-primary">{{ $reportSummary['total'] }}</h4>
+                                <small class="text-muted">Total Laporan</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <h4 class="text-success">{{ $reportSummary['approved'] }}</h4>
+                                <small class="text-muted">Disetujui</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <h4 class="text-warning">{{ $reportSummary['pending'] }}</h4>
+                                <small class="text-muted">Menunggu</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <h4 class="text-info">{{ $reportSummary['public_reports'] }}</h4>
+                                <small class="text-muted">Laporan Masyarakat</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    @endif
 
     <!-- Case Details -->
     <div class="card mb-4">
@@ -191,4 +256,115 @@
             @endif
         </div>
     </div>
+
+    <!-- Case Timeline -->
+    @if(isset($caseTimeline) && count($caseTimeline) > 0)
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">
+                <i class="fas fa-history text-warning"></i> Timeline Kasus
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="timeline">
+                @foreach($caseTimeline as $item)
+                    <div class="timeline-item">
+                        <div class="timeline-marker">
+                            @switch($item['type'])
+                                @case('case_created')
+                                    <i class="fas fa-plus-circle text-primary"></i>
+                                    @break
+                                @case('report_submitted')
+                                    <i class="fas fa-file-upload text-info"></i>
+                                    @break
+                                @case('report_approved')
+                                    <i class="fas fa-check-circle text-success"></i>
+                                    @break
+                                @case('status_changed')
+                                    <i class="fas fa-exchange-alt text-warning"></i>
+                                    @break
+                                @default
+                                    <i class="fas fa-circle text-secondary"></i>
+                            @endswitch
+                        </div>
+                        <div class="timeline-content">
+                            <div class="timeline-header">
+                                <h6 class="mb-1">{{ $item['title'] }}</h6>
+                                <small class="text-muted">
+                                    {{ $item['date']->format('d M Y H:i') }}
+                                    @if(isset($item['user']) && $item['user'])
+                                        • {{ $item['user']->full_name ?? 'Sistem' }}
+                                    @endif
+                                </small>
+                            </div>
+                            <p class="mb-1">{{ $item['description'] }}</p>
+                            @if(isset($item['reason']) && $item['reason'])
+                                <small class="text-muted">
+                                    <i class="fas fa-comment me-1"></i>{{ $item['reason'] }}
+                                </small>
+                            @endif
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    </div>
+    @endif
 @endsection
+
+@push('styles')
+<style>
+.timeline {
+    position: relative;
+    padding-left: 2rem;
+}
+
+.timeline::before {
+    content: '';
+    position: absolute;
+    left: 1rem;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #e9ecef;
+}
+
+.timeline-item {
+    position: relative;
+    margin-bottom: 2rem;
+}
+
+.timeline-marker {
+    position: absolute;
+    left: -2rem;
+    top: 0.25rem;
+    width: 2rem;
+    height: 2rem;
+    background: white;
+    border: 2px solid #e9ecef;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.875rem;
+}
+
+.timeline-content {
+    background: #f8f9fa;
+    padding: 1rem;
+    border-radius: 0.5rem;
+    border-left: 3px solid #dee2e6;
+}
+
+.timeline-header h6 {
+    color: #495057;
+    font-weight: 600;
+}
+
+.timeline-item:last-child .timeline-marker {
+    border-color: #28a745;
+    background: #28a745;
+    color: white;
+}
+</style>
+@endpush

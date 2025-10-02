@@ -138,4 +138,134 @@ class CaseModel extends Model
     {
         return $this->reports()->whereNotNull('location_id')->exists();
     }
+
+    // New methods to better reflect case as parent of reports
+    public function getReportCount(): int
+    {
+        return $this->reports()->count();
+    }
+
+    public function getApprovedReportsCount(): int
+    {
+        return $this->reports()->where('status', 'approved')->count();
+    }
+
+    public function getPendingReportsCount(): int
+    {
+        return $this->reports()->where('status', 'pending')->count();
+    }
+
+    public function getLatestReport()
+    {
+        return $this->reports()->latest('submitted_at')->first();
+    }
+
+    public function getFirstReport()
+    {
+        return $this->reports()->oldest('submitted_at')->first();
+    }
+
+    public function hasReports(): bool
+    {
+        return $this->reports()->exists();
+    }
+
+    public function getReportSummary(): array
+    {
+        $reports = $this->reports()->get();
+        
+        return [
+            'total' => $reports->count(),
+            'approved' => $reports->where('status', 'approved')->count(),
+            'pending' => $reports->where('status', 'pending')->count(),
+            'rejected' => $reports->where('status', 'rejected')->count(),
+            'need_info' => $reports->where('status', 'need_info')->count(),
+            'public_reports' => $reports->where('report_type', 'laporan_masyarakat')->count(),
+            'internal_reports' => $reports->where('report_type', 'laporan_internal')->count(),
+            'confidential_reports' => $reports->where('is_confidential', true)->count(),
+            'anonymous_reports' => $reports->where('is_anonymous', true)->count(),
+        ];
+    }
+
+    public function getCaseStatusFromReports(): string
+    {
+        if (!$this->hasReports()) {
+            return 'no_reports';
+        }
+
+        $reports = $this->reports()->get();
+        
+        // If all reports are approved, case can be considered investigated
+        if ($reports->where('status', 'approved')->count() === $reports->count()) {
+            return 'investigated';
+        }
+        
+        // If any reports are pending, case is under review
+        if ($reports->where('status', 'pending')->exists()) {
+            return 'under_review';
+        }
+        
+        // If any reports need info, case needs more information
+        if ($reports->where('status', 'need_info')->exists()) {
+            return 'needs_info';
+        }
+        
+        return 'in_progress';
+    }
+
+    public function getCaseTimeline(): array
+    {
+        $timeline = [];
+        
+        // Add case creation
+        $timeline[] = [
+            'date' => $this->created_at,
+            'type' => 'case_created',
+            'title' => 'Kasus Dibuat',
+            'description' => "Kasus {$this->case_number} dibuat",
+            'user' => $this->handler,
+        ];
+        
+        // Add reports
+        foreach ($this->reports()->with('reporter')->orderBy('submitted_at')->get() as $report) {
+            $timeline[] = [
+                'date' => $report->submitted_at,
+                'type' => 'report_submitted',
+                'title' => 'Laporan Dikirim',
+                'description' => "Laporan: {$report->title}",
+                'user' => $report->reporter,
+                'report' => $report,
+            ];
+            
+            if ($report->approved_at) {
+                $timeline[] = [
+                    'date' => $report->approved_at,
+                    'type' => 'report_approved',
+                    'title' => 'Laporan Disetujui',
+                    'description' => "Laporan: {$report->title} disetujui",
+                    'user' => $report->approver,
+                    'report' => $report,
+                ];
+            }
+        }
+        
+        // Add status changes
+        foreach ($this->statusLogs()->with('changedBy')->orderBy('changed_at')->get() as $log) {
+            $timeline[] = [
+                'date' => $log->changed_at,
+                'type' => 'status_changed',
+                'title' => 'Status Diubah',
+                'description' => "Status berubah dari {$log->old_status} ke {$log->new_status}",
+                'user' => $log->changedBy,
+                'reason' => $log->reason_for_change,
+            ];
+        }
+        
+        // Sort by date
+        usort($timeline, function($a, $b) {
+            return $a['date'] <=> $b['date'];
+        });
+        
+        return $timeline;
+    }
 }

@@ -20,6 +20,7 @@ class CasesController extends Controller
     public function index(Request $request)
     {
         $query = CaseModel::with(['reporter', 'handler', 'caseSuspects.suspect', 'reports.location', 'location'])
+            ->withCount(['reports', 'caseSuspects', 'evidence'])
             ->orderBy('created_at', 'desc');
 
         // Search functionality
@@ -33,6 +34,10 @@ class CasesController extends Controller
                                    ->orWhere('address', 'like', "%{$search}%")
                                    ->orWhere('district', 'like', "%{$search}%")
                                    ->orWhere('regency', 'like', "%{$search}%");
+                  })
+                  ->orWhereHas('reports', function($reportQuery) use ($search) {
+                      $reportQuery->where('title', 'like', "%{$search}%")
+                                 ->orWhere('report_content', 'like', "%{$search}%");
                   });
             });
         }
@@ -42,12 +47,28 @@ class CasesController extends Controller
             $query->where('status', $request->status);
         }
 
+        // Filter by report status
+        if ($request->filled('report_status')) {
+            $query->whereHas('reports', function($q) use ($request) {
+                $q->where('status', $request->report_status);
+            });
+        }
+
         // Filter by date range
         if ($request->filled('date_from')) {
             $query->where('incident_date', '>=', $request->date_from);
         }
         if ($request->filled('date_to')) {
             $query->where('incident_date', '<=', $request->date_to);
+        }
+
+        // Filter by cases with/without reports
+        if ($request->filled('has_reports')) {
+            if ($request->has_reports === 'yes') {
+                $query->has('reports');
+            } elseif ($request->has_reports === 'no') {
+                $query->doesntHave('reports');
+            }
         }
 
         $cases = $query->paginate(15);
@@ -143,10 +164,15 @@ class CasesController extends Controller
         $case->load([
             'reporter', 'handler', 'caseSuspects.suspect', 
             'evidence.drugType', 'caseLocations.location', 'reports.reporter',
-            'reports.location', 'statusLogs.changedBy', 'location'
+            'reports.location', 'reports.approver', 'statusLogs.changedBy', 'location'
         ]);
 
-        return view('dashboard.cases.show', compact('case'));
+        // Get report summary and timeline
+        $reportSummary = $case->getReportSummary();
+        $caseTimeline = $case->getCaseTimeline();
+        $caseStatusFromReports = $case->getCaseStatusFromReports();
+
+        return view('dashboard.cases.show', compact('case', 'reportSummary', 'caseTimeline', 'caseStatusFromReports'));
     }
 
     public function edit(CaseModel $case)
@@ -264,11 +290,16 @@ class CasesController extends Controller
     {
         return [
             'total' => CaseModel::count(),
+            'active' => CaseModel::whereIn('status', ['dilaporkan', 'investigasi', 'pengembangan'])->count(),
+            'completed' => CaseModel::where('status', 'ditutup')->count(),
+            'court' => CaseModel::where('status', 'kasasi')->count(),
             'in_reported' => CaseModel::where('status', 'dilaporkan')->count(),
             'in_investigation' => CaseModel::where('status', 'investigasi')->count(),
             'in_development' => CaseModel::where('status', 'pengembangan')->count(),
             'in_court' => CaseModel::where('status', 'kasasi')->count(),
             'closed' => CaseModel::where('status', 'ditutup')->count(),
+            'with_reports' => CaseModel::has('reports')->count(),
+            'without_reports' => CaseModel::doesntHave('reports')->count(),
             'this_month' => CaseModel::whereMonth('created_at', now()->month)
                 ->whereYear('created_at', now()->year)->count(),
         ];
