@@ -87,9 +87,17 @@
                             </label>
                             <input type="file" class="form-control @error('attachment') is-invalid @enderror" 
                                 id="attachment" name="attachment" 
-                                accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png">
+                                accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png"
+                                onchange="previewAttachment(this)">
                             <div class="form-text">
                                 Format yang didukung: PDF, DOC, DOCX, XLS, XLSX, JPG, JPEG, PNG (Maksimal 10MB)
+                            </div>
+                            <div id="attachment-preview-step1" class="mt-3" style="display: none;">
+                                <div class="alert alert-info">
+                                    <i class="fas fa-image me-2"></i>
+                                    <strong>Preview Gambar:</strong>
+                                </div>
+                                <img id="attachment-image-step1" src="" alt="Preview" class="img-thumbnail" style="max-width: 300px; max-height: 300px;">
                             </div>
                             @error('attachment')
                                 <div class="invalid-feedback">{{ $message }}</div>
@@ -338,7 +346,10 @@
                                     </div>
                                     <div class="mb-3">
                                         <strong>Lampiran:</strong>
-                                        <span id="review-attachment">-</span>
+                                        <div id="review-attachment">-</div>
+                                        <div id="attachment-preview" class="mt-2" style="display: none;">
+                                            <img id="attachment-image" src="" alt="Preview" class="img-thumbnail" style="max-width: 200px; max-height: 200px;">
+                                        </div>
                                     </div>
                                 </div>
                                 <div class="col-md-6">
@@ -653,7 +664,29 @@ function updateReviewData() {
     
     // Get attachment
     const attachment = document.getElementById('attachment').files[0];
-    document.getElementById('review-attachment').textContent = attachment ? attachment.name : 'Tidak ada lampiran';
+    const attachmentPreview = document.getElementById('attachment-preview');
+    const attachmentImage = document.getElementById('attachment-image');
+    
+    if (attachment) {
+        document.getElementById('review-attachment').textContent = attachment.name;
+        
+        // Check if it's an image file
+        if (attachment.type.startsWith('image/')) {
+            // Show image preview
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                attachmentImage.src = e.target.result;
+                attachmentPreview.style.display = 'block';
+            };
+            reader.readAsDataURL(attachment);
+        } else {
+            // Hide image preview for non-image files
+            attachmentPreview.style.display = 'none';
+        }
+    } else {
+        document.getElementById('review-attachment').textContent = 'Tidak ada lampiran';
+        attachmentPreview.style.display = 'none';
+    }
     
     // Get incident datetime
     const incidentDatetime = document.getElementById('incident_datetime').value;
@@ -828,5 +861,30 @@ document.getElementById('reportForm').addEventListener('keypress', function(e) {
         });
     });
 @endif
+
+// Function to preview attachment in step 1
+function previewAttachment(input) {
+    const previewContainer = document.getElementById('attachment-preview-step1');
+    const previewImage = document.getElementById('attachment-image-step1');
+    
+    if (input.files && input.files[0]) {
+        const file = input.files[0];
+        
+        // Check if it's an image file
+        if (file.type.startsWith('image/')) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                previewImage.src = e.target.result;
+                previewContainer.style.display = 'block';
+            };
+            reader.readAsDataURL(file);
+        } else {
+            // Hide preview for non-image files
+            previewContainer.style.display = 'none';
+        }
+    } else {
+        previewContainer.style.display = 'none';
+    }
+}
 </script>
 @endsection
