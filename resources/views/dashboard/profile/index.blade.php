@@ -15,7 +15,7 @@
     </li>
 @endsection
 
-@section('styles')
+@push('styles')
 <style>
 /* Override Bootstrap form controls for formal government design */
 .profile-page .form-control,
@@ -165,7 +165,7 @@
     flex-shrink: 0;
 }
 </style>
-@endsection
+@endpush
 
 @section('content')
 <div class="container py-4 profile-page">
@@ -338,6 +338,7 @@
     </div>
 </div>
 
+@push('scripts')
 <script>
 function togglePassword(fieldId) {
     const field = document.getElementById(fieldId);
@@ -689,4 +690,5 @@ function deleteProfileImage(event) {
     });
 }
 </script>
+@endpush
 @endsection

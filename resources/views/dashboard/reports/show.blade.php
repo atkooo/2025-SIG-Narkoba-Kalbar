@@ -23,7 +23,7 @@
     </li>
 @endsection
 
-@section('styles')
+@push('styles')
 <style>
 /* Override Bootstrap form controls for formal government design */
 .reports-page .form-control,
@@ -59,7 +59,7 @@
     border: 1px solid #ccc !important;
 }
 </style>
-@endsection
+@endpush
 
 @section('content')
 <div class="container py-4 reports-page">
@@ -751,6 +751,7 @@
 </style>
 
 @if($report->hasLocation())
+@push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     // Get coordinates from location relationship
@@ -780,6 +781,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 });
 </script>
+@endpush
 @endif
 @endsection
 
@@ -927,6 +929,7 @@ document.addEventListener('DOMContentLoaded', function() {
     </div>
 </div>
 
+@push('scripts')
 <script>
 function openImageModal(imageUrl, imageName) {
     document.getElementById('modalImage').src = imageUrl;
@@ -939,4 +942,5 @@ function openImageModal(imageUrl, imageName) {
     modal.show();
 }
 </script>
+@endpush
 

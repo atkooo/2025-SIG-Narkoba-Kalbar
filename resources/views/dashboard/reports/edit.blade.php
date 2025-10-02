@@ -23,7 +23,7 @@
     </li>
 @endsection
 
-@section('styles')
+@push('styles')
 <style>
 /* Override Bootstrap form controls for formal government design */
 .reports-page .form-control,
@@ -59,7 +59,7 @@
     border: 1px solid #ccc !important;
 }
 </style>
-@endsection
+@endpush
 
 @section('content')
 <div class="container py-4 reports-page">
@@ -196,6 +196,7 @@
     </div>
 </div>
 
+@push('scripts')
 <script>
 // Auto-resize textarea
 document.getElementById('report_content').addEventListener('input', function() {
@@ -233,5 +234,6 @@ document.getElementById('attachment').addEventListener('change', function() {
     }
 });
 </script>
+@endpush
 @endsection
 
