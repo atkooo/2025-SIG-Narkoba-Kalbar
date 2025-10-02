@@ -24,9 +24,10 @@
                     </h1>
                     
                     <p class="map-description">
-                        Pantau lokasi kasus narkoba secara real-time di seluruh Kalimantan Barat. 
+                        Pantau distribusi kasus narkoba secara real-time di seluruh Kalimantan Barat. 
                         Data diperbarui otomatis untuk memberikan informasi terkini tentang 
-                        distribusi dan pola kejadian narkoba di wilayah ini.
+                        pola kejadian narkoba di wilayah ini. Informasi detail lokasi telah 
+                        disamarkan untuk keamanan dan privasi.
                     </p>
                 </div>
             </div>
@@ -154,11 +155,11 @@
                     <div class="legend-items">
                         <div class="legend-item">
                             <div class="legend-marker case-marker"></div>
-                            <span>Lokasi Kasus</span>
+                            <span>Lokasi Kasus (Disamarkan)</span>
                         </div>
                         <div class="legend-item">
                             <div class="legend-marker report-marker"></div>
-                            <span>Lokasi Laporan</span>
+                            <span>Lokasi Laporan (Disamarkan)</span>
                         </div>
                         <div class="legend-item">
                             <div class="legend-marker cluster-marker"></div>

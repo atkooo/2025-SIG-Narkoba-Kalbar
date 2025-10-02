@@ -134,22 +134,28 @@ class PublicMapController extends Controller
      */
     private function createCaseFeature(CaseModel $case, Location $location, string $type = 'primary'): array
     {
+        // Anonymize coordinates by adding random offset (within ~500m radius)
+        $anonymizedCoords = $this->anonymizeCoordinates(
+            (float) $location->latitude, 
+            (float) $location->longitude
+        );
+        
         return [
             'type' => 'Feature',
             'properties' => [
                 'feature_type' => 'case',
-                'case_id' => $case->case_id,
-                'case_number' => $case->case_number,
+                'case_id' => $this->anonymizeCaseId($case->case_id),
+                'case_number' => $this->anonymizeCaseNumber($case->case_number),
                 'status' => $case->status,
                 'status_label' => $this->getStatusLabel($case->status),
                 'status_color' => $this->getStatusColor($case->status),
-                'description' => $case->description,
+                'description' => $this->anonymizeDescription($case->description),
                 'incident_date' => $case->incident_date?->format('Y-m-d'),
                 'incident_date_formatted' => $case->incident_date?->format('d F Y'),
-                'source' => $case->source,
+                'source' => 'Sumber Resmi',
                 'location_type' => $type,
-                'location_name' => $location->location_name,
-                'address' => $location->address,
+                'location_name' => $this->generalizeLocationName($location->location_name),
+                'address' => $this->generalizeAddress($location->address),
                 'district' => $location->district,
                 'regency' => $location->regency,
                 'province' => $location->province,
@@ -159,8 +165,8 @@ class PublicMapController extends Controller
             'geometry' => [
                 'type' => 'Point',
                 'coordinates' => [
-                    (float) $location->longitude,
-                    (float) $location->latitude
+                    $anonymizedCoords['longitude'],
+                    $anonymizedCoords['latitude']
                 ]
             ]
         ];
@@ -171,15 +177,21 @@ class PublicMapController extends Controller
      */
     private function createReportFeature(CaseModel $case, Report $report, Location $location): array
     {
+        // Anonymize coordinates by adding random offset (within ~500m radius)
+        $anonymizedCoords = $this->anonymizeCoordinates(
+            (float) $location->latitude, 
+            (float) $location->longitude
+        );
+        
         return [
             'type' => 'Feature',
             'properties' => [
                 'feature_type' => 'report',
-                'case_id' => $case->case_id,
-                'case_number' => $case->case_number,
-                'report_id' => $report->report_id,
-                'report_number' => $report->report_number,
-                'report_title' => $report->title,
+                'case_id' => $this->anonymizeCaseId($case->case_id),
+                'case_number' => $this->anonymizeCaseNumber($case->case_number),
+                'report_id' => $this->anonymizeReportId($report->report_id),
+                'report_number' => $this->anonymizeReportNumber($report->report_number),
+                'report_title' => $this->anonymizeReportTitle($report->title),
                 'report_status' => $report->status,
                 'report_status_label' => $report->getStatusLabel(),
                 'report_status_color' => $report->getStatusColor(),
@@ -190,8 +202,8 @@ class PublicMapController extends Controller
                 'incident_datetime_formatted' => $report->getFormattedIncidentDateTime(),
                 'submitted_at' => $report->submitted_at?->format('Y-m-d H:i:s'),
                 'submitted_at_formatted' => $report->submitted_at?->format('d F Y, H:i'),
-                'location_name' => $location->location_name,
-                'address' => $location->address,
+                'location_name' => $this->generalizeLocationName($location->location_name),
+                'address' => $this->generalizeAddress($location->address),
                 'district' => $location->district,
                 'regency' => $location->regency,
                 'province' => $location->province,
@@ -202,8 +214,8 @@ class PublicMapController extends Controller
             'geometry' => [
                 'type' => 'Point',
                 'coordinates' => [
-                    (float) $location->longitude,
-                    (float) $location->latitude
+                    $anonymizedCoords['longitude'],
+                    $anonymizedCoords['latitude']
                 ]
             ]
         ];
@@ -216,21 +228,22 @@ class PublicMapController extends Controller
     {
         $statusBadge = $this->getStatusBadge($case->status);
         $reportCount = $case->reports->count();
+        $anonymizedCaseNumber = $this->anonymizeCaseNumber($case->case_number);
+        $generalizedLocationName = $this->generalizeLocationName($location->location_name);
+        $generalizedAddress = $this->generalizeAddress($location->address);
+        $anonymizedDescription = $this->anonymizeDescription($case->description);
         
         return "
             <div class='popup-content'>
                 <div class='popup-header'>
-                    <h6 class='mb-1'>{$case->case_number}</h6>
+                    <h6 class='mb-1'>Kasus #{$anonymizedCaseNumber}</h6>
                     {$statusBadge}
                 </div>
                 <div class='popup-body'>
-                    <p class='mb-2'><strong>Lokasi:</strong> {$location->location_name}</p>
-                    <p class='mb-2'><strong>Alamat:</strong> {$location->address}</p>
-                    <p class='mb-2'><strong>Kecamatan:</strong> {$location->district}</p>
-                    <p class='mb-2'><strong>Kabupaten:</strong> {$location->regency}</p>
+                    <p class='mb-2'><strong>Wilayah:</strong> {$location->district}, {$location->regency}</p>
                     <p class='mb-2'><strong>Tanggal Kejadian:</strong> " . ($case->incident_date ? $case->incident_date->format('d F Y') : 'Tidak tersedia') . "</p>
                     <p class='mb-2'><strong>Jumlah Laporan:</strong> {$reportCount}</p>
-                    <p class='mb-0'><strong>Deskripsi:</strong> " . (strlen($case->description) > 100 ? substr($case->description, 0, 100) . '...' : $case->description) . "</p>
+                    <p class='mb-0'><strong>Keterangan:</strong> {$anonymizedDescription}</p>
                 </div>
             </div>
         ";
@@ -244,20 +257,19 @@ class PublicMapController extends Controller
         $caseStatusBadge = $this->getStatusBadge($case->status);
         $reportStatusBadge = $this->getReportStatusBadge($report->status);
         $confidentialityBadge = $this->getConfidentialityBadge($report);
+        $anonymizedCaseNumber = $this->anonymizeCaseNumber($case->case_number);
+        $anonymizedReportNumber = $this->anonymizeReportNumber($report->report_number);
+        $anonymizedReportTitle = $this->anonymizeReportTitle($report->title);
         
         return "
             <div class='popup-content'>
                 <div class='popup-header'>
-                    <h6 class='mb-1'>{$report->title}</h6>
+                    <h6 class='mb-1'>Laporan #{$anonymizedReportNumber}</h6>
                     {$reportStatusBadge}
                 </div>
                 <div class='popup-body'>
-                    <p class='mb-2'><strong>Nomor Laporan:</strong> " . ($report->report_number ?: 'Tidak tersedia') . "</p>
-                    <p class='mb-2'><strong>Kasus:</strong> {$case->case_number} {$caseStatusBadge}</p>
-                    <p class='mb-2'><strong>Lokasi:</strong> {$location->location_name}</p>
-                    <p class='mb-2'><strong>Alamat:</strong> {$location->address}</p>
-                    <p class='mb-2'><strong>Kecamatan:</strong> {$location->district}</p>
-                    <p class='mb-2'><strong>Kabupaten:</strong> {$location->regency}</p>
+                    <p class='mb-2'><strong>Kasus:</strong> #{$anonymizedCaseNumber} {$caseStatusBadge}</p>
+                    <p class='mb-2'><strong>Wilayah:</strong> {$location->district}, {$location->regency}</p>
                     <p class='mb-2'><strong>Waktu Kejadian:</strong> {$report->getFormattedIncidentDateTime()}</p>
                     <p class='mb-2'><strong>Dilaporkan:</strong> " . ($report->submitted_at ? $report->submitted_at->format('d F Y, H:i') : 'Tidak tersedia') . "</p>
                     {$confidentialityBadge}
@@ -342,5 +354,127 @@ class PublicMapController extends Controller
         } else {
             return "<p class='mb-0'><span class='badge bg-success'>Laporan Publik</span></p>";
         }
+    }
+
+    /**
+     * Anonymize coordinates by adding random offset
+     */
+    private function anonymizeCoordinates(float $latitude, float $longitude): array
+    {
+        // Add random offset within ~500m radius (approximately 0.0045 degrees)
+        $offsetLat = (mt_rand(-450, 450) / 100000); // ~500m in degrees
+        $offsetLng = (mt_rand(-450, 450) / 100000); // ~500m in degrees
+        
+        return [
+            'latitude' => $latitude + $offsetLat,
+            'longitude' => $longitude + $offsetLng
+        ];
+    }
+
+    /**
+     * Anonymize case ID
+     */
+    private function anonymizeCaseId(string $caseId): string
+    {
+        // Replace with generic identifier
+        return 'CASE-' . substr(md5($caseId), 0, 6);
+    }
+
+    /**
+     * Anonymize case number
+     */
+    private function anonymizeCaseNumber(?string $caseNumber): string
+    {
+        if (!$caseNumber) {
+            return 'N/A';
+        }
+        
+        // Keep only year and generic identifier
+        if (preg_match('/(\d{4})/', $caseNumber, $matches)) {
+            return 'KASUS-' . $matches[1] . '-' . substr(md5($caseNumber), 0, 4);
+        }
+        
+        return 'KASUS-' . substr(md5($caseNumber), 0, 6);
+    }
+
+    /**
+     * Anonymize report ID
+     */
+    private function anonymizeReportId(string $reportId): string
+    {
+        return 'RPT-' . substr(md5($reportId), 0, 6);
+    }
+
+    /**
+     * Anonymize report number
+     */
+    private function anonymizeReportNumber(?string $reportNumber): string
+    {
+        if (!$reportNumber) {
+            return 'N/A';
+        }
+        
+        // Keep only year and generic identifier
+        if (preg_match('/(\d{4})/', $reportNumber, $matches)) {
+            return 'LAP-' . $matches[1] . '-' . substr(md5($reportNumber), 0, 4);
+        }
+        
+        return 'LAP-' . substr(md5($reportNumber), 0, 6);
+    }
+
+    /**
+     * Anonymize report title
+     */
+    private function anonymizeReportTitle(?string $title): string
+    {
+        if (!$title) {
+            return 'Laporan Kasus Narkoba';
+        }
+        
+        // Replace with generic title
+        return 'Laporan Kasus Narkoba';
+    }
+
+    /**
+     * Anonymize description
+     */
+    private function anonymizeDescription(?string $description): string
+    {
+        if (!$description) {
+            return 'Informasi kasus narkoba di wilayah ini';
+        }
+        
+        // Limit and generalize description
+        $generalized = 'Kasus narkoba yang dilaporkan di wilayah ini. Informasi detail tidak tersedia untuk keamanan.';
+        
+        return strlen($generalized) > 100 ? substr($generalized, 0, 100) . '...' : $generalized;
+    }
+
+    /**
+     * Generalize location name
+     */
+    private function generalizeLocationName(?string $locationName): string
+    {
+        if (!$locationName) {
+            return 'Lokasi Umum';
+        }
+        
+        // Replace specific location names with generic terms
+        $generalized = 'Lokasi Umum';
+        
+        return $generalized;
+    }
+
+    /**
+     * Generalize address
+     */
+    private function generalizeAddress(?string $address): string
+    {
+        if (!$address) {
+            return 'Alamat tidak tersedia';
+        }
+        
+        // Replace specific address with generic information
+        return 'Alamat tidak ditampilkan untuk keamanan';
     }
 }
