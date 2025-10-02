@@ -56,16 +56,9 @@ class PublicMapController extends Controller
             $features = [];
 
             foreach ($cases as $case) {
-                // Add case primary location
+                // Add case primary location only (representing all reports in the case)
                 if ($case->location && $case->location->latitude && $case->location->longitude) {
                     $features[] = $this->createCaseFeature($case, $case->location, 'primary');
-                }
-
-                // Add report locations
-                foreach ($case->reports as $report) {
-                    if ($report->location && $report->location->latitude && $report->location->longitude) {
-                        $features[] = $this->createReportFeature($case, $report, $report->location);
-                    }
                 }
             }
 
@@ -140,6 +133,8 @@ class PublicMapController extends Controller
             (float) $location->longitude
         );
         
+        $reportCount = $case->reports->count();
+        
         return [
             'type' => 'Feature',
             'properties' => [
@@ -159,7 +154,8 @@ class PublicMapController extends Controller
                 'district' => $location->district,
                 'regency' => $location->regency,
                 'province' => $location->province,
-                'report_count' => $case->reports->count(),
+                'report_count' => $reportCount,
+                'marker_size' => $this->getMarkerSize($reportCount),
                 'popup_content' => $this->generateCasePopupContent($case, $location),
             ],
             'geometry' => [
@@ -222,6 +218,22 @@ class PublicMapController extends Controller
     }
 
     /**
+     * Get marker size based on report count
+     */
+    private function getMarkerSize(int $reportCount): string
+    {
+        if ($reportCount <= 1) {
+            return 'small';
+        } elseif ($reportCount <= 3) {
+            return 'medium';
+        } elseif ($reportCount <= 5) {
+            return 'large';
+        } else {
+            return 'xlarge';
+        }
+    }
+
+    /**
      * Generate popup content for case
      */
     private function generateCasePopupContent(CaseModel $case, Location $location): string
@@ -233,6 +245,14 @@ class PublicMapController extends Controller
         $generalizedAddress = $this->generalizeAddress($location->address);
         $anonymizedDescription = $this->anonymizeDescription($case->description);
         
+        // Generate report summary
+        $reportSummary = '';
+        if ($reportCount > 0) {
+            $approvedReports = $case->reports->where('status', 'approved')->count();
+            $pendingReports = $case->reports->where('status', 'pending')->count();
+            $reportSummary = "<p class='mb-2'><strong>Status Laporan:</strong> {$approvedReports} Disetujui, {$pendingReports} Menunggu</p>";
+        }
+        
         return "
             <div class='popup-content'>
                 <div class='popup-header'>
@@ -243,6 +263,7 @@ class PublicMapController extends Controller
                     <p class='mb-2'><strong>Wilayah:</strong> {$location->district}, {$location->regency}</p>
                     <p class='mb-2'><strong>Tanggal Kejadian:</strong> " . ($case->incident_date ? $case->incident_date->format('d F Y') : 'Tidak tersedia') . "</p>
                     <p class='mb-2'><strong>Jumlah Laporan:</strong> {$reportCount}</p>
+                    {$reportSummary}
                     <p class='mb-0'><strong>Keterangan:</strong> {$anonymizedDescription}</p>
                 </div>
             </div>

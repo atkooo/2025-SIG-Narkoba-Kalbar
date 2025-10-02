@@ -126,6 +126,14 @@
                             </div>
                         </div>
                     </div>
+                    
+                    <div class="control-group">
+                        <div class="zoom-info">
+                            <small class="text-muted">
+                                <i class="fas fa-search-plus me-1"></i>Zoom Level: <span id="zoomLevel">7</span> (Max: 12)
+                            </small>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -154,16 +162,20 @@
                     </h6>
                     <div class="legend-items">
                         <div class="legend-item">
-                            <div class="legend-marker case-marker"></div>
-                            <span>Lokasi Kasus (Disamarkan)</span>
+                            <div class="legend-marker heatmap-low"></div>
+                            <span>Aktivitas Rendah (1 laporan)</span>
                         </div>
                         <div class="legend-item">
-                            <div class="legend-marker report-marker"></div>
-                            <span>Lokasi Laporan (Disamarkan)</span>
+                            <div class="legend-marker heatmap-medium"></div>
+                            <span>Aktivitas Sedang (2-3 laporan)</span>
                         </div>
                         <div class="legend-item">
-                            <div class="legend-marker cluster-marker"></div>
-                            <span>Cluster (Klik untuk zoom)</span>
+                            <div class="legend-marker heatmap-high"></div>
+                            <span>Aktivitas Tinggi (4-5 laporan)</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-marker heatmap-very-high"></div>
+                            <span>Aktivitas Sangat Tinggi (>5 laporan)</span>
                         </div>
                         <div class="legend-item">
                             <div class="legend-marker boundary-marker"></div>
@@ -415,17 +427,7 @@
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
 }
 
-.case-marker {
-    background: #dc3545;
-}
-
-.report-marker {
-    background: #28a745;
-}
-
-.cluster-marker {
-    background: #ffc107;
-}
+/* Legend marker styles are now defined above */
 
 .boundary-marker {
     background: #2c3e50;
@@ -592,6 +594,75 @@
     background-color: rgba(220, 53, 69, 0.8);
 }
 
+/* Heatmap Marker Styles */
+.heatmap-marker {
+    transition: all 0.3s ease;
+}
+
+.heatmap-marker:hover {
+    transform: scale(1.2);
+    z-index: 1000;
+}
+
+.heatmap-marker div {
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.heatmap-marker:hover div {
+    opacity: 1;
+    transform: scale(1.1);
+    animation: none;
+}
+
+/* Heatmap pulse animation */
+@keyframes heatmapPulse {
+    0% {
+        transform: scale(1);
+        opacity: 0.6;
+        box-shadow: 0 0 20px rgba(220, 53, 69, 0.4), 0 0 40px rgba(220, 53, 69, 0.2);
+    }
+    50% {
+        transform: scale(1.1);
+        opacity: 0.8;
+        box-shadow: 0 0 30px rgba(220, 53, 69, 0.6), 0 0 60px rgba(220, 53, 69, 0.3);
+    }
+    100% {
+        transform: scale(1);
+        opacity: 0.6;
+        box-shadow: 0 0 20px rgba(220, 53, 69, 0.4), 0 0 40px rgba(220, 53, 69, 0.2);
+    }
+}
+
+/* Heatmap intensity levels for legend */
+.heatmap-low {
+    background: radial-gradient(circle, #28a745 0%, #28a74540 70%, transparent 100%);
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+}
+
+.heatmap-medium {
+    background: radial-gradient(circle, #ffc107 0%, #ffc10740 70%, transparent 100%);
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+}
+
+.heatmap-high {
+    background: radial-gradient(circle, #fd7e14 0%, #fd7e1440 70%, transparent 100%);
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+}
+
+.heatmap-very-high {
+    background: radial-gradient(circle, #dc3545 0%, #dc354540 70%, transparent 100%);
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+}
+
 /* Province Boundary Popup Styles */
 .province-boundary-popup .leaflet-popup-content-wrapper {
     border-radius: 8px;
@@ -639,8 +710,12 @@ document.addEventListener('DOMContentLoaded', function() {
     // Add OpenStreetMap tiles
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '© OpenStreetMap contributors',
-        maxZoom: 18
+        maxZoom: 12 // Limit max zoom to keep heatmap visible
     }).addTo(map);
+    
+    // Set map zoom limits
+    map.setMaxZoom(12);
+    map.setMinZoom(6);
     
     // Initialize marker cluster group
     const markers = L.markerClusterGroup({
@@ -767,6 +842,9 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
     
+    // Store current map data for reuse
+    let currentMapData = null;
+    
     // Load map data
     function loadMapData() {
         showLoading();
@@ -796,6 +874,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 return response.json();
             })
             .then(data => {
+                // Store data for reuse
+                currentMapData = data;
                 
                 // Clear existing markers
                 markers.clearLayers();
@@ -804,29 +884,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 if (data.features && data.features.length > 0) {
                     const geoJsonLayer = L.geoJSON(data, {
                         pointToLayer: function(feature, latlng) {
-                            const props = feature.properties;
-                            
-                            // Create custom icon based on feature type
-                            let iconColor = '#dc3545'; // Default red for cases
-                            if (props.feature_type === 'report') {
-                                iconColor = '#28a745'; // Green for reports
-                            }
-                            
-                            const icon = L.divIcon({
-                                className: 'custom-marker',
-                                html: `<div style="
-                                    background-color: ${iconColor};
-                                    width: 20px;
-                                    height: 20px;
-                                    border-radius: 50%;
-                                    border: 3px solid white;
-                                    box-shadow: 0 2px 4px rgba(0,0,0,0.3);
-                                "></div>`,
-                                iconSize: [20, 20],
-                                iconAnchor: [10, 10]
-                            });
-                            
-                            return L.marker(latlng, { icon: icon });
+                            return createHeatmapMarker(feature, latlng);
                         },
                         onEachFeature: function(feature, layer) {
                             const props = feature.properties;
@@ -859,6 +917,96 @@ document.addEventListener('DOMContentLoaded', function() {
                 // Show error message
                 alert('Gagal memuat data peta. Silakan coba lagi.');
             });
+    }
+    
+    // Create heatmap marker
+    function createHeatmapMarker(feature, latlng) {
+        const props = feature.properties;
+        
+        // Heatmap color based on report count
+        let heatmapColor = '#28a745'; // Green for low activity
+        let intensity = 0.3;
+        
+        if (props.report_count) {
+            const reportCount = parseInt(props.report_count);
+            if (reportCount <= 1) {
+                heatmapColor = '#28a745'; // Green - low
+                intensity = 0.3;
+            } else if (reportCount <= 3) {
+                heatmapColor = '#ffc107'; // Yellow - medium
+                intensity = 0.6;
+            } else if (reportCount <= 5) {
+                heatmapColor = '#fd7e14'; // Orange - high
+                intensity = 0.8;
+            } else {
+                heatmapColor = '#dc3545'; // Red - very high
+                intensity = 1.0;
+            }
+        }
+        
+        // Create heatmap effect - size based on zoom level and report count
+        const currentZoom = map.getZoom();
+        const baseSize = 50; // Reduced base size
+        const zoomFactor = Math.max(0.6, Math.min(1.5, (currentZoom - 6) / 6)); // Reduced zoom scaling
+        const reportCount = parseInt(props.report_count) || 1;
+        const sizeMultiplier = Math.min(1.5, 1 + (reportCount - 1) * 0.2); // Reduced report count multiplier
+        
+        const heatmapSize = Math.round(baseSize * zoomFactor * sizeMultiplier);
+        
+        const icon = L.divIcon({
+            className: 'heatmap-marker',
+            html: `<div style="
+                background: radial-gradient(circle, ${heatmapColor}${Math.round(intensity * 255).toString(16).padStart(2, '0')} 0%, ${heatmapColor}${Math.round(intensity * 100).toString(16).padStart(2, '0')} 30%, ${heatmapColor}${Math.round(intensity * 50).toString(16).padStart(2, '0')} 60%, transparent 100%);
+                width: ${heatmapSize}px;
+                height: ${heatmapSize}px;
+                border-radius: 50%;
+                box-shadow: 0 0 ${heatmapSize/4}px ${heatmapColor}40, 0 0 ${heatmapSize/2}px ${heatmapColor}20;
+                opacity: ${intensity};
+                position: relative;
+                animation: heatmapPulse 3s ease-in-out infinite;
+            "></div>`,
+            iconSize: [heatmapSize, heatmapSize],
+            iconAnchor: [heatmapSize/2, heatmapSize/2]
+        });
+        
+        return L.marker(latlng, { icon: icon });
+    }
+    
+    // Update heatmap sizes without reloading data
+    function updateHeatmapSizes() {
+        if (!currentMapData || !currentMapData.features) {
+            return;
+        }
+        
+        // Clear existing markers
+        markers.clearLayers();
+        
+        // Recreate markers with new sizes
+        if (currentMapData.features.length > 0) {
+            const geoJsonLayer = L.geoJSON(currentMapData, {
+                pointToLayer: function(feature, latlng) {
+                    return createHeatmapMarker(feature, latlng);
+                },
+                onEachFeature: function(feature, layer) {
+                    const props = feature.properties;
+                    
+                    // Add popup
+                    if (props.popup_content) {
+                        layer.bindPopup(props.popup_content, {
+                            maxWidth: 400,
+                            className: 'custom-popup'
+                        });
+                    }
+                    
+                    // Add click event
+                    layer.on('click', function() {
+                        // You can add additional click handling here
+                    });
+                }
+            });
+            
+            markers.addLayer(geoJsonLayer);
+        }
     }
     
     // Event listeners
@@ -904,6 +1052,19 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // Load boundary on page load
     loadKalimantanBaratBoundary();
+    
+    // Update heatmap size on zoom change
+    map.on('zoomend', function() {
+        // Update zoom level display
+        document.getElementById('zoomLevel').textContent = map.getZoom();
+        // Update existing heatmap sizes without reloading data
+        updateHeatmapSizes();
+    });
+    
+    // Update zoom level display on zoom start
+    map.on('zoomstart', function() {
+        document.getElementById('zoomLevel').textContent = map.getZoom();
+    });
     
     // Start auto refresh if enabled
     if (autoRefreshCheckbox.checked) {
