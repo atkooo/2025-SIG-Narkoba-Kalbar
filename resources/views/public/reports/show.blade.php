@@ -466,6 +466,7 @@
 </div>
 
 @if($report->hasLocation())
+@push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     // Get coordinates from location using safe methods
@@ -499,7 +500,9 @@ document.addEventListener('DOMContentLoaded', function() {
     `).openPopup();
 });
 </script>
+@endpush
 @else
+@push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     // Show message if no location data
@@ -509,6 +512,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 });
 </script>
+@endpush
 @endif
 @endsection
 
@@ -533,6 +537,7 @@ document.addEventListener('DOMContentLoaded', function() {
     </div>
 </div>
 
+@push('scripts')
 <script>
 function openImageModal(imageUrl, imageName) {
     document.getElementById('modalImage').src = imageUrl;
@@ -545,3 +550,4 @@ function openImageModal(imageUrl, imageName) {
     modal.show();
 }
 </script>
+@endpush

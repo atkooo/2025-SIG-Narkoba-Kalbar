@@ -181,6 +181,7 @@
     </div>
 </div>
 
+@push('scripts')
 <script>
 function togglePassword(fieldId) {
     const field = document.getElementById(fieldId);
@@ -520,4 +521,5 @@ function deleteProfileImage(event) {
     });
 }
 </script>
+@endpush
 @endsection

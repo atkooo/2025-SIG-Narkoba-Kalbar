@@ -425,7 +425,7 @@
 
 @endsection
 
-@section('scripts')
+@push('scripts')
 <script>
 // Initialize map when page loads
 let map;
@@ -1123,4 +1123,4 @@ function previewAttachment(input) {
     }
 }
 </script>
-@endsection
+@endpush
