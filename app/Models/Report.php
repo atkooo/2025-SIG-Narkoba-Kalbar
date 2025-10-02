@@ -138,7 +138,10 @@ class Report extends Model
 
     public function hasLocation(): bool
     {
-        return !is_null($this->location_id);
+        return !is_null($this->location_id) && 
+               $this->location && 
+               !is_null($this->location->latitude) && 
+               !is_null($this->location->longitude);
     }
 
     public function getLocationString(): string
@@ -147,6 +150,16 @@ class Report extends Model
             return $this->location->location_name . ' - ' . $this->location->address;
         }
         return 'Lokasi tidak tersedia';
+    }
+
+    public function getLatitude(): ?float
+    {
+        return $this->location ? $this->location->latitude : null;
+    }
+
+    public function getLongitude(): ?float
+    {
+        return $this->location ? $this->location->longitude : null;
     }
 
     public function getFormattedIncidentDateTime(): string

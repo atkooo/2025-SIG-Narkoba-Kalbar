@@ -475,8 +475,22 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <script>
 document.addEventListener('DOMContentLoaded', function() {
+    // Get coordinates from location using safe methods
+    const latitude = {{ $report->getLatitude() ?? 'null' }};
+    const longitude = {{ $report->getLongitude() ?? 'null' }};
+    
+    // Validate coordinates
+    if (latitude === null || longitude === null || isNaN(latitude) || isNaN(longitude)) {
+        console.error('Invalid coordinates:', latitude, longitude);
+        const mapElement = document.getElementById('map');
+        if (mapElement) {
+            mapElement.innerHTML = '<div class="d-flex align-items-center justify-content-center h-100 text-muted"><i class="fas fa-map-marker-alt me-2"></i>Peta tidak tersedia - koordinat tidak valid</div>';
+        }
+        return;
+    }
+    
     // Initialize map
-    const map = L.map('map').setView([{{ $report->latitude }}, {{ $report->longitude }}], 15);
+    const map = L.map('map').setView([latitude, longitude], 15);
     
     // Add OpenStreetMap tiles
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -484,12 +498,22 @@ document.addEventListener('DOMContentLoaded', function() {
     }).addTo(map);
     
     // Add marker for the incident location
-    const marker = L.marker([{{ $report->latitude }}, {{ $report->longitude }}]).addTo(map);
+    const marker = L.marker([latitude, longitude]).addTo(map);
     marker.bindPopup(`
         <strong>Lokasi Kejadian</strong><br>
-        {{ $report->detailed_address }}<br>
-        <small>Koordinat: {{ $report->latitude }}, {{ $report->longitude }}</small>
+        {{ $report->location->address ?? 'Alamat tidak tersedia' }}<br>
+        <small>Koordinat: ${latitude}, ${longitude}</small>
     `).openPopup();
+});
+</script>
+@else
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Show message if no location data
+    const mapElement = document.getElementById('map');
+    if (mapElement) {
+        mapElement.innerHTML = '<div class="d-flex align-items-center justify-content-center h-100 text-muted"><i class="fas fa-map-marker-alt me-2"></i>Peta tidak tersedia - lokasi tidak tersedia</div>';
+    }
 });
 </script>
 @endif
