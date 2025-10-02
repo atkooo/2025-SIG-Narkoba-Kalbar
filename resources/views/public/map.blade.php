@@ -1,0 +1,789 @@
+@extends('layouts.guest')
+
+@php
+    $pageClass = 'map-page';
+@endphp
+
+@section('title', 'Peta Interaktif - SIG Narkoba Kalbar')
+
+@section('content')
+<!-- Map Header Section -->
+<div class="map-header-section">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <div class="map-header-content">
+                    <div class="map-badge mb-3">
+                        <i class="fas fa-map-marked-alt me-2"></i>
+                        <span>Peta Interaktif Real-time</span>
+                    </div>
+                    
+                    <h1 class="map-title">
+                        <span class="text-gradient">Peta Kasus Narkoba</span>
+                        <br><span class="map-subtitle-text">Kalimantan Barat</span>
+                    </h1>
+                    
+                    <p class="map-description">
+                        Pantau lokasi kasus narkoba secara real-time di seluruh Kalimantan Barat. 
+                        Data diperbarui otomatis untuk memberikan informasi terkini tentang 
+                        distribusi dan pola kejadian narkoba di wilayah ini.
+                    </p>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="map-stats-summary">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-file-alt"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number">{{ $stats['total_cases'] }}</div>
+                            <div class="stat-label">Total Kasus</div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-map-marker-alt"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number">{{ $stats['total_locations'] }}</div>
+                            <div class="stat-label">Lokasi Aktif</div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-calendar-alt"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number">{{ $stats['this_month'] }}</div>
+                            <div class="stat-label">Bulan Ini</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Map Controls Section -->
+<div class="map-controls-section">
+    <div class="container">
+        <div class="row">
+            <div class="col-12">
+                <div class="map-controls">
+                    <div class="control-group">
+                        <label for="statusFilter" class="control-label">
+                            <i class="fas fa-filter me-2"></i>Filter Status:
+                        </label>
+                        <select id="statusFilter" class="form-select">
+                            @foreach($statusOptions as $value => $label)
+                                <option value="{{ $value }}">{{ $label }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    
+                    <div class="control-group">
+                        <label for="dateFromFilter" class="control-label">
+                            <i class="fas fa-calendar me-2"></i>Dari Tanggal:
+                        </label>
+                        <input type="date" id="dateFromFilter" class="form-control">
+                    </div>
+                    
+                    <div class="control-group">
+                        <label for="dateToFilter" class="control-label">
+                            <i class="fas fa-calendar me-2"></i>Sampai Tanggal:
+                        </label>
+                        <input type="date" id="dateToFilter" class="form-control">
+                    </div>
+                    
+                    <div class="control-group">
+                        <button id="refreshData" class="btn btn-primary">
+                            <i class="fas fa-sync-alt me-2"></i>Refresh Data
+                        </button>
+                    </div>
+                    
+                    <div class="control-group">
+                        <div class="auto-refresh-control">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="autoRefresh" checked>
+                                <label class="form-check-label" for="autoRefresh">
+                                    Auto Refresh (5 menit)
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Map Container -->
+<div class="map-container-section">
+    <div class="container-fluid p-0">
+        <div class="row g-0">
+            <div class="col-12">
+                <div id="map" class="interactive-map"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Map Legend -->
+<div class="map-legend-section">
+    <div class="container">
+        <div class="row">
+            <div class="col-12">
+                <div class="map-legend">
+                    <h6 class="legend-title">
+                        <i class="fas fa-info-circle me-2"></i>Keterangan Peta
+                    </h6>
+                    <div class="legend-items">
+                        <div class="legend-item">
+                            <div class="legend-marker case-marker"></div>
+                            <span>Lokasi Kasus</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-marker report-marker"></div>
+                            <span>Lokasi Laporan</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-marker cluster-marker"></div>
+                            <span>Cluster (Klik untuk zoom)</span>
+                        </div>
+                    </div>
+                    
+                    <div class="legend-status">
+                        <h6 class="legend-subtitle">Status Kasus:</h6>
+                        <div class="status-legend">
+                            <span class="badge bg-warning">Dilaporkan</span>
+                            <span class="badge bg-info">Investigasi</span>
+                            <span class="badge bg-primary">Pengembangan</span>
+                            <span class="badge bg-secondary">Kasasi</span>
+                            <span class="badge bg-success">Ditutup</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Loading Overlay -->
+<div id="mapLoadingOverlay" class="map-loading-overlay">
+    <div class="loading-content">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+        <p class="loading-text">Memuat data peta...</p>
+        <button id="hideLoadingBtn" class="btn btn-outline-light btn-sm mt-2" style="display: none;">
+            <i class="fas fa-times me-1"></i>Tutup
+        </button>
+    </div>
+</div>
+
+@endsection
+
+@push('styles')
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.4.1/dist/MarkerCluster.css" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.4.1/dist/MarkerCluster.Default.css" />
+<style>
+/* Map Page Styles */
+.map-page {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+}
+
+.map-header-section {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    padding: 2rem 0;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.map-badge {
+    display: inline-flex;
+    align-items: center;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    padding: 0.5rem 1rem;
+    border-radius: 50px;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.map-title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    line-height: 1.2;
+}
+
+.map-subtitle-text {
+    font-size: 1.5rem;
+    color: #6c757d;
+    font-weight: 400;
+}
+
+.map-description {
+    font-size: 1.1rem;
+    color: #6c757d;
+    line-height: 1.6;
+    margin-bottom: 0;
+}
+
+.map-stats-summary {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.stat-card {
+    background: white;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    transition: transform 0.3s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-2px);
+}
+
+.stat-icon {
+    width: 50px;
+    height: 50px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.25rem;
+}
+
+.stat-content {
+    flex: 1;
+}
+
+.stat-number {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #2c3e50;
+    line-height: 1;
+}
+
+.stat-label {
+    font-size: 0.875rem;
+    color: #6c757d;
+    margin-top: 0.25rem;
+}
+
+.map-controls-section {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    padding: 1.5rem 0;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.map-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.5rem;
+}
+
+.control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.control-label {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #495057;
+    margin: 0;
+}
+
+.form-select, .form-control {
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+    transition: border-color 0.3s ease;
+}
+
+.form-select:focus, .form-control:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    border: none;
+    border-radius: 8px;
+    padding: 0.5rem 1rem;
+    font-weight: 500;
+    transition: transform 0.3s ease;
+}
+
+.btn-primary:hover {
+    transform: translateY(-1px);
+    background: linear-gradient(135deg, #5a6fd8, #6a4190);
+}
+
+.auto-refresh-control {
+    display: flex;
+    align-items: center;
+}
+
+.form-check-input:checked {
+    background-color: #667eea;
+    border-color: #667eea;
+}
+
+.map-container-section {
+    position: relative;
+    height: 70vh;
+    min-height: 500px;
+}
+
+.interactive-map {
+    width: 100%;
+    height: 100%;
+    border: none;
+    border-radius: 0;
+}
+
+.map-legend-section {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    padding: 1.5rem 0;
+    border-top: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.map-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2rem;
+}
+
+.legend-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #2c3e50;
+    margin: 0;
+}
+
+.legend-items {
+    display: flex;
+    gap: 1.5rem;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    color: #6c757d;
+}
+
+.legend-marker {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 2px solid white;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.case-marker {
+    background: #dc3545;
+}
+
+.report-marker {
+    background: #28a745;
+}
+
+.cluster-marker {
+    background: #ffc107;
+}
+
+.legend-status {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.legend-subtitle {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #2c3e50;
+    margin: 0;
+}
+
+.status-legend {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.map-loading-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+}
+
+.map-loading-overlay.show {
+    opacity: 1;
+    visibility: visible;
+}
+
+.loading-content {
+    background: white;
+    padding: 2rem;
+    border-radius: 12px;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+.loading-text {
+    margin-top: 1rem;
+    color: #6c757d;
+    font-size: 0.875rem;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .map-title {
+        font-size: 2rem;
+    }
+    
+    .map-subtitle-text {
+        font-size: 1.25rem;
+    }
+    
+    .map-controls {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .control-group {
+        width: 100%;
+    }
+    
+    .map-legend {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+    
+    .legend-items {
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+    
+    .status-legend {
+        justify-content: flex-start;
+    }
+}
+
+/* Custom Leaflet Popup Styles */
+.leaflet-popup-content-wrapper {
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+.leaflet-popup-content {
+    margin: 0;
+    padding: 0;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.popup-content {
+    min-width: 300px;
+    max-width: 400px;
+}
+
+.popup-header {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    padding: 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.popup-header h6 {
+    margin: 0;
+    font-weight: 600;
+    font-size: 1rem;
+}
+
+.popup-body {
+    padding: 1rem;
+    background: white;
+}
+
+.popup-body p {
+    margin-bottom: 0.5rem;
+    font-size: 0.875rem;
+    line-height: 1.4;
+}
+
+.popup-body p:last-child {
+    margin-bottom: 0;
+}
+
+/* Custom Cluster Styles */
+.marker-cluster-small {
+    background-color: rgba(102, 126, 234, 0.6);
+}
+
+.marker-cluster-small div {
+    background-color: rgba(102, 126, 234, 0.8);
+}
+
+.marker-cluster-medium {
+    background-color: rgba(118, 75, 162, 0.6);
+}
+
+.marker-cluster-medium div {
+    background-color: rgba(118, 75, 162, 0.8);
+}
+
+.marker-cluster-large {
+    background-color: rgba(220, 53, 69, 0.6);
+}
+
+.marker-cluster-large div {
+    background-color: rgba(220, 53, 69, 0.8);
+}
+</style>
+@endpush
+
+@push('scripts')
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.4.1/dist/leaflet.markercluster.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize map
+    const map = L.map('map').setView([-0.7893, 113.9213], 7); // Center on Kalimantan Barat
+    
+    // Add OpenStreetMap tiles
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors',
+        maxZoom: 18
+    }).addTo(map);
+    
+    // Initialize marker cluster group
+    const markers = L.markerClusterGroup({
+        chunkedLoading: true,
+        maxClusterRadius: 50,
+        spiderfyOnMaxZoom: true,
+        showCoverageOnHover: false,
+        zoomToBoundsOnClick: true
+    });
+    
+    // Add cluster group to map
+    map.addLayer(markers);
+    
+    // Loading overlay
+    const loadingOverlay = document.getElementById('mapLoadingOverlay');
+    console.log('Loading overlay element:', loadingOverlay);
+    
+    // Show loading
+    function showLoading() {
+        console.log('Showing loading overlay...');
+        loadingOverlay.classList.add('show');
+        console.log('Loading overlay classes:', loadingOverlay.className);
+        // Show manual close button after 5 seconds
+        setTimeout(function() {
+            const hideBtn = document.getElementById('hideLoadingBtn');
+            if (loadingOverlay.classList.contains('show')) {
+                hideBtn.style.display = 'inline-block';
+            }
+        }, 5000);
+    }
+    
+    // Hide loading
+    function hideLoading() {
+        console.log('Hiding loading overlay...');
+        loadingOverlay.classList.remove('show');
+        document.getElementById('hideLoadingBtn').style.display = 'none';
+        console.log('Loading overlay classes after hide:', loadingOverlay.className);
+    }
+    
+    // Load map data
+    function loadMapData() {
+        showLoading();
+        
+        const statusFilter = document.getElementById('statusFilter').value;
+        const dateFromFilter = document.getElementById('dateFromFilter').value;
+        const dateToFilter = document.getElementById('dateToFilter').value;
+        
+        // Build query parameters
+        const params = new URLSearchParams();
+        if (statusFilter && statusFilter !== 'all') {
+            params.append('status', statusFilter);
+        }
+        if (dateFromFilter) {
+            params.append('date_from', dateFromFilter);
+        }
+        if (dateToFilter) {
+            params.append('date_to', dateToFilter);
+        }
+        
+        // Fetch GeoJSON data
+        console.log('Fetching data from:', `/api/public/cases.geojson?${params.toString()}`);
+        fetch(`/api/public/cases.geojson?${params.toString()}`)
+            .then(response => {
+                console.log('Response received:', response.status, response.statusText);
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                return response.json();
+            })
+            .then(data => {
+                console.log('Data loaded successfully:', data);
+                
+                // Clear existing markers
+                markers.clearLayers();
+                
+                // Add new markers
+                if (data.features && data.features.length > 0) {
+                    const geoJsonLayer = L.geoJSON(data, {
+                        pointToLayer: function(feature, latlng) {
+                            const props = feature.properties;
+                            
+                            // Create custom icon based on feature type
+                            let iconColor = '#dc3545'; // Default red for cases
+                            if (props.feature_type === 'report') {
+                                iconColor = '#28a745'; // Green for reports
+                            }
+                            
+                            const icon = L.divIcon({
+                                className: 'custom-marker',
+                                html: `<div style="
+                                    background-color: ${iconColor};
+                                    width: 20px;
+                                    height: 20px;
+                                    border-radius: 50%;
+                                    border: 3px solid white;
+                                    box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+                                "></div>`,
+                                iconSize: [20, 20],
+                                iconAnchor: [10, 10]
+                            });
+                            
+                            return L.marker(latlng, { icon: icon });
+                        },
+                        onEachFeature: function(feature, layer) {
+                            const props = feature.properties;
+                            
+                            // Add popup
+                            if (props.popup_content) {
+                                layer.bindPopup(props.popup_content, {
+                                    maxWidth: 400,
+                                    className: 'custom-popup'
+                                });
+                            }
+                            
+                            // Add click event
+                            layer.on('click', function() {
+                                // You can add additional click handling here
+                                console.log('Marker clicked:', props);
+                            });
+                        }
+                    });
+                    
+                    markers.addLayer(geoJsonLayer);
+                    console.log(`Added ${data.features.length} markers to map`);
+                } else {
+                    console.log('No features found in data');
+                }
+                
+                // Always hide loading, regardless of whether we have data
+                hideLoading();
+            })
+            .catch(error => {
+                console.error('Error loading map data:', error);
+                hideLoading();
+                
+                // Show error message
+                alert('Gagal memuat data peta. Silakan coba lagi.');
+            });
+    }
+    
+    // Event listeners
+    document.getElementById('statusFilter').addEventListener('change', loadMapData);
+    document.getElementById('dateFromFilter').addEventListener('change', loadMapData);
+    document.getElementById('dateToFilter').addEventListener('change', loadMapData);
+    document.getElementById('refreshData').addEventListener('click', loadMapData);
+    document.getElementById('hideLoadingBtn').addEventListener('click', hideLoading);
+    
+    // Auto refresh functionality
+    let autoRefreshInterval;
+    const autoRefreshCheckbox = document.getElementById('autoRefresh');
+    
+    function startAutoRefresh() {
+        if (autoRefreshInterval) {
+            clearInterval(autoRefreshInterval);
+        }
+        autoRefreshInterval = setInterval(loadMapData, 5 * 60 * 1000); // 5 minutes
+    }
+    
+    function stopAutoRefresh() {
+        if (autoRefreshInterval) {
+            clearInterval(autoRefreshInterval);
+            autoRefreshInterval = null;
+        }
+    }
+    
+    autoRefreshCheckbox.addEventListener('change', function() {
+        if (this.checked) {
+            startAutoRefresh();
+        } else {
+            stopAutoRefresh();
+        }
+    });
+    
+    // Load initial data
+    loadMapData();
+    
+    // Start auto refresh if enabled
+    if (autoRefreshCheckbox.checked) {
+        startAutoRefresh();
+    }
+    
+    // Fallback: Hide loading after 10 seconds if still showing
+    setTimeout(function() {
+        if (loadingOverlay.classList.contains('show')) {
+            console.warn('Loading overlay still showing after 10 seconds, hiding it');
+            hideLoading();
+        }
+    }, 10000);
+    
+    // Cleanup on page unload
+    window.addEventListener('beforeunload', function() {
+        stopAutoRefresh();
+    });
+});
+</script>
+@endpush

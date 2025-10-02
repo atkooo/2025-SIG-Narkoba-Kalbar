@@ -1,0 +1,324 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="HEhI1JfqJnETHnBDipCGmum6rwhEmFyrBG5oeeYq">
+    <title>Peta Interaktif - SIG Narkoba Kalbar - SIG NARKOBA KALBAR</title>
+
+    
+    <script type="module" src="http://[::1]:5173/@vite/client"></script><link rel="stylesheet" href="http://[::1]:5173/resources/css/app.css" /><script type="module" src="http://[::1]:5173/resources/js/app.js"></script>
+    
+    </head>
+<body class="public-page map-page">
+    <!-- Decorative elements -->
+    
+
+    <!-- Header -->
+    <nav class="navbar navbar-expand-lg fixed-top">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="http://127.0.0.1:8000">
+                <img src="http://127.0.0.1:8000/img/logo-bnn.png" alt="BNN">
+                SIG Narkoba Kalbar
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <i class="fas fa-bars"></i>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    
+                 
+                    <li class="nav-item">
+                        <a class="nav-link " href="http://127.0.0.1:8000/about">
+                            <i class="fas fa-info-circle me-1"></i> Tentang Kami
+                        </a>
+                    </li>
+                                        
+                    <li class="nav-item px-2">
+                        <div class="vr bg-light opacity-75 h-100"></div>
+                    </li>
+
+                                            <li class="nav-item">
+                            <a class="nav-link " href="http://127.0.0.1:8000/login">
+                                <i class="fas fa-sign-in-alt me-1"></i> Login / Register
+                            </a>
+                        </li>
+                                    </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Map Header Section -->
+<div class="map-header-section">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <div class="map-header-content">
+                    <div class="map-badge mb-3">
+                        <i class="fas fa-map-marked-alt me-2"></i>
+                        <span>Peta Interaktif Real-time</span>
+                    </div>
+                    
+                    <h1 class="map-title">
+                        <span class="text-gradient">Peta Kasus Narkoba</span>
+                        <br><span class="map-subtitle-text">Kalimantan Barat</span>
+                    </h1>
+                    
+                    <p class="map-description">
+                        Pantau lokasi kasus narkoba secara real-time di seluruh Kalimantan Barat. 
+                        Data diperbarui otomatis untuk memberikan informasi terkini tentang 
+                        distribusi dan pola kejadian narkoba di wilayah ini.
+                    </p>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="map-stats-summary">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-file-alt"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number">1</div>
+                            <div class="stat-label">Total Kasus</div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-map-marker-alt"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number">3</div>
+                            <div class="stat-label">Lokasi Aktif</div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-calendar-alt"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number">1</div>
+                            <div class="stat-label">Bulan Ini</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Map Controls Section -->
+<div class="map-controls-section">
+    <div class="container">
+        <div class="row">
+            <div class="col-12">
+                <div class="map-controls">
+                    <div class="control-group">
+                        <label for="statusFilter" class="control-label">
+                            <i class="fas fa-filter me-2"></i>Filter Status:
+                        </label>
+                        <select id="statusFilter" class="form-select">
+                                                            <option value="all">Semua Status</option>
+                                                            <option value="dilaporkan">Dilaporkan</option>
+                                                            <option value="investigasi">Investigasi</option>
+                                                            <option value="pengembangan">Pengembangan</option>
+                                                            <option value="kasasi">Kasasi</option>
+                                                            <option value="ditutup">Ditutup</option>
+                                                    </select>
+                    </div>
+                    
+                    <div class="control-group">
+                        <label for="dateFromFilter" class="control-label">
+                            <i class="fas fa-calendar me-2"></i>Dari Tanggal:
+                        </label>
+                        <input type="date" id="dateFromFilter" class="form-control">
+                    </div>
+                    
+                    <div class="control-group">
+                        <label for="dateToFilter" class="control-label">
+                            <i class="fas fa-calendar me-2"></i>Sampai Tanggal:
+                        </label>
+                        <input type="date" id="dateToFilter" class="form-control">
+                    </div>
+                    
+                    <div class="control-group">
+                        <button id="refreshData" class="btn btn-primary">
+                            <i class="fas fa-sync-alt me-2"></i>Refresh Data
+                        </button>
+                    </div>
+                    
+                    <div class="control-group">
+                        <div class="auto-refresh-control">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="autoRefresh" checked>
+                                <label class="form-check-label" for="autoRefresh">
+                                    Auto Refresh (5 menit)
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Map Container -->
+<div class="map-container-section">
+    <div class="container-fluid p-0">
+        <div class="row g-0">
+            <div class="col-12">
+                <div id="map" class="interactive-map"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Map Legend -->
+<div class="map-legend-section">
+    <div class="container">
+        <div class="row">
+            <div class="col-12">
+                <div class="map-legend">
+                    <h6 class="legend-title">
+                        <i class="fas fa-info-circle me-2"></i>Keterangan Peta
+                    </h6>
+                    <div class="legend-items">
+                        <div class="legend-item">
+                            <div class="legend-marker case-marker"></div>
+                            <span>Lokasi Kasus</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-marker report-marker"></div>
+                            <span>Lokasi Laporan</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-marker cluster-marker"></div>
+                            <span>Cluster (Klik untuk zoom)</span>
+                        </div>
+                    </div>
+                    
+                    <div class="legend-status">
+                        <h6 class="legend-subtitle">Status Kasus:</h6>
+                        <div class="status-legend">
+                            <span class="badge bg-warning">Dilaporkan</span>
+                            <span class="badge bg-info">Investigasi</span>
+                            <span class="badge bg-primary">Pengembangan</span>
+                            <span class="badge bg-secondary">Kasasi</span>
+                            <span class="badge bg-success">Ditutup</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Loading Overlay -->
+<div id="mapLoadingOverlay" class="map-loading-overlay">
+    <div class="loading-content">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+        <p class="loading-text">Memuat data peta...</p>
+        <button id="hideLoadingBtn" class="btn btn-outline-light btn-sm mt-2" style="display: none;">
+            <i class="fas fa-times me-1"></i>Tutup
+        </button>
+    </div>
+</div>
+
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer-info">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <p class="mb-0">
+                        <i class="fas fa-shield-alt me-2"></i>
+                        Sistem Informasi Geografis Narkoba Kalimantan Barat
+                    </p>
+                </div>
+                <div class="col-md-6 text-end">
+                    <p class="mb-0">
+                        <i class="fas fa-phone me-2"></i>
+                        Hotline: 119 atau hubungi BNN terdekat
+                    </p>
+                </div>
+            </div>
+            
+            <hr class="my-3" style="border-color: rgba(255, 255, 255, 0.2);">
+            
+            <div class="row">
+                <div class="col-md-4">
+                    <h6 class="text-white mb-3">
+                        <i class="fas fa-map-marker-alt me-2"></i>
+                        Alamat
+                    </h6>
+                    <p class="mb-0" style="font-size: 0.9rem; color: rgba(255, 255, 255, 0.8);">
+                        Jl. Parit H. Husin II, Bangka Belitung Darat,<br>
+                        Kec. Pontianak Tenggara, Kota Pontianak,<br>
+                        Kalimantan Barat 78116
+                    </p>
+                </div>
+                <div class="col-md-4">
+                    <h6 class="text-white mb-3">
+                        <i class="fas fa-phone me-2"></i>
+                        Kontak
+                    </h6>
+                    <p class="mb-1" style="font-size: 0.9rem; color: rgba(255, 255, 255, 0.8);">
+                        <strong>Call Center:</strong> 184
+                    </p>
+                    <p class="mb-0" style="font-size: 0.9rem; color: rgba(255, 255, 255, 0.8);">
+                        <strong>Hotline:</strong> 119
+                    </p>
+                </div>
+                <div class="col-md-4">
+                    <h6 class="text-white mb-3">
+                        <i class="fas fa-share-alt me-2"></i>
+                        Media Sosial
+                    </h6>
+                    <div class="social-links">
+                        <a href="https://www.instagram.com/infobnn_prov_kalbar/" target="_blank" title="Instagram">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="https://www.facebook.com/bnnpkalimantanbarat/" target="_blank" title="Facebook">
+                            <i class="fab fa-facebook"></i>
+                        </a>
+                        <a href="https://twitter.com/info_bnnpkalbar" target="_blank" title="Twitter">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                        <a href="https://kalbar.bnn.go.id" target="_blank" title="Website Resmi">
+                            <i class="fas fa-globe"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <hr class="my-3" style="border-color: rgba(255, 255, 255, 0.2);">
+            
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <p class="mb-0" style="font-size: 0.85rem; color: rgba(255, 255, 255, 0.7);">
+                        &copy; 2025 BNN Provinsi Kalimantan Barat. All rights reserved.
+                    </p>
+                </div>
+                <div class="col-md-6 text-end">
+                    <p class="mb-0" style="font-size: 0.85rem; color: rgba(255, 255, 255, 0.7);">
+                        <i class="fas fa-code me-1"></i>
+                        Powered by SIG Narkoba Kalbar
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    
+    </body>
+</html>
+
