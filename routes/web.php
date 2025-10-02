@@ -80,6 +80,7 @@ Route::middleware(['auth', 'role:admin,investigator,reporter'])->group(function 
         Route::put('/{case}', [CasesController::class, 'update'])->name('dashboard.cases.update');
         Route::delete('/{case}', [CasesController::class, 'destroy'])->name('dashboard.cases.destroy');
         Route::get('/{case}/pdf', [CasesController::class, 'generatePdf'])->name('dashboard.cases.pdf');
+        Route::get('/{case}/map-data', [CasesController::class, 'getCaseMapData'])->name('dashboard.cases.map-data');
     });
 
     // Suspect Management routes

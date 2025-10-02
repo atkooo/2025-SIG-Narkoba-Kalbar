@@ -175,6 +175,122 @@ class CasesController extends Controller
         return view('dashboard.cases.show', compact('case', 'reportSummary', 'caseTimeline', 'caseStatusFromReports'));
     }
 
+    public function getCaseMapData(CaseModel $case)
+    {
+        $case->load(['reports.location', 'location']);
+        
+        $locations = collect();
+        
+        // Add case primary location if exists
+        if ($case->location && $case->location->latitude && $case->location->longitude) {
+            $locations->push([
+                'type' => 'case_primary',
+                'location_id' => $case->location->location_id,
+                'name' => $case->location->location_name,
+                'address' => $case->location->address,
+                'district' => $case->location->district,
+                'regency' => $case->location->regency,
+                'province' => $case->location->province,
+                'latitude' => (float) $case->location->latitude,
+                'longitude' => (float) $case->location->longitude,
+                'reports' => []
+            ]);
+        }
+        
+        // Add report locations
+        $reportLocations = $case->reports()
+            ->with('location')
+            ->whereNotNull('location_id')
+            ->get()
+            ->groupBy('location_id');
+            
+        foreach ($reportLocations as $locationId => $reports) {
+            $location = $reports->first()->location;
+            if ($location && $location->latitude && $location->longitude) {
+                $locations->push([
+                    'type' => 'report_location',
+                    'location_id' => $location->location_id,
+                    'name' => $location->location_name,
+                    'address' => $location->address,
+                    'district' => $location->district,
+                    'regency' => $location->regency,
+                    'province' => $location->province,
+                    'latitude' => (float) $location->latitude,
+                    'longitude' => (float) $location->longitude,
+                    'reports' => $reports->map(function($report) {
+                        return [
+                            'report_id' => $report->report_id,
+                            'title' => $report->title,
+                            'status' => $report->status,
+                            'submitted_at' => $report->submitted_at,
+                            'incident_datetime' => $report->incident_datetime,
+                        ];
+                    })->toArray()
+                ]);
+            }
+        }
+        
+        // Create GeoJSON for connecting lines
+        $coordinates = $locations->map(function($location) {
+            return [$location['longitude'], $location['latitude']];
+        })->toArray();
+        
+        $geojson = [
+            'type' => 'FeatureCollection',
+            'features' => [
+                // Line connecting all locations
+                [
+                    'type' => 'Feature',
+                    'properties' => [
+                        'name' => 'Connection Line',
+                        'color' => '#dc3545',
+                        'weight' => 3,
+                        'opacity' => 0.8
+                    ],
+                    'geometry' => [
+                        'type' => 'LineString',
+                        'coordinates' => $coordinates
+                    ]
+                ]
+            ]
+        ];
+        
+        // Add location markers as features
+        foreach ($locations as $location) {
+            $geojson['features'][] = [
+                'type' => 'Feature',
+                'properties' => [
+                    'type' => $location['type'],
+                    'name' => $location['name'],
+                    'address' => $location['address'],
+                    'district' => $location['district'],
+                    'regency' => $location['regency'],
+                    'province' => $location['province'],
+                    'reports' => $location['reports'],
+                    'report_count' => count($location['reports'])
+                ],
+                'geometry' => [
+                    'type' => 'Point',
+                    'coordinates' => [$location['longitude'], $location['latitude']]
+                ]
+            ];
+        }
+        
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'geojson' => $geojson,
+                'locations' => $locations,
+                'case' => [
+                    'case_id' => $case->case_id,
+                    'case_number' => $case->case_number,
+                    'status' => $case->status,
+                    'description' => $case->description
+                ]
+            ]
+        ]);
+    }
+
     public function edit(CaseModel $case)
     {
         $users = User::where('is_active', true)->get(['user_id', 'full_name', 'role']);
