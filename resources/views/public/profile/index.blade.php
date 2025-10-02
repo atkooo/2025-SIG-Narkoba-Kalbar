@@ -9,7 +9,7 @@
 
 
 @section('content')
-<div class="public-profile-container">
+<div class="profile-page-container">
     <div class="container">
 
         <div class="profile-header card mb-4">

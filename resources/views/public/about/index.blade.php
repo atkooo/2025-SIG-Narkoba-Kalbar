@@ -1,13 +1,12 @@
 @extends('layouts.guest')
 
 @php
-    $pageClass = 'hero-page';
+    $pageClass = 'about-page';
 @endphp
 
 @section('title', 'Tentang Kami - SIG Narkoba Kalbar')
 
 @section('content')
-<div class="about-page">
     <!-- Hero Section -->
     <section class="about-hero">
         <div class="container">
@@ -350,6 +349,5 @@
             </div>
    </div>
     </section>
-</div>
 @endsection
 

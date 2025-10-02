@@ -725,10 +725,94 @@ body.custom-spacing .main-content {
 }
 
 /* ========================================
-   ABOUT PAGE STYLES
+   PAGE-SPECIFIC STYLES
    ======================================== */
+
+/* About Page */
 .about-page {
     background: #f8f9fa;
+}
+
+/* Profile Page */
+.profile-page-container {
+    background: #f8f9fa;
+    min-height: 100vh;
+    padding: 2rem 0;
+}
+
+.profile-header {
+    border: none;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    border-radius: 12px;
+}
+
+.profile-avatar {
+    position: relative;
+}
+
+.profile-image-large {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid #e5e7eb;
+}
+
+.avatar-circle {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.5rem;
+    font-weight: 600;
+    border: 3px solid #e5e7eb;
+}
+
+.profile-form-card {
+    border: none;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.profile-form-card .card-header {
+    border: none;
+    border-radius: 12px 12px 0 0;
+}
+
+.image-upload-area {
+    border: 2px dashed #d1d5db;
+    border-radius: 12px;
+    padding: 2rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background: #f9fafb;
+}
+
+.image-upload-area:hover {
+    border-color: #667eea;
+    background: #f3f4f6;
+}
+
+.image-upload-area.dragover {
+    border-color: #667eea;
+    background: #eef2ff;
+}
+
+.image-preview {
+    border-radius: 50%;
+    border: 3px solid #e5e7eb;
+}
+
+/* Map Page */
+.map-page {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
 }
 
 /* About Hero Section */
