@@ -10,7 +10,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     {{-- CSS tambahan per halaman (opsional) --}}
-    @yield('styles')
+    @stack('styles')
 </head>
 <body class="public-page {{ $pageClass ?? '' }}">
     <!-- Decorative elements -->
@@ -190,7 +190,6 @@
         </div>
     </footer>
 
-    {{-- Script tambahan per halaman (opsional) --}}
-    @yield('scripts')
+    @stack('scripts')
 </body>
 </html>

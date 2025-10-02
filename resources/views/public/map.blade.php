@@ -360,6 +360,8 @@
     height: 100%;
     border: none;
     border-radius: 0;
+    min-height: 500px;
+    background-color: #f8f9fa;
 }
 
 .map-legend-section {
@@ -583,6 +585,19 @@
 <script src="https://unpkg.com/leaflet.markercluster@1.4.1/dist/leaflet.markercluster.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
+    // Check if Leaflet is loaded
+    if (typeof L === 'undefined') {
+        console.error('Leaflet library not loaded!');
+        return;
+    }
+    
+    // Check if map container exists
+    const mapContainer = document.getElementById('map');
+    if (!mapContainer) {
+        console.error('Map container not found!');
+        return;
+    }
+    
     // Initialize map
     const map = L.map('map').setView([-0.7893, 113.9213], 7); // Center on Kalimantan Barat
     
@@ -604,15 +619,17 @@ document.addEventListener('DOMContentLoaded', function() {
     // Add cluster group to map
     map.addLayer(markers);
     
+    // Force map to resize after a short delay to ensure proper rendering
+    setTimeout(function() {
+        map.invalidateSize();
+    }, 100);
+    
     // Loading overlay
     const loadingOverlay = document.getElementById('mapLoadingOverlay');
-    console.log('Loading overlay element:', loadingOverlay);
     
     // Show loading
     function showLoading() {
-        console.log('Showing loading overlay...');
         loadingOverlay.classList.add('show');
-        console.log('Loading overlay classes:', loadingOverlay.className);
         // Show manual close button after 5 seconds
         setTimeout(function() {
             const hideBtn = document.getElementById('hideLoadingBtn');
@@ -624,10 +641,8 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // Hide loading
     function hideLoading() {
-        console.log('Hiding loading overlay...');
         loadingOverlay.classList.remove('show');
         document.getElementById('hideLoadingBtn').style.display = 'none';
-        console.log('Loading overlay classes after hide:', loadingOverlay.className);
     }
     
     // Load map data
@@ -651,17 +666,14 @@ document.addEventListener('DOMContentLoaded', function() {
         }
         
         // Fetch GeoJSON data
-        console.log('Fetching data from:', `/api/public/cases.geojson?${params.toString()}`);
         fetch(`/api/public/cases.geojson?${params.toString()}`)
             .then(response => {
-                console.log('Response received:', response.status, response.statusText);
                 if (!response.ok) {
                     throw new Error(`HTTP error! status: ${response.status}`);
                 }
                 return response.json();
             })
             .then(data => {
-                console.log('Data loaded successfully:', data);
                 
                 // Clear existing markers
                 markers.clearLayers();
@@ -708,15 +720,11 @@ document.addEventListener('DOMContentLoaded', function() {
                             // Add click event
                             layer.on('click', function() {
                                 // You can add additional click handling here
-                                console.log('Marker clicked:', props);
                             });
                         }
                     });
                     
                     markers.addLayer(geoJsonLayer);
-                    console.log(`Added ${data.features.length} markers to map`);
-                } else {
-                    console.log('No features found in data');
                 }
                 
                 // Always hide loading, regardless of whether we have data
@@ -775,7 +783,6 @@ document.addEventListener('DOMContentLoaded', function() {
     // Fallback: Hide loading after 10 seconds if still showing
     setTimeout(function() {
         if (loadingOverlay.classList.contains('show')) {
-            console.warn('Loading overlay still showing after 10 seconds, hiding it');
             hideLoading();
         }
     }, 10000);
