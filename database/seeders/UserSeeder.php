@@ -25,5 +25,16 @@ class UserSeeder extends Seeder
                 'is_active' => true,
             ]
         );
+        User::firstOrCreate(
+            ['username' => 'admin'],
+            [
+                'email' => 'admin@bnn.go.id',
+                'password' => Hash::make('admin123'),
+                'full_name' => 'Administrator',
+                'phone_number' => '081234567890',
+                'role' => 'admin',
+                'is_active' => true,
+            ]
+        );
     }
 }
