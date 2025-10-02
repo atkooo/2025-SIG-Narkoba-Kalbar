@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\CaseModel;
 use App\Models\Report;
 use App\Models\ReportFollowup;
+use App\Models\Location;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -27,7 +28,9 @@ class ReportsController extends Controller
             'report_content' => 'required|string|min:10',
             'attachment' => 'nullable|file|mimes:pdf,doc,docx,xls,xlsx,jpg,jpeg,png|max:10240', // 10MB
             'incident_datetime' => 'required|date',
-            'location_id' => 'required|exists:locations,location_id',
+            'latitude' => 'required|numeric|between:-90,90',
+            'longitude' => 'required|numeric|between:-180,180',
+            'detailed_address' => 'required|string|min:10',
             'is_confidential' => 'boolean',
             'is_anonymous' => 'boolean',
             'reporter_name' => 'required|string|max:255',
@@ -48,11 +51,18 @@ class ReportsController extends Controller
                 $attachmentPath = $request->file('attachment')->store('report_attachments', 'public');
             }
 
+            // Create or find location based on coordinates
+            $location = $this->createOrFindLocation(
+                $request->latitude,
+                $request->longitude,
+                $request->detailed_address
+            );
+
             // Create report without case_id - admin will handle case association
             $report = Report::create([
                 'case_id' => null, // No case association required
                 'reporter_id' => auth()->id(),
-                'report_type' => 'community_report', // Default untuk laporan masyarakat
+                'report_type' => 'laporan_masyarakat', // Default untuk laporan masyarakat
                 'title' => $request->title,
                 'report_content' => $request->report_content,
                 'attachment' => $attachmentPath,
@@ -60,7 +70,7 @@ class ReportsController extends Controller
                 'status' => 'pending',
                 'report_number' => $reportNumber,
                 'incident_datetime' => $request->incident_datetime,
-                'location_id' => $request->location_id,
+                'location_id' => $location->location_id,
                 'is_confidential' => $request->boolean('is_confidential'),
                 'is_anonymous' => $request->boolean('is_anonymous'),
             ]);
@@ -133,6 +143,89 @@ class ReportsController extends Controller
             \Log::error('Error generating report number: ' . $e->getMessage());
             return "RPT-{$year}{$month}0001";
         }
+    }
+
+    /**
+     * Create or find location based on coordinates
+     */
+    private function createOrFindLocation($latitude, $longitude, $detailedAddress)
+    {
+        // Check if location already exists within 100 meters (approximately 0.001 degrees)
+        $tolerance = 0.001;
+        
+        $existingLocation = Location::whereBetween('latitude', [$latitude - $tolerance, $latitude + $tolerance])
+            ->whereBetween('longitude', [$longitude - $tolerance, $longitude + $tolerance])
+            ->first();
+        
+        if ($existingLocation) {
+            return $existingLocation;
+        }
+        
+        // Create new location
+        // Extract location name from address (first part before comma or first 50 chars)
+        $locationName = $this->extractLocationName($detailedAddress);
+        
+        // Try to determine district and regency from address
+        $district = $this->extractDistrict($detailedAddress);
+        $regency = $this->extractRegency($detailedAddress);
+        
+        return Location::create([
+            'location_name' => $locationName,
+            'address' => $detailedAddress,
+            'district' => $district,
+            'regency' => $regency,
+            'province' => 'Kalimantan Barat',
+            'latitude' => $latitude,
+            'longitude' => $longitude,
+            'location_type' => 'tempat_kejadian',
+        ]);
+    }
+
+    /**
+     * Extract location name from detailed address
+     */
+    private function extractLocationName($address)
+    {
+        // Take first part before comma, or first 50 characters
+        $parts = explode(',', $address);
+        $name = trim($parts[0]);
+        
+        if (strlen($name) > 50) {
+            $name = substr($name, 0, 47) . '...';
+        }
+        
+        return $name ?: 'Lokasi Kejadian';
+    }
+
+    /**
+     * Extract district from address
+     */
+    private function extractDistrict($address)
+    {
+        // Common district keywords in Kalimantan Barat
+        $districts = [
+            'Pontianak', 'Singkawang', 'Ketapang', 'Sintang', 'Kapuas Hulu',
+            'Bengkayang', 'Landak', 'Mempawah', 'Sambas', 'Sanggau',
+            'Sekadau', 'Melawi', 'Kayong Utara', 'Kubu Raya'
+        ];
+        
+        foreach ($districts as $district) {
+            if (stripos($address, $district) !== false) {
+                return $district;
+            }
+        }
+        
+        return 'Tidak Diketahui';
+    }
+
+    /**
+     * Extract regency from address
+     */
+    private function extractRegency($address)
+    {
+        // For now, return the same as district
+        // In a real implementation, you might want to use a more sophisticated approach
+        return $this->extractDistrict($address);
     }
 
     public function myReports()

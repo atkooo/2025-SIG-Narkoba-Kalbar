@@ -115,27 +115,43 @@
                                 <i class="fas fa-map-marker-alt me-1 text-primary"></i>Lokasi Kejadian
                             </label>
                             
+                            <!-- Peta Interaktif -->
                             <div class="mb-3">
-                                <label for="location_id" class="form-label fw-semibold">
-                                    <i class="fas fa-map me-1 text-primary"></i>Pilih Lokasi
+                                <label class="form-label fw-semibold">
+                                    <i class="fas fa-map me-1 text-primary"></i>Pilih Lokasi di Peta
                                 </label>
-                                <select class="form-control @error('location_id') is-invalid @enderror" 
-                                    id="location_id" name="location_id" required>
-                                    <option value="">-- Pilih Lokasi --</option>
-                                    @foreach(\App\Models\Location::orderBy('location_name')->get() as $location)
-                                        <option value="{{ $location->location_id }}" {{ old('location_id') == $location->location_id ? 'selected' : '' }}>
-                                            {{ $location->location_name }} - {{ $location->address }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                                @error('location_id')
+                                <div id="map" style="height: 300px; border: 1px solid #ddd; border-radius: 8px;"></div>
+                                <div class="form-text mt-2">
+                                    <i class="fas fa-info-circle me-1"></i>
+                                    <strong>Petunjuk:</strong> Klik pada peta untuk menentukan lokasi kejadian. Koordinat akan otomatis terisi.
+                                </div>
+                            </div>
+                            
+                            <!-- Hidden inputs untuk koordinat -->
+                            <input type="hidden" id="latitude" name="latitude" value="{{ old('latitude') }}">
+                            <input type="hidden" id="longitude" name="longitude" value="{{ old('longitude') }}">
+                            
+                            <!-- Alamat Detail -->
+                            <div class="mb-3">
+                                <label for="detailed_address" class="form-label fw-semibold">
+                                    <i class="fas fa-map-marker-alt me-1 text-primary"></i>Alamat Detail
+                                </label>
+                                <textarea class="form-control @error('detailed_address') is-invalid @enderror" 
+                                    id="detailed_address" name="detailed_address" rows="3" 
+                                    placeholder="Masukkan alamat detail lokasi kejadian..." required>{{ old('detailed_address') }}</textarea>
+                                <div class="form-text">
+                                    Jelaskan alamat lengkap lokasi kejadian untuk memudahkan verifikasi
+                                </div>
+                                @error('detailed_address')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
                             </div>
                             
-                            <div class="alert alert-info">
-                                <i class="fas fa-info-circle me-2"></i>
-                                <strong>Petunjuk:</strong> Klik pada peta untuk menentukan lokasi kejadian, kemudian lengkapi alamat detail di bawahnya.
+                            <!-- Koordinat Display -->
+                            <div class="alert alert-info" id="coordinates-display" style="display: none;">
+                                <i class="fas fa-crosshairs me-2"></i>
+                                <strong>Koordinat Terpilih:</strong> 
+                                <span id="coordinates-text">-</span>
                             </div>
                         </div>
 
@@ -399,6 +415,15 @@ document.addEventListener('DOMContentLoaded', function() {
         
         // Show coordinates in popup
         marker.bindPopup(`Koordinat: ${lat.toFixed(6)}, ${lng.toFixed(6)}`).openPopup();
+        
+        // Show coordinates display
+        const coordinatesDisplay = document.getElementById('coordinates-display');
+        const coordinatesText = document.getElementById('coordinates-text');
+        coordinatesText.textContent = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+        coordinatesDisplay.style.display = 'block';
+        
+        // Zoom to selected location
+        map.setView([lat, lng], 15);
     });
     
     // Set default location if coordinates exist
@@ -409,6 +434,12 @@ document.addEventListener('DOMContentLoaded', function() {
         map.setView([existingLat, existingLng], 15);
         marker = L.marker([existingLat, existingLng]).addTo(map);
         marker.bindPopup(`Koordinat: ${existingLat}, ${existingLng}`).openPopup();
+        
+        // Show coordinates display
+        const coordinatesDisplay = document.getElementById('coordinates-display');
+        const coordinatesText = document.getElementById('coordinates-text');
+        coordinatesText.textContent = `${existingLat}, ${existingLng}`;
+        coordinatesDisplay.style.display = 'block';
     }
 });
 
@@ -527,6 +558,16 @@ function validateStep1() {
         return false;
     }
     
+    if (detailedAddress.length < 10) {
+        Swal.fire({
+            icon: 'warning',
+            title: 'Alamat Terlalu Pendek',
+            text: 'Alamat detail minimal 10 karakter',
+            confirmButtonText: 'OK'
+        });
+        return false;
+    }
+    
     if (!latitude || !longitude) {
         Swal.fire({
             icon: 'warning',
@@ -611,7 +652,7 @@ function updateReviewData() {
     const longitude = document.getElementById('longitude').value;
     const detailedAddress = document.getElementById('detailed_address').value;
     document.getElementById('review-location').textContent = detailedAddress || '-';
-    document.getElementById('review-coordinates').textContent = (latitude && longitude) ? `${latitude}, ${longitude}` : '-';
+    document.getElementById('review-coordinates').textContent = (latitude && longitude) ? `${parseFloat(latitude).toFixed(6)}, ${parseFloat(longitude).toFixed(6)}` : '-';
     
     // Get confidentiality status
     const isConfidential = document.getElementById('is_confidential').checked;
