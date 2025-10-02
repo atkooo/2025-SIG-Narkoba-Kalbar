@@ -283,6 +283,11 @@ class ReportsController extends Controller
      */
     public function associateWithCase(Request $request, Report $report)
     {
+        // Check if report is approved
+        if (!$report->isApproved()) {
+            return back()->withErrors(['error' => 'Laporan harus disetujui terlebih dahulu sebelum dapat dikaitkan dengan kasus.']);
+        }
+
         $request->validate([
             'case_id' => 'required|exists:cases,case_id',
         ]);
@@ -290,9 +295,6 @@ class ReportsController extends Controller
         try {
             $report->update([
                 'case_id' => $request->case_id,
-                'status' => 'approved',
-                'approved_by' => auth()->id(),
-                'approved_at' => now(),
                 'admin_notes' => 'Laporan dikaitkan dengan kasus yang sudah ada',
             ]);
 
@@ -309,6 +311,11 @@ class ReportsController extends Controller
      */
     public function createCaseFromReport(Request $request, Report $report)
     {
+        // Check if report is approved
+        if (!$report->isApproved()) {
+            return back()->withErrors(['error' => 'Laporan harus disetujui terlebih dahulu sebelum dapat dibuat menjadi kasus baru.']);
+        }
+
         $request->validate([
             'incident_date' => 'required|date',
             'location_id' => 'required|exists:locations,location_id',
@@ -342,9 +349,6 @@ class ReportsController extends Controller
             // Update report to link with new case
             $report->update([
                 'case_id' => $case->case_id,
-                'status' => 'approved',
-                'approved_by' => auth()->id(),
-                'approved_at' => now(),
                 'admin_notes' => 'Kasus baru dibuat dari laporan ini',
             ]);
 

@@ -460,7 +460,7 @@
                                 Laporan ini belum dikaitkan dengan kasus. Admin dapat mengaitkan atau membuat kasus baru dari laporan ini.
                             </div>
                             
-                            @if(auth()->user()->role === 'admin')
+                            @if(auth()->user()->role === 'admin' && $report->isApproved())
                             <!-- Case Association Actions -->
                             <div class="mt-3">
                                 <div class="d-grid gap-2">
