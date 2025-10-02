@@ -132,6 +132,10 @@
                             <small class="text-muted">
                                 <i class="fas fa-search-plus me-1"></i>Zoom Level: <span id="zoomLevel">7</span> (Max: 12)
                             </small>
+                            <br>
+                            <small class="text-muted">
+                                <i class="fas fa-info-circle me-1"></i>Heatmap: Ukuran minimum 25px
+                            </small>
                         </div>
                     </div>
                 </div>
@@ -199,14 +203,29 @@
     </div>
 </div>
 
-<!-- Loading Overlay -->
+<!-- Enhanced Loading Overlay -->
 <div id="mapLoadingOverlay" class="map-loading-overlay">
     <div class="loading-content">
-        <div class="spinner-border text-primary" role="status">
-            <span class="visually-hidden">Loading...</span>
+        <div class="loading-spinner">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
         </div>
-        <p class="loading-text">Memuat data peta...</p>
-        <button id="hideLoadingBtn" class="btn btn-outline-light btn-sm mt-2" style="display: none;">
+        <h5 class="loading-title">Memuat Data Peta</h5>
+        <p class="loading-text">Mengambil data kasus narkoba terbaru...</p>
+        <div class="loading-progress">
+            <div class="progress" style="height: 6px;">
+                <div id="loadingProgressBar" class="progress-bar progress-bar-striped progress-bar-animated" 
+                     role="progressbar" style="width: 0%"></div>
+            </div>
+        </div>
+        <div class="loading-stats">
+            <small class="text-muted">
+                <i class="fas fa-info-circle me-1"></i>
+                <span id="loadingStatus">Menyiapkan peta...</span>
+            </small>
+        </div>
+        <button id="hideLoadingBtn" class="btn btn-outline-light btn-sm mt-3" style="display: none;">
             <i class="fas fa-times me-1"></i>Tutup
         </button>
     </div>
@@ -270,11 +289,14 @@
     display: flex;
     align-items: center;
     gap: 1rem;
-    transition: transform 0.3s ease;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
 }
 
 .stat-card:hover {
-    transform: translateY(-2px);
+    transform: translateY(-4px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    background: linear-gradient(135deg, #f8f9fa, #e9ecef);
 }
 
 .stat-icon {
@@ -338,12 +360,19 @@
     border-radius: 8px;
     padding: 0.5rem 0.75rem;
     font-size: 0.875rem;
-    transition: border-color 0.3s ease;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    background: white;
+}
+
+.form-select:hover, .form-control:hover {
+    border-color: #adb5bd;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
 .form-select:focus, .form-control:focus {
     border-color: #667eea;
-    box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+    box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25), 0 4px 12px rgba(102, 126, 234, 0.15);
+    transform: translateY(-1px);
 }
 
 .btn-primary {
@@ -352,12 +381,20 @@
     border-radius: 8px;
     padding: 0.5rem 1rem;
     font-weight: 500;
-    transition: transform 0.3s ease;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
 }
 
 .btn-primary:hover {
-    transform: translateY(-1px);
+    transform: translateY(-2px);
     background: linear-gradient(135deg, #5a6fd8, #6a4190);
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+}
+
+.btn-primary:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 10px rgba(102, 126, 234, 0.3);
 }
 
 .auto-refresh-control {
@@ -476,16 +513,43 @@
 
 .loading-content {
     background: white;
-    padding: 2rem;
-    border-radius: 12px;
+    padding: 2.5rem;
+    border-radius: 16px;
     text-align: center;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+    min-width: 320px;
+    max-width: 400px;
+}
+
+.loading-spinner {
+    margin-bottom: 1.5rem;
+}
+
+.loading-title {
+    color: #2c3e50;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    font-size: 1.25rem;
 }
 
 .loading-text {
-    margin-top: 1rem;
     color: #6c757d;
-    font-size: 0.875rem;
+    font-size: 0.9rem;
+    margin-bottom: 1.5rem;
+    line-height: 1.5;
+}
+
+.loading-progress {
+    margin-bottom: 1rem;
+}
+
+.loading-stats {
+    margin-bottom: 1rem;
+}
+
+.loading-stats small {
+    font-size: 0.8rem;
+    color: #6c757d;
 }
 
 /* Responsive Design */
@@ -594,73 +658,92 @@
     background-color: rgba(220, 53, 69, 0.8);
 }
 
-/* Heatmap Marker Styles */
+/* Enhanced Heatmap Marker Styles */
 .heatmap-marker {
-    transition: all 0.3s ease;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
 }
 
 .heatmap-marker:hover {
-    transform: scale(1.2);
+    transform: scale(1.1);
     z-index: 1000;
+    filter: brightness(1.1);
 }
 
 .heatmap-marker div {
-    transition: all 0.3s ease;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     cursor: pointer;
+    will-change: transform, opacity;
 }
 
 .heatmap-marker:hover div {
     opacity: 1;
-    transform: scale(1.1);
-    animation: none;
+    transform: scale(1.05);
+    animation: heatmapHover 0.3s ease-out forwards;
 }
 
-/* Heatmap pulse animation */
+/* Enhanced heatmap pulse animation */
 @keyframes heatmapPulse {
     0% {
         transform: scale(1);
-        opacity: 0.6;
-        box-shadow: 0 0 20px rgba(220, 53, 69, 0.4), 0 0 40px rgba(220, 53, 69, 0.2);
+        opacity: 0.7;
+        box-shadow: 0 0 15px rgba(0, 0, 0, 0.2), 0 0 30px rgba(0, 0, 0, 0.1);
     }
     50% {
-        transform: scale(1.1);
-        opacity: 0.8;
-        box-shadow: 0 0 30px rgba(220, 53, 69, 0.6), 0 0 60px rgba(220, 53, 69, 0.3);
+        transform: scale(1.05);
+        opacity: 0.9;
+        box-shadow: 0 0 25px rgba(0, 0, 0, 0.3), 0 0 50px rgba(0, 0, 0, 0.15);
     }
     100% {
         transform: scale(1);
-        opacity: 0.6;
-        box-shadow: 0 0 20px rgba(220, 53, 69, 0.4), 0 0 40px rgba(220, 53, 69, 0.2);
+        opacity: 0.7;
+        box-shadow: 0 0 15px rgba(0, 0, 0, 0.2), 0 0 30px rgba(0, 0, 0, 0.1);
     }
 }
 
-/* Heatmap intensity levels for legend */
+/* Smooth hover animation for heatmap markers */
+@keyframes heatmapHover {
+    0% {
+        transform: scale(1);
+        opacity: 0.7;
+    }
+    100% {
+        transform: scale(1.15);
+        opacity: 1;
+    }
+}
+
+/* Heatmap intensity levels for legend - Improved colors */
 .heatmap-low {
-    background: radial-gradient(circle, #28a745 0%, #28a74540 70%, transparent 100%);
+    background: radial-gradient(circle, #10b981 0%, #10b98140 70%, transparent 100%);
     width: 20px;
     height: 20px;
     border-radius: 50%;
+    box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
 }
 
 .heatmap-medium {
-    background: radial-gradient(circle, #ffc107 0%, #ffc10740 70%, transparent 100%);
+    background: radial-gradient(circle, #f59e0b 0%, #f59e0b40 70%, transparent 100%);
     width: 20px;
     height: 20px;
     border-radius: 50%;
+    box-shadow: 0 2px 8px rgba(245, 158, 11, 0.3);
 }
 
 .heatmap-high {
-    background: radial-gradient(circle, #fd7e14 0%, #fd7e1440 70%, transparent 100%);
+    background: radial-gradient(circle, #f97316 0%, #f9731640 70%, transparent 100%);
     width: 20px;
     height: 20px;
     border-radius: 50%;
+    box-shadow: 0 2px 8px rgba(249, 115, 22, 0.3);
 }
 
 .heatmap-very-high {
-    background: radial-gradient(circle, #dc3545 0%, #dc354540 70%, transparent 100%);
+    background: radial-gradient(circle, #ef4444 0%, #ef444440 70%, transparent 100%);
     width: 20px;
     height: 20px;
     border-radius: 50%;
+    box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3);
 }
 
 /* Province Boundary Popup Styles */
@@ -741,9 +824,36 @@ document.addEventListener('DOMContentLoaded', function() {
     // Loading overlay
     const loadingOverlay = document.getElementById('mapLoadingOverlay');
     
-    // Show loading
+    // Enhanced loading with progress
     function showLoading() {
         loadingOverlay.classList.add('show');
+        
+        // Reset progress
+        const progressBar = document.getElementById('loadingProgressBar');
+        const loadingStatus = document.getElementById('loadingStatus');
+        progressBar.style.width = '0%';
+        
+        // Simulate progress
+        let progress = 0;
+        const progressInterval = setInterval(function() {
+            progress += Math.random() * 15;
+            if (progress > 90) progress = 90;
+            
+            progressBar.style.width = progress + '%';
+            
+            // Update status messages
+            if (progress < 30) {
+                loadingStatus.textContent = 'Menyiapkan peta...';
+            } else if (progress < 60) {
+                loadingStatus.textContent = 'Memuat data kasus...';
+            } else if (progress < 90) {
+                loadingStatus.textContent = 'Mengatur marker...';
+            }
+        }, 200);
+        
+        // Store interval for cleanup
+        loadingOverlay.progressInterval = progressInterval;
+        
         // Show manual close button after 5 seconds
         setTimeout(function() {
             const hideBtn = document.getElementById('hideLoadingBtn');
@@ -753,10 +863,25 @@ document.addEventListener('DOMContentLoaded', function() {
         }, 5000);
     }
     
-    // Hide loading
+    // Hide loading with completion
     function hideLoading() {
-        loadingOverlay.classList.remove('show');
-        document.getElementById('hideLoadingBtn').style.display = 'none';
+        // Complete progress bar
+        const progressBar = document.getElementById('loadingProgressBar');
+        const loadingStatus = document.getElementById('loadingStatus');
+        
+        progressBar.style.width = '100%';
+        loadingStatus.textContent = 'Selesai!';
+        
+        // Clear progress interval
+        if (loadingOverlay.progressInterval) {
+            clearInterval(loadingOverlay.progressInterval);
+        }
+        
+        // Hide after short delay
+        setTimeout(function() {
+            loadingOverlay.classList.remove('show');
+            document.getElementById('hideLoadingBtn').style.display = 'none';
+        }, 500);
     }
     
     // Load Kalimantan Barat boundary
@@ -923,35 +1048,62 @@ document.addEventListener('DOMContentLoaded', function() {
     function createHeatmapMarker(feature, latlng) {
         const props = feature.properties;
         
-        // Heatmap color based on report count
-        let heatmapColor = '#28a745'; // Green for low activity
-        let intensity = 0.3;
+        // Enhanced heatmap colors based on report count
+        let heatmapColor = '#10b981'; // Emerald green for low activity
+        let intensity = 0.4;
         
         if (props.report_count) {
             const reportCount = parseInt(props.report_count);
             if (reportCount <= 1) {
-                heatmapColor = '#28a745'; // Green - low
-                intensity = 0.3;
+                heatmapColor = '#10b981'; // Emerald green - low
+                intensity = 0.4;
             } else if (reportCount <= 3) {
-                heatmapColor = '#ffc107'; // Yellow - medium
+                heatmapColor = '#f59e0b'; // Amber - medium
                 intensity = 0.6;
             } else if (reportCount <= 5) {
-                heatmapColor = '#fd7e14'; // Orange - high
+                heatmapColor = '#f97316'; // Orange - high
                 intensity = 0.8;
             } else {
-                heatmapColor = '#dc3545'; // Red - very high
+                heatmapColor = '#ef4444'; // Red - very high
                 intensity = 1.0;
             }
         }
         
-        // Create heatmap effect - size based on zoom level and report count
+        // Heatmap sizing with minimum size limit - tidak mengecil saat zoom out
         const currentZoom = map.getZoom();
-        const baseSize = 50; // Reduced base size
-        const zoomFactor = Math.max(0.6, Math.min(1.5, (currentZoom - 6) / 6)); // Reduced zoom scaling
-        const reportCount = parseInt(props.report_count) || 1;
-        const sizeMultiplier = Math.min(1.5, 1 + (reportCount - 1) * 0.2); // Reduced report count multiplier
+        const baseSize = 35; // Base size
+        const minSize = 25; // Minimum size yang tetap terlihat
+        const maxSize = 80; // Maximum size saat zoom in
         
-        const heatmapSize = Math.round(baseSize * zoomFactor * sizeMultiplier);
+        // Zoom factor dengan batas minimum
+        let zoomFactor;
+        if (currentZoom <= 7) {
+            zoomFactor = 1.0; // Tetap ukuran normal saat zoom out
+        } else if (currentZoom <= 9) {
+            zoomFactor = 1.2; // Sedikit lebih besar
+        } else if (currentZoom <= 11) {
+            zoomFactor = 1.5; // Lebih besar lagi
+        } else {
+            zoomFactor = 2.0; // Maximum saat zoom in penuh
+        }
+        
+        const reportCount = parseInt(props.report_count) || 1;
+        
+        // Size multiplier berdasarkan report count
+        let sizeMultiplier = 1;
+        if (reportCount <= 1) {
+            sizeMultiplier = 0.9;
+        } else if (reportCount <= 3) {
+            sizeMultiplier = 1.0;
+        } else if (reportCount <= 5) {
+            sizeMultiplier = 1.2;
+        } else {
+            sizeMultiplier = 1.4;
+        }
+        
+        // Hitung ukuran dengan batas minimum dan maximum
+        let heatmapSize = Math.round(baseSize * zoomFactor * sizeMultiplier);
+        heatmapSize = Math.max(minSize, Math.min(maxSize, heatmapSize));
         
         const icon = L.divIcon({
             className: 'heatmap-marker',
@@ -963,7 +1115,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 box-shadow: 0 0 ${heatmapSize/4}px ${heatmapColor}40, 0 0 ${heatmapSize/2}px ${heatmapColor}20;
                 opacity: ${intensity};
                 position: relative;
-                animation: heatmapPulse 3s ease-in-out infinite;
+                animation: heatmapPulse 4s ease-in-out infinite;
+                border: 2px solid rgba(255, 255, 255, 0.3);
             "></div>`,
             iconSize: [heatmapSize, heatmapSize],
             iconAnchor: [heatmapSize/2, heatmapSize/2]

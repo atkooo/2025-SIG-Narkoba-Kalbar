@@ -4,7 +4,7 @@ import.meta.glob([
 ]);
 
 // SweetAlert2 utilities
-import './sweetalert-utils';
+import './sweetalert-global';
 
 // Public-specific
 import './public';
