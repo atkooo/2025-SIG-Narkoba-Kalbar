@@ -202,4 +202,107 @@ class Report extends Model
     {
         return $this->followups()->latest('submitted_at')->first();
     }
+
+    // Report number helper methods
+    public function getFormattedReportNumber(): string
+    {
+        if (!$this->report_number) {
+            return 'Nomor tidak tersedia';
+        }
+
+        // Parse the report number format: LAP-KALBAR-YYYY-MM-DD-XXXX
+        if (preg_match('/^LAP-KALBAR-(\d{4})-(\d{2})-(\d{2})-(\d{4})$/', $this->report_number, $matches)) {
+            $year = $matches[1];
+            $month = $matches[2];
+            $day = $matches[3];
+            $sequence = $matches[4];
+            
+            $monthName = $this->getMonthName($month);
+            return "LAP-KALBAR-{$day} {$monthName} {$year}-{$sequence}";
+        }
+
+        // Fallback for old format or other formats
+        return $this->report_number;
+    }
+
+    public function getReportNumberInfo(): array
+    {
+        if (!$this->report_number) {
+            return [
+                'full' => 'Nomor tidak tersedia',
+                'short' => 'N/A',
+                'date' => null,
+                'sequence' => null,
+                'readable' => 'Nomor tidak tersedia'
+            ];
+        }
+
+        // Parse the report number format: LAP-KALBAR-YYYY-MM-DD-XXXX
+        if (preg_match('/^LAP-KALBAR-(\d{4})-(\d{2})-(\d{2})-(\d{4})$/', $this->report_number, $matches)) {
+            $year = $matches[1];
+            $month = $matches[2];
+            $day = $matches[3];
+            $sequence = $matches[4];
+            
+            $monthName = $this->getMonthName($month);
+            $date = "{$day} {$monthName} {$year}";
+            
+            return [
+                'full' => $this->report_number,
+                'short' => "LAP-{$sequence}",
+                'date' => $date,
+                'sequence' => (int) $sequence,
+                'readable' => "Laporan Kalbar {$date} - No. {$sequence}"
+            ];
+        }
+
+        // Fallback for old format
+        return [
+            'full' => $this->report_number,
+            'short' => $this->report_number,
+            'date' => null,
+            'sequence' => null,
+            'readable' => $this->report_number
+        ];
+    }
+
+    public function getReportNumberBadge(): string
+    {
+        $info = $this->getReportNumberInfo();
+        
+        if ($info['date']) {
+            return "<span class='badge bg-primary' title='{$info['full']}'>LAP-KALBAR {$info['date']}</span>";
+        }
+        
+        return "<span class='badge bg-secondary'>{$info['short']}</span>";
+    }
+
+    private function getMonthName($month): string
+    {
+        $months = [
+            '01' => 'Januari', '02' => 'Februari', '03' => 'Maret', '04' => 'April',
+            '05' => 'Mei', '06' => 'Juni', '07' => 'Juli', '08' => 'Agustus',
+            '09' => 'September', '10' => 'Oktober', '11' => 'November', '12' => 'Desember'
+        ];
+        
+        return $months[$month] ?? $month;
+    }
+
+    public function getReportTypeLabel(): string
+    {
+        return match($this->report_type) {
+            'laporan_masyarakat' => 'Laporan Masyarakat',
+            'laporan_internal' => 'Laporan Internal',
+            default => 'Tidak Diketahui'
+        };
+    }
+
+    public function getReportTypeColor(): string
+    {
+        return match($this->report_type) {
+            'laporan_masyarakat' => 'info',
+            'laporan_internal' => 'warning',
+            default => 'secondary'
+        };
+    }
 }

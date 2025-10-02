@@ -81,7 +81,17 @@
                                 <div class="card-body">
                                     <div class="mb-3">
                                         <label class="form-label fw-semibold">Nomor Laporan:</label>
-                                        <p class="mb-0">#{{ $report->report_id }}</p>
+                                        @if($report->report_number)
+                                            @php $reportInfo = $report->getReportNumberInfo(); @endphp
+                                            <div class="border p-3 rounded bg-light">
+                                                <h6 class="mb-1 text-primary fw-bold">{{ $reportInfo['readable'] }}</h6>
+                                                <small class="text-muted">{{ $reportInfo['full'] }}</small>
+                                                <br>
+                                                <small class="text-muted">ID: #{{ $report->report_id }}</small>
+                                            </div>
+                                        @else
+                                            <p class="mb-0">#{{ $report->report_id }}</p>
+                                        @endif
                                     </div>
                                     <div class="mb-3">
                                         <label class="form-label fw-semibold">Judul Laporan:</label>
@@ -92,23 +102,8 @@
                                     <div class="mb-3">
                                         <label class="form-label fw-semibold">Tipe Laporan:</label>
                                         <p class="mb-0">
-                                            <span class="badge bg-info">
-                                                @switch($report->report_type)
-                                                    @case('investigasi')
-                                                        Investigasi
-                                                        @break
-                                                    @case('pengawasan')
-                                                        Pengawasan
-                                                        @break
-                                                    @case('penutup')
-                                                        Penutup
-                                                        @break
-                                                    @case('statistik')
-                                                        Statistik
-                                                        @break
-                                                    @default
-                                                        {{ ucfirst($report->report_type) }}
-                                                @endswitch
+                                            <span class="badge bg-{{ $report->getReportTypeColor() }}">
+                                                {{ $report->getReportTypeLabel() }}
                                             </span>
                                         </p>
                                     </div>

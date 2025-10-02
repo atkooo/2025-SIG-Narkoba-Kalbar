@@ -99,9 +99,14 @@
                                         <tr>
                                             <td>
                                                 @if($report->report_number)
-                                                    <strong>{{ $report->report_number }}</strong>
-                                                    <br>
-                                                    <small class="text-muted">#{{ $report->report_id }}</small>
+                                                    @php $reportInfo = $report->getReportNumberInfo(); @endphp
+                                                    <div>
+                                                        <strong class="text-primary">{{ $reportInfo['readable'] }}</strong>
+                                                        <br>
+                                                        <small class="text-muted">{{ $reportInfo['full'] }}</small>
+                                                        <br>
+                                                        <small class="text-muted">ID: #{{ $report->report_id }}</small>
+                                                    </div>
                                                 @else
                                                     <strong>#{{ $report->report_id }}</strong>
                                                 @endif
@@ -129,26 +134,8 @@
                                                 </div>
                                             </td>
                                             <td>
-                                                <span class="badge bg-info">
-                                                    @switch($report->report_type)
-                                                        @case('investigasi')
-                                                            Investigasi
-                                                            @break
-                                                        @case('pengawasan')
-                                                            Pengawasan
-                                                            @break
-                                                        @case('penutup')
-                                                            Penutup
-                                                            @break
-                                                        @case('statistik')
-                                                            Statistik
-                                                            @break
-                                                        @case('community_report')
-                                                            Laporan Masyarakat
-                                                            @break
-                                                        @default
-                                                            {{ ucfirst($report->report_type) }}
-                                                    @endswitch
+                                                <span class="badge bg-{{ $report->getReportTypeColor() }}">
+                                                    {{ $report->getReportTypeLabel() }}
                                                 </span>
                                             </td>
                                             <td>

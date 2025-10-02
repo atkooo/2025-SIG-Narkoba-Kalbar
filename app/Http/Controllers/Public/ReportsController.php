@@ -144,16 +144,20 @@ class ReportsController extends Controller
     }
 
     /**
-     * Generate unique report number
+     * Generate unique report number with informative format
+     * Format: LAP-KALBAR-YYYY-MM-DD-XXXX
+     * Example: LAP-KALBAR-2025-01-15-0001
      */
     private function generateReportNumber()
     {
         $year = date('Y');
         $month = date('m');
+        $day = date('d');
         
         try {
-            // Get the last report number for this year/month
-            $lastReport = Report::where('report_number', 'like', "RPT-{$year}{$month}%")
+            // Get the last report number for this date
+            $datePrefix = "LAP-KALBAR-{$year}-{$month}-{$day}";
+            $lastReport = Report::where('report_number', 'like', "{$datePrefix}%")
                 ->orderBy('report_number', 'desc')
                 ->first();
             
@@ -165,11 +169,11 @@ class ReportsController extends Controller
                 $newNumber = 1;
             }
             
-            return "RPT-{$year}{$month}" . str_pad($newNumber, 4, '0', STR_PAD_LEFT);
+            return "{$datePrefix}-" . str_pad($newNumber, 4, '0', STR_PAD_LEFT);
         } catch (\Exception $e) {
             // Fallback if there's any database error
             \Log::error('Error generating report number: ' . $e->getMessage());
-            return "RPT-{$year}{$month}0001";
+            return "LAP-KALBAR-{$year}-{$month}-{$day}-0001";
         }
     }
 
