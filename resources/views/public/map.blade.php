@@ -149,52 +149,46 @@
     <div class="container-fluid p-0">
         <div class="row g-0">
             <div class="col-12">
-                <div id="map" class="interactive-map"></div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Map Legend -->
-<div class="map-legend-section">
-    <div class="container">
-        <div class="row">
-            <div class="col-12">
-                <div class="map-legend">
-                    <h6 class="legend-title">
-                        <i class="fas fa-info-circle me-2"></i>Keterangan Peta
-                    </h6>
-                    <div class="legend-items">
-                        <div class="legend-item">
-                            <div class="legend-marker heatmap-low"></div>
-                            <span>Aktivitas Rendah (1 laporan)</span>
-                        </div>
-                        <div class="legend-item">
-                            <div class="legend-marker heatmap-medium"></div>
-                            <span>Aktivitas Sedang (2-3 laporan)</span>
-                        </div>
-                        <div class="legend-item">
-                            <div class="legend-marker heatmap-high"></div>
-                            <span>Aktivitas Tinggi (4-5 laporan)</span>
-                        </div>
-                        <div class="legend-item">
-                            <div class="legend-marker heatmap-very-high"></div>
-                            <span>Aktivitas Sangat Tinggi (>5 laporan)</span>
-                        </div>
-                        <div class="legend-item">
-                            <div class="legend-marker boundary-marker"></div>
-                            <span>Batas Provinsi</span>
-                        </div>
-                    </div>
-                    
-                    <div class="legend-status">
-                        <h6 class="legend-subtitle">Status Kasus:</h6>
-                        <div class="status-legend">
-                            <span class="badge bg-warning">Dilaporkan</span>
-                            <span class="badge bg-info">Investigasi</span>
-                            <span class="badge bg-primary">Pengembangan</span>
-                            <span class="badge bg-secondary">Kasasi</span>
-                            <span class="badge bg-success">Ditutup</span>
+                <div id="map" class="interactive-map">
+                    <!-- Map Legend - Positioned inside map at top-right -->
+                    <div class="map-legend-overlay">
+                        <div class="map-legend">
+                            <h6 class="legend-title">
+                                <i class="fas fa-info-circle me-2"></i>Keterangan Peta
+                            </h6>
+                            <div class="legend-items">
+                                <div class="legend-item">
+                                    <div class="legend-marker heatmap-low"></div>
+                                    <span>Aktivitas Rendah (1 laporan)</span>
+                                </div>
+                                <div class="legend-item">
+                                    <div class="legend-marker heatmap-medium"></div>
+                                    <span>Aktivitas Sedang (2-3 laporan)</span>
+                                </div>
+                                <div class="legend-item">
+                                    <div class="legend-marker heatmap-high"></div>
+                                    <span>Aktivitas Tinggi (4-5 laporan)</span>
+                                </div>
+                                <div class="legend-item">
+                                    <div class="legend-marker heatmap-very-high"></div>
+                                    <span>Aktivitas Sangat Tinggi (>5 laporan)</span>
+                                </div>
+                                <div class="legend-item">
+                                    <div class="legend-marker boundary-marker"></div>
+                                    <span>Batas Provinsi</span>
+                                </div>
+                            </div>
+                            
+                            <div class="legend-status">
+                                <h6 class="legend-subtitle">Status Kasus:</h6>
+                                <div class="status-legend">
+                                    <span class="badge bg-warning">Dilaporkan</span>
+                                    <span class="badge bg-info">Investigasi</span>
+                                    <span class="badge bg-primary">Pengembangan</span>
+                                    <span class="badge bg-secondary">Kasasi</span>
+                                    <span class="badge bg-success">Ditutup</span>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -420,39 +414,50 @@
     border-radius: 0;
     min-height: 500px;
     background-color: #f8f9fa;
+    position: relative;
 }
 
-.map-legend-section {
+/* Map Legend Overlay - Positioned inside map at top-right */
+.map-legend-overlay {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    z-index: 1000;
+    max-width: 300px;
+    pointer-events: none;
+}
+
+.map-legend-overlay .map-legend {
     background: rgba(255, 255, 255, 0.95);
     backdrop-filter: blur(10px);
-    padding: 1.5rem 0;
-    border-top: 1px solid rgba(0, 0, 0, 0.1);
+    border-radius: 12px;
+    padding: 1rem;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    pointer-events: auto;
 }
 
-.map-legend {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 2rem;
-}
+/* Removed old legend section styles since legend is now inside map */
 
 .legend-title {
-    font-size: 1rem;
+    font-size: 0.9rem;
     font-weight: 600;
     color: #2c3e50;
-    margin: 0;
+    margin: 0 0 0.75rem 0;
 }
 
 .legend-items {
     display: flex;
-    gap: 1.5rem;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
 }
 
 .legend-item {
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    font-size: 0.875rem;
+    font-size: 0.8rem;
     color: #6c757d;
 }
 
@@ -473,12 +478,12 @@
 
 .legend-status {
     display: flex;
-    align-items: center;
-    gap: 1rem;
+    flex-direction: column;
+    gap: 0.5rem;
 }
 
 .legend-subtitle {
-    font-size: 0.875rem;
+    font-size: 0.8rem;
     font-weight: 600;
     color: #2c3e50;
     margin: 0;
@@ -486,8 +491,13 @@
 
 .status-legend {
     display: flex;
-    gap: 0.5rem;
+    gap: 0.25rem;
     flex-wrap: wrap;
+}
+
+.status-legend .badge {
+    font-size: 0.7rem;
+    padding: 0.25rem 0.5rem;
 }
 
 .map-loading-overlay {
@@ -571,19 +581,31 @@
         width: 100%;
     }
     
-    .map-legend {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 1rem;
+    .map-legend-overlay {
+        top: 10px;
+        right: 10px;
+        max-width: 250px;
     }
     
-    .legend-items {
-        flex-wrap: wrap;
-        gap: 1rem;
+    .map-legend-overlay .map-legend {
+        padding: 0.75rem;
     }
     
-    .status-legend {
-        justify-content: flex-start;
+    .legend-title {
+        font-size: 0.8rem;
+    }
+    
+    .legend-item {
+        font-size: 0.75rem;
+    }
+    
+    .legend-subtitle {
+        font-size: 0.75rem;
+    }
+    
+    .status-legend .badge {
+        font-size: 0.65rem;
+        padding: 0.2rem 0.4rem;
     }
 }
 
