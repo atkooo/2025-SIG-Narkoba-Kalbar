@@ -55,7 +55,19 @@
                     <p><strong>Sumber:</strong> {{ ucfirst($case->source) }}</p>
                 </div>
                 <div class="col-md-6">
-                    @if($case->location)
+                    @php
+                        $primaryLocation = $case->getPrimaryLocationFromReports();
+                        $allLocations = $case->getAllLocationsFromReports();
+                    @endphp
+                    
+                    @if($primaryLocation)
+                        <p><strong>Lokasi Utama:</strong> {{ $primaryLocation->location_name }}</p>
+                        <p><strong>Alamat:</strong> {{ $primaryLocation->address }}</p>
+                        <p><strong>Daerah:</strong> {{ $primaryLocation->district }}, {{ $primaryLocation->regency }}, {{ $primaryLocation->province }}</p>
+                        @if($allLocations->count() > 1)
+                            <p><strong>Total Lokasi:</strong> <span class="badge bg-info">{{ $allLocations->count() }} lokasi</span></p>
+                        @endif
+                    @elseif($case->location)
                         <p><strong>Lokasi:</strong> {{ $case->location->location_name }}</p>
                         <p><strong>Alamat:</strong> {{ $case->location->address }}</p>
                         <p><strong>Daerah:</strong> {{ $case->location->district }}, {{ $case->location->regency }}, {{ $case->location->province }}</p>
@@ -71,69 +83,9 @@
         </div>
     </div>
 
-    <!-- Locations Section -->
-    <div class="card mb-4">
-        <div class="card-header">
-            <h5 class="mb-0">
-                <i class="fas fa-map-marker-alt text-success"></i> Lokasi Terkait
-                <span class="badge bg-success ms-2">{{ $case->caseLocations->count() }}</span>
-            </h5>
-        </div>
-        <div class="card-body">
-            @if($case->caseLocations->count() > 0)
-                <div class="row">
-                    @foreach($case->caseLocations as $caseLocation)
-                        <div class="col-md-6 mb-3">
-                            <div class="card border">
-                                <div class="card-body">
-                                    <div class="d-flex justify-content-between align-items-start mb-2">
-                                        <h6 class="card-title mb-0">
-                                            <i class="fas fa-map-marker-alt text-success"></i> 
-                                            {{ $caseLocation->location->location_name }}
-                                        </h6>
-                                        <span class="badge bg-{{ $caseLocation->location_role == 'crime_scene' ? 'danger' : ($caseLocation->location_role == 'arrest_location' ? 'warning' : 'info') }}">
-                                            {{ ucfirst(str_replace('_', ' ', $caseLocation->location_role)) }}
-                                        </span>
-                                    </div>
-                                    <p class="card-text">
-                                        <strong>Alamat:</strong> {{ $caseLocation->location->address }}<br>
-                                        <strong>Daerah:</strong> {{ $caseLocation->location->district }}, {{ $caseLocation->location->regency }}, {{ $caseLocation->location->province }}<br>
-                                        <strong>Jenis:</strong> {{ ucfirst(str_replace('_', ' ', $caseLocation->location->location_type)) }}
-                                        @if($caseLocation->description)
-                                            <br><strong>Deskripsi:</strong> {{ $caseLocation->description }}
-                                        @endif
-                                        @if($caseLocation->location->latitude && $caseLocation->location->longitude)
-                                            <br><strong>Koordinat:</strong> 
-                                            <a href="https://maps.google.com/?q={{ $caseLocation->location->latitude }},{{ $caseLocation->location->longitude }}" 
-                                               target="_blank" class="text-decoration-none">
-                                                {{ $caseLocation->location->latitude }}, {{ $caseLocation->location->longitude }}
-                                                <i class="fas fa-external-link-alt ms-1"></i>
-                                            </a>
-                                        @endif
-                                    </p>
-                                    <div class="d-flex justify-content-end">
-                                        <a href="{{ route('dashboard.locations.show', $caseLocation->location->location_id) }}" 
-                                           class="btn btn-sm btn-outline-primary">
-                                            <i class="fas fa-eye"></i> Lihat Detail Lokasi
-                                        </a>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    @endforeach
-                </div>
-            @else
-                <div class="text-center py-4">
-                    <i class="fas fa-map-marker-alt fa-3x text-muted mb-3"></i>
-                    <h5 class="text-muted">Belum ada lokasi terkait</h5>
-                    <p class="text-muted">Lokasi terkait kasus ini belum ditambahkan.</p>
-                    <a href="{{ route('dashboard.cases.edit', $case->case_id) }}" class="btn btn-primary">
-                        <i class="fas fa-plus"></i> Tambah Lokasi
-                    </a>
-                </div>
-            @endif
-        </div>
-    </div>
+
+
+ 
 
     <!-- Reports Section -->
     <div class="card mb-4">

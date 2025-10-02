@@ -72,4 +72,70 @@ class CaseModel extends Model
     {
         return $this->belongsTo(Location::class, 'location_id', 'location_id');
     }
+
+    // Get all locations from related reports
+    public function getReportLocations()
+    {
+        return $this->reports()
+            ->with('location')
+            ->whereNotNull('location_id')
+            ->get()
+            ->pluck('location')
+            ->filter()
+            ->unique('location_id');
+    }
+
+    // Get primary location from reports (most common or first)
+    public function getPrimaryLocationFromReports()
+    {
+        $locations = $this->getReportLocations();
+        
+        if ($locations->isEmpty()) {
+            return null;
+        }
+
+        // Return the first location as primary
+        return $locations->first();
+    }
+
+    // Get all unique locations from reports with their details
+    public function getAllLocationsFromReports()
+    {
+        return $this->reports()
+            ->with('location')
+            ->whereNotNull('location_id')
+            ->get()
+            ->map(function ($report) {
+                return [
+                    'location' => $report->location,
+                    'report_id' => $report->report_id,
+                    'report_title' => $report->title,
+                    'incident_datetime' => $report->incident_datetime,
+                ];
+            })
+            ->filter(function ($item) {
+                return $item['location'] !== null;
+            })
+            ->groupBy('location.location_id')
+            ->map(function ($group) {
+                $firstItem = $group->first();
+                return [
+                    'location' => $firstItem['location'],
+                    'reports' => $group->map(function ($item) {
+                        return [
+                            'report_id' => $item['report_id'],
+                            'title' => $item['report_title'],
+                            'incident_datetime' => $item['incident_datetime'],
+                        ];
+                    }),
+                    'report_count' => $group->count(),
+                ];
+            });
+    }
+
+    // Check if case has locations from reports
+    public function hasLocationsFromReports(): bool
+    {
+        return $this->reports()->whereNotNull('location_id')->exists();
+    }
 }

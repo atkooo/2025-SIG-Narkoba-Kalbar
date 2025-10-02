@@ -148,7 +148,21 @@
                                 <tr>
                                     <td><strong>{{ $case->case_number }}</strong></td>
                                     <td>{{ $case->incident_date ? \Carbon\Carbon::parse($case->incident_date)->format('d M Y') : '-' }}</td>
-                                    <td>{{ $case->regency }}, {{ $case->district }}</td>
+                                    <td>
+                                        @php
+                                            $primaryLocation = $case->getPrimaryLocationFromReports();
+                                        @endphp
+                                        @if($primaryLocation)
+                                            {{ $primaryLocation->regency }}, {{ $primaryLocation->district }}
+                                            @if($case->getAllLocationsFromReports()->count() > 1)
+                                                <br><small class="text-muted">+{{ $case->getAllLocationsFromReports()->count() - 1 }} lokasi lain</small>
+                                            @endif
+                                        @elseif($case->location)
+                                            {{ $case->location->regency }}, {{ $case->location->district }}
+                                        @else
+                                            <span class="text-muted">-</span>
+                                        @endif
+                                    </td>
                                     <td>
                                         @php
                                             $statusColors = [

@@ -19,7 +19,7 @@ class CasesController extends Controller
 {
     public function index(Request $request)
     {
-        $query = CaseModel::with(['reporter', 'handler', 'caseSuspects.suspect', 'reports', 'location'])
+        $query = CaseModel::with(['reporter', 'handler', 'caseSuspects.suspect', 'reports.location', 'location'])
             ->orderBy('created_at', 'desc');
 
         // Search functionality
@@ -142,8 +142,8 @@ class CasesController extends Controller
     {
         $case->load([
             'reporter', 'handler', 'caseSuspects.suspect', 
-            'evidence.drugType', 'caseLocations', 'reports.reporter',
-            'statusLogs.changedBy', 'location'
+            'evidence.drugType', 'caseLocations.location', 'reports.reporter',
+            'reports.location', 'statusLogs.changedBy', 'location'
         ]);
 
         return view('dashboard.cases.show', compact('case'));
