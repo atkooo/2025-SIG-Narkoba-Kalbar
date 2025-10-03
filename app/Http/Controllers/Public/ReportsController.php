@@ -116,6 +116,13 @@ class ReportsController extends Controller
             'selected_location_id' => 'nullable|exists:locations,location_id',
         ]);
 
+        // Additional validation: Check if coordinates are within Kalimantan Barat
+        if (!$this->isWithinKalbarBounds($request->latitude, $request->longitude)) {
+            return back()->withErrors([
+                'latitude' => 'Koordinat harus berada dalam wilayah Kalimantan Barat'
+            ]);
+        }
+
         try {
             DB::beginTransaction();
 
@@ -571,5 +578,24 @@ class ReportsController extends Controller
             
             return back()->withErrors(['error' => 'Terjadi kesalahan saat menyimpan informasi: ' . $e->getMessage()]);
         }
+    }
+
+    /**
+     * Check if coordinates are within Kalimantan Barat bounds
+     */
+    private function isWithinKalbarBounds($latitude, $longitude)
+    {
+        // Approximate bounds for Kalimantan Barat
+        $kalbarBounds = [
+            'north' => 1.5,     // Northernmost point
+            'south' => -2.5,    // Southernmost point
+            'east' => 115.0,    // Easternmost point
+            'west' => 108.0     // Westernmost point
+        ];
+        
+        return $latitude >= $kalbarBounds['south'] && 
+               $latitude <= $kalbarBounds['north'] && 
+               $longitude >= $kalbarBounds['west'] && 
+               $longitude <= $kalbarBounds['east'];
     }
 }

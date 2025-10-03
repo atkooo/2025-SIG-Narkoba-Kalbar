@@ -95,8 +95,10 @@
                                 <div class="form-text mt-2">
                                     <i class="fas fa-info-circle me-1"></i>
                                     <strong>Petunjuk:</strong> 
-                                    <span class="text-success">●</span> Hijau = Lokasi yang sudah ada (klik untuk memilih)
-                                    <span class="text-primary ms-3">●</span> Biru = Lokasi baru (klik pada peta kosong)
+                                    <span class="text-success">●</span> Hijau = Lokasi yang sudah ada (klik langsung untuk memilih)
+                                    <span class="text-primary ms-3">●</span> Biru = Lokasi baru (klik pada peta kosong)<br>
+                                    <i class="fas fa-map-marked-alt me-1 text-warning"></i>
+                                    <strong>Area:</strong> Peta dibatasi hanya untuk wilayah <strong>Kalimantan Barat</strong>
                                 </div>
                             </div>
                             
@@ -227,10 +229,21 @@ document.addEventListener('DOMContentLoaded', function() {
     // Initialize map centered on Kalimantan Barat
     map = L.map('map').setView([-0.7893, 113.9213], 8);
     
+    // Set minimum/maximum bounds for Kalimantan Barat
+    const kalbarBounds = L.latLngBounds(
+        [-2.5, 108.0], // Southwest corner
+        [1.5, 115.0]   // Northeast corner
+    );
+    map.setMaxBounds(kalbarBounds);
+    
     // Add OpenStreetMap tiles
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '© OpenStreetMap contributors'
+        attribution: '© OpenStreetMap contributors',
+        maxBounds: kalbarBounds
     }).addTo(map);
+    
+    // Load Kalbar GeoJSON boundary
+    loadKalbarBoundary();
     
     // Load existing locations
     loadExistingLocations();
@@ -239,6 +252,17 @@ document.addEventListener('DOMContentLoaded', function() {
     map.on('click', function(e) {
         const lat = e.latlng.lat;
         const lng = e.latlng.lng;
+        
+        // Validate that click is within Kalimantan Barat bounds
+        if (!isWithinKalbarBounds(lat, lng)) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Lokasi di Luar Kalimantan Barat',
+                text: 'Silakan pilih lokasi yang berada dalam wilayah Kalimantan Barat',
+                confirmButtonText: 'OK'
+            });
+            return;
+        }
         
         // Check if click is on existing location marker
         if (isClickOnExistingLocation(e.latlng)) {
@@ -300,6 +324,44 @@ document.addEventListener('DOMContentLoaded', function() {
         coordinatesDisplay.style.display = 'block';
     }
 });
+
+// Load Kalbar boundary from GeoJSON
+function loadKalbarBoundary() {
+    fetch('/geojson/kalbar.geojson')
+        .then(response => response.json())
+        .then(data => {
+            // Add Kalbar boundary to map
+            L.geoJSON(data, {
+                style: {
+                    color: '#28a745',
+                    weight: 3,
+                    opacity: 0.8,
+                    fillColor: '#28a745',
+                    fillOpacity: 0.1
+                }
+            }).addTo(map);
+        })
+        .catch(error => {
+            console.error('Error loading Kalbar boundary:', error);
+        });
+}
+
+// Check if coordinates are within Kalimantan Barat bounds
+function isWithinKalbarBounds(lat, lng) {
+    // Approximate bounds for Kalimantan Barat
+    // These bounds are conservative to ensure all of Kalbar is covered
+    const kalbarBounds = {
+        north: 1.5,    // Northernmost point
+        south: -2.5,   // Southernmost point  
+        east: 115.0,   // Easternmost point
+        west: 108.0    // Westernmost point
+    };
+    
+    return lat >= kalbarBounds.south && 
+           lat <= kalbarBounds.north && 
+           lng >= kalbarBounds.west && 
+           lng <= kalbarBounds.east;
+}
 
 // Load existing locations and display them on map
 function loadExistingLocations() {
