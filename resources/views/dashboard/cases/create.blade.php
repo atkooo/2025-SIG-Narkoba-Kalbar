@@ -57,34 +57,42 @@
                         </div>
 
                         <div class="mb-3">
-                            <label for="district" class="form-label">
-                                <i class="fas fa-map-marker-alt text-primary"></i> Distrik/Kecamatan <span class="text-danger">*</span>
+                            <label for="location_id" class="form-label">
+                                <i class="fas fa-map-marker-alt text-primary"></i> Lokasi Utama <span class="text-danger">*</span>
+                                <small class="text-muted ms-2">Pilih lokasi utama terkait kasus</small>
                             </label>
-                            <input type="text" class="form-control @error('district') is-invalid @enderror" 
-                                   id="district" name="district" value="{{ old('district') }}" required>
-                            @error('district')
+                            <select class="form-select @error('location_id') is-invalid @enderror" 
+                                    id="location_id" name="location_id" required>
+                                <option value="">Pilih Lokasi</option>
+                                @php
+                                    $locationsByType = $locations->groupBy('location_type');
+                                @endphp
+                                @foreach($locationsByType as $type => $locationsOfType)
+                                    <optgroup label="{{ ucfirst(str_replace('_', ' ', $type)) }}">
+                                        @foreach($locationsOfType as $location)
+                                            <option value="{{ $location->location_id }}" {{ old('location_id') == $location->location_id ? 'selected' : '' }}>
+                                                {{ $location->location_name }} - {{ $location->district }}, {{ $location->regency }}
+                                            </option>
+                                        @endforeach
+                                    </optgroup>
+                                @endforeach
+                            </select>
+                            @error('location_id')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
 
                         <div class="mb-3">
-                            <label for="regency" class="form-label">
-                                <i class="fas fa-city text-primary"></i> Kabupaten/Kota <span class="text-danger">*</span>
+                            <label for="source" class="form-label">
+                                <i class="fas fa-source text-primary"></i> Sumber Laporan <span class="text-danger">*</span>
                             </label>
-                            <input type="text" class="form-control @error('regency') is-invalid @enderror" 
-                                   id="regency" name="regency" value="{{ old('regency') }}" required>
-                            @error('regency')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
-
-                        <div class="mb-3">
-                            <label for="province" class="form-label">
-                                <i class="fas fa-globe text-primary"></i> Provinsi <span class="text-danger">*</span>
-                            </label>
-                            <input type="text" class="form-control @error('province') is-invalid @enderror" 
-                                   id="province" name="province" value="{{ old('province', 'Kalimantan Barat') }}" required>
-                            @error('province')
+                            <select class="form-select @error('source') is-invalid @enderror" 
+                                    id="source" name="source" required>
+                                <option value="">Pilih Sumber</option>
+                                <option value="laporan" {{ old('source') == 'laporan' ? 'selected' : '' }}>Laporan Masyarakat</option>
+                                <option value="internal" {{ old('source') == 'internal' ? 'selected' : '' }}>Laporan Internal</option>
+                            </select>
+                            @error('source')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
@@ -117,10 +125,8 @@
                             <select class="form-select @error('status') is-invalid @enderror" 
                                     id="status" name="status" required>
                                 <option value="">Pilih Status</option>
-                                <option value="dilaporkan" {{ old('status') == 'dilaporkan' ? 'security' : '' }}>Dilaporkan</option>
+                                <option value="dilaporkan" {{ old('status') == 'dilaporkan' ? 'selected' : '' }}>Dilaporkan</option>
                                 <option value="investigasi" {{ old('status') == 'investigasi' ? 'selected' : '' }}>Investigasi</option>
-                                <option value="pengembangan" {{ old('status') == 'pengembangan' ? 'selected' : '' }}>Pengembangan</option>
-                                <option value="kasasi" {{ old('status') == 'kasasi' ? 'selected' : '' }}>Kasasi</option>
                                 <option value="ditutup" {{ old('status') == 'ditutup' ? 'selected' : '' }}>Ditutup</option>
                             </select>
                             @error('status')
@@ -148,7 +154,8 @@
                         <div class="card">
                             <div class="card-header">
                                 <h6 class="mb-0">
-                                    <i class="fas fa-map-marker-alt text-success"></i> Lokasi Terkait
+                                    <i class="fas fa-map-marker-alt text-success"></i> Lokasi Terkait 
+                                    <small class="text-muted">(lokasi tambahan terkait kasus)</small>
                                     <button type="button" class="btn btn-sm btn-success float-end" id="add-location">
                                         <i class="fas fa-plus"></i> Tambah Lokasi
                                     </button>
@@ -200,10 +207,17 @@ document.getElementById('add-location').addEventListener('click', function() {
                 <label class="form-label">Lokasi <span class="text-danger">*</span></label>
                 <select class="form-select location-select" name="locations[${locationCount}][location_id]" required>
                     <option value="">Pilih Lokasi</option>
-                    @foreach($locations as $location)
-                        <option value="{{ $location->location_id }}">
-                            {{ $location->location_name }} ({{ ucfirst(str_replace('_', ' ', $location->location_type)) }})
-                        </option>
+                    @php
+                        $locationsByType = $locations->groupBy('location_type');
+                    @endphp
+                    @foreach($locationsByType as $type => $locationsOfType)
+                        <optgroup label="{{ ucfirst(str_replace('_', ' ', $type)) }}">
+                            @foreach($locationsOfType as $location)
+                                <option value="{{ $location->location_id }}">
+                                    {{ $location->location_name }} - {{ $location->district }}, {{ $location->regency }}
+                                </option>
+                            @endforeach
+                        </optgroup>
                     @endforeach
                 </select>
             </div>
@@ -211,9 +225,10 @@ document.getElementById('add-location').addEventListener('click', function() {
                 <label class="form-label">Peran Lokasi <span class="text-danger">*</span></label>
                 <select class="form-select" name="locations[${locationCount}][location_role]" required>
                     <option value="">Pilih Peran</option>
-                    <option value="crime_scene">TKP (Tempat Kejadian Perkara)</option>
-                    <option value="arrest_location">Lokasi Penangkapan</option>
-                    <option value="evidence_storage">Penyimpanan Barang Bukti</option>
+                    <option value="tempat_kejadian">Tempat Kejadian</option>
+                    <option value="tempat_penyimpanan">Tempat Penyimpanan</option>
+                    <option value="tempat_penangkapan">Tempat Penangkapan</option>
+                    <option value="tempat_lainnya">Tempat Lainnya</option>
                 </select>
             </div>
             <div class="col-md-4">

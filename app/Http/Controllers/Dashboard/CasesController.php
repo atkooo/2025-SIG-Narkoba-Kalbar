@@ -19,7 +19,7 @@ class CasesController extends Controller
 {
     public function index(Request $request)
     {
-        $query = CaseModel::with(['reporter', 'handler', 'caseSuspects.suspect', 'reports.location', 'location'])
+        $query = CaseModel::with(['reporter', 'handler', 'caseSuspects.suspect', 'evidence.drugType', 'reports.location', 'location'])
             ->withCount(['reports', 'caseSuspects', 'evidence'])
             ->orderBy('created_at', 'desc');
 

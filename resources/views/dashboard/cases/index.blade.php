@@ -169,6 +169,8 @@
                                 <th>Lokasi</th>
                                 <th>Status</th>
                                 <th>Pelapor</th>
+                                <th>Tersangka</th>
+                                <th>Barang Bukti</th>
                                 <th>Laporan</th>
                                 <th>Aksi</th>
                             </tr>
@@ -209,30 +211,30 @@
                                     </td>
                                     <td>{{ $case->reporter->full_name ?? '-' }}</td>
                                     <td>
-                                        @if($case->reports_count > 0)
-                                            <div class="d-flex flex-column gap-1">
-                                                <span class="badge bg-info">
-                                                    <i class="fas fa-file-alt me-1"></i>{{ $case->reports_count }} Laporan
-                                                </span>
-                                                @php
-                                                    $approvedCount = $case->reports->where('status', 'approved')->count();
-                                                    $pendingCount = $case->reports->where('status', 'pending')->count();
-                                                @endphp
-                                                @if($approvedCount > 0)
-                                                    <small class="text-success">
-                                                        <i class="fas fa-check-circle me-1"></i>{{ $approvedCount }} Disetujui
-                                                    </small>
-                                                @endif
-                                                @if($pendingCount > 0)
-                                                    <small class="text-warning">
-                                                        <i class="fas fa-clock me-1"></i>{{ $pendingCount }} Menunggu
-                                                    </small>
-                                                @endif
-                                            </div>
-                                        @else
-                                            <span class="text-muted">
-                                                <i class="fas fa-exclamation-circle me-1"></i>Belum ada laporan
+                                        @if($case->caseSuspects && $case->caseSuspects->count() > 0)
+                                            <span class="badge bg-info">
+                                                <i class="fas fa-users me-1"></i>{{ $case->caseSuspects->count() }}
                                             </span>
+                                        @else
+                                            <span class="text-muted">-</span>
+                                        @endif
+                                    </td>
+                                    <td>
+                                        @if($case->evidence && $case->evidence->count() > 0)
+                                            <span class="badge bg-success">
+                                                <i class="fas fa-pills me-1"></i>{{ $case->evidence->count() }}
+                                            </span>
+                                        @else
+                                            <span class="text-muted">-</span>
+                                        @endif
+                                    </td>
+                                    <td>
+                                        @if($case->reports_count > 0)
+                                            <span class="badge bg-info">
+                                                <i class="fas fa-file-alt me-1"></i>{{ $case->reports_count }}
+                                            </span>
+                                        @else
+                                            <span class="text-muted">-</span>
                                         @endif
                                     </td>
                                     <td>

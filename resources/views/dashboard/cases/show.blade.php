@@ -118,6 +118,7 @@
                     <p><strong>No. Kasus:</strong> {{ $case->case_number }}</p>
                     <p><strong>Tanggal:</strong> {{ $case->incident_date }}</p>
                     <p><strong>Sumber:</strong> {{ ucfirst($case->source) }}</p>
+                    <p><strong>Handled by:</strong> {{ $case->handler->full_name ?? 'Tidak diketahui' }}</p>
                 </div>
                 <div class="col-md-6">
                     @php
@@ -147,6 +148,169 @@
             </div>
         </div>
     </div>
+
+    <!-- Suspects Section -->
+    @if($case->caseSuspects && $case->caseSuspects->count() > 0)
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">
+                <i class="fas fa-users text-warning"></i> Tersangka Terkait
+                <span class="badge bg-secondary ms-2">{{ $case->caseSuspects->count() }} tersangka</span>
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                @foreach($case->caseSuspects as $caseSuspect)
+                    <div class="col-md-6 col-lg-4 mb-3">
+                        <div class="card border {{ $caseSuspect->role_in_case == 'pelaku_utama' ? 'border-danger' : 'border-secondary' }}">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h6 class="card-title mb-0">
+                                        <i class="fas fa-user {{ $caseSuspect->role_in_case == 'pelaku_utama' ? 'text-danger' : 'text-secondary' }}"></i>
+                                        {{ Str::limit($caseSuspect->suspect->full_name, 25) }}
+                                    </h6>
+                                    <span class="badge bg-{{ $caseSuspect->role_in_case == 'pelaku_utama' ? 'danger' : 'secondary' }}">
+                                        {{ ucfirst(str_replace(['_', 'pelaku'], [' ', 'P'], $caseSuspect->role_in_case)) }}
+                                    </span>
+                                </div>
+                                
+                                <div class="suspect-details">
+                                    <p class="mb-1">
+                                        <small class="text-muted"><strong>NIK:</strong></small>
+                                        <small>{{ $caseSuspect->suspect->nik ?? '-' }}</small>
+                                    </p>
+                                    <p class="mb-1">
+                                        <small class="text-muted"><strong>Kewarganegaraan:</strong></small>
+                                        <small>{{ $caseSuspect->suspect->nationality ?? '-' }}</small>
+                                    </p>
+                                    @if($caseSuspect->suspect->gender)
+                                        <p class="mb-1">
+                                            <small class="text-muted"><strong>J Kelamin:</strong></small>
+                                            <small>{{ $caseSuspect->suspect->gender == 'male' ? 'Laki-laki' : 'Perempuan' }}</small>
+                                        </p>
+                                    @endif
+                                    @if($caseSuspect->arrest_date)
+                                        <p class="mb-1">
+                                            <small class="text-muted"><strong>Tanggal Penangkapan:</strong></small>
+                                            <small class="text-danger">{{ $caseSuspect->arrest_date->format('d M Y') }}</small>
+                                        </p>
+                                    @endif
+                                    @if($caseSuspect->location)
+                                        <p class="mb-1">
+                                            <small class="text-muted"><strong>Lokasi Penangkapan:</strong></small>
+                                            <small>{{ $caseSuspect->location->location_name }}</small>
+                                        </p>
+                                    @endif
+                                    @if($caseSuspect->notes)
+                                        <p class="mb-1">
+                                            <small class="text-muted"><strong>Catatan:</strong></small>
+                                            <small>{{ Str::limit($caseSuspect->notes, 50) }}</small>
+                                        </p>
+                                    @endif
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    </div>
+    @endif
+
+    <!-- Evidence Section -->
+    @if($case->evidence && $case->evidence->count() > 0)
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">
+                <i class="fas fa-pills text-success"></i> Barang Bukti Terkait
+                <span class="badge bg-secondary ms-2">{{ $case->evidence->count() }}</span>
+            </h5>
+        </div>
+        <div class="card-body">
+            @php
+                $evidenceByType = $case->evidence->groupBy('drugType.drug_name');
+                $totalQuantity = $case->evidence->sum('quantity');
+            @endphp
+            
+            <!-- Evidence Summary -->
+            <div class="alert alert-info">
+                <div class="row text-center">
+                    <div class="col-md-3">
+                        <h5 class="text-success mb-1">{{ $evidenceByType->count() }}</h5>
+                        <small class="text-muted">Jenis Narkotika</small>
+                    </div>
+                    <div class="col-md-3">
+                        <h5 class="text-primary mb-1">{{ number_format($totalQuantity, 1) }}</h5>
+                        <small class="text-muted">Gram Total</small>
+                    </div>
+                    <div class="col-md-3">
+                        <h5 class="text-warning mb-1">{{ $case->evidence->where('status', 'tersimpan')->count() }}</h5>
+                        <small class="text-muted">Tersimpan</small>
+                    </div>
+                    <div class="col-md-3">
+                        <h5 class="text-danger mb-1">{{ $case->evidence->whereIn('status', ['diproses', 'dihancurkan'])->count() }}</h5>
+                        <small class="text-muted">Diproses/Lainnya</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Evidence Details -->
+            <div class="row">
+                @foreach($evidenceByType as $drugName => $evidenceItems)
+                    <div class="col-md-6 col-lg-4 mb-3">
+                        <div class="card border border-success">
+                            <div class="card-header bg-success text-white">
+                                <h6 class="mb-0">
+                                    <i class="fas fa-pills me-2"></i>{{ $drugName }}
+                                </h6>
+                            </div>
+                            <div class="card-body">
+                                @php
+                                    $typeTotal = $evidenceItems->sum('quantity');
+                                    $unitText = $evidenceItems->first()->drugType->unit ?? 'gram';
+                                @endphp
+                                
+                                <div class="text-center mb-3">
+                                    <h4 class="text-success mb-0">{{ number_format($typeTotal, 1) }}</h4>
+                                    <small class="text-muted">{{ $unitText }}</small>
+                                </div>
+                                
+                                <div class="evidence-list">
+                                    @foreach($evidenceItems as $evidence)
+                                        <div class="evidence-item border rounded p-2 mb-2 {{ $evidence->status == 'tersimpan' ? 'bg-light' : '' }}">
+                                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                                <small class="fw-bold">{{ number_format($evidence->quantity, 1) }} {{ $unitText }}</small>
+                                                <span class="badge bg-{{ $evidence->status == 'tersimpan' ? 'success' : ($evidence->status == 'diproses' ? 'warning' : 'secondary') }}">
+                                                    {{ ucfirst($evidence->status) }}
+                                                </span>
+                                            </div>
+                                            
+                                            @if($evidence->description)
+                                                <small class="text-muted d-block">{{ Str::limit($evidence->description, 50) }}</small>
+                                            @endif
+                                            
+                                            @if($evidence->location)
+                                                <small class="text-info d-block">
+                                                    <i class="fas fa-map-marker-alt me-1"></i>{{ $evidence->location->location_name }}
+                                                </small>
+                                            @endif
+                                            
+                                            @if($evidence->collected_at)
+                                                <small class="text-muted d-block">
+                                                    <i class="fas fa-calendar me-1"></i>{{ $evidence->collected_at->format('d M Y') }}
+                                                </small>
+                                            @endif
+                                        </div>
+                                    @endforeach
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    </div>
+    @endif
 
 
 
@@ -409,13 +573,68 @@
     border-top: 1px solid #eee;
 }
 
-.case-map-popup .report-item {
-    font-size: 11px;
-    margin-bottom: 2px;
-    padding: 2px 4px;
-    background: #f8f9fa;
-    border-radius: 3px;
-}
+    .case-map-popup .report-item {
+        font-size: 11px;
+        margin-bottom: 2px;
+        padding: 2px 4px;
+        background: #f8f9fa;
+        border-radius: 3px;
+    }
+
+    /* Suspects Section Styling */
+    .suspect-details p {
+        margin-bottom: 0.5rem;
+    }
+
+    .suspect-details .badge {
+        font-size: 0.75rem;
+    }
+
+    .card.border-danger .card-body {
+        background: linear-gradient(135deg, #fff5f5 0%, #ffffff 100%);
+    }
+
+    .card.border-secondary .card-body {
+        background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+    }
+
+    /* Evidence Section Styling */
+    .evidence-item {
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+
+    .evidence-item:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .evidence-item.bg-light {
+        background: linear-gradient(135deg, #e3f2fd 0%, #ffffff 100%) !important;
+        border-left: 4px solid #28a745;
+    }
+
+    .card.border-success .card-header {
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%) !important;
+    }
+
+    /* Alert improvements */
+    .alert-info {
+        background: linear-gradient(135deg, #d1ecf1 0%, #ffffff 100%);
+        border: 1px solid #bee5eb;
+        border-radius: 0.75rem;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+        .suspect-details small {
+            font-size: 0.8rem;
+        }
+        
+        .evidence-item {
+            padding: 0.75rem !important;
+        }
+    }
 </style>
 @endpush
 
