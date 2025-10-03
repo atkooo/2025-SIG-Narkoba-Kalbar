@@ -66,7 +66,7 @@
 
 @section('scripts')
 <script>
-// Handle form submission with SweetAlert
+
 document.querySelector('form').addEventListener('submit', function(e) {
     const username = document.getElementById('username').value;
     const password = document.getElementById('password').value;
