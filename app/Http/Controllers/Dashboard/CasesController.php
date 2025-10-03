@@ -14,6 +14,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Barryvdh\DomPDF\Facade\Pdf;
+use App\Helpers\CaseNumberGenerator;
 
 class CasesController extends Controller
 {
@@ -103,14 +104,8 @@ class CasesController extends Controller
         try {
             DB::beginTransaction();
 
-            // Generate case number
-            $year = date('Y');
-            $month = date('m');
-            $sequence = CaseModel::whereYear('created_at', $year)
-                ->whereMonth('created_at', $month)
-                ->count() + 1;
-            
-            $caseNumber = 'KLS-' . $year . '-' . str_pad($sequence, 3, '0', STR_PAD_LEFT);
+            // Generate case number using BNNP format
+            $caseNumber = CaseNumberGenerator::generate($request->incident_date);
 
             // Create case
             $case = CaseModel::create([
