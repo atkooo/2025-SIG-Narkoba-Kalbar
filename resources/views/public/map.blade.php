@@ -146,8 +146,8 @@
 
 <!-- Map Container -->
 <div class="map-container-section">
-    <div class="container-fluid p-0">
-        <div class="row g-0">
+    <div class="container">
+        <div class="row">
             <div class="col-12">
                 <div id="map" class="interactive-map">
                     <!-- Map Legend - Positioned inside map at top-right -->
@@ -326,7 +326,6 @@
     background: rgba(255, 255, 255, 0.95);
     backdrop-filter: blur(10px);
     padding: 1.5rem 0;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
 }
 
 .map-controls {
