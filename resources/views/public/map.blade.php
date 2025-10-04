@@ -130,7 +130,7 @@
                     <div class="control-group">
                         <div class="zoom-info">
                             <small class="text-muted">
-                                <i class="fas fa-search-plus me-1"></i>Zoom Level: <span id="zoomLevel">7</span> (Max: 12)
+                                <i class="fas fa-search-plus me-1"></i>Zoom Level: <span id="zoomLevel">7</span> (Max: 13)
                             </small>
                             <br>
                             <small class="text-muted">
@@ -815,11 +815,11 @@ document.addEventListener('DOMContentLoaded', function() {
     // Add OpenStreetMap tiles
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '© OpenStreetMap contributors',
-        maxZoom: 12 // Limit max zoom to keep heatmap visible
+        maxZoom: 13 // Limit max zoom to keep heatmap visible
     }).addTo(map);
     
     // Set map zoom limits
-    map.setMaxZoom(12);
+    map.setMaxZoom(13);
     map.setMinZoom(6);
     
     // Initialize marker cluster group
@@ -1095,7 +1095,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const currentZoom = map.getZoom();
         const baseSize = 35; // Base size
         const minSize = 25; // Minimum size yang tetap terlihat
-        const maxSize = 80; // Maximum size saat zoom in
+        const maxSize = 70; // Maximum size saat zoom in (dikurangi untuk zoom level 13)
         
         // Zoom factor dengan batas minimum
         let zoomFactor;
@@ -1105,8 +1105,10 @@ document.addEventListener('DOMContentLoaded', function() {
             zoomFactor = 1.2; // Sedikit lebih besar
         } else if (currentZoom <= 11) {
             zoomFactor = 1.5; // Lebih besar lagi
+        } else if (currentZoom <= 12) {
+            zoomFactor = 1.8; // Hampir maksimum
         } else {
-            zoomFactor = 2.0; // Maximum saat zoom in penuh
+            zoomFactor = 2.0; // Maximum saat zoom in penuh (level 13)
         }
         
         const reportCount = parseInt(props.report_count) || 1;
