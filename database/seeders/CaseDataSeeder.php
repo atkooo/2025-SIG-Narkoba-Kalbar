@@ -108,7 +108,7 @@ class CaseDataSeeder extends Seeder
                 $caseCounter++;
                 $currentCase = [
                     'year' => $currentYear,
-                    'case_number' => $row['case_number'],
+                    'case_number' => $this->cleanCaseNumber($row['case_number']),
                     'date' => $row['date'],
                     'tkp' => $row['tkp'],
                     'lat' => $row['lat'],
@@ -402,5 +402,16 @@ class CaseDataSeeder extends Seeder
 
         // Default to unknown
         return null;
+    }
+
+    /**
+     * Clean case number by removing all spaces
+     * 
+     * @param string $caseNumber
+     * @return string
+     */
+    private function cleanCaseNumber($caseNumber)
+    {
+        return str_replace(' ', '', trim($caseNumber));
     }
 }

@@ -595,7 +595,7 @@ $(document).ready(function() {
     if ($('#casesTable').length > 0) {
         try {
             var table = $('#casesTable').DataTable({
-        pageLength: 10,
+        pageLength: 25,
         lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
         order: [[1, 'desc']], // Sort by date descending
         columnDefs: [

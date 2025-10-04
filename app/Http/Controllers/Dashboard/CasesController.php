@@ -72,7 +72,7 @@ class CasesController extends Controller
             }
         }
 
-        $cases = $query->paginate(15);
+        $cases = $query->paginate(50);
         $stats = $this->getCaseStats();
 
         return view('dashboard.cases.index', compact('cases', 'stats'));

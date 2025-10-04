@@ -34,8 +34,8 @@ class CaseNumberGenerator
         // Format sequence with leading zeros (2 digits)
         $formattedSequence = str_pad($sequence, 2, '0', STR_PAD_LEFT);
         
-        // Generate case number
-        return "LKN/ {$formattedSequence}-{$unit} / {$romanMonth} / {$year} / BNNP-KB";
+        // Generate case number without spaces
+        return "LKN/{$formattedSequence}-{$unit}/{$romanMonth}/{$year}/BNNP-KB";
     }
     
     /**
@@ -88,8 +88,8 @@ class CaseNumberGenerator
      */
     public static function parse($caseNumber)
     {
-        // Pattern: LKN/ XX-Bid Berantas / ROMAN / YYYY / BNNP-KB
-        $pattern = '/LKN\/\s*(\d+)-Bid Berantas\s*\/\s*([IVXLCDM]+)\s*\/\s*(\d+)\s*\/\s*BNNP-KB/i';
+        // Pattern: LKN/XX-BidBerantas/ROMAN/YYYY/BNNP-KB (without spaces)
+        $pattern = '/LKN\/(\d+)-BidBerantas\/([IVXLCDM]+)\/(\d+)\/BNNP-KB/i';
         
         if (preg_match($pattern, $caseNumber, $matches)) {
             return [
@@ -128,5 +128,16 @@ class CaseNumberGenerator
     public static function isValid($caseNumber)
     {
         return self::parse($caseNumber) !== null;
+    }
+
+    /**
+     * Clean case number by removing all spaces
+     * 
+     * @param string $caseNumber
+     * @return string
+     */
+    public static function clean($caseNumber)
+    {
+        return str_replace(' ', '', trim($caseNumber));
     }
 }
