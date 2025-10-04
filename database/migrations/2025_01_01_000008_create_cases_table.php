@@ -18,6 +18,7 @@ return new class extends Migration
             $table->unsignedBigInteger('location_id')->nullable();
             $table->enum('status', ['dilaporkan', 'investigasi', 'ditutup'])->default('dilaporkan');
             $table->enum('source', ['laporan', 'internal'])->default('laporan');
+            $table->string('unit', 50)->default('Bid Berantas');
             $table->unsignedBigInteger('reported_by')->nullable();
             $table->unsignedBigInteger('handled_by')->nullable();
             $table->text('description');
@@ -29,6 +30,8 @@ return new class extends Migration
             
             $table->index(['status', 'incident_date']);
             $table->index(['source', 'status']);
+            $table->index(['unit', 'incident_date']);
+            $table->index(['case_number']);
         });
     }
 

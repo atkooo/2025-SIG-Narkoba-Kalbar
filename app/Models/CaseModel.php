@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Helpers\CaseNumberGenerator;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -24,6 +25,7 @@ class CaseModel extends Model
         'reported_by',
         'handled_by',
         'description',
+        'unit',
     ];
 
     protected $casts = [
@@ -31,6 +33,24 @@ class CaseModel extends Model
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
     ];
+
+    /**
+     * Boot method to handle automatic case number generation
+     */
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::creating(function ($case) {
+            // Only generate case number if not already set
+            if (empty($case->case_number)) {
+                $case->case_number = CaseNumberGenerator::generate(
+                    $case->incident_date,
+                    $case->unit
+                );
+            }
+        });
+    }
 
     // Relationships
     public function reporter(): BelongsTo
@@ -267,5 +287,94 @@ class CaseModel extends Model
         });
         
         return $timeline;
+    }
+
+    /**
+     * Get case number components for display and filtering
+     * 
+     * @return array
+     */
+    public function getCaseNumberComponents()
+    {
+        return CaseNumberGenerator::parse($this->case_number) ?? [];
+    }
+
+    /**
+     * Get the sequence number from case number
+     * 
+     * @return int|null
+     */
+    public function getSequenceNumber()
+    {
+        $components = $this->getCaseNumberComponents();
+        return $components['sequence'] ?? null;
+    }
+
+    /**
+     * Get the Roman month from case number
+     * 
+     * @return string|null
+     */
+    public function getRomanMonth()
+    {
+        $components = $this->getCaseNumberComponents();
+        return $components['month_roman'] ?? null;
+    }
+
+    /**
+     * Get the year from case number
+     * 
+     * @return int|null
+     */
+    public function getCaseYear()
+    {
+        $components = $this->getCaseNumberComponents();
+        return $components['year'] ?? null;
+    }
+
+    /**
+     * Check if case number is valid format
+     * 
+     * @return bool
+     */
+    public function hasValidCaseNumber()
+    {
+        return CaseNumberGenerator::isValid($this->case_number);
+    }
+
+    /**
+     * Scope to filter by year
+     * 
+     * @param \Illuminate\Database\Eloquent\Builder $query
+     * @param int $year
+     * @return \Illuminate\Database\Eloquent\Builder
+     */
+    public function scopeByYear($query, $year)
+    {
+        return $query->whereYear('incident_date', $year);
+    }
+
+    /**
+     * Scope to filter by month
+     * 
+     * @param \Illuminate\Database\Eloquent\Builder $query
+     * @param int $month
+     * @return \Illuminate\Database\Eloquent\Builder
+     */
+    public function scopeByMonth($query, $month)
+    {
+        return $query->whereMonth('incident_date', $month);
+    }
+
+    /**
+     * Scope to filter by unit
+     * 
+     * @param \Illuminate\Database\Eloquent\Builder $query
+     * @param string $unit
+     * @return \Illuminate\Database\Eloquent\Builder
+     */
+    public function scopeByUnit($query, $unit)
+    {
+        return $query->where('case_number', 'like', "%{$unit}%");
     }
 }

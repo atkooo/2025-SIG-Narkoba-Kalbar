@@ -12,33 +12,72 @@ class CaseNumberGenerator
      * Format: LKN/ XX-Bid Berantas / ROMAN / YYYY / BNNP-KB
      * 
      * @param string|null $incidentDate
+     * @param string|null $unit
      * @return string
      */
-    public static function generate($incidentDate = null)
+    public static function generate($incidentDate = null, $unit = null)
     {
         // Use incident date or current date
         $date = $incidentDate ? Carbon::parse($incidentDate) : Carbon::now();
         $year = $date->year;
         $month = $date->month;
         
+        // Default unit if not provided
+        $unit = $unit ?: 'Bid Berantas';
+        
         // Generate Roman numeral for month
-        $romanMonths = [
-            1 => 'I', 2 => 'II', 3 => 'III', 4 => 'IV', 5 => 'V', 6 => 'VI',
-            7 => 'VII', 8 => 'VIII', 9 => 'IX', 10 => 'X', 11 => 'XI', 12 => 'XII'
-        ];
+        $romanMonth = self::toRoman($month);
         
-        $romanMonth = $romanMonths[$month] ?? 'I';
-        
-        // Get sequence number for this month/year
-        $sequence = CaseModel::whereYear('incident_date', $year)
-            ->whereMonth('incident_date', $month)
-            ->count() + 1;
+        // Get sequence number for this month/year/unit combination
+        $sequence = self::getNextSequence($year, $month, $unit);
         
         // Format sequence with leading zeros (2 digits)
         $formattedSequence = str_pad($sequence, 2, '0', STR_PAD_LEFT);
         
         // Generate case number
-        return "LKN/ {$formattedSequence}-Bid Berantas / {$romanMonth} / {$year} / BNNP-KB";
+        return "LKN/ {$formattedSequence}-{$unit} / {$romanMonth} / {$year} / BNNP-KB";
+    }
+    
+    /**
+     * Convert number to Roman numeral
+     * 
+     * @param int $number
+     * @return string
+     */
+    public static function toRoman($number)
+    {
+        $romanMonths = [
+            1 => 'I', 2 => 'II', 3 => 'III', 4 => 'IV', 5 => 'V', 6 => 'VI',
+            7 => 'VII', 8 => 'VIII', 9 => 'IX', 10 => 'X', 11 => 'XI', 12 => 'XII'
+        ];
+        
+        return $romanMonths[$number] ?? 'I';
+    }
+    
+    /**
+     * Get next sequence number for given year, month, and unit
+     * 
+     * @param int $year
+     * @param int $month
+     * @param string $unit
+     * @return int
+     */
+    private static function getNextSequence($year, $month, $unit)
+    {
+        // Get the last sequence number for this year/month/unit combination
+        $lastCase = CaseModel::whereYear('incident_date', $year)
+            ->whereMonth('incident_date', $month)
+            ->where('case_number', 'like', "%{$unit}%")
+            ->orderBy('case_id', 'desc')
+            ->first();
+        
+        if (!$lastCase) {
+            return 1;
+        }
+        
+        // Parse the last case number to get sequence
+        $parsed = self::parse($lastCase->case_number);
+        return ($parsed['sequence'] ?? 0) + 1;
     }
     
     /**
