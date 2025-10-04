@@ -13,12 +13,13 @@
 @section('content')
     <!-- Page Header -->
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1><i class="fas fa-eye text-primary"></i> Detail Kasus {{ $case->case_number }}</h1>
-        <div>
-            <a href="{{ route('dashboard.cases.edit', $case->case_id) }}">
-                <i class="fas fa-edit"></i> Edit Kasus
-            </a>
+        <div class="flex-grow-1 me-3">
+            <h1 class="mb-1"><i class="fas fa-eye text-primary"></i> Detail Kasus</h1>
+            <p class="mb-0 text-muted small">{{ $case->case_number }}</p>
         </div>
+        <a href="{{ route('dashboard.cases.edit', $case->case_id) }}" class="modern-btn modern-btn-warning flex-shrink-0">
+            <i class="fas fa-edit"></i> Edit Kasus
+        </a>
     </div>
 
     <!-- Case Status -->

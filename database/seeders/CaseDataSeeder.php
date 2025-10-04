@@ -213,7 +213,7 @@ class CaseDataSeeder extends Seeder
                 'location_id' => $location->location_id,
                 'status' => 'investigasi',
                 'source' => 'internal',
-                'description' => 'Data imported from CSV file',
+                'description' => '',
                 'unit' => 'BNNP-KB'
             ]);
 
