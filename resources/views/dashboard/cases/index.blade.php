@@ -165,13 +165,10 @@
                         <thead>
                             <tr>
                                 <th>No. Kasus</th>
-                                <th>Tanggal Kejadian</th>
-                                <th>Lokasi</th>
+                                <th>Tanggal & Lokasi</th>
                                 <th>Status</th>
                                 <th>Pelapor</th>
-                                <th>Tersangka</th>
-                                <th>Barang Bukti</th>
-                                <th>Laporan</th>
+                                <th>Detail</th>
                                 <th>Aksi</th>
                             </tr>
                         </thead>
@@ -179,21 +176,31 @@
                                     @foreach($cases as $case)
                                 <tr>
                                     <td><strong>{{ $case->case_number }}</strong></td>
-                                    <td>{{ $case->incident_date ? \Carbon\Carbon::parse($case->incident_date)->format('d M Y') : '-' }}</td>
                                     <td>
-                                        @php
-                                            $primaryLocation = $case->getPrimaryLocationFromReports();
-                                        @endphp
-                                        @if($primaryLocation)
-                                            {{ $primaryLocation->regency }}, {{ $primaryLocation->district }}
-                                            @if($case->getAllLocationsFromReports()->count() > 1)
-                                                <br><small class="text-muted">+{{ $case->getAllLocationsFromReports()->count() - 1 }} lokasi lain</small>
+                                        <div class="d-flex flex-column">
+                                            <span class="fw-semibold text-dark">
+                                                {{ $case->incident_date ? \Carbon\Carbon::parse($case->incident_date)->format('d M Y') : '-' }}
+                                            </span>
+                                            @php
+                                                $primaryLocation = $case->getPrimaryLocationFromReports();
+                                            @endphp
+                                            @if($primaryLocation)
+                                                <small class="text-muted">
+                                                    <i class="fas fa-map-marker-alt me-1"></i>
+                                                    {{ $primaryLocation->regency }}, {{ $primaryLocation->district }}
+                                                    @if($case->getAllLocationsFromReports()->count() > 1)
+                                                        <br><span class="badge bg-light text-dark">+{{ $case->getAllLocationsFromReports()->count() - 1 }} lokasi</span>
+                                                    @endif
+                                                </small>
+                                            @elseif($case->location)
+                                                <small class="text-muted">
+                                                    <i class="fas fa-map-marker-alt me-1"></i>
+                                                    {{ $case->location->regency }}, {{ $case->location->district }}
+                                                </small>
+                                            @else
+                                                <small class="text-muted">-</small>
                                             @endif
-                                        @elseif($case->location)
-                                            {{ $case->location->regency }}, {{ $case->location->district }}
-                                        @else
-                                            <span class="text-muted">-</span>
-                                        @endif
+                                        </div>
                                     </td>
                                     <td>
                                         @php
@@ -211,31 +218,28 @@
                                     </td>
                                     <td>{{ $case->reporter->full_name ?? '-' }}</td>
                                     <td>
-                                        @if($case->caseSuspects && $case->caseSuspects->count() > 0)
-                                            <span class="badge bg-info">
-                                                <i class="fas fa-users me-1"></i>{{ $case->caseSuspects->count() }}
-                                            </span>
-                                        @else
-                                            <span class="text-muted">-</span>
-                                        @endif
-                                    </td>
-                                    <td>
-                                        @if($case->evidence && $case->evidence->count() > 0)
-                                            <span class="badge bg-success">
-                                                <i class="fas fa-pills me-1"></i>{{ $case->evidence->count() }}
-                                            </span>
-                                        @else
-                                            <span class="text-muted">-</span>
-                                        @endif
-                                    </td>
-                                    <td>
-                                        @if($case->reports_count > 0)
-                                            <span class="badge bg-info">
-                                                <i class="fas fa-file-alt me-1"></i>{{ $case->reports_count }}
-                                            </span>
-                                        @else
-                                            <span class="text-muted">-</span>
-                                        @endif
+                                        <div class="d-flex flex-wrap gap-1">
+                                            @if($case->caseSuspects && $case->caseSuspects->count() > 0)
+                                                <span class="badge bg-info text-white">
+                                                    <i class="fas fa-users me-1"></i>{{ $case->caseSuspects->count() }} tersangka
+                                                </span>
+                                            @endif
+                                            @if($case->evidence && $case->evidence->count() > 0)
+                                                <span class="badge bg-success text-white">
+                                                    <i class="fas fa-pills me-1"></i>{{ $case->evidence->count() }} bukti
+                                                </span>
+                                            @endif
+                                            @if($case->reports_count > 0)
+                                                <span class="badge bg-primary text-white">
+                                                    <i class="fas fa-file-alt me-1"></i>{{ $case->reports_count }} laporan
+                                                </span>
+                                            @endif
+                                            @if(($case->caseSuspects && $case->caseSuspects->count() == 0) && 
+                                                ($case->evidence && $case->evidence->count() == 0) && 
+                                                $case->reports_count == 0)
+                                                <span class="text-muted">-</span>
+                                            @endif
+                                        </div>
                                     </td>
                                     <td>
                                         <x-action-group>
@@ -652,8 +656,8 @@ $(document).ready(function() {
     $('#statusFilter').on('change', function() {
         const statusValue = $(this).val();
         if (table) {
-            // Filter based on status column (column 3, index 3)
-            table.column(3).search(statusValue).draw();
+            // Filter based on status column (column 2, index 2)
+            table.column(2).search(statusValue).draw();
             updateActiveFilters();
         }
     });
@@ -662,7 +666,7 @@ $(document).ready(function() {
     $('#dateFilter').on('change', function() {
         const dateValue = $(this).val();
         if (table) {
-            // Filter based on date column (column 1, index 1)
+            // Filter based on date column (column 1, index 1) - now combined with location
             if (dateValue) {
                 // Convert date format for search
                 const formattedDate = new Date(dateValue).toLocaleDateString('en-US', {
@@ -734,7 +738,7 @@ $(document).ready(function() {
                 break;
             case 'status':
                 $('#statusFilter').val('');
-                if (table) table.column(3).search('').draw();
+                if (table) table.column(2).search('').draw();
                 break;
             case 'date':
                 $('#dateFilter').val('');
