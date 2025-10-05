@@ -307,15 +307,21 @@
                                     </td>
                                     <td>
                                         <x-action-group>
-                                            <a href="{{ route('dashboard.cases.show', $case->case_id) }}" class="btn btn-outline-primary btn-sm">
+                                            <a href="{{ route('dashboard.cases.show', $case->case_id) }}" class="btn btn-outline-primary btn-sm" title="Lihat Detail">
                                                 <i class="fas fa-eye"></i>
                                             </a>
-                                            <a href="{{ route('dashboard.cases.edit', $case->case_id) }}" class="btn btn-outline-success btn-sm">
+                                            <a href="{{ route('dashboard.cases.edit', $case->case_id) }}" class="btn btn-outline-success btn-sm" title="Edit Kasus">
                                                 <i class="fas fa-edit"></i>
                                             </a>
-                                            <a href="{{ route('dashboard.cases.pdf', $case->case_id) }}" class="btn btn-outline-info btn-sm">
+                                            <a href="{{ route('dashboard.cases.pdf', $case->case_id) }}" class="btn btn-outline-info btn-sm" title="Download PDF">
                                                 <i class="fas fa-file-pdf"></i>
                                             </a>
+                                            <button type="button" class="btn btn-outline-danger btn-sm delete-case-btn" 
+                                                    data-case-id="{{ $case->case_id }}" 
+                                                    data-case-number="{{ $case->case_number }}" 
+                                                    title="Hapus Kasus">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
                                         </x-action-group>
                                     </td>
                                 </tr>
@@ -1401,6 +1407,74 @@ $(document).ready(function() {
     if (typeof console !== 'undefined') {
         window.debugTable = debugTableState;
     }
+    
+    // Delete case functionality
+    $(document).on('click', '.delete-case-btn', function() {
+        const caseId = $(this).data('case-id');
+        const caseNumber = $(this).data('case-number');
+        
+        Swal.fire({
+            title: 'Konfirmasi Hapus Kasus',
+            html: `
+                <div class="text-center">
+                    <i class="fas fa-exclamation-triangle text-warning fa-3x mb-3"></i>
+                    <p>Apakah Anda yakin ingin menghapus kasus <strong>${caseNumber}</strong>?</p>
+                    <div class="alert alert-warning text-start">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Peringatan:</strong> Tindakan ini tidak dapat dibatalkan dan akan menghapus:
+                        <ul class="mb-0 mt-2">
+                            <li>Data kasus dan semua informasi terkait</li>
+                            <li>Riwayat status kasus</li>
+                            <li>Lokasi terkait kasus</li>
+                        </ul>
+                    </div>
+                </div>
+            `,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#3085d6',
+            confirmButtonText: '<i class="fas fa-trash me-2"></i>Ya, Hapus Kasus',
+            cancelButtonText: '<i class="fas fa-times me-2"></i>Batal',
+            reverseButtons: true,
+            focusCancel: true
+        }).then((result) => {
+            if (result.isConfirmed) {
+                // Show loading
+                Swal.fire({
+                    title: 'Menghapus Kasus...',
+                    text: 'Sedang memproses penghapusan kasus',
+                    icon: 'info',
+                    allowOutsideClick: false,
+                    showConfirmButton: false,
+                    didOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+                
+                // Create form and submit
+                const form = $('<form>', {
+                    'method': 'POST',
+                    'action': '{{ route("dashboard.cases.destroy", ":caseId") }}'.replace(':caseId', caseId)
+                });
+                
+                form.append($('<input>', {
+                    'type': 'hidden',
+                    'name': '_token',
+                    'value': '{{ csrf_token() }}'
+                }));
+                
+                form.append($('<input>', {
+                    'type': 'hidden',
+                    'name': '_method',
+                    'value': 'DELETE'
+                }));
+                
+                $('body').append(form);
+                form.submit();
+            }
+        });
+    });
     
     // Add focus effects
     $('.search-form .form-control, .search-form .form-select').on('focus', function() {

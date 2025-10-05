@@ -17,9 +17,16 @@
             <h1 class="mb-1"><i class="fas fa-eye text-primary"></i> Detail Kasus</h1>
             <p class="mb-0 text-muted small">{{ $case->case_number }}</p>
         </div>
-        <a href="{{ route('dashboard.cases.edit', $case->case_id) }}" class="modern-btn modern-btn-warning flex-shrink-0">
-            <i class="fas fa-edit"></i> Edit Kasus
-        </a>
+        <div class="btn-group">
+            <a href="{{ route('dashboard.cases.edit', $case->case_id) }}" class="btn btn-warning">
+                <i class="fas fa-edit"></i> Edit Kasus
+            </a>
+            <button type="button" class="btn btn-danger delete-case-btn" 
+                    data-case-id="{{ $case->case_id }}" 
+                    data-case-number="{{ $case->case_number }}">
+                <i class="fas fa-trash"></i> Hapus Kasus
+            </button>
+        </div>
     </div>
 
     <!-- Case Status -->
@@ -771,6 +778,74 @@ $(document).ready(function() {
     // Initialize map when page loads
     initCaseMap();
     @endif
+    
+    // Delete case functionality
+    $('.delete-case-btn').on('click', function() {
+        const caseId = $(this).data('case-id');
+        const caseNumber = $(this).data('case-number');
+        
+        Swal.fire({
+            title: 'Konfirmasi Hapus Kasus',
+            html: `
+                <div class="text-center">
+                    <i class="fas fa-exclamation-triangle text-warning fa-3x mb-3"></i>
+                    <p>Apakah Anda yakin ingin menghapus kasus <strong>${caseNumber}</strong>?</p>
+                    <div class="alert alert-warning text-start">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Peringatan:</strong> Tindakan ini tidak dapat dibatalkan dan akan menghapus:
+                        <ul class="mb-0 mt-2">
+                            <li>Data kasus dan semua informasi terkait</li>
+                            <li>Riwayat status kasus</li>
+                            <li>Lokasi terkait kasus</li>
+                        </ul>
+                    </div>
+                </div>
+            `,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#3085d6',
+            confirmButtonText: '<i class="fas fa-trash me-2"></i>Ya, Hapus Kasus',
+            cancelButtonText: '<i class="fas fa-times me-2"></i>Batal',
+            reverseButtons: true,
+            focusCancel: true
+        }).then((result) => {
+            if (result.isConfirmed) {
+                // Show loading
+                Swal.fire({
+                    title: 'Menghapus Kasus...',
+                    text: 'Sedang memproses penghapusan kasus',
+                    icon: 'info',
+                    allowOutsideClick: false,
+                    showConfirmButton: false,
+                    didOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+                
+                // Create form and submit
+                const form = $('<form>', {
+                    'method': 'POST',
+                    'action': '{{ route("dashboard.cases.destroy", ":caseId") }}'.replace(':caseId', caseId)
+                });
+                
+                form.append($('<input>', {
+                    'type': 'hidden',
+                    'name': '_token',
+                    'value': '{{ csrf_token() }}'
+                }));
+                
+                form.append($('<input>', {
+                    'type': 'hidden',
+                    'name': '_method',
+                    'value': 'DELETE'
+                }));
+                
+                $('body').append(form);
+                form.submit();
+            }
+        });
+    });
 });
 </script>
 @endpush

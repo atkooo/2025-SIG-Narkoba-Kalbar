@@ -123,7 +123,7 @@
                             Daftar Kasus Terbaru
                         </h4>
                         <p class="tab-description text-muted mb-0" id="tabDescription">
-                            Menampilkan 5 kasus terbaru yang telah dilaporkan
+                            Menampilkan 5 kasus terbaru dengan informasi lengkap (tersangka, bukti, laporan)
                         </p>
                     </div>
                     <div class="tab-actions" id="tabActions">
@@ -148,6 +148,7 @@
                                         <th>Lokasi</th>
                                         <th>Status</th>
                                         <th>Pelapor</th>
+                                        <th>Detail</th>
                                         <th>Aksi</th>
                                     </tr>
                                 </thead>
@@ -156,7 +157,21 @@
                                         <tr>
                                             <td><strong>{{ $case->case_number }}</strong></td>
                                             <td>{{ $case->incident_date ? \Carbon\Carbon::parse($case->incident_date)->format('d M Y') : '-' }}</td>
-                                            <td>{{ $case->regency }}, {{ $case->district }}</td>
+                                            <td>
+                                                @php
+                                                    $primaryLocation = $case->getPrimaryLocationFromReports();
+                                                @endphp
+                                                @if($primaryLocation)
+                                                    {{ $primaryLocation->regency }}, {{ $primaryLocation->district }}
+                                                    @if($case->getAllLocationsFromReports()->count() > 1)
+                                                        <br><span class="badge bg-light text-dark">+{{ $case->getAllLocationsFromReports()->count() - 1 }} lokasi</span>
+                                                    @endif
+                                                @elseif($case->location)
+                                                    {{ $case->location->regency }}, {{ $case->location->district }}
+                                                @else
+                                                    <span class="text-muted">-</span>
+                                                @endif
+                                            </td>
                                             <td>
                                                 @php
                                                     $statusColors = [
@@ -173,22 +188,52 @@
                                             </td>
                                             <td>{{ $case->reporter->full_name ?? '-' }}</td>
                                             <td>
+                                                <div class="d-flex flex-wrap gap-1">
+                                                    @if($case->caseSuspects && $case->caseSuspects->count() > 0)
+                                                        <span class="badge bg-info text-white">
+                                                            <i class="fas fa-users me-1"></i>{{ $case->caseSuspects->count() }} tersangka
+                                                        </span>
+                                                    @endif
+                                                    @if($case->evidence && $case->evidence->count() > 0)
+                                                        <span class="badge bg-success text-white">
+                                                            <i class="fas fa-pills me-1"></i>{{ $case->evidence->count() }} bukti
+                                                        </span>
+                                                    @endif
+                                                    @if($case->reports_count > 0)
+                                                        <span class="badge bg-primary text-white">
+                                                            <i class="fas fa-file-alt me-1"></i>{{ $case->reports_count }} laporan
+                                                        </span>
+                                                    @endif
+                                                    @if(($case->caseSuspects && $case->caseSuspects->count() == 0) && 
+                                                        ($case->evidence && $case->evidence->count() == 0) && 
+                                                        $case->reports_count == 0)
+                                                        <span class="text-muted">-</span>
+                                                    @endif
+                                                </div>
+                                            </td>
+                                            <td>
                                                 <x-action-group>
-                                                    <a href="{{ route('dashboard.cases.show', $case->case_id) }}" class="btn btn-outline-primary btn-sm">
+                                                    <a href="{{ route('dashboard.cases.show', $case->case_id) }}" class="btn btn-outline-primary btn-sm" title="Lihat Detail">
                                                         <i class="fas fa-eye"></i>
                                                     </a>
-                                                    <a href="{{ route('dashboard.cases.edit', $case->case_id) }}" class="btn btn-outline-success btn-sm">
+                                                    <a href="{{ route('dashboard.cases.edit', $case->case_id) }}" class="btn btn-outline-success btn-sm" title="Edit Kasus">
                                                         <i class="fas fa-edit"></i>
                                                     </a>
-                                                    <a href="{{ route('dashboard.cases.pdf', $case->case_id) }}" class="btn btn-outline-info btn-sm">
+                                                    <a href="{{ route('dashboard.cases.pdf', $case->case_id) }}" class="btn btn-outline-info btn-sm" title="Download PDF">
                                                         <i class="fas fa-file-pdf"></i>
                                                     </a>
+                                                    <button type="button" class="btn btn-outline-danger btn-sm delete-case-btn" 
+                                                            data-case-id="{{ $case->case_id }}" 
+                                                            data-case-number="{{ $case->case_number }}" 
+                                                            title="Hapus Kasus">
+                                                        <i class="fas fa-trash"></i>
+                                                    </button>
                                                 </x-action-group>
                                             </td>
                                         </tr>
                                     @empty
                                         <tr>
-                                            <td colspan="6" class="empty-state">
+                                            <td colspan="7" class="empty-state">
                                                 <i class="fas fa-clipboard-list"></i>
                                                 <h5>Belum ada kasus</h5>
                                                 <p>Mulai dengan menambahkan kasus pertama Anda</p>
@@ -628,7 +673,7 @@ $(document).ready(function() {
             lengthMenu: [[5, 10, 25, 50], [5, 10, 25, 50]],
             order: [[1, 'desc']], // Sort by date descending
             columnDefs: [
-                { orderable: false, targets: -1 }, // Disable sorting on action column
+                { orderable: false, targets: [5, 6] }, // Disable sorting on detail and action columns
                 { targets: '_all', defaultContent: '-' } // Default content for empty cells
             ],
             responsive: true,
@@ -810,7 +855,7 @@ $(document).ready(function() {
             title: 'Daftar Kasus Terbaru',
             icon: 'fas fa-clipboard-list',
             iconColor: 'text-primary',
-            description: 'Menampilkan 5 kasus terbaru yang telah dilaporkan',
+            description: 'Menampilkan 5 kasus terbaru dengan informasi lengkap (tersangka, bukti, laporan)',
             actionText: 'Lihat Semua',
             actionUrl: '{{ route("dashboard.cases.index") }}',
             actionIcon: 'fas fa-external-link-alt'
@@ -921,6 +966,74 @@ $(document).ready(function() {
                 window.location.href = targetRoute;
             }, 150);
         }
+    });
+    
+    // Delete case functionality
+    $(document).on('click', '.delete-case-btn', function() {
+        const caseId = $(this).data('case-id');
+        const caseNumber = $(this).data('case-number');
+        
+        Swal.fire({
+            title: 'Konfirmasi Hapus Kasus',
+            html: `
+                <div class="text-center">
+                    <i class="fas fa-exclamation-triangle text-warning fa-3x mb-3"></i>
+                    <p>Apakah Anda yakin ingin menghapus kasus <strong>${caseNumber}</strong>?</p>
+                    <div class="alert alert-warning text-start">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Peringatan:</strong> Tindakan ini tidak dapat dibatalkan dan akan menghapus:
+                        <ul class="mb-0 mt-2">
+                            <li>Data kasus dan semua informasi terkait</li>
+                            <li>Riwayat status kasus</li>
+                            <li>Lokasi terkait kasus</li>
+                        </ul>
+                    </div>
+                </div>
+            `,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#3085d6',
+            confirmButtonText: '<i class="fas fa-trash me-2"></i>Ya, Hapus Kasus',
+            cancelButtonText: '<i class="fas fa-times me-2"></i>Batal',
+            reverseButtons: true,
+            focusCancel: true
+        }).then((result) => {
+            if (result.isConfirmed) {
+                // Show loading
+                Swal.fire({
+                    title: 'Menghapus Kasus...',
+                    text: 'Sedang memproses penghapusan kasus',
+                    icon: 'info',
+                    allowOutsideClick: false,
+                    showConfirmButton: false,
+                    didOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+                
+                // Create form and submit
+                const form = $('<form>', {
+                    'method': 'POST',
+                    'action': '{{ route("dashboard.cases.destroy", ":caseId") }}'.replace(':caseId', caseId)
+                });
+                
+                form.append($('<input>', {
+                    'type': 'hidden',
+                    'name': '_token',
+                    'value': '{{ csrf_token() }}'
+                }));
+                
+                form.append($('<input>', {
+                    'type': 'hidden',
+                    'name': '_method',
+                    'value': 'DELETE'
+                }));
+                
+                $('body').append(form);
+                form.submit();
+            }
+        });
     });
 });
 </script>

@@ -4,6 +4,7 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
@@ -70,5 +71,73 @@ class User extends Authenticatable
             return $this->profile_image_url;
         }
         return null;
+    }
+
+    // Relationships
+    public function reportedCases(): HasMany
+    {
+        return $this->hasMany(CaseModel::class, 'reported_by', 'user_id');
+    }
+    
+    public function handledCases(): HasMany
+    {
+        return $this->hasMany(CaseModel::class, 'handled_by', 'user_id');
+    }
+    
+    public function reports(): HasMany
+    {
+        return $this->hasMany(Report::class, 'reporter_id', 'user_id');
+    }
+    
+    public function approvedReports(): HasMany
+    {
+        return $this->hasMany(Report::class, 'approved_by', 'user_id');
+    }
+    
+    public function collectedEvidence(): HasMany
+    {
+        return $this->hasMany(Evidence::class, 'collected_by', 'user_id');
+    }
+    
+    public function caseStatusChanges(): HasMany
+    {
+        return $this->hasMany(CaseStatusLog::class, 'changed_by', 'user_id');
+    }
+    
+    public function reportFollowups(): HasMany
+    {
+        return $this->hasMany(ReportFollowup::class, 'submitted_by', 'user_id');
+    }
+    
+    public function evidenceHistories(): HasMany
+    {
+        return $this->hasMany(EvidenceHistory::class, 'user_id', 'user_id');
+    }
+
+    // Scopes
+    public function scopeActive($query)
+    {
+        return $query->where('is_active', true);
+    }
+    
+    public function scopeByRole($query, $role)
+    {
+        return $query->where('role', $role);
+    }
+
+    // Helper methods
+    public function isAdmin(): bool
+    {
+        return $this->role === 'admin';
+    }
+    
+    public function isInvestigator(): bool
+    {
+        return $this->role === 'investigator';
+    }
+    
+    public function isReporter(): bool
+    {
+        return $this->role === 'reporter';
     }
 }

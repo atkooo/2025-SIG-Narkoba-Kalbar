@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class CaseModel extends Model
 {
@@ -93,6 +94,21 @@ class CaseModel extends Model
         return $this->belongsTo(Location::class, 'location_id', 'location_id');
     }
 
+    // Many-to-many relationships
+    public function suspects(): BelongsToMany
+    {
+        return $this->belongsToMany(Suspect::class, 'case_suspects', 'case_id', 'suspect_id')
+                    ->withPivot(['role_in_case', 'arrest_date', 'location_id', 'notes'])
+                    ->withTimestamps();
+    }
+    
+    public function additionalLocations(): BelongsToMany
+    {
+        return $this->belongsToMany(Location::class, 'case_locations', 'case_id', 'location_id')
+                    ->withPivot(['location_role', 'description'])
+                    ->withTimestamps();
+    }
+
     // Get all locations from related reports
     public function getReportLocations()
     {
@@ -136,7 +152,9 @@ class CaseModel extends Model
             ->filter(function ($item) {
                 return $item['location'] !== null;
             })
-            ->groupBy('location.location_id')
+            ->groupBy(function ($item) {
+                return $item['location']->location_id;
+            })
             ->map(function ($group) {
                 $firstItem = $group->first();
                 return [
@@ -221,12 +239,12 @@ class CaseModel extends Model
         }
         
         // If any reports are pending, case is under review
-        if ($reports->where('status', 'pending')->exists()) {
+        if ($reports->where('status', 'pending')->isNotEmpty()) {
             return 'under_review';
         }
         
         // If any reports need info, case needs more information
-        if ($reports->where('status', 'need_info')->exists()) {
+        if ($reports->where('status', 'need_info')->isNotEmpty()) {
             return 'needs_info';
         }
         
@@ -376,5 +394,41 @@ class CaseModel extends Model
     public function scopeByUnit($query, $unit)
     {
         return $query->where('case_number', 'like', "%{$unit}%");
+    }
+
+    // Additional useful scopes
+    public function scopeActive($query)
+    {
+        return $query->whereIn('status', ['dilaporkan', 'investigasi', 'pengembangan']);
+    }
+    
+    public function scopeClosed($query)
+    {
+        return $query->where('status', 'ditutup');
+    }
+    
+    public function scopeByStatus($query, $status)
+    {
+        return $query->where('status', $status);
+    }
+    
+    public function scopeWithReports($query)
+    {
+        return $query->has('reports');
+    }
+    
+    public function scopeWithoutReports($query)
+    {
+        return $query->doesntHave('reports');
+    }
+    
+    public function scopeWithSuspects($query)
+    {
+        return $query->has('suspects');
+    }
+    
+    public function scopeWithEvidence($query)
+    {
+        return $query->has('evidence');
     }
 }
