@@ -57,22 +57,126 @@
                         </div>
 
                         <div class="mb-3">
-                            <label for="location_id" class="form-label">
+                            <label class="form-label">
                                 <i class="fas fa-map-marker-alt text-primary"></i> Lokasi Utama <span class="text-danger">*</span>
                                 <small class="text-muted ms-2">Pilih lokasi utama terkait kasus</small>
                             </label>
-                            <select class="form-select @error('location_id') is-invalid @enderror" 
-                                    id="location_id" name="location_id" required>
-                                <option value="">Pilih Lokasi</option>
-                                @foreach($locations as $location)
-                                    <option value="{{ $location->location_id }}" {{ old('location_id') == $location->location_id ? 'selected' : '' }}>
-                                        {{ $location->location_name }} - {{ $location->district }}, {{ $location->regency }}
-                                    </option>
-                                @endforeach
-                            </select>
-                            @error('location_id')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
+                            
+                            <!-- Location Type Selection -->
+                            <div class="mb-3">
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="location_type" id="existing_location" value="existing" 
+                                           {{ old('location_type', 'existing') == 'existing' ? 'checked' : '' }}>
+                                    <label class="form-check-label" for="existing_location">
+                                        <i class="fas fa-list me-1"></i>Pilih Lokasi yang Sudah Ada
+                                    </label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="location_type" id="new_location" value="new"
+                                           {{ old('location_type') == 'new' ? 'checked' : '' }}>
+                                    <label class="form-check-label" for="new_location">
+                                        <i class="fas fa-plus me-1"></i>Buat Lokasi Baru
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Existing Location Selection -->
+                            <div id="existing-location-section">
+                                <select class="form-select @error('location_id') is-invalid @enderror" 
+                                        id="location_id" name="location_id">
+                                    <option value="">Pilih Lokasi</option>
+                                    @foreach($locations as $location)
+                                        <option value="{{ $location->location_id }}" {{ old('location_id') == $location->location_id ? 'selected' : '' }}>
+                                            {{ $location->location_name }} - {{ $location->district }}, {{ $location->regency }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                @error('location_id')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+
+                            <!-- New Location Form -->
+                            <div id="new-location-section" style="display: {{ old('location_type') == 'new' ? 'block' : 'none' }};">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="new_location_name" class="form-label">Nama Lokasi <span class="text-danger">*</span></label>
+                                            <input type="text" class="form-control @error('new_location_name') is-invalid @enderror" 
+                                                   id="new_location_name" name="new_location_name" 
+                                                   value="{{ old('new_location_name') }}" placeholder="Masukkan nama lokasi">
+                                            @error('new_location_name')
+                                                <div class="invalid-feedback">{{ $message }}</div>
+                                            @enderror
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="new_address" class="form-label">Alamat <span class="text-danger">*</span></label>
+                                            <input type="text" class="form-control @error('new_address') is-invalid @enderror" 
+                                                   id="new_address" name="new_address" 
+                                                   value="{{ old('new_address') }}" placeholder="Masukkan alamat lengkap">
+                                            @error('new_address')
+                                                <div class="invalid-feedback">{{ $message }}</div>
+                                            @enderror
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <div class="mb-3">
+                                            <label for="new_district" class="form-label">Kecamatan <span class="text-danger">*</span></label>
+                                            <input type="text" class="form-control @error('new_district') is-invalid @enderror" 
+                                                   id="new_district" name="new_district" 
+                                                   value="{{ old('new_district') }}" placeholder="Nama kecamatan">
+                                            @error('new_district')
+                                                <div class="invalid-feedback">{{ $message }}</div>
+                                            @enderror
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="mb-3">
+                                            <label for="new_regency" class="form-label">Kabupaten/Kota <span class="text-danger">*</span></label>
+                                            <input type="text" class="form-control @error('new_regency') is-invalid @enderror" 
+                                                   id="new_regency" name="new_regency" 
+                                                   value="{{ old('new_regency') }}" placeholder="Nama kabupaten/kota">
+                                            @error('new_regency')
+                                                <div class="invalid-feedback">{{ $message }}</div>
+                                            @enderror
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="mb-3">
+                                            <label for="new_province" class="form-label">Provinsi <span class="text-danger">*</span></label>
+                                            <input type="text" class="form-control @error('new_province') is-invalid @enderror" 
+                                                   id="new_province" name="new_province" 
+                                                   value="{{ old('new_province', 'Kalimantan Barat') }}" placeholder="Nama provinsi">
+                                            @error('new_province')
+                                                <div class="invalid-feedback">{{ $message }}</div>
+                                            @enderror
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Map Coordinate Picker -->
+                                <div class="mb-3">
+                                    <x-map-coordinate-picker 
+                                        latitude-field="new_latitude"
+                                        longitude-field="new_longitude"
+                                        latitude="{{ old('new_latitude') }}"
+                                        longitude="{{ old('new_longitude') }}"
+                                        height="300px"
+                                        map-id="new-location-map"
+                                    />
+                                    @error('new_latitude')
+                                        <div class="invalid-feedback d-block">{{ $message }}</div>
+                                    @enderror
+                                    @error('new_longitude')
+                                        <div class="invalid-feedback d-block">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
                         </div>
 
                         <div class="mb-3">
@@ -183,6 +287,106 @@
 @push('scripts')
 <script>
 let locationCount = 0;
+
+// Location type toggle functionality
+document.addEventListener('DOMContentLoaded', function() {
+    const existingLocationRadio = document.getElementById('existing_location');
+    const newLocationRadio = document.getElementById('new_location');
+    const existingLocationSection = document.getElementById('existing-location-section');
+    const newLocationSection = document.getElementById('new-location-section');
+    const locationIdSelect = document.getElementById('location_id');
+
+    function toggleLocationSections() {
+        if (existingLocationRadio.checked) {
+            existingLocationSection.style.display = 'block';
+            newLocationSection.style.display = 'none';
+            locationIdSelect.required = true;
+            // Clear new location form validation
+            clearNewLocationValidation();
+        } else {
+            existingLocationSection.style.display = 'none';
+            newLocationSection.style.display = 'block';
+            locationIdSelect.required = false;
+            // Clear existing location validation
+            clearExistingLocationValidation();
+        }
+    }
+
+    function clearNewLocationValidation() {
+        const newLocationFields = ['new_location_name', 'new_address', 'new_district', 'new_regency', 'new_province', 'new_latitude', 'new_longitude'];
+        newLocationFields.forEach(fieldName => {
+            const field = document.querySelector(`[name="${fieldName}"]`);
+            if (field) {
+                field.required = false;
+                field.classList.remove('is-invalid');
+            }
+        });
+    }
+
+    function clearExistingLocationValidation() {
+        locationIdSelect.classList.remove('is-invalid');
+    }
+
+    function setNewLocationValidation() {
+        const newLocationFields = ['new_location_name', 'new_address', 'new_district', 'new_regency', 'new_province', 'new_latitude', 'new_longitude'];
+        newLocationFields.forEach(fieldName => {
+            const field = document.querySelector(`[name="${fieldName}"]`);
+            if (field) {
+                field.required = true;
+            }
+        });
+    }
+
+    function clearNewLocationValidation() {
+        const newLocationFields = ['new_location_name', 'new_address', 'new_district', 'new_regency', 'new_province', 'new_latitude', 'new_longitude'];
+        newLocationFields.forEach(fieldName => {
+            const field = document.querySelector(`[name="${fieldName}"]`);
+            if (field) {
+                field.required = false;
+                field.classList.remove('is-invalid');
+            }
+        });
+    }
+
+    // Add event listeners
+    existingLocationRadio.addEventListener('change', toggleLocationSections);
+    newLocationRadio.addEventListener('change', toggleLocationSections);
+
+    // Initial state based on old input
+    const checkedRadio = document.querySelector('input[name="location_type"]:checked');
+    if (checkedRadio && checkedRadio.value === 'new') {
+        newLocationSection.style.display = 'block';
+        existingLocationSection.style.display = 'none';
+        locationIdSelect.required = false;
+        clearExistingLocationValidation();
+        setNewLocationValidation();
+    } else {
+        toggleLocationSections();
+    }
+
+    // Form validation before submit
+    document.querySelector('form').addEventListener('submit', function(e) {
+        if (newLocationRadio.checked) {
+            setNewLocationValidation();
+            
+            // Check if coordinates are selected
+            const latitude = document.querySelector('[name="new_latitude"]').value;
+            const longitude = document.querySelector('[name="new_longitude"]').value;
+            
+            if (!latitude || !longitude) {
+                e.preventDefault();
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Koordinat Belum Dipilih',
+                    text: 'Silakan pilih koordinat lokasi di peta terlebih dahulu.',
+                    confirmButtonText: 'OK',
+                    confirmButtonColor: '#dc3545'
+                });
+                return false;
+            }
+        }
+    });
+});
 
 document.getElementById('add-location').addEventListener('click', function() {
     const container = document.getElementById('locations-container');
