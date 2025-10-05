@@ -4,9 +4,7 @@ namespace App\Http\Controllers\Dashboard;
 
 use App\Http\Controllers\Controller;
 use App\Models\Location;
-use App\Models\CaseModel;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 
 class LocationsController extends Controller
 {
@@ -32,30 +30,12 @@ class LocationsController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate([
-            'location_name' => 'required|string|max:100',
-            'address' => 'required|string',
-            'district' => 'required|string|max:100',
-            'regency' => 'required|string|max:100',
-            'province' => 'required|string|max:100',
-            'province_id' => 'nullable|string',
-            'regency_id' => 'nullable|string',
-            'district_id' => 'nullable|string',
-            'latitude' => 'nullable|numeric|between:-90,90',
-            'longitude' => 'nullable|numeric|between:-180,180',
-        ]);
+        $request->validate($this->getValidationRules());
 
         try {
-            // Create new location
-            $location = Location::create([
-                'location_name' => $request->location_name,
-                'address' => $request->address,
-                'district' => $request->district,
-                'regency' => $request->regency,
-                'province' => $request->province,
-                'latitude' => $request->latitude,
-                'longitude' => $request->longitude,
-            ]);
+            $location = Location::create($request->only([
+                'location_name', 'address', 'district', 'regency', 'province', 'latitude', 'longitude'
+            ]));
 
             return redirect()->route('dashboard.locations.show', $location->location_id)
                 ->with('success', 'Lokasi baru berhasil ditambahkan: ' . $location->location_name);
@@ -79,21 +59,12 @@ class LocationsController extends Controller
 
     public function update(Request $request, Location $location)
     {
-        $request->validate([
-            'location_name' => 'required|string|max:100',
-            'address' => 'required|string',
-            'district' => 'required|string|max:100',
-            'regency' => 'required|string|max:100',
-            'province' => 'required|string|max:100',
-            'province_id' => 'nullable|string',
-            'regency_id' => 'nullable|string',
-            'district_id' => 'nullable|string',
-            'latitude' => 'nullable|numeric|between:-90,90',
-            'longitude' => 'nullable|numeric|between:-180,180',
-        ]);
+        $request->validate($this->getValidationRules());
 
         try {
-            $location->update($request->all());
+            $location->update($request->only([
+                'location_name', 'address', 'district', 'regency', 'province', 'latitude', 'longitude'
+            ]));
 
             return redirect()->route('dashboard.locations.show', $location->location_id)
                 ->with('success', 'Lokasi berhasil diperbarui');
@@ -266,6 +237,22 @@ class LocationsController extends Controller
         return [
             'lat' => $sumLat / $count,
             'lng' => $sumLng / $count
+        ];
+    }
+    
+    /**
+     * Get validation rules for location
+     */
+    private function getValidationRules(): array
+    {
+        return [
+            'location_name' => 'required|string|max:100',
+            'address' => 'required|string',
+            'district' => 'required|string|max:100',
+            'regency' => 'required|string|max:100',
+            'province' => 'required|string|max:100',
+            'latitude' => 'nullable|numeric|between:-90,90',
+            'longitude' => 'nullable|numeric|between:-180,180',
         ];
     }
 }

@@ -39,19 +39,4 @@ class Location extends Model
     {
         return $this->hasMany(CaseModel::class, 'location_id', 'location_id');
     }
-
-    public function evidence(): HasMany
-    {
-        return $this->hasMany(Evidence::class, 'location_id', 'location_id');
-    }
-
-    public function caseSuspects(): HasMany
-    {
-        return $this->hasMany(CaseSuspect::class, 'location_id', 'location_id');
-    }
-
-    public function reports(): HasMany
-    {
-        return $this->hasMany(Report::class, 'location_id', 'location_id');
-    }
 }
