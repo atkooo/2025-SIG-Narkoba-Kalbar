@@ -49,14 +49,6 @@
                                     <td>{{ $location->location_name }}</td>
                                 </tr>
                                 <tr>
-                                    <td><strong>Jenis Lokasi:</strong></td>
-                                    <td>
-                                        <span class="badge bg-{{ $location->location_type == 'crime_scene' ? 'danger' : ($location->location_type == 'warehouse' ? 'warning' : ($location->location_type == 'court' ? 'info' : 'secondary')) }}">
-                                            {{ ucfirst(str_replace('_', ' ', $location->location_type)) }}
-                                        </span>
-                                    </td>
-                                </tr>
-                                <tr>
                                     <td><strong>Alamat:</strong></td>
                                     <td>{{ $location->address }}</td>
                                 </tr>

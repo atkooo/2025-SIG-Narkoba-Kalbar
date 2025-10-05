@@ -81,7 +81,7 @@ class CasesController extends Controller
     public function create()
     {
         $users = User::where('is_active', true)->get(['user_id', 'full_name', 'role']);
-        $locations = Location::orderBy('location_name')->get(['location_id', 'location_name', 'location_type']);
+        $locations = Location::orderBy('location_name')->get(['location_id', 'location_name']);
         return view('dashboard.cases.create', compact('users', 'locations'));
     }
 
@@ -286,7 +286,7 @@ class CasesController extends Controller
     public function edit(CaseModel $case)
     {
         $users = User::where('is_active', true)->get(['user_id', 'full_name', 'role']);
-        $locations = Location::orderBy('location_name')->get(['location_id', 'location_name', 'location_type']);
+        $locations = Location::orderBy('location_name')->get(['location_id', 'location_name']);
         $case->load(['caseLocations.location', 'location']);
         return view('dashboard.cases.edit', compact('case', 'users', 'locations'));
     }

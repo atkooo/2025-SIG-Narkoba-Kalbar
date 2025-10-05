@@ -17,10 +17,7 @@ class LocationsController extends Controller
         
         $stats = [
             'total' => Location::count(),
-            'rumah' => Location::where('location_type', 'rumah')->count(),
-            'kantor' => Location::where('location_type', 'kantor')->count(),
-            'tempat_umum' => Location::where('location_type', 'tempat_umum')->count(),
-            'lainnya' => Location::where('location_type', 'lainnya')->count(),
+            'with_coordinates' => Location::whereNotNull('latitude')->whereNotNull('longitude')->count(),
         ];
 
         $provinces = Location::distinct()->pluck('province')->filter()->sort()->values();
@@ -43,7 +40,6 @@ class LocationsController extends Controller
             'province' => 'required|string|max:100',
             'latitude' => 'nullable|numeric|between:-90,90',
             'longitude' => 'nullable|numeric|between:-180,180',
-            'location_type' => 'required|in:rumah,kantor,tempat_umum,lainnya',
             'selected_location_id' => 'nullable|exists:locations,location_id',
         ]);
 
@@ -88,7 +84,6 @@ class LocationsController extends Controller
                 'province' => $request->province,
                 'latitude' => $request->latitude,
                 'longitude' => $request->longitude,
-                'location_type' => $request->location_type,
             ]);
 
             return redirect()->route('dashboard.locations.show', $location->location_id)
@@ -121,7 +116,6 @@ class LocationsController extends Controller
             'province' => 'required|string|max:100',
             'latitude' => 'nullable|numeric|between:-90,90',
             'longitude' => 'nullable|numeric|between:-180,180',
-            'location_type' => 'required|in:rumah,kantor,tempat_umum,lainnya',
         ]);
 
         try {
@@ -149,19 +143,6 @@ class LocationsController extends Controller
         }
     }
 
-    public function getByType(Request $request)
-    {
-        $type = $request->get('type');
-        $validTypes = ['rumah', 'kantor', 'tempat_umum', 'lainnya'];
-        
-        if (!in_array($type, $validTypes)) {
-            return response()->json(['error' => 'Invalid location type'], 400);
-        }
-        
-        $locations = Location::where('location_type', $type)->get(['location_id', 'location_name', 'address']);
-        
-        return response()->json($locations);
-    }
 
     /**
      * Get location information from coordinates for preview
@@ -203,7 +184,6 @@ class LocationsController extends Controller
                 'address',
                 'latitude',
                 'longitude',
-                'location_type',
                 'district',
                 'regency',
                 'province'
@@ -218,7 +198,6 @@ class LocationsController extends Controller
                     'address' => $location->address,
                     'lat' => (float) $location->latitude,
                     'lng' => (float) $location->longitude,
-                    'type' => $location->location_type,
                     'district' => $location->district,
                     'regency' => $location->regency,
                     'province' => $location->province,

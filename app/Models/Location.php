@@ -20,7 +20,6 @@ class Location extends Model
         'province',
         'latitude',
         'longitude',
-        'location_type',
     ];
 
     protected $casts = [

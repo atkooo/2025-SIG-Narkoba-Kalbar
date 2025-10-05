@@ -140,7 +140,6 @@ Route::middleware(['auth', 'role:admin,investigator,reporter'])->group(function 
         Route::get('/{location}/edit', [LocationsController::class, 'edit'])->name('dashboard.locations.edit');
         Route::put('/{location}', [LocationsController::class, 'update'])->name('dashboard.locations.update');
         Route::delete('/{location}', [LocationsController::class, 'destroy'])->name('dashboard.locations.destroy');
-        Route::get('/api/by-type', [LocationsController::class, 'getByType'])->name('dashboard.locations.by-type');
         Route::post('/api/get-location-info', [LocationsController::class, 'getLocationInfo'])->name('dashboard.locations.get-location-info');
         Route::get('/api/existing-locations', [LocationsController::class, 'getExistingLocations'])->name('dashboard.locations.existing-locations');
     });

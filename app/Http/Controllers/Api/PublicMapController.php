@@ -148,7 +148,6 @@ class PublicMapController extends Controller
                 'incident_date' => $case->incident_date?->format('Y-m-d'),
                 'incident_date_formatted' => $case->incident_date?->format('d F Y'),
                 'source' => 'Sumber Resmi',
-                'location_type' => $type,
                 'location_name' => $this->generalizeLocationName($location->location_name),
                 'address' => $this->generalizeAddress($location->address),
                 'district' => $location->district,

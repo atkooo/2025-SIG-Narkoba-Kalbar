@@ -64,17 +64,10 @@
                             <select class="form-select @error('location_id') is-invalid @enderror" 
                                     id="location_id" name="location_id" required>
                                 <option value="">Pilih Lokasi</option>
-                                @php
-                                    $locationsByType = $locations->groupBy('location_type');
-                                @endphp
-                                @foreach($locationsByType as $type => $locationsOfType)
-                                    <optgroup label="{{ ucfirst(str_replace('_', ' ', $type)) }}">
-                                        @foreach($locationsOfType as $location)
-                                            <option value="{{ $location->location_id }}" {{ old('location_id') == $location->location_id ? 'selected' : '' }}>
-                                                {{ $location->location_name }} - {{ $location->district }}, {{ $location->regency }}
-                                            </option>
-                                        @endforeach
-                                    </optgroup>
+                                @foreach($locations as $location)
+                                    <option value="{{ $location->location_id }}" {{ old('location_id') == $location->location_id ? 'selected' : '' }}>
+                                        {{ $location->location_name }} - {{ $location->district }}, {{ $location->regency }}
+                                    </option>
                                 @endforeach
                             </select>
                             @error('location_id')
@@ -207,17 +200,10 @@ document.getElementById('add-location').addEventListener('click', function() {
                 <label class="form-label">Lokasi <span class="text-danger">*</span></label>
                 <select class="form-select location-select" name="locations[${locationCount}][location_id]" required>
                     <option value="">Pilih Lokasi</option>
-                    @php
-                        $locationsByType = $locations->groupBy('location_type');
-                    @endphp
-                    @foreach($locationsByType as $type => $locationsOfType)
-                        <optgroup label="{{ ucfirst(str_replace('_', ' ', $type)) }}">
-                            @foreach($locationsOfType as $location)
-                                <option value="{{ $location->location_id }}">
-                                    {{ $location->location_name }} - {{ $location->district }}, {{ $location->regency }}
-                                </option>
-                            @endforeach
-                        </optgroup>
+                    @foreach($locations as $location)
+                        <option value="{{ $location->location_id }}">
+                            {{ $location->location_name }} - {{ $location->district }}, {{ $location->regency }}
+                        </option>
                     @endforeach
                 </select>
             </div>

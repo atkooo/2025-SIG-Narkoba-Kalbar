@@ -34,30 +34,6 @@
         </div>
         <div class="col-lg-2 col-md-4 mb-3">
             <x-stats-card 
-                title="Rumah"
-                :value="$stats['rumah'] ?? 0"
-                icon="fas fa-home"
-                icon-color="linear-gradient(135deg, #10b981, #059669)"
-            />
-        </div>
-        <div class="col-lg-2 col-md-4 mb-3">
-            <x-stats-card 
-                title="Kantor"
-                :value="$stats['kantor'] ?? 0"
-                icon="fas fa-building"
-                icon-color="linear-gradient(135deg, #3b82f6, #2563eb)"
-            />
-        </div>
-        <div class="col-lg-2 col-md-4 mb-3">
-            <x-stats-card 
-                title="Tempat Umum"
-                :value="$stats['tempat_umum'] ?? 0"
-                icon="fas fa-map"
-                icon-color="linear-gradient(135deg, #8b5cf6, #7c3aed)"
-            />
-        </div>
-        <div class="col-lg-4 col-md-4 mb-3">
-            <x-stats-card 
                 title="Dengan Koordinat"
                 :value="$stats['with_coordinates'] ?? 0"
                 icon="fas fa-crosshairs"
@@ -101,24 +77,8 @@
                         </div>
                         
                         
-                        <!-- Location Type Filter -->
-                        <div class="col-xl-3 col-lg-6 col-md-6">
-                            <div class="form-floating">
-                                <select id="locationTypeFilter" class="form-select" style="height: 3.5rem;">
-                                    <option value="">All Types</option>
-                                    <option value="rumah">🏠 Rumah</option>
-                                    <option value="kantor">🏢 Kantor</option>
-                                    <option value="tempat_umum">🏛️ Tempat Umum</option>
-                                    <option value="lainnya">📍 Lainnya</option>
-                                </select>
-                                <label for="locationTypeFilter" class="fw-semibold">
-                                    <i class="fas fa-map-marker-alt me-2 text-primary"></i>Location Type
-                                </label>
-                            </div>
-                        </div>
-                        
                         <!-- Province Filter -->
-                        <div class="col-xl-3 col-lg-6 col-md-6">
+                        <div class="col-xl-4 col-lg-6 col-md-6">
                             <div class="form-floating">
                                 <select id="provinceFilter" class="form-select" style="height: 3.5rem;">
                                     <option value="">All Provinces</option>
@@ -169,7 +129,6 @@
                                 <tr>
                                     <th>ID Lokasi</th>
                                     <th>Nama Lokasi</th>
-                                    <th>Tipe</th>
                                     <th>Alamat</th>
                                     <th>Provinsi</th>
                                     <th>Koordinat</th>
@@ -182,25 +141,6 @@
                                     <tr>
                                         <td><strong>#{{ $location->location_id }}</strong></td>
                                         <td><strong>{{ $location->location_name }}</strong></td>
-                                        <td>
-                                            @php
-                                                $typeColors = [
-                                                    'rumah' => 'success',
-                                                    'kantor' => 'info',
-                                                    'tempat_umum' => 'warning',
-                                                    'lainnya' => 'secondary'
-                                                ];
-                                                $typeLabels = [
-                                                    'rumah' => '🏠 Rumah',
-                                                    'kantor' => '🏢 Kantor',
-                                                    'tempat_umum' => '🏛️ Tempat Umum',
-                                                    'lainnya' => '📍 Lainnya'
-                                                ];
-                                            @endphp
-                                            <x-modern-badge variant="{{ $typeColors[$location->location_type] ?? 'secondary' }}">
-                                                {{ $typeLabels[$location->location_type] ?? ucfirst($location->location_type) }}
-                                            </x-modern-badge>
-                                        </td>
                                         <td>{{ Str::limit($location->address, 30) }}</td>
                                         <td>{{ Str::limit($location->province ?? 'N/A', 20) }}</td>
                                         <td>
@@ -455,28 +395,14 @@ $(document).ready(function() {
     });
     
     
-    // Location Type filter
-    $('#locationTypeFilter').on('change', function() {
-        const value = this.value;
-        if (table) {
-            if (value === '') {
-                table.column(2).search('').draw();
-            } else {
-                const searchTerm = value.charAt(0).toUpperCase() + value.slice(1);
-                table.column(2).search(searchTerm).draw();
-            }
-        }
-        updateActiveFilters();
-    });
-    
     // Province filter
     $('#provinceFilter').on('change', function() {
         const value = this.value;
         if (table) {
             if (value === '') {
-                table.column(4).search('').draw();
+                table.column(3).search('').draw();
             } else {
-                table.column(4).search(value).draw();
+                table.column(3).search(value).draw();
             }
         }
         updateActiveFilters();
@@ -487,11 +413,11 @@ $(document).ready(function() {
         const value = this.value;
         if (table) {
             if (value === '') {
-                table.column(5).search('').draw();
+                table.column(4).search('').draw();
             } else if (value === 'has-coordinates') {
-                table.column(5).search('^(?!.*-).*$', true, false).draw(); // Not just "-"
+                table.column(4).search('^(?!.*-).*$', true, false).draw(); // Not just "-"
             } else if (value === 'no-coordinates') {
-                table.column(5).search('^-$', true, false).draw(); // Exactly "-"
+                table.column(4).search('^-$', true, false).draw(); // Exactly "-"
             }
         }
         updateActiveFilters();
@@ -512,21 +438,6 @@ $(document).ready(function() {
             </span>`);
         }
         
-        
-        // Location Type filter
-        const locationTypeValue = $('#locationTypeFilter').val();
-        if (locationTypeValue) {
-            const typeText = {
-                'rumah': '🏠 Rumah',
-                'kantor': '🏢 Kantor',
-                'tempat_umum': '🏛️ Tempat Umum',
-                'lainnya': '📍 Lainnya'
-            }[locationTypeValue] || locationTypeValue;
-            badges.push(`<span class="filter-badge">
-                <span>Type: ${typeText}</span>
-                <button type="button" class="remove-filter" data-filter="locationType">&times;</button>
-            </span>`);
-        }
         
         // Province filter
         const provinceValue = $('#provinceFilter').val();
@@ -567,17 +478,13 @@ $(document).ready(function() {
                 $('#liveSearch').val('');
                 if (table) table.search('').draw();
                 break;
-            case 'locationType':
-                $('#locationTypeFilter').val('');
-                if (table) table.column(2).search('').draw();
-                break;
             case 'province':
                 $('#provinceFilter').val('');
-                if (table) table.column(4).search('').draw();
+                if (table) table.column(3).search('').draw();
                 break;
             case 'coordinate':
                 $('#coordinateFilter').val('');
-                if (table) table.column(5).search('').draw();
+                if (table) table.column(4).search('').draw();
                 break;
         }
         updateActiveFilters();
@@ -586,7 +493,6 @@ $(document).ready(function() {
     // Clear all filters
     $('#clearAllFilters').on('click', function() {
         $('#liveSearch').val('');
-        $('#locationTypeFilter').val('');
         $('#provinceFilter').val('');
         $('#coordinateFilter').val('');
         

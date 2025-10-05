@@ -50,7 +50,7 @@
                         @csrf
                         
                         <div class="row">
-                            <div class="col-md-6 mb-4">
+                            <div class="col-md-12 mb-4">
                                 <label for="location_name" class="form-label fw-semibold">
                                     <i class="fas fa-signature me-1 text-primary"></i>Nama Lokasi
                                 </label>
@@ -61,23 +61,6 @@
                                     Masukkan nama yang mudah dikenali untuk lokasi ini
                                 </div>
                                 @error('location_name')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-                            
-                            <div class="col-md-6 mb-4">
-                                <label for="location_type" class="form-label fw-semibold">
-                                    <i class="fas fa-tags me-1 text-primary"></i>Jenis Lokasi
-                                </label>
-                                <select class="form-select @error('location_type') is-invalid @enderror" 
-                                        id="location_type" name="location_type" required>
-                                    <option value="">-- Pilih Jenis Lokasi --</option>
-                                    <option value="rumah" {{ old('location_type') == 'rumah' ? 'selected' : '' }}>Rumah</option>
-                                    <option value="kantor" {{ old('location_type') == 'kantor' ? 'selected' : '' }}>Kantor</option>
-                                    <option value="tempat_umum" {{ old('location_type') == 'tempat_umum' ? 'selected' : '' }}>Tempat Umum</option>
-                                    <option value="lainnya" {{ old('location_type') == 'lainnya' ? 'selected' : '' }}>Lainnya</option>
-                                </select>
-                                @error('location_type')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
                             </div>
@@ -409,7 +392,6 @@ function addExistingLocationMarker(location) {
                 <div><strong>Kecamatan:</strong> ${location.district}</div>
                 <div><strong>Kab/Kota:</strong> ${location.regency}</div>
                 <div><strong>Provinsi:</strong> ${location.province}</div>
-                <div><strong>Tipe:</strong> ${getLocationTypeLabel(location.type)}</div>
             </div>
             <button class="btn btn-success btn-sm w-100" onclick="selectExistingLocation(${location.id})">
                 <i class="fas fa-check me-1"></i>Pilih Lokasi Ini
@@ -497,7 +479,6 @@ function showExistingLocationSelection(location) {
                     <div><strong>Kecamatan:</strong> ${location.district}</div>
                     <div><strong>Kab/Kota:</strong> ${location.regency}</div>
                     <div><strong>Provinsi:</strong> ${location.province}</div>
-                    <div><strong>Tipe:</strong> ${getLocationTypeLabel(location.type)}</div>
                 </div>
             </div>
             <div class="col-md-4 text-end">
@@ -519,17 +500,6 @@ function hideExistingLocationSelection() {
     selectedExistingLocation = null;
 }
 
-// Get location type label
-function getLocationTypeLabel(type) {
-    const labels = {
-        'rumah': 'Rumah',
-        'kantor': 'Kantor',
-        'tempat_umum': 'Tempat Umum',
-        'lainnya': 'Lainnya'
-    };
-    
-    return labels[type] || type;
-}
 
 // Get location information from coordinates
 function getLocationInfo(latitude, longitude) {

@@ -423,7 +423,7 @@
                                             <td><strong>{{ $location->location_name ?? '-' }}</strong></td>
                                             <td>
                                                 <x-modern-badge variant="info">
-                                                    {{ ucfirst($location->location_type ?? 'tidak diketahui') }}
+                                                    Lokasi
                                                 </x-modern-badge>
                                             </td>
                                             <td>{{ \Illuminate\Support\Str::limit($location->address ?? '-', 30) }}</td>

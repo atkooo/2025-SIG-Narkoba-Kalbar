@@ -35,27 +35,12 @@
                         @method('PUT')
                         
                         <div class="row">
-                            <div class="col-md-6 mb-3">
+                            <div class="col-md-12 mb-3">
                                 <label for="location_name" class="form-label">Nama Lokasi <span class="text-danger">*</span></label>
                                 <input type="text" class="form-control @error('location_name') is-invalid @enderror" 
                                        id="location_name" name="location_name" 
                                        value="{{ old('location_name', $location->location_name) }}" required>
                                 @error('location_name')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-                            
-                            <div class="col-md-6 mb-3">
-                                <label for="location_type" class="form-label">Jenis Lokasi <span class="text-danger">*</span></label>
-                                <select class="form-select @error('location_type') is-invalid @enderror" 
-                                        id="location_type" name="location_type" required>
-                                    <option value="">Pilih Jenis Lokasi</option>
-                                    <option value="crime_scene" {{ old('location_type', $location->location_type) == 'crime_scene' ? 'selected' : '' }}>TKP (Tempat Kejadian Perkara)</option>
-                                    <option value="warehouse" {{ old('location_type', $location->location_type) == 'warehouse' ? 'selected' : '' }}>Gudang</option>
-                                    <option value="court" {{ old('location_type', $location->location_type) == 'court' ? 'selected' : '' }}>Pengadilan</option>
-                                    <option value="prison" {{ old('location_type', $location->location_type) == 'prison' ? 'selected' : '' }}>Lembaga Pemasyarakatan</option>
-                                </select>
-                                @error('location_type')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
                             </div>

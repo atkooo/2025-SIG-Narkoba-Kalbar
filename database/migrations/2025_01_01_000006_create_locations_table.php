@@ -12,18 +12,20 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('locations', function (Blueprint $table) {
-            $table->id('location_id');
-            $table->string('location_name');
-            $table->text('address');
-            $table->string('district');
-            $table->string('regency');
-            $table->string('province');
-            $table->decimal('latitude', 10, 6)->nullable();
-            $table->decimal('longitude', 10, 6)->nullable();
-            $table->enum('location_type', ['tempat_kejadian', 'tempat_penyimpanan', 'tempat_penangkapan', 'tempat_lainnya'])->default('tempat_lainnya');
+            $table->id('location_id')->comment('Primary key untuk identifikasi unik lokasi');
+            $table->string('location_name')->comment('Nama lokasi atau tempat');
+            $table->text('address')->comment('Alamat lengkap lokasi');
+            $table->string('district')->comment('Nama kecamatan');
+            $table->string('regency')->comment('Nama kabupaten/kota');
+            $table->string('province')->comment('Nama provinsi');
+            $table->decimal('latitude', 10, 6)->nullable()->comment('Koordinat lintang (latitude)');
+            $table->decimal('longitude', 10, 6)->nullable()->comment('Koordinat bujur (longitude)');
             $table->timestamps();
             
             $table->unique(['location_name', 'address'], 'unique_location');
+            $table->index('province');
+            $table->index('regency');
+            $table->index('district');
         });
     }
 

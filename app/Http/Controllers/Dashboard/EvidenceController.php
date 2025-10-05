@@ -36,7 +36,7 @@ class EvidenceController extends Controller
             ->orderBy('case_number')->get();
         
         $drugTypes = DrugType::where('active', true)->orderBy('drug_name')->get();
-        $locations = \App\Models\Location::orderBy('location_name')->get(['location_id', 'location_name', 'location_type']);
+        $locations = \App\Models\Location::orderBy('location_name')->get(['location_id', 'location_name']);
         
         return view('dashboard.evidence.create', compact('cases', 'drugTypes', 'locations'));
     }
@@ -111,7 +111,7 @@ class EvidenceController extends Controller
     {
         $cases = CaseModel::orderBy('case_number')->get(['case_id', 'case_number']);
         $drugTypes = DrugType::where('active', true)->orderBy('drug_name')->get();
-        $locations = \App\Models\Location::orderBy('location_name')->get(['location_id', 'location_name', 'location_type']);
+        $locations = \App\Models\Location::orderBy('location_name')->get(['location_id', 'location_name']);
         
         return view('dashboard.evidence.edit', compact('evidence', 'cases', 'drugTypes', 'locations'));
     }

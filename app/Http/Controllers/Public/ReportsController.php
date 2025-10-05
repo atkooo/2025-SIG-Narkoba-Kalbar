@@ -61,7 +61,6 @@ class ReportsController extends Controller
                 'address',
                 'latitude',
                 'longitude',
-                'location_type',
                 'district',
                 'regency',
                 'province'
@@ -76,7 +75,6 @@ class ReportsController extends Controller
                     'address' => $location->address,
                     'lat' => (float) $location->latitude,
                     'lng' => (float) $location->longitude,
-                    'type' => $location->location_type,
                     'district' => $location->district,
                     'regency' => $location->regency,
                     'province' => $location->province,
@@ -276,7 +274,6 @@ class ReportsController extends Controller
             'province' => $locationInfo['province'],
             'latitude' => $latitude,
             'longitude' => $longitude,
-            'location_type' => 'tempat_kejadian',
         ]);
     }
 
