@@ -57,15 +57,10 @@
 
                         <div class="row">
                             <div class="col-md-4 mb-3">
-                                <label for="province_id" class="form-label">Provinsi <span class="text-danger">*</span></label>
-                                <select class="form-select @error('province_id') is-invalid @enderror" 
-                                        id="province_id" name="province_id" required>
-                                    <option value="">Pilih Provinsi...</option>
-                                </select>
-                                <input type="hidden" id="province" name="province" value="{{ old('province', $location->province) }}">
-                                @error('province_id')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
+                                <label for="province" class="form-label">Provinsi <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="province" name="province" value="KALIMANTAN BARAT" readonly>
+                                <input type="hidden" id="province_id" name="province_id" value="61">
+                                <div class="form-text">Tidak dapat diubah</div>
                             </div>
                             
                             <div class="col-md-4 mb-3">
@@ -93,30 +88,13 @@
                             </div>
                         </div>
 
-                        <div class="row">
-                            <div class="col-md-6 mb-3">
-                                <label for="latitude" class="form-label">Latitude</label>
-                                <input type="number" step="any" class="form-control @error('latitude') is-invalid @enderror" 
-                                       id="latitude" name="latitude" 
-                                       value="{{ old('latitude', $location->latitude) }}" 
-                                       placeholder="Contoh: -6.200000">
-                                @error('latitude')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                                <div class="form-text">Opsional: Koordinat lintang (-90 sampai 90)</div>
-                            </div>
-                            
-                            <div class="col-md-6 mb-3">
-                                <label for="longitude" class="form-label">Longitude</label>
-                                <input type="number" step="any" class="form-control @error('longitude') is-invalid @enderror" 
-                                       id="longitude" name="longitude" 
-                                       value="{{ old('longitude', $location->longitude) }}" 
-                                       placeholder="Contoh: 106.816666">
-                                @error('longitude')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                                <div class="form-text">Opsional: Koordinat bujur (-180 sampai 180)</div>
-                            </div>
+                        <!-- Map Coordinate Picker -->
+                        <div class="mb-4">
+                            <x-map-coordinate-picker 
+                                map-id="locationEditMap"
+                                :show-existing-locations="true"
+                                :existing-locations-url="'/dashboard/locations/api/existing-locations'"
+                            />
                         </div>
 
                         <div class="d-flex justify-content-between">
@@ -141,22 +119,12 @@ const API_BASE_URL = 'https://atkooo.github.io/api-wilayah-indonesia/api';
 
 // Load provinces on page load
 document.addEventListener('DOMContentLoaded', function() {
-    loadProvinces();
+    // Set province values
+    document.getElementById('province').value = 'KALIMANTAN BARAT';
+    document.getElementById('province_id').value = '61';
     
-    // Handle province selection
-    document.getElementById('province_id').addEventListener('change', function() {
-        const provinceId = this.value;
-        const provinceName = this.options[this.selectedIndex].text;
-        
-        // Update hidden province field
-        document.getElementById('province').value = provinceName;
-        
-        if (provinceId) {
-            loadRegencies(provinceId);
-        } else {
-            resetRegencies();
-        }
-    });
+    // Load regencies (ID: 61)
+    loadRegencies('61');
     
     // Handle regency selection
     document.getElementById('regency_id').addEventListener('change', function() {
@@ -175,52 +143,30 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // Handle district selection
     document.getElementById('district_id').addEventListener('change', function() {
+        const districtId = this.value;
         const districtName = this.options[this.selectedIndex].text;
         document.getElementById('district').value = districtName;
+        
+        // Zoom to selected district when changed
+        if (districtId && districtName !== 'Pilih Kecamatan...') {
+            // Show loading popup while processing district coordinates
+            Swal.fire({
+                title: 'Memproses Lokasi...',
+                text: 'Sedang memuat peta dan mencari koordinat untuk ' + districtName,
+                allowOutsideClick: false,
+                allowEscapeKey: false,
+                showConfirmButton: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+            });
+            
+            setTimeout(() => {
+                zoomToDistrict(districtId);
+            }, 500); // Short delay to ensure map is ready
+        }
     });
 });
-
-// Load provinces from API
-async function loadProvinces() {
-    try {
-        const response = await fetch(`${API_BASE_URL}/provinces.json`);
-        const provinces = await response.json();
-        
-        const provinceSelect = document.getElementById('province_id');
-        
-        // Clear existing options except the first one
-        provinceSelect.innerHTML = '<option value="">Pilih Provinsi...</option>';
-        
-        // Add provinces to dropdown
-        provinces.forEach(province => {
-            const option = document.createElement('option');
-            option.value = province.id;
-            option.textContent = province.name;
-            provinceSelect.appendChild(option);
-        });
-        
-        // Set current province if exists
-        const currentProvince = document.getElementById('province').value;
-        if (currentProvince) {
-            const provinceOption = Array.from(provinceSelect.options).find(option => 
-                option.textContent.includes(currentProvince.toUpperCase())
-            );
-            if (provinceOption) {
-                provinceOption.selected = true;
-                loadRegencies(provinceOption.value);
-            }
-        }
-        
-    } catch (error) {
-        console.error('Error loading provinces:', error);
-        Swal.fire({
-            icon: 'error',
-            title: 'Error',
-            text: 'Gagal memuat data provinsi',
-            confirmButtonText: 'OK'
-        });
-    }
-}
 
 // Load regencies by province ID
 async function loadRegencies(provinceId) {
@@ -326,6 +272,63 @@ function resetDistricts() {
     districtSelect.innerHTML = '<option value="">Pilih Kecamatan...</option>';
     districtSelect.disabled = true;
     document.getElementById('district').value = '';
+}
+
+// Zoom to selected district coordinates
+async function zoomToDistrict(districtId) {
+    try {
+        const response = await fetch('/dashboard/locations/api/district-coordinates', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+            },
+            body: JSON.stringify({
+                district_id: districtId
+            })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            // Close loading popup
+            Swal.close();
+            
+            // Show success message
+            Swal.fire({
+                icon: 'success',
+                title: 'Lokasi Ditemukan!',
+                text: 'Peta telah dimuat dan akan zoom ke ' + data.data.district_name,
+                timer: 2000,
+                showConfirmButton: false
+            });
+            
+            // Zoom to district coordinates with moderate zoom level
+            setTimeout(() => {
+                if (window.zoomToCoordinates) {
+                    window.zoomToCoordinates('locationEditMap', data.data.latitude, data.data.longitude, 13);
+                }
+            }, 800);
+        } else {
+            // Close loading popup and show error
+            Swal.close();
+            Swal.fire({
+                icon: 'error',
+                title: 'Error',
+                text: 'Gagal mendapatkan koordinat kecamatan: ' + data.message,
+                confirmButtonText: 'OK'
+            });
+        }
+    } catch (error) {
+        // Close loading popup and show error
+        Swal.close();
+        Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: 'Terjadi kesalahan saat memproses koordinat: ' + error.message,
+            confirmButtonText: 'OK'
+        });
+    }
 }
 </script>
 @endpush

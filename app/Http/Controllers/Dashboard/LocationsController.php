@@ -117,5 +117,148 @@ class LocationsController extends Controller
         }
     }
 
+    /**
+     * Get existing locations for map visualization
+     */
+    public function getExistingLocations(Request $request)
+    {
+        try {
+            $locations = Location::select([
+                'location_id',
+                'location_name',
+                'address',
+                'latitude',
+                'longitude',
+                'district',
+                'regency',
+                'province'
+            ])
+            ->whereNotNull('latitude')
+            ->whereNotNull('longitude')
+            ->get()
+            ->map(function ($location) {
+                return [
+                    'id' => $location->location_id,
+                    'name' => $location->location_name,
+                    'address' => $location->address,
+                    'lat' => (float) $location->latitude,
+                    'lng' => (float) $location->longitude,
+                    'district' => $location->district,
+                    'regency' => $location->regency,
+                    'province' => $location->province,
+                    'radius' => 100, // 100 meters radius
+                ];
+            });
 
+            return response()->json([
+                'success' => true,
+                'data' => $locations
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Gagal mengambil data lokasi: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * Get district coordinates by ID
+     */
+    public function getDistrictCoordinates(Request $request)
+    {
+        $request->validate([
+            'district_id' => 'required|string'
+        ]);
+
+        try {
+            $districtId = $request->district_id;
+            
+            // Load GeoJSON data
+            $geojsonPath = public_path('geojson/kalbar.geojson');
+            $geojsonData = json_decode(file_get_contents($geojsonPath), true);
+            
+            // Find district by extracting regency ID from district ID
+            // District ID format: 6110010 -> Regency ID: 6110
+            $regencyId = substr($districtId, 0, 4); // Take first 4 digits as regency ID
+            
+            // Find regency by ID in GeoJSON
+            $districtFeature = null;
+            foreach ($geojsonData['features'] as $feature) {
+                if (isset($feature['properties']['CC_2']) && $feature['properties']['CC_2'] === $regencyId) {
+                    $districtFeature = $feature;
+                    break;
+                }
+            }
+            
+            if ($districtFeature) {
+                // Calculate centroid from geometry
+                $geometry = $districtFeature['geometry'];
+                $coordinates = $this->calculateCentroid($geometry);
+                
+                return response()->json([
+                    'success' => true,
+                    'data' => [
+                        'district_id' => $districtId,
+                        'district_name' => $districtFeature['properties']['NAME_2'] . ' (Regency)',
+                        'latitude' => $coordinates['lat'],
+                        'longitude' => $coordinates['lng']
+                    ]
+                ]);
+            }
+            
+            // Fallback to default coordinates (Pontianak)
+            return response()->json([
+                'success' => true,
+                'data' => [
+                    'district_id' => $districtId,
+                    'district_name' => 'Unknown',
+                    'latitude' => -0.0263,
+                    'longitude' => 109.3425
+                ]
+            ]);
+            
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Gagal mendapatkan koordinat kecamatan: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+    
+    private function calculateCentroid($geometry)
+    {
+        if ($geometry['type'] === 'MultiPolygon') {
+            $allCoords = [];
+            foreach ($geometry['coordinates'] as $polygon) {
+                foreach ($polygon as $ring) {
+                    foreach ($ring as $coord) {
+                        $allCoords[] = $coord;
+                    }
+                }
+            }
+        } else {
+            $allCoords = [];
+            foreach ($geometry['coordinates'] as $ring) {
+                foreach ($ring as $coord) {
+                    $allCoords[] = $coord;
+                }
+            }
+        }
+        
+        // Calculate centroid
+        $sumLat = 0;
+        $sumLng = 0;
+        $count = count($allCoords);
+        
+        foreach ($allCoords as $coord) {
+            $sumLng += $coord[0]; // longitude
+            $sumLat += $coord[1]; // latitude
+        }
+        
+        return [
+            'lat' => $sumLat / $count,
+            'lng' => $sumLng / $count
+        ];
+    }
 }
