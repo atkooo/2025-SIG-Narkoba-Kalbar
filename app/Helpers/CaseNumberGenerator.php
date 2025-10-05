@@ -35,6 +35,7 @@ class CaseNumberGenerator
         $formattedSequence = str_pad($sequence, 2, '0', STR_PAD_LEFT);
         
         // Generate case number without spaces
+        $unit = str_replace(' ', '', $unit); // Remove spaces from unit
         return "LKN/{$formattedSequence}-{$unit}/{$romanMonth}/{$year}/BNNP-KB";
     }
     
@@ -64,10 +65,16 @@ class CaseNumberGenerator
      */
     private static function getNextSequence($year, $month, $unit)
     {
+        // Clean the unit for comparison
+        $cleanUnit = str_replace(' ', '', $unit);
+        
         // Get the last sequence number for this year/month/unit combination
         $lastCase = CaseModel::whereYear('incident_date', $year)
             ->whereMonth('incident_date', $month)
-            ->where('case_number', 'like', "%{$unit}%")
+            ->where(function($query) use ($unit, $cleanUnit) {
+                $query->where('case_number', 'like', "%{$unit}%")
+                      ->orWhere('case_number', 'like', "%{$cleanUnit}%");
+            })
             ->orderBy('case_id', 'desc')
             ->first();
         
@@ -88,15 +95,21 @@ class CaseNumberGenerator
      */
     public static function parse($caseNumber)
     {
-        // Pattern: LKN/XX-BidBerantas/ROMAN/YYYY/BNNP-KB (without spaces)
-        $pattern = '/LKN\/(\d+)-BidBerantas\/([IVXLCDM]+)\/(\d+)\/BNNP-KB/i';
+        // Clean the case number first
+        $caseNumber = self::clean($caseNumber);
+        
+        // Pattern: LKN/XX-UNIT/ROMAN/YYYY/BNNP-SUFFIX (without spaces)
+        // Handle both "BNNP-KB" and "BNNP-KalimantanBarat" formats
+        $pattern = '/LKN\/(\d+)-([^\/]+)\/([IVXLCDM]+)\/(\d+)\/BNNP-([^\/]+)/i';
         
         if (preg_match($pattern, $caseNumber, $matches)) {
             return [
                 'sequence' => (int) $matches[1],
-                'month_roman' => $matches[2],
-                'year' => (int) $matches[3],
-                'month' => self::romanToNumber($matches[2])
+                'unit' => $matches[2],
+                'month_roman' => $matches[3],
+                'year' => (int) $matches[4],
+                'month' => self::romanToNumber($matches[3]),
+                'suffix' => $matches[5]
             ];
         }
         
