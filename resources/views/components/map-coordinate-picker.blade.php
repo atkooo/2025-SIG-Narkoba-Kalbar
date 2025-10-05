@@ -1,6 +1,8 @@
 @props([
     'latitudeField' => 'latitude',
     'longitudeField' => 'longitude',
+    'latitude' => null,
+    'longitude' => null,
     'height' => '400px',
     'centerLat' => -0.7893,
     'centerLng' => 113.9213,
@@ -41,8 +43,8 @@
     </div>
     
     <!-- Hidden inputs untuk koordinat -->
-    <input type="hidden" id="{{ $mapId }}-{{ $latitudeField }}" name="{{ $latitudeField }}" value="{{ old($latitudeField) }}">
-    <input type="hidden" id="{{ $mapId }}-{{ $longitudeField }}" name="{{ $longitudeField }}" value="{{ old($longitudeField) }}">
+    <input type="hidden" id="{{ $mapId }}-{{ $latitudeField }}" name="{{ $latitudeField }}" value="{{ old($latitudeField, $latitude) }}">
+    <input type="hidden" id="{{ $mapId }}-{{ $longitudeField }}" name="{{ $longitudeField }}" value="{{ old($longitudeField, $longitude) }}">
 </div>
 
 @push('styles')
@@ -68,6 +70,13 @@
         border-radius: 50%;
         border: 3px solid white;
         box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    }
+    
+    .map-coordinate-picker .marker-inner {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        background-color: inherit;
     }
 </style>
 @endpush
@@ -163,7 +172,7 @@ document.addEventListener('DOMContentLoaded', function() {
         marker = L.marker([lat, lng], {
             icon: L.divIcon({
                 className: 'custom-marker-new',
-                html: '<div class="custom-marker-new"></div>',
+                html: '<div class="marker-inner"></div>',
                 iconSize: [20, 20],
                 iconAnchor: [10, 10]
             })
@@ -193,9 +202,17 @@ document.addEventListener('DOMContentLoaded', function() {
     const existingLng = document.getElementById(mapId + '-' + longitudeField).value;
     
     if (existingLat && existingLng) {
+        // Use custom icon for existing location marker
+        const existingMarkerIcon = L.divIcon({
+            className: 'custom-marker-new',
+            html: '<div class="marker-inner"></div>',
+            iconSize: [20, 20],
+            iconAnchor: [10, 10]
+        });
+        
         map.setView([existingLat, existingLng], 15);
-        marker = L.marker([existingLat, existingLng]).addTo(map);
-        marker.bindPopup(`Koordinat: ${existingLat}, ${existingLng}`).openPopup();
+        marker = L.marker([existingLat, existingLng], { icon: existingMarkerIcon }).addTo(map);
+        marker.bindPopup(`Koordinat Lokasi: ${existingLat}, ${existingLng}`).openPopup();
         
         // Show coordinates display
         const coordinatesDisplay = document.getElementById(mapId + '-coordinates-display');
@@ -252,7 +269,7 @@ function addExistingLocationMarker(map, location) {
     const marker = L.marker([location.lat, location.lng], {
         icon: L.divIcon({
             className: 'custom-marker-existing',
-            html: '<div class="custom-marker-existing"></div>',
+            html: '<div class="marker-inner"></div>',
             iconSize: [20, 20],
             iconAnchor: [10, 10]
         })

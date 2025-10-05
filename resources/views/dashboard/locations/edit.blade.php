@@ -93,7 +93,9 @@
                             <x-map-coordinate-picker 
                                 map-id="locationEditMap"
                                 :show-existing-locations="true"
-                                :existing-locations-url="'/dashboard/locations/api/existing-locations'"
+                                :existing-locations-url="'/dashboard/locations/api/existing-locations?exclude=' . $location->location_id"
+                                :latitude="old('latitude', $location->latitude)"
+                                :longitude="old('longitude', $location->longitude)"
                             />
                         </div>
 

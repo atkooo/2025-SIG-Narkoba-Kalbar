@@ -119,11 +119,12 @@ class LocationsController extends Controller
 
     /**
      * Get existing locations for map visualization
+     * GET /dashboard/locations/api/existing-locations?exclude={location_id}
      */
     public function getExistingLocations(Request $request)
     {
         try {
-            $locations = Location::select([
+            $query = Location::select([
                 'location_id',
                 'location_name',
                 'address',
@@ -134,21 +135,27 @@ class LocationsController extends Controller
                 'province'
             ])
             ->whereNotNull('latitude')
-            ->whereNotNull('longitude')
-            ->get()
-            ->map(function ($location) {
-                return [
-                    'id' => $location->location_id,
-                    'name' => $location->location_name,
-                    'address' => $location->address,
-                    'lat' => (float) $location->latitude,
-                    'lng' => (float) $location->longitude,
-                    'district' => $location->district,
-                    'regency' => $location->regency,
-                    'province' => $location->province,
-                    'radius' => 100, // 100 meters radius
-                ];
-            });
+            ->whereNotNull('longitude');
+            
+            // Exclude specific location if provided (useful for edit forms)
+            if ($request->has('exclude') && $request->exclude) {
+                $query->where('location_id', '!=', $request->exclude);
+            }
+            
+            $locations = $query->get()
+                ->map(function ($location) {
+                    return [
+                        'id' => $location->location_id,
+                        'name' => $location->location_name,
+                        'address' => $location->address,
+                        'lat' => (float) $location->latitude,
+                        'lng' => (float) $location->longitude,
+                        'district' => $location->district,
+                        'regency' => $location->regency,
+                        'province' => $location->province,
+                        'radius' => 100, // 100 meters radius
+                    ];
+                });
 
             return response()->json([
                 'success' => true,
