@@ -38,6 +38,9 @@ class LocationsController extends Controller
             'district' => 'required|string|max:100',
             'regency' => 'required|string|max:100',
             'province' => 'required|string|max:100',
+            'province_id' => 'nullable|string',
+            'regency_id' => 'nullable|string',
+            'district_id' => 'nullable|string',
             'latitude' => 'nullable|numeric|between:-90,90',
             'longitude' => 'nullable|numeric|between:-180,180',
         ]);
@@ -82,6 +85,9 @@ class LocationsController extends Controller
             'district' => 'required|string|max:100',
             'regency' => 'required|string|max:100',
             'province' => 'required|string|max:100',
+            'province_id' => 'nullable|string',
+            'regency_id' => 'nullable|string',
+            'district_id' => 'nullable|string',
             'latitude' => 'nullable|numeric|between:-90,90',
             'longitude' => 'nullable|numeric|between:-180,180',
         ]);
