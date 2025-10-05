@@ -47,9 +47,36 @@
         :stats="$statsData"
     >
         <x-slot name="actions">
-            <x-modern-button href="{{ route('dashboard.suspects.create') }}" variant="primary" icon="fas fa-plus">
-                Tambah Tersangka
-            </x-modern-button>
+            <div class="btn-group" role="group">
+                <button type="button" class="btn btn-outline-danger" id="bulkDeleteBtn" disabled>
+                    <i class="fas fa-trash me-2"></i>Hapus Terpilih
+                </button>
+                <button type="button" class="btn btn-outline-success" id="bulkExportBtn" disabled>
+                    <i class="fas fa-file-pdf me-2"></i>Export Terpilih
+                </button>
+                <div class="dropdown">
+                    <button class="btn btn-outline-primary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                        <i class="fas fa-download me-2"></i>Export Semua
+                    </button>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="{{ route('dashboard.suspects.export') }}">
+                            <i class="fas fa-file-pdf me-2"></i>Export PDF
+                        </a></li>
+                        <li><a class="dropdown-item" href="{{ route('dashboard.suspects.export', ['gender' => 'laki-laki']) }}">
+                            <i class="fas fa-male me-2"></i>Export Laki-laki
+                        </a></li>
+                        <li><a class="dropdown-item" href="{{ route('dashboard.suspects.export', ['gender' => 'perempuan']) }}">
+                            <i class="fas fa-female me-2"></i>Export Perempuan
+                        </a></li>
+                        <li><a class="dropdown-item" href="{{ route('dashboard.suspects.export', ['age_range' => 'young']) }}">
+                            <i class="fas fa-child me-2"></i>Export Usia < 25
+                        </a></li>
+                    </ul>
+                </div>
+                <x-modern-button href="{{ route('dashboard.suspects.create') }}" variant="primary" icon="fas fa-plus">
+                    Tambah Tersangka
+                </x-modern-button>
+            </div>
         </x-slot>
 
         <x-slot name="content">
@@ -72,6 +99,18 @@
                     </div>
                 
                     <div class="card-body pt-0">
+                        <!-- Select All Checkbox -->
+                        <div class="row mb-3">
+                            <div class="col-12">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="selectAllSuspects">
+                                    <label class="form-check-label fw-semibold" for="selectAllSuspects">
+                                        <i class="fas fa-check-square me-2 text-primary"></i>Pilih Semua Tersangka
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
                         <div class="search-filters">
                             <div class="row g-4">
                                 <!-- Search Input -->
@@ -156,6 +195,16 @@
                                          data-cases="{{ $suspect->caseSuspects->count() > 0 ? 'has-case' : 'no-case' }}">
                                         <div class="card h-100 border-0 shadow-sm hover-card">
                                             <div class="card-body">
+                                                <!-- Bulk Selection Checkbox -->
+                                                <div class="form-check position-absolute" style="top: 15px; right: 15px;">
+                                                    <input class="form-check-input suspect-checkbox" type="checkbox" 
+                                                           value="{{ $suspect->suspect_id }}" 
+                                                           id="suspect_{{ $suspect->suspect_id }}">
+                                                    <label class="form-check-label" for="suspect_{{ $suspect->suspect_id }}">
+                                                        <span class="visually-hidden">Pilih tersangka</span>
+                                                    </label>
+                                                </div>
+                                                
                                                 <!-- Header with Avatar and Name -->
                                                 <div class="d-flex align-items-start mb-3">
                                                     <div class="flex-shrink-0">
@@ -226,6 +275,11 @@
                                                        class="btn btn-outline-success btn-sm flex-fill">
                                                         <i class="fas fa-edit me-1"></i>Edit
                                                     </a>
+                                                    <button type="button" 
+                                                            class="btn btn-outline-danger btn-sm flex-fill"
+                                                            onclick="confirmDeleteSuspect('{{ $suspect->suspect_id }}', '{{ $suspect->full_name }}')">
+                                                        <i class="fas fa-trash me-1"></i>Hapus
+                                                    </button>
                                                 </div>
                                             </div>
                                         </div>
@@ -781,6 +835,164 @@ $(document).ready(function() {
             updateActiveFilters();
         }
     });
+
+    // Bulk Actions JavaScript
+    let selectedSuspects = [];
+    
+    // Handle checkbox changes
+    $(document).on('change', '.suspect-checkbox', function() {
+        const suspectId = $(this).val();
+        const isChecked = $(this).is(':checked');
+        
+        if (isChecked) {
+            if (!selectedSuspects.includes(suspectId)) {
+                selectedSuspects.push(suspectId);
+            }
+        } else {
+            selectedSuspects = selectedSuspects.filter(id => id !== suspectId);
+        }
+        
+        updateBulkButtons();
+        updateSelectAllCheckbox();
+    });
+    
+    // Select all checkbox
+    $('#selectAllSuspects').on('change', function() {
+        const isChecked = $(this).is(':checked');
+        $('.suspect-checkbox').prop('checked', isChecked);
+        
+        if (isChecked) {
+            selectedSuspects = $('.suspect-checkbox').map(function() {
+                return $(this).val();
+            }).get();
+        } else {
+            selectedSuspects = [];
+        }
+        
+        updateBulkButtons();
+    });
+    
+    // Update select all checkbox state
+    function updateSelectAllCheckbox() {
+        const totalCheckboxes = $('.suspect-checkbox').length;
+        const checkedCheckboxes = $('.suspect-checkbox:checked').length;
+        
+        if (checkedCheckboxes === 0) {
+            $('#selectAllSuspects').prop('indeterminate', false).prop('checked', false);
+        } else if (checkedCheckboxes === totalCheckboxes) {
+            $('#selectAllSuspects').prop('indeterminate', false).prop('checked', true);
+        } else {
+            $('#selectAllSuspects').prop('indeterminate', true);
+        }
+    }
+    
+    // Update bulk action buttons
+    function updateBulkButtons() {
+        const hasSelection = selectedSuspects.length > 0;
+        $('#bulkDeleteBtn').prop('disabled', !hasSelection);
+        $('#bulkExportBtn').prop('disabled', !hasSelection);
+        
+        if (hasSelection) {
+            $('#bulkDeleteBtn').text(`Hapus Terpilih (${selectedSuspects.length})`);
+            $('#bulkExportBtn').text(`Export Terpilih (${selectedSuspects.length})`);
+        } else {
+            $('#bulkDeleteBtn').text('Hapus Terpilih');
+            $('#bulkExportBtn').text('Export Terpilih');
+        }
+    }
+    
+    // Bulk delete
+    $('#bulkDeleteBtn').on('click', function() {
+        if (selectedSuspects.length === 0) return;
+        
+        Swal.fire({
+            title: 'Konfirmasi Hapus',
+            text: `Apakah Anda yakin ingin menghapus ${selectedSuspects.length} tersangka?`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#3085d6',
+            confirmButtonText: 'Ya, Hapus!',
+            cancelButtonText: 'Batal'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                performBulkAction('delete');
+            }
+        });
+    });
+    
+    // Bulk export
+    $('#bulkExportBtn').on('click', function() {
+        if (selectedSuspects.length === 0) return;
+        performBulkAction('export');
+    });
+    
+    // Perform bulk action
+    function performBulkAction(action) {
+        const form = $('<form>', {
+            method: 'POST',
+            action: '{{ route("dashboard.suspects.bulk-action") }}'
+        });
+        
+        form.append($('<input>', {
+            type: 'hidden',
+            name: '_token',
+            value: '{{ csrf_token() }}'
+        }));
+        
+        form.append($('<input>', {
+            type: 'hidden',
+            name: 'action',
+            value: action
+        }));
+        
+        selectedSuspects.forEach(function(suspectId) {
+            form.append($('<input>', {
+                type: 'hidden',
+                name: 'suspect_ids[]',
+                value: suspectId
+            }));
+        });
+        
+        $('body').append(form);
+        form.submit();
+    }
+    
+    // Individual delete function
+    window.confirmDeleteSuspect = function(suspectId, suspectName) {
+        Swal.fire({
+            title: 'Konfirmasi Hapus',
+            text: `Apakah Anda yakin ingin menghapus tersangka "${suspectName}"?`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#3085d6',
+            confirmButtonText: 'Ya, Hapus!',
+            cancelButtonText: 'Batal'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                const form = $('<form>', {
+                    method: 'POST',
+                    action: '{{ route("dashboard.suspects.destroy", ":id") }}'.replace(':id', suspectId)
+                });
+                
+                form.append($('<input>', {
+                    type: 'hidden',
+                    name: '_token',
+                    value: '{{ csrf_token() }}'
+                }));
+                
+                form.append($('<input>', {
+                    type: 'hidden',
+                    name: '_method',
+                    value: 'DELETE'
+                }));
+                
+                $('body').append(form);
+                form.submit();
+            }
+        });
+    };
 });
 </script>
 @endpush

@@ -99,6 +99,8 @@ Route::middleware(['auth', 'role:admin,investigator,reporter'])->group(function 
         Route::get('/{suspect}/edit', [SuspectsController::class, 'edit'])->name('dashboard.suspects.edit');
         Route::put('/{suspect}', [SuspectsController::class, 'update'])->name('dashboard.suspects.update');
         Route::delete('/{suspect}', [SuspectsController::class, 'destroy'])->name('dashboard.suspects.destroy');
+        Route::get('/export/pdf', [SuspectsController::class, 'export'])->name('dashboard.suspects.export');
+        Route::post('/bulk-action', [SuspectsController::class, 'bulkAction'])->name('dashboard.suspects.bulk-action');
     });
 
     // Evidence Management routes

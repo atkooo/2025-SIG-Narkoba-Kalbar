@@ -7,6 +7,7 @@ use App\Models\Suspect;
 use App\Models\CaseModel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class SuspectsController extends Controller
 {
@@ -38,6 +39,9 @@ class SuspectsController extends Controller
         $request->validate([
             'full_name' => 'required|string|max:255',
             'nik' => 'required|string|size:16|unique:suspects,nik',
+            'alias' => 'nullable|string|max:255',
+            'father_name' => 'nullable|string|max:255',
+            'nationality' => 'nullable|string|max:100',
             'age' => 'required|integer|min:1|max:120',
             'gender' => 'required|in:laki-laki,perempuan',
             'birth_place' => 'required|string|max:100',
@@ -56,13 +60,16 @@ class SuspectsController extends Controller
             $suspect = Suspect::create([
                 'full_name' => $request->full_name,
                 'nik' => $request->nik,
-                'age' => $request->age,
-                'gender' => $request->gender,
+                'alias' => $request->alias,
+                'father_name' => $request->father_name,
+                'nationality' => $request->nationality,
+                'date_of_birth' => $request->birth_date,
                 'birth_place' => $request->birth_place,
-                'birth_date' => $request->birth_date,
+                'age' => $request->age,
                 'address' => $request->address,
                 'occupation' => $request->occupation,
                 'phone_number' => $request->phone_number,
+                'gender' => $request->gender,
             ]);
 
             // Link suspect to case
@@ -101,6 +108,9 @@ class SuspectsController extends Controller
         $request->validate([
             'full_name' => 'required|string|max:255',
             'nik' => 'required|string|size:16|unique:suspects,nik,' . $suspect->suspect_id . ',suspect_id',
+            'alias' => 'nullable|string|max:255',
+            'father_name' => 'nullable|string|max:255',
+            'nationality' => 'nullable|string|max:100',
             'age' => 'required|integer|min:1|max:120',
             'gender' => 'required|in:laki-laki,perempuan',
             'birth_place' => 'required|string|max:100',
@@ -112,7 +122,7 @@ class SuspectsController extends Controller
 
         try {
             $suspect->update($request->only([
-                'full_name', 'nik', 'age', 'gender', 'birth_place', 
+                'full_name', 'nik', 'alias', 'father_name', 'nationality', 'age', 'gender', 'birth_place', 
                 'birth_date', 'address', 'occupation', 'phone_number'
             ]));
 
@@ -135,6 +145,78 @@ class SuspectsController extends Controller
                 
         } catch (\Exception $e) {
             return back()->withErrors(['error' => 'Terjadi kesalahan saat menghapus tersangka: ' . $e->getMessage()]);
+        }
+    }
+
+    public function export(Request $request)
+    {
+        try {
+            $query = Suspect::with('caseSuspects.case');
+            
+            // Apply filters if any
+            if ($request->has('gender') && $request->gender) {
+                $query->where('gender', $request->gender);
+            }
+            
+            if ($request->has('age_range') && $request->age_range) {
+                switch ($request->age_range) {
+                    case 'young':
+                        $query->where('age', '<', 25);
+                        break;
+                    case 'adult':
+                        $query->whereBetween('age', [25, 60]);
+                        break;
+                    case 'senior':
+                        $query->where('age', '>', 60);
+                        break;
+                }
+            }
+            
+            if ($request->has('nationality') && $request->nationality) {
+                $query->where('nationality', $request->nationality);
+            }
+            
+            $suspects = $query->orderBy('full_name')->get();
+            
+            $pdf = Pdf::loadView('dashboard.suspects.export-pdf', compact('suspects'))
+                ->setPaper('a4', 'landscape')
+                ->setOptions(['isHtml5ParserEnabled' => true, 'isRemoteEnabled' => true]);
+            
+            return $pdf->download('daftar-tersangka-' . date('Y-m-d') . '.pdf');
+            
+        } catch (\Exception $e) {
+            return back()->withErrors(['error' => 'Terjadi kesalahan saat mengekspor data: ' . $e->getMessage()]);
+        }
+    }
+
+    public function bulkAction(Request $request)
+    {
+        $request->validate([
+            'action' => 'required|in:delete,export',
+            'suspect_ids' => 'required|array|min:1',
+            'suspect_ids.*' => 'exists:suspects,suspect_id'
+        ]);
+
+        try {
+            $suspectIds = $request->suspect_ids;
+            $suspects = Suspect::whereIn('suspect_id', $suspectIds)->get();
+
+            switch ($request->action) {
+                case 'delete':
+                    Suspect::whereIn('suspect_id', $suspectIds)->delete();
+                    return redirect()->route('dashboard.suspects.index')
+                        ->with('success', count($suspectIds) . ' tersangka berhasil dihapus');
+                        
+                case 'export':
+                    $pdf = Pdf::loadView('dashboard.suspects.export-pdf', compact('suspects'))
+                        ->setPaper('a4', 'landscape')
+                        ->setOptions(['isHtml5ParserEnabled' => true, 'isRemoteEnabled' => true]);
+                    
+                    return $pdf->download('daftar-tersangka-terpilih-' . date('Y-m-d') . '.pdf');
+            }
+            
+        } catch (\Exception $e) {
+            return back()->withErrors(['error' => 'Terjadi kesalahan saat melakukan aksi: ' . $e->getMessage()]);
         }
     }
 }
