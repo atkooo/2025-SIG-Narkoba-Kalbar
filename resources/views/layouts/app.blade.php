@@ -253,7 +253,7 @@
     <script src="{{ asset('js/jquery.min.js') }}"></script>
     
     {{-- DataTables JS --}}
-    <script src="{{ asset('js/datatables/dataTables.min.js') }}"></script>
+    <script src="{{ asset('js/datatables/dataTables.js') }}"></script>
     
     {{-- SweetAlert2 JS --}}
     <script src="{{ asset('js/cdn/sweetalert2.min.js') }}"></script>

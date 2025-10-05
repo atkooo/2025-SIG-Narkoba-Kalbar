@@ -351,7 +351,7 @@ $(document).ready(function() {
             responsive: true,
             autoWidth: false,
             destroy: true, // Allow reinitialization
-            searching: false, // Disable built-in search since we have custom search
+            searching: true, // Enable built-in search for custom implementation
             dom: '<"dt-layout-row"<"dt-layout-cell dt-layout-start"l>>rt<"dt-layout-row"<"dt-layout-cell dt-layout-start"p><"dt-layout-cell dt-layout-end"i>>',
             layout: {
                 topStart: 'length',
@@ -377,6 +377,9 @@ $(document).ready(function() {
                 }
             }
         });
+        console.log('DataTables initialized successfully');
+        console.log('Table columns:', table.columns().count());
+        console.log('Table rows:', table.rows().count());
         } catch (error) {
             console.log('DataTables initialization error:', error);
         }
@@ -385,7 +388,9 @@ $(document).ready(function() {
     // Live search functionality
     $('#liveSearch').on('keyup', function() {
         if (table) {
-            table.search(this.value).draw();
+            const searchValue = this.value.trim();
+            console.log('Search value:', searchValue);
+            table.search(searchValue).draw();
         }
         updateActiveFilters();
     });
@@ -394,6 +399,7 @@ $(document).ready(function() {
     // Regency filter
     $('#regencyFilter').on('change', function() {
         const value = this.value;
+        console.log('Regency filter changed to:', value);
         if (table) {
             if (value === '') {
                 table.column(3).search('').draw();
@@ -407,13 +413,16 @@ $(document).ready(function() {
     // Coordinate filter
     $('#coordinateFilter').on('change', function() {
         const value = this.value;
+        console.log('Coordinate filter changed to:', value);
         if (table) {
             if (value === '') {
                 table.column(4).search('').draw();
             } else if (value === 'has-coordinates') {
-                table.column(4).search('^(?!.*-).*$', true, false).draw(); // Not just "-"
+                // Filter for rows that have coordinates (not just "-")
+                table.column(4).search('^(?!-).*', true, false).draw();
             } else if (value === 'no-coordinates') {
-                table.column(4).search('^-$', true, false).draw(); // Exactly "-"
+                // Filter for rows that show "-" (no coordinates)
+                table.column(4).search('^-$', true, false).draw();
             }
         }
         updateActiveFilters();
