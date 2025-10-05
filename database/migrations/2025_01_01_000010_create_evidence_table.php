@@ -18,9 +18,10 @@ return new class extends Migration
             $table->decimal('quantity', 10, 2);
             $table->text('description');
             $table->unsignedBigInteger('location_id')->nullable();
+            $table->string('storage_location')->nullable();
             $table->datetime('collected_at')->nullable();
             $table->unsignedBigInteger('collected_by')->nullable();
-            $table->enum('status', ['tersimpan', 'diproses', 'dihancurkan'])->default('tersimpan');
+            $table->enum('status', ['active', 'disposed', 'destroyed'])->default('active');
             $table->json('photos')->nullable();
             $table->text('notes')->nullable();
             $table->timestamps();

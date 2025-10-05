@@ -6,9 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Models\Evidence;
 use App\Models\DrugType;
 use App\Models\CaseModel;
+use App\Models\EvidenceHistory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\DB;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class EvidenceController extends Controller
 {
@@ -19,9 +21,9 @@ class EvidenceController extends Controller
         
         $stats = [
             'total' => Evidence::count(),
-            'active' => Evidence::where('status', 'active')->count(),
-            'disposed' => Evidence::where('status', 'disposed')->count(),
-            'destroyed' => Evidence::where('status', 'destroyed')->count(),
+            'active' => Evidence::where('status', 'tersimpan')->count(),
+            'disposed' => Evidence::where('status', 'diproses')->count(),
+            'destroyed' => Evidence::where('status', 'dihancurkan')->count(),
             'total_value' => Evidence::sum('quantity'),
         ];
 
@@ -50,7 +52,7 @@ class EvidenceController extends Controller
             'description' => 'required|string',
             'location_id' => 'required|exists:locations,location_id',
             'collected_at' => 'required|date',
-            'status' => 'required|in:active,disposed,destroyed',
+            'status' => 'required|in:tersimpan,diproses,dihancurkan',
             'photos.*' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
             'notes' => 'nullable|string',
         ]);
@@ -74,6 +76,7 @@ class EvidenceController extends Controller
                 'quantity' => $request->quantity,
                 'description' => $request->description,
                 'location_id' => $request->location_id,
+                'storage_location' => $request->storage_location,
                 'collected_at' => $request->collected_at,
                 'collected_by' => auth()->id(),
                 'status' => $request->status,
@@ -82,6 +85,17 @@ class EvidenceController extends Controller
             ]);
 
             DB::commit();
+
+            // Log creation
+            EvidenceHistory::logAction(
+                $evidence->evidence_id,
+                'created',
+                null,
+                null,
+                null,
+                'Barang bukti baru dibuat',
+                ['case_number' => $evidence->case->case_number ?? null]
+            );
 
             return redirect()->route('dashboard.evidence.show', $evidence->evidence_id)
                 ->with('success', 'Barang bukti berhasil ditambahkan');
@@ -125,7 +139,7 @@ class EvidenceController extends Controller
             'description' => 'required|string',
             'location_id' => 'required|exists:locations,location_id',
             'collected_at' => 'required|date',
-            'status' => 'required|in:active,disposed,destroyed',
+            'status' => 'required|in:tersimpan,diproses,dihancurkan',
             'photos.*' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
             'notes' => 'nullable|string',
         ]);
@@ -156,17 +170,34 @@ class EvidenceController extends Controller
             }
 
             // Update evidence
+            $oldData = $evidence->toArray();
             $evidence->update([
                 'case_id' => $request->case_id,
                 'drug_type_id' => $request->drug_type_id,
                 'quantity' => $request->quantity,
                 'description' => $request->description,
                 'location_id' => $request->location_id,
+                'storage_location' => $request->storage_location,
                 'collected_at' => $request->collected_at,
                 'status' => $request->status,
                 'photos' => json_encode($photoPaths),
                 'notes' => $request->notes,
             ]);
+
+            // Log changes
+            $newData = $evidence->fresh()->toArray();
+            foreach ($oldData as $field => $oldValue) {
+                if ($field !== 'updated_at' && $oldValue != $newData[$field]) {
+                    EvidenceHistory::logAction(
+                        $evidence->evidence_id,
+                        'updated',
+                        $field,
+                        $oldValue,
+                        $newData[$field],
+                        "Field {$field} diubah"
+                    );
+                }
+            }
 
             DB::commit();
 
@@ -182,6 +213,17 @@ class EvidenceController extends Controller
     public function destroy(Evidence $evidence)
     {
         try {
+            // Log deletion
+            EvidenceHistory::logAction(
+                $evidence->evidence_id,
+                'deleted',
+                null,
+                null,
+                null,
+                'Barang bukti dihapus',
+                ['case_number' => $evidence->case->case_number ?? null]
+            );
+
             // Delete associated photos
             $photos = json_decode($evidence->photos ?? '[]', true) ?? [];
             foreach ($photos as $photoPath) {
@@ -203,5 +245,102 @@ class EvidenceController extends Controller
         $evidence->load(['case', 'drugType', 'location']);
         
         return view('dashboard.evidence.label', compact('evidence'));
+    }
+
+    public function history(Evidence $evidence)
+    {
+        $histories = $evidence->histories()
+            ->with('user')
+            ->orderBy('created_at', 'desc')
+            ->get();
+        
+        return view('dashboard.evidence.history', compact('evidence', 'histories'));
+    }
+
+    public function export(Request $request)
+    {
+        $format = $request->get('format', 'pdf');
+        
+        $evidence = Evidence::with(['case', 'drugType', 'collectedBy', 'location'])
+            ->orderBy('evidence_id', 'desc')
+            ->get();
+        
+        if ($format === 'pdf') {
+            $pdf = Pdf::loadView('dashboard.evidence.export-pdf', compact('evidence'));
+            $pdf->setPaper('A4', 'landscape');
+            return $pdf->download('evidence-report-' . now()->format('Y-m-d') . '.pdf');
+        }
+        
+        // For Excel export (would need Laravel Excel package)
+        return response()->json(['message' => 'Excel export not implemented yet']);
+    }
+
+    public function bulkAction(Request $request)
+    {
+        $request->validate([
+            'action' => 'required|in:delete,update_status',
+            'evidence_ids' => 'required|array|min:1',
+            'evidence_ids.*' => 'exists:evidence,evidence_id',
+            'status' => 'required_if:action,update_status|in:tersimpan,diproses,dihancurkan'
+        ]);
+
+        $evidenceIds = $request->evidence_ids;
+        $action = $request->action;
+
+        try {
+            DB::beginTransaction();
+
+            switch ($action) {
+                case 'delete':
+                    $evidence = Evidence::whereIn('evidence_id', $evidenceIds)->get();
+                    foreach ($evidence as $item) {
+                        // Log deletion
+                        EvidenceHistory::logAction(
+                            $item->evidence_id,
+                            'deleted',
+                            null,
+                            null,
+                            null,
+                            'Barang bukti dihapus melalui bulk action',
+                            ['case_number' => $item->case->case_number ?? null]
+                        );
+                        
+                        // Delete photos
+                        $photos = json_decode($item->photos ?? '[]', true) ?? [];
+                        foreach ($photos as $photo) {
+                            Storage::disk('public')->delete($photo);
+                        }
+                        $item->delete();
+                    }
+                    $message = count($evidenceIds) . ' barang bukti berhasil dihapus';
+                    break;
+
+                case 'update_status':
+                    $evidenceItems = Evidence::whereIn('evidence_id', $evidenceIds)->get();
+                    foreach ($evidenceItems as $item) {
+                        $oldStatus = $item->status;
+                        $item->update(['status' => $request->status]);
+                        
+                        EvidenceHistory::logAction(
+                            $item->evidence_id,
+                            'status_changed',
+                            'status',
+                            $oldStatus,
+                            $request->status,
+                            'Status diubah melalui bulk action'
+                        );
+                    }
+                    $message = count($evidenceIds) . ' barang bukti berhasil diupdate statusnya';
+                    break;
+            }
+
+            DB::commit();
+            return redirect()->route('dashboard.evidence.index')
+                ->with('success', $message);
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return back()->withErrors(['error' => 'Terjadi kesalahan: ' . $e->getMessage()]);
+        }
     }
 }

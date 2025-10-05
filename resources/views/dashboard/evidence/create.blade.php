@@ -97,8 +97,26 @@
                         </div>
 
                         <div class="mb-3">
+                            <label for="location_id" class="form-label">
+                                <i class="fas fa-map-marker-alt text-warning"></i> Lokasi
+                            </label>
+                            <select class="form-select @error('location_id') is-invalid @enderror" 
+                                    id="location_id" name="location_id">
+                                <option value="">Pilih Lokasi</option>
+                                @foreach($locations as $location)
+                                    <option value="{{ $location->location_id }}" {{ old('location_id') == $location->location_id ? 'selected' : '' }}>
+                                        {{ $location->location_name }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            @error('location_id')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <div class="mb-3">
                             <label for="storage_location" class="form-label">
-                                <i class="fas fa-map-marker-alt text-warning"></i> Lokasi Penyimpanan <span class="text-danger">*</span>
+                                <i class="fas fa-warehouse text-warning"></i> Lokasi Penyimpanan <span class="text-danger">*</span>
                             </label>
                             <input type="text" class="form-control @error('storage_location') is-invalid @enderror" 
                                    id="storage_location" name="storage_location" value="{{ old('storage_location') }}" 
@@ -118,9 +136,9 @@
                             <select class="form-select @error('status') is-invalid @enderror" 
                                     id="status" name="status" required>
                                 <option value="">Pilih Status</option>
-                                <option value="active" {{ old('status') == 'active' ? 'selected' : '' }}>Aktif</option>
-                                <option value="disposed" {{ old('status') == 'disposed' ? 'selected' : '' }}>Diafkir</option>
-                                <option value="destroyed" {{ old('status') == 'destroyed' ? 'selected' : '' }}>Dimusnahkan</option>
+                                <option value="tersimpan" {{ old('status') == 'tersimpan' ? 'selected' : '' }}>Tersimpan</option>
+                                <option value="diproses" {{ old('status') == 'diproses' ? 'selected' : '' }}>Diproses</option>
+                                <option value="dihancurkan" {{ old('status') == 'dihancurkan' ? 'selected' : '' }}>Dihancurkan</option>
                             </select>
                             @error('status')
                                 <div class="invalid-feedback">{{ $message }}</div>

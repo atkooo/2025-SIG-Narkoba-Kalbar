@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Evidence extends Model
 {
@@ -23,6 +24,7 @@ class Evidence extends Model
         'status',
         'photos',
         'notes',
+        'storage_location',
     ];
 
     protected $casts = [
@@ -52,5 +54,10 @@ class Evidence extends Model
     public function location(): BelongsTo
     {
         return $this->belongsTo(Location::class, 'location_id', 'location_id');
+    }
+
+    public function histories(): HasMany
+    {
+        return $this->hasMany(EvidenceHistory::class, 'evidence_id', 'evidence_id');
     }
 }

@@ -111,6 +111,9 @@ Route::middleware(['auth', 'role:admin,investigator,reporter'])->group(function 
         Route::put('/{evidence}', [EvidenceController::class, 'update'])->name('dashboard.evidence.update');
         Route::delete('/{evidence}', [EvidenceController::class, 'destroy'])->name('dashboard.evidence.destroy');
         Route::get('/{evidence}/label', [EvidenceController::class, 'printLabel'])->name('dashboard.evidence.label');
+        Route::get('/{evidence}/history', [EvidenceController::class, 'history'])->name('dashboard.evidence.history');
+        Route::get('/export/pdf', [EvidenceController::class, 'export'])->name('dashboard.evidence.export');
+        Route::post('/bulk-action', [EvidenceController::class, 'bulkAction'])->name('dashboard.evidence.bulk-action');
     });
 
     // Reports Management routes

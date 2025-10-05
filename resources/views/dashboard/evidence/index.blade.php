@@ -16,9 +16,15 @@
         icon="fas fa-boxes"
     >
         <x-slot name="actions">
-            <x-modern-button href="{{ route('dashboard.evidence.create') }}" variant="primary" icon="fas fa-plus">
-                Tambah Barang Bukti
-            </x-modern-button>
+            <x-action-group>
+                <a href="{{ route('dashboard.evidence.export', ['format' => 'pdf']) }}" 
+                   class="btn btn-outline-success" title="Export PDF">
+                    <i class="fas fa-file-pdf"></i> Export PDF
+                </a>
+                <x-modern-button href="{{ route('dashboard.evidence.create') }}" variant="primary" icon="fas fa-plus">
+                    Tambah Barang Bukti
+                </x-modern-button>
+            </x-action-group>
         </x-slot>
     </x-page-header>
 
@@ -120,9 +126,9 @@
                             <div class="form-floating">
                                 <select id="statusFilter" class="form-select" style="height: 3.5rem;">
                                     <option value="">All Status</option>
-                                    <option value="Aktif">● Aktif</option>
-                                    <option value="Diafkir">● Diafkir</option>
-                                    <option value="Dimusnahkan">● Dimusnahkan</option>
+                                    <option value="tersimpan">● Tersimpan</option>
+                                    <option value="diproses">● Diproses</option>
+                                    <option value="dihancurkan">● Dihancurkan</option>
                                 </select>
                                 <label for="statusFilter" class="fw-semibold">
                                     <i class="fas fa-check-circle me-2 text-primary"></i>Status Filter
@@ -146,6 +152,51 @@
                         </div>
                     </div>
                     
+                    <!-- Advanced Filters Row -->
+                    <div class="row g-4 mt-2">
+                        <!-- Date Range Filter -->
+                        <div class="col-xl-3 col-lg-6 col-md-6">
+                            <div class="form-floating">
+                                <input type="date" id="dateFrom" class="form-control" style="height: 3.5rem;">
+                                <label for="dateFrom" class="fw-semibold">
+                                    <i class="fas fa-calendar-alt me-2 text-primary"></i>Dari Tanggal
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="col-xl-3 col-lg-6 col-md-6">
+                            <div class="form-floating">
+                                <input type="date" id="dateTo" class="form-control" style="height: 3.5rem;">
+                                <label for="dateTo" class="fw-semibold">
+                                    <i class="fas fa-calendar-alt me-2 text-primary"></i>Sampai Tanggal
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <!-- Case Number Filter -->
+                        <div class="col-xl-3 col-lg-6 col-md-6">
+                            <div class="form-floating">
+                                <input type="text" id="caseNumberFilter" class="form-control" 
+                                       placeholder="Masukkan nomor kasus..." style="height: 3.5rem;">
+                                <label for="caseNumberFilter" class="fw-semibold">
+                                    <i class="fas fa-search me-2 text-primary"></i>Nomor Kasus
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <!-- Advanced Search Toggle -->
+                        <div class="col-xl-3 col-lg-6 col-md-6">
+                            <div class="d-flex align-items-center h-100">
+                                <button type="button" class="btn btn-outline-primary" id="toggleAdvanced">
+                                    <i class="fas fa-cog"></i> Filter Lanjutan
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary ms-2" onclick="resetAllFilters()">
+                                    <i class="fas fa-refresh"></i> Reset
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
                     <!-- Active Filters Display -->
                     <div id="activeFilters" class="mt-4 pt-3 border-top" style="display: none;">
                         <div class="d-flex align-items-center flex-wrap gap-2">
@@ -159,6 +210,26 @@
                 </div>
             </div>
             
+            <!-- Bulk Actions -->
+            <div class="card-body pt-3" id="bulk-actions" style="display: none;">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <span class="text-muted">
+                        <span id="selected-count">0</span> item dipilih
+                    </span>
+                    <div class="btn-group">
+                        <button type="button" class="btn btn-outline-primary btn-sm" onclick="bulkUpdateStatus()">
+                            <i class="fas fa-edit"></i> Update Status
+                        </button>
+                        <button type="button" class="btn btn-outline-danger btn-sm" onclick="bulkDelete()">
+                            <i class="fas fa-trash"></i> Hapus
+                        </button>
+                    </div>
+                    <button type="button" class="btn btn-outline-secondary btn-sm" onclick="clearSelection()">
+                        <i class="fas fa-times"></i> Batal
+                    </button>
+                </div>
+            </div>
+
             <!-- Table Section -->
             <div class="card-body pt-3">
                 @if($evidence->count() > 0)
@@ -166,6 +237,9 @@
                         <table id="evidenceTable" class="table table-hover">
                             <thead>
                                 <tr>
+                                    <th style="width: 40px;">
+                                        <input type="checkbox" id="select-all" class="form-check-input">
+                                    </th>
                                     <th>ID Bukti</th>
                                     <th>No. Kasus</th>
                                     <th>Jenis Narkoba</th>
@@ -179,6 +253,10 @@
                             <tbody>
                                 @foreach($evidence as $item)
                                     <tr>
+                                        <td>
+                                            <input type="checkbox" class="form-check-input evidence-checkbox" 
+                                                   value="{{ $item->evidence_id }}" data-id="{{ $item->evidence_id }}">
+                                        </td>
                                         <td><strong>#{{ $item->evidence_id }}</strong></td>
                                         <td>{{ $item->case->case_number ?? '-' }}</td>
                                         <td>{{ $item->drugType->drug_name ?? '-' }}</td>
@@ -188,14 +266,14 @@
                                         <td>
                                             @php
                                                 $statusColors = [
-                                                    'active' => 'success',
-                                                    'disposed' => 'info',
-                                                    'destroyed' => 'danger'
+                                                    'tersimpan' => 'success',
+                                                    'diproses' => 'info',
+                                                    'dihancurkan' => 'danger'
                                                 ];
                                                 $statusLabels = [
-                                                    'active' => 'Aktif',
-                                                    'disposed' => 'Diafkir',
-                                                    'destroyed' => 'Dimusnahkan'
+                                                    'tersimpan' => 'Tersimpan',
+                                                    'diproses' => 'Diproses',
+                                                    'dihancurkan' => 'Dihancurkan'
                                                 ];
                                             @endphp
                                             <x-modern-badge variant="{{ $statusColors[$item->status] ?? 'secondary' }}">
@@ -478,7 +556,7 @@ $(document).ready(function() {
         const value = this.value;
         if (table) {
             if (value === '') {
-                table.column(3).search('').draw();
+                table.column(4).search('').draw();
             } else {
                 let searchPattern = '';
                 switch(value) {
@@ -492,11 +570,69 @@ $(document).ready(function() {
                         searchPattern = '^(1[0-9][1-9](\\.\\d+)?|[2-9][0-9][0-9](\\.\\d+)?|[1-9][0-9][0-9][0-9](\\.\\d+)?) ';
                         break;
                 }
-                table.column(3).search(searchPattern, true, false).draw();
+                table.column(4).search(searchPattern, true, false).draw();
             }
         }
         updateActiveFilters();
     });
+    
+    // Date range filters
+    $('#dateFrom, #dateTo').on('change', function() {
+        applyDateFilter();
+        updateActiveFilters();
+    });
+    
+    // Case number filter
+    $('#caseNumberFilter').on('keyup', function() {
+        const value = this.value;
+        if (table) {
+            table.column(2).search(value).draw();
+        }
+        updateActiveFilters();
+    });
+    
+    function applyDateFilter() {
+        const dateFrom = $('#dateFrom').val();
+        const dateTo = $('#dateTo').val();
+        
+        if (table) {
+            $.fn.dataTable.ext.search.pop(); // Remove previous date filter
+            
+            if (dateFrom || dateTo) {
+                $.fn.dataTable.ext.search.push(function(settings, data, dataIndex) {
+                    const collectedAt = data[8]; // Date column index
+                    if (!collectedAt) return false;
+                    
+                    const evidenceDate = new Date(collectedAt);
+                    const fromDate = dateFrom ? new Date(dateFrom) : null;
+                    const toDate = dateTo ? new Date(dateTo) : null;
+                    
+                    if (fromDate && evidenceDate < fromDate) return false;
+                    if (toDate && evidenceDate > toDate) return false;
+                    
+                    return true;
+                });
+            }
+            
+            table.draw();
+        }
+    }
+    
+    function resetAllFilters() {
+        $('#liveSearch').val('');
+        $('#drugTypeFilter').val('');
+        $('#statusFilter').val('');
+        $('#quantityFilter').val('');
+        $('#dateFrom').val('');
+        $('#dateTo').val('');
+        $('#caseNumberFilter').val('');
+        
+        if (table) {
+            table.search('').columns().search('').draw();
+            $.fn.dataTable.ext.search.pop(); // Remove date filter
+        }
+        updateActiveFilters();
+    }
     
     // Update active filters display
     function updateActiveFilters() {
@@ -545,6 +681,27 @@ $(document).ready(function() {
             </span>`);
         }
         
+        // Date range filters
+        const dateFrom = $('#dateFrom').val();
+        const dateTo = $('#dateTo').val();
+        if (dateFrom || dateTo) {
+            const dateText = dateFrom && dateTo ? `${dateFrom} - ${dateTo}` : 
+                           dateFrom ? `Dari ${dateFrom}` : `Sampai ${dateTo}`;
+            badges.push(`<span class="filter-badge">
+                <span>Tanggal: ${dateText}</span>
+                <button type="button" class="remove-filter" data-filter="date">&times;</button>
+            </span>`);
+        }
+        
+        // Case number filter
+        const caseNumberValue = $('#caseNumberFilter').val();
+        if (caseNumberValue) {
+            badges.push(`<span class="filter-badge">
+                <span>Kasus: "${caseNumberValue}"</span>
+                <button type="button" class="remove-filter" data-filter="caseNumber">&times;</button>
+            </span>`);
+        }
+        
         if (badges.length > 0) {
             filterBadgesDiv.html(badges.join(' '));
             activeFiltersDiv.show();
@@ -572,7 +729,19 @@ $(document).ready(function() {
                 break;
             case 'quantity':
                 $('#quantityFilter').val('');
-                if (table) table.column(3).search('').draw();
+                if (table) table.column(4).search('').draw();
+                break;
+            case 'date':
+                $('#dateFrom').val('');
+                $('#dateTo').val('');
+                if (table) {
+                    $.fn.dataTable.ext.search.pop();
+                    table.draw();
+                }
+                break;
+            case 'caseNumber':
+                $('#caseNumberFilter').val('');
+                if (table) table.column(2).search('').draw();
                 break;
         }
         updateActiveFilters();
@@ -580,15 +749,7 @@ $(document).ready(function() {
     
     // Clear all filters
     $('#clearAllFilters').on('click', function() {
-        $('#liveSearch').val('');
-        $('#drugTypeFilter').val('');
-        $('#statusFilter').val('');
-        $('#quantityFilter').val('');
-        
-        if (table) {
-            table.search('').columns().search('').draw();
-        }
-        updateActiveFilters();
+        resetAllFilters();
     });
     
     // Add focus effects
@@ -613,6 +774,140 @@ $(document).ready(function() {
             updateActiveFilters();
         }
     });
+    
+    // Bulk actions functionality
+    $('#select-all').on('change', function() {
+        const isChecked = this.checked;
+        $('.evidence-checkbox').prop('checked', isChecked);
+        updateBulkActions();
+    });
+    
+    $('.evidence-checkbox').on('change', function() {
+        updateBulkActions();
+    });
+    
+    function updateBulkActions() {
+        const checkedBoxes = $('.evidence-checkbox:checked');
+        const count = checkedBoxes.length;
+        
+        $('#selected-count').text(count);
+        
+        if (count > 0) {
+            $('#bulk-actions').show();
+            $('#select-all').prop('indeterminate', count > 0 && count < $('.evidence-checkbox').length);
+        } else {
+            $('#bulk-actions').hide();
+            $('#select-all').prop('indeterminate', false);
+        }
+    }
+    
+    function clearSelection() {
+        $('.evidence-checkbox, #select-all').prop('checked', false);
+        updateBulkActions();
+    }
+    
+    function bulkUpdateStatus() {
+        const checkedIds = $('.evidence-checkbox:checked').map(function() {
+            return $(this).val();
+        }).get();
+        
+        if (checkedIds.length === 0) {
+            alert('Pilih minimal satu item');
+            return;
+        }
+        
+        const statusOptions = {
+            'tersimpan': 'Tersimpan',
+            'diproses': 'Diproses',
+            'dihancurkan': 'Dihancurkan'
+        };
+        
+        const statusHtml = Object.keys(statusOptions).map(key => 
+            `<option value="${key}">${statusOptions[key]}</option>`
+        ).join('');
+        
+        Swal.fire({
+            title: 'Update Status',
+            html: `
+                <p>Pilih status baru untuk ${checkedIds.length} item:</p>
+                <select id="bulk-status" class="form-select">
+                    ${statusHtml}
+                </select>
+            `,
+            showCancelButton: true,
+            confirmButtonText: 'Update',
+            cancelButtonText: 'Batal',
+            preConfirm: () => {
+                const status = document.getElementById('bulk-status').value;
+                if (!status) {
+                    Swal.showValidationMessage('Pilih status');
+                    return false;
+                }
+                return { status: status };
+            }
+        }).then((result) => {
+            if (result.isConfirmed) {
+                performBulkAction('update_status', checkedIds, { status: result.value.status });
+            }
+        });
+    }
+    
+    function bulkDelete() {
+        const checkedIds = $('.evidence-checkbox:checked').map(function() {
+            return $(this).val();
+        }).get();
+        
+        if (checkedIds.length === 0) {
+            alert('Pilih minimal satu item');
+            return;
+        }
+        
+        Swal.fire({
+            title: 'Konfirmasi Hapus',
+            text: `Yakin ingin menghapus ${checkedIds.length} barang bukti?`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Ya, Hapus',
+            cancelButtonText: 'Batal',
+            confirmButtonColor: '#d33'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                performBulkAction('delete', checkedIds);
+            }
+        });
+    }
+    
+    function performBulkAction(action, evidenceIds, additionalData = {}) {
+        const formData = {
+            action: action,
+            evidence_ids: evidenceIds,
+            _token: $('meta[name="csrf-token"]').attr('content'),
+            ...additionalData
+        };
+        
+        $.ajax({
+            url: '{{ route("dashboard.evidence.bulk-action") }}',
+            method: 'POST',
+            data: formData,
+            success: function(response) {
+                Swal.fire({
+                    title: 'Berhasil',
+                    text: response.message || 'Aksi berhasil dilakukan',
+                    icon: 'success'
+                }).then(() => {
+                    location.reload();
+                });
+            },
+            error: function(xhr) {
+                const errorMessage = xhr.responseJSON?.message || 'Terjadi kesalahan';
+                Swal.fire({
+                    title: 'Error',
+                    text: errorMessage,
+                    icon: 'error'
+                });
+            }
+        });
+    }
 });
 </script>
 @endpush
