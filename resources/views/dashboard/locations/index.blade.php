@@ -167,10 +167,6 @@
                                                    class="btn btn-outline-success btn-sm" title="Edit">
                                                     <i class="fas fa-edit"></i>
                                                 </a>
-                                                <a href="https://maps.google.com/?q={{ $location->latitude }},{{ $location->longitude }}" 
-                                                   target="_blank" class="btn btn-outline-info btn-sm" title="Lihat di Maps">
-                                                    <i class="fas fa-map"></i>
-                                                </a>
                                             </x-action-group>
                                         </td>
                                     </tr>
