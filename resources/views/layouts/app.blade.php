@@ -203,7 +203,12 @@
             <a href="{{ route('dashboard.cases.index') }}" data-tooltip="Kasus" class="{{ request()->is('dashboard/cases*') ? 'active' : '' }}">
                 <i class="fas fa-clipboard-list"></i><span>Kasus</span>
             </a>
+        
             
+            <a href="{{ route('dashboard.reports.index') }}" data-tooltip="Laporan" class="{{ request()->is('dashboard/reports*') ? 'active' : '' }}">
+                <i class="fas fa-file-alt"></i><span>Laporan</span>
+            </a>
+               
             {{-- Master Data Group --}}
             <div class="nav-group">
                 <div class="nav-group-header" onclick="toggleNavGroup('master-data')">
@@ -224,11 +229,6 @@
                     </a>
                 </div>
             </div>
-            
-            <a href="{{ route('dashboard.reports.index') }}" data-tooltip="Laporan" class="{{ request()->is('dashboard/reports*') ? 'active' : '' }}">
-                <i class="fas fa-file-alt"></i><span>Laporan</span>
-            </a>
-           
             <a href="{{ route('profile') }}" data-tooltip="Profile" class="{{ request()->is('profile*') ? 'active' : '' }}">
                 <i class="fas fa-user-circle"></i><span>Profile</span>
             </a>
