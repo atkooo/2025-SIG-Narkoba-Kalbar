@@ -52,6 +52,95 @@
         font-size: 16px;
         border: 2px solid rgba(255, 255, 255, 0.3);
     }
+    
+    /* Navigation Group Styles */
+    .nav-group {
+        margin: 8px 0;
+    }
+    
+    .nav-group-header {
+        display: flex;
+        align-items: center;
+        padding: 12px 16px;
+        color: rgba(255, 255, 255, 0.8);
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border-radius: 8px;
+        margin: 4px 8px;
+        position: relative;
+    }
+    
+    .nav-group-header:hover {
+        background-color: rgba(255, 255, 255, 0.1);
+        color: white;
+    }
+    
+    .nav-group-header i:first-child {
+        margin-right: 12px;
+        width: 20px;
+        text-align: center;
+    }
+    
+    .nav-group-header span {
+        flex: 1;
+        font-weight: 500;
+    }
+    
+    .nav-group-arrow {
+        transition: transform 0.3s ease;
+        font-size: 12px;
+    }
+    
+    .nav-group-content {
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.3s ease;
+        background-color: rgba(0, 0, 0, 0.1);
+        border-radius: 8px;
+        margin: 4px 8px;
+    }
+    
+    .nav-group-content.expanded {
+        max-height: 300px;
+    }
+    
+    .nav-group-content a {
+        display: flex;
+        align-items: center;
+        padding: 10px 16px 10px 48px;
+        color: rgba(255, 255, 255, 0.7);
+        text-decoration: none;
+        transition: all 0.3s ease;
+        border-radius: 6px;
+        margin: 2px 8px;
+    }
+    
+    .nav-group-content a:hover {
+        background-color: rgba(255, 255, 255, 0.1);
+        color: white;
+    }
+    
+    .nav-group-content a.active {
+        background-color: rgba(255, 255, 255, 0.15);
+        color: white;
+        font-weight: 500;
+    }
+    
+    .nav-group-content a i {
+        margin-right: 12px;
+        width: 16px;
+        text-align: center;
+        font-size: 14px;
+    }
+    
+    /* Auto-expand if any child is active */
+    .nav-group:has(.nav-group-content a.active) .nav-group-content {
+        max-height: 300px;
+    }
+    
+    .nav-group:has(.nav-group-content a.active) .nav-group-arrow {
+        transform: rotate(180deg);
+    }
     </style>
     
     {{-- Additional head scripts --}}
@@ -115,17 +204,26 @@
                 <i class="fas fa-clipboard-list"></i><span>Kasus</span>
             </a>
             
-            <a href="{{ route('dashboard.suspects.index') }}" data-tooltip="Tersangka" class="{{ request()->is('dashboard/suspects*') ? 'active' : '' }}">
-                <i class="fas fa-user-times"></i><span>Tersangka</span>
-            </a>
-            
-            <a href="{{ route('dashboard.evidence.index') }}" data-tooltip="Barang Bukti" class="{{ request()->is('dashboard/evidence*') ? 'active' : '' }}">
-                <i class="fas fa-boxes"></i><span>Barang Bukti</span>
-            </a>
-            
-            <a href="{{ route('dashboard.locations.index') }}" data-tooltip="Lokasi" class="{{ request()->is('dashboard/locations*') ? 'active' : '' }}">
-                <i class="fas fa-map-marker-alt"></i><span>Lokasi</span>
-            </a>
+            {{-- Master Data Group --}}
+            <div class="nav-group">
+                <div class="nav-group-header" onclick="toggleNavGroup('master-data')">
+                    <i class="fas fa-database"></i><span>Master Data</span>
+                    <i class="fas fa-chevron-down nav-group-arrow" id="master-data-arrow"></i>
+                </div>
+                <div class="nav-group-content" id="master-data-content">
+                    <a href="{{ route('dashboard.suspects.index') }}" data-tooltip="Tersangka" class="{{ request()->is('dashboard/suspects*') ? 'active' : '' }}">
+                        <i class="fas fa-user-times"></i><span>Tersangka</span>
+                    </a>
+                    
+                    <a href="{{ route('dashboard.evidence.index') }}" data-tooltip="Barang Bukti" class="{{ request()->is('dashboard/evidence*') ? 'active' : '' }}">
+                        <i class="fas fa-boxes"></i><span>Barang Bukti</span>
+                    </a>
+                    
+                    <a href="{{ route('dashboard.locations.index') }}" data-tooltip="Lokasi" class="{{ request()->is('dashboard/locations*') ? 'active' : '' }}">
+                        <i class="fas fa-map-marker-alt"></i><span>Lokasi</span>
+                    </a>
+                </div>
+            </div>
             
             <a href="{{ route('dashboard.reports.index') }}" data-tooltip="Laporan" class="{{ request()->is('dashboard/reports*') ? 'active' : '' }}">
                 <i class="fas fa-file-alt"></i><span>Laporan</span>
@@ -194,10 +292,34 @@
         }
     }
 
+    // Toggle navigation group
+    function toggleNavGroup(groupId) {
+        const content = document.getElementById(groupId + '-content');
+        const arrow = document.getElementById(groupId + '-arrow');
+        
+        if (content.classList.contains('expanded')) {
+            content.classList.remove('expanded');
+            arrow.style.transform = 'rotate(0deg)';
+        } else {
+            content.classList.add('expanded');
+            arrow.style.transform = 'rotate(180deg)';
+        }
+    }
+
     // Update time immediately and then every second
     document.addEventListener('DOMContentLoaded', function() {
         updateCurrentTime();
         setInterval(updateCurrentTime, 1000);
+        
+        // Auto-expand Master Data group if any child is active
+        const masterDataGroup = document.querySelector('.nav-group');
+        const activeChild = masterDataGroup.querySelector('.nav-group-content a.active');
+        if (activeChild) {
+            const content = document.getElementById('master-data-content');
+            const arrow = document.getElementById('master-data-arrow');
+            content.classList.add('expanded');
+            arrow.style.transform = 'rotate(180deg)';
+        }
     });
     </script>
 </body>
