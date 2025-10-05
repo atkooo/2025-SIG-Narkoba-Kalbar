@@ -15,6 +15,7 @@ class Suspect extends Model
     
     protected $fillable = [
         'full_name',
+        'original_name',
         'nik',
         'alias',
         'father_name',
@@ -45,6 +46,13 @@ class Suspect extends Model
     public function caseSuspects(): HasMany
     {
         return $this->hasMany(CaseSuspect::class, 'suspect_id', 'suspect_id');
+    }
+
+    public function arrestLocations(): HasMany
+    {
+        return $this->hasMany(CaseSuspect::class, 'suspect_id', 'suspect_id')
+                    ->whereNotNull('location_id')
+                    ->with('location');
     }
 
     // Scopes

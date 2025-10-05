@@ -60,7 +60,7 @@ class CaseDataSeeder extends Seeder
                 'full_name' => 'Budi Santoso',
                 'email' => 'budi.santoso@bnn.go.id',
                 'password' => bcrypt('password'),
-                'role' => 'petugas',
+                'role' => 'investigator',
                 'email_verified_at' => now(),
             ]
         );
@@ -72,7 +72,7 @@ class CaseDataSeeder extends Seeder
                 'full_name' => 'Siti Rahayu',
                 'email' => 'siti.rahayu@bnn.go.id',
                 'password' => bcrypt('password'),
-                'role' => 'petugas',
+                'role' => 'investigator',
                 'email_verified_at' => now(),
             ]
         );
@@ -178,6 +178,7 @@ class CaseDataSeeder extends Seeder
         $suspectData = [
             [
                 'full_name' => 'Ahmad Wijaya',
+                'original_name' => 'Ahmad Wijaya',
                 'nik' => '6101234567890123',
                 'alias' => 'Ahmad',
                 'father_name' => 'Budi Wijaya',
@@ -192,6 +193,7 @@ class CaseDataSeeder extends Seeder
             ],
             [
                 'full_name' => 'Sari Dewi',
+                'original_name' => 'Sari Dewi',
                 'nik' => '6101234567890124',
                 'alias' => 'Sari',
                 'father_name' => 'Joko Dewi',
@@ -206,6 +208,7 @@ class CaseDataSeeder extends Seeder
             ],
             [
                 'full_name' => 'Bambang Sutrisno',
+                'original_name' => 'Bambang Sutrisno',
                 'nik' => '6101234567890125',
                 'alias' => 'Bambang',
                 'father_name' => 'Sutrisno',
@@ -220,6 +223,7 @@ class CaseDataSeeder extends Seeder
             ],
             [
                 'full_name' => 'Rina Sari',
+                'original_name' => 'Rina Sari',
                 'nik' => '6101234567890126',
                 'alias' => 'Rina',
                 'father_name' => 'Ahmad Sari',
@@ -234,6 +238,7 @@ class CaseDataSeeder extends Seeder
             ],
             [
                 'full_name' => 'Dedi Kurniawan',
+                'original_name' => 'Dedi Kurniawan',
                 'nik' => '6101234567890127',
                 'alias' => 'Dedi',
                 'father_name' => 'Kurniawan',
@@ -248,6 +253,7 @@ class CaseDataSeeder extends Seeder
             ],
             [
                 'full_name' => 'Maya Sari',
+                'original_name' => 'Maya Sari',
                 'nik' => '6101234567890128',
                 'alias' => 'Maya',
                 'father_name' => 'Sari',

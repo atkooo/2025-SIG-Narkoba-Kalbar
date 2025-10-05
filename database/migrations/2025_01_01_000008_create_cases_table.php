@@ -32,6 +32,8 @@ return new class extends Migration
             $table->index(['source', 'status']);
             $table->index(['unit', 'incident_date']);
             $table->index(['case_number']);
+            $table->index(['reported_by', 'handled_by']);
+            $table->index(['incident_date', 'status']);
         });
     }
 

@@ -13,7 +13,7 @@ class UserSeeder extends Seeder
      */
     public function run(): void
     {
-        // Create a regular user with password "user123"
+        // Create a reporter user with password "user123"
         User::firstOrCreate(
             ['username' => 'user'],
             [
@@ -21,7 +21,7 @@ class UserSeeder extends Seeder
                 'password' => Hash::make('user123'),
                 'full_name' => 'Okta Maulana',
                 'phone_number' => '081234567891',
-                'role' => 'masyarakat',
+                'role' => 'reporter',
                 'is_active' => true,
             ]
         );
@@ -33,6 +33,19 @@ class UserSeeder extends Seeder
                 'full_name' => 'Administrator',
                 'phone_number' => '081234567890',
                 'role' => 'admin',
+                'is_active' => true,
+            ]
+        );
+        
+        // Create an investigator user
+        User::firstOrCreate(
+            ['username' => 'investigator'],
+            [
+                'email' => 'investigator@bnn.go.id',
+                'password' => Hash::make('investigator123'),
+                'full_name' => 'Petugas Investigasi',
+                'phone_number' => '081234567892',
+                'role' => 'investigator',
                 'is_active' => true,
             ]
         );

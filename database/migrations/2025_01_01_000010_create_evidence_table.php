@@ -32,6 +32,8 @@ return new class extends Migration
             $table->foreign('collected_by')->references('user_id')->on('users')->onDelete('set null');
             
             $table->index(['case_id', 'status']);
+            $table->index(['drug_type_id', 'status']);
+            $table->index(['collected_by', 'collected_at']);
         });
     }
 

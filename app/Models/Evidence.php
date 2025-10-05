@@ -19,12 +19,12 @@ class Evidence extends Model
         'quantity',
         'description',
         'location_id',
+        'storage_location',
         'collected_at',
         'collected_by',
         'status',
         'photos',
         'notes',
-        'storage_location',
     ];
 
     protected $casts = [

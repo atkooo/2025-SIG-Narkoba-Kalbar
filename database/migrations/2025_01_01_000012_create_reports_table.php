@@ -40,6 +40,8 @@ return new class extends Migration
             
             $table->index(['status', 'submitted_at']);
             $table->index(['report_type', 'status']);
+            $table->index(['case_id', 'status']);
+            $table->index(['reporter_id', 'submitted_at']);
         });
     }
 
