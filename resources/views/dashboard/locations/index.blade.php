@@ -77,17 +77,17 @@
                         </div>
                         
                         
-                        <!-- Province Filter -->
+                        <!-- Regency Filter -->
                         <div class="col-xl-4 col-lg-6 col-md-6">
                             <div class="form-floating">
-                                <select id="provinceFilter" class="form-select" style="height: 3.5rem;">
-                                    <option value="">All Provinces</option>
-                                    @foreach($provinces as $province)
-                                        <option value="{{ $province }}">{{ $province }}</option>
+                                <select id="regencyFilter" class="form-select" style="height: 3.5rem;">
+                                    <option value="">All Kabupaten/Kota</option>
+                                    @foreach($regencies as $regency)
+                                        <option value="{{ $regency }}">{{ $regency }}</option>
                                     @endforeach
                                 </select>
-                                <label for="provinceFilter" class="fw-semibold">
-                                    <i class="fas fa-map me-2 text-primary"></i>Province Filter
+                                <label for="regencyFilter" class="fw-semibold">
+                                    <i class="fas fa-city me-2 text-primary"></i>Kabupaten/Kota Filter
                                 </label>
                             </div>
                         </div>
@@ -130,7 +130,7 @@
                                     <th>ID Lokasi</th>
                                     <th>Nama Lokasi</th>
                                     <th>Alamat</th>
-                                    <th>Provinsi</th>
+                                    <th>Kabupaten/Kota</th>
                                     <th>Koordinat</th>
                                     <th>Status</th>
                                     <th class="text-center">Aksi</th>
@@ -142,7 +142,7 @@
                                         <td><strong>#{{ $location->location_id }}</strong></td>
                                         <td><strong>{{ $location->location_name }}</strong></td>
                                         <td>{{ Str::limit($location->address, 30) }}</td>
-                                        <td>{{ Str::limit($location->province ?? 'N/A', 20) }}</td>
+                                        <td>{{ Str::limit($location->regency ?? 'N/A', 20) }}</td>
                                         <td>
                                             @if($location->latitude && $location->longitude)
                                                 <small class="text-muted">{{ $location->latitude }}, {{ $location->longitude }}</small>
@@ -391,8 +391,8 @@ $(document).ready(function() {
     });
     
     
-    // Province filter
-    $('#provinceFilter').on('change', function() {
+    // Regency filter
+    $('#regencyFilter').on('change', function() {
         const value = this.value;
         if (table) {
             if (value === '') {
@@ -435,12 +435,12 @@ $(document).ready(function() {
         }
         
         
-        // Province filter
-        const provinceValue = $('#provinceFilter').val();
-        if (provinceValue) {
+        // Regency filter
+        const regencyValue = $('#regencyFilter').val();
+        if (regencyValue) {
             badges.push(`<span class="filter-badge">
-                <span>Province: ${provinceValue}</span>
-                <button type="button" class="remove-filter" data-filter="province">&times;</button>
+                <span>Kabupaten/Kota: ${regencyValue}</span>
+                <button type="button" class="remove-filter" data-filter="regency">&times;</button>
             </span>`);
         }
         
@@ -474,8 +474,8 @@ $(document).ready(function() {
                 $('#liveSearch').val('');
                 if (table) table.search('').draw();
                 break;
-            case 'province':
-                $('#provinceFilter').val('');
+            case 'regency':
+                $('#regencyFilter').val('');
                 if (table) table.column(3).search('').draw();
                 break;
             case 'coordinate':
@@ -489,7 +489,7 @@ $(document).ready(function() {
     // Clear all filters
     $('#clearAllFilters').on('click', function() {
         $('#liveSearch').val('');
-        $('#provinceFilter').val('');
+        $('#regencyFilter').val('');
         $('#coordinateFilter').val('');
         
         if (table) {

@@ -18,9 +18,10 @@ class LocationsController extends Controller
             'with_coordinates' => Location::whereNotNull('latitude')->whereNotNull('longitude')->count(),
         ];
 
-        $provinces = Location::distinct()->pluck('province')->filter()->sort()->values();
+        // Get regencies from API atkooo for Kalimantan Barat (province ID: 61)
+        $regencies = $this->getRegenciesFromAPI();
 
-        return view('dashboard.locations.index', compact('locations', 'stats', 'provinces'));
+        return view('dashboard.locations.index', compact('locations', 'stats', 'regencies'));
     }
 
     public function create()
@@ -254,5 +255,36 @@ class LocationsController extends Controller
             'latitude' => 'nullable|numeric|between:-90,90',
             'longitude' => 'nullable|numeric|between:-180,180',
         ];
+    }
+    
+    /**
+     * Get regencies from API atkooo for Kalimantan Barat
+     */
+    private function getRegenciesFromAPI(): array
+    {
+        try {
+            $apiUrl = 'https://atkooo.github.io/api-wilayah-indonesia/api/regencies/61.json';
+            $response = file_get_contents($apiUrl);
+            
+            if ($response === false) {
+                // Fallback to database if API fails
+                return Location::distinct()->pluck('regency')->filter()->sort()->values()->toArray();
+            }
+            
+            $regencies = json_decode($response, true);
+            
+            if (json_last_error() !== JSON_ERROR_NONE) {
+                // Fallback to database if JSON decode fails
+                return Location::distinct()->pluck('regency')->filter()->sort()->values()->toArray();
+            }
+            
+            return array_map(function($regency) {
+                return $regency['name'];
+            }, $regencies);
+            
+        } catch (\Exception $e) {
+            // Fallback to database if any error occurs
+            return Location::distinct()->pluck('regency')->filter()->sort()->values()->toArray();
+        }
     }
 }
