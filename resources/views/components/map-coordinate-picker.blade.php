@@ -109,7 +109,7 @@ document.addEventListener('DOMContentLoaded', function() {
     map.setMaxBounds(kalbarBounds);
     
     
-    L.tileLayer('https:
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '© OpenStreetMap contributors',
         maxBounds: kalbarBounds
     }).addTo(map);

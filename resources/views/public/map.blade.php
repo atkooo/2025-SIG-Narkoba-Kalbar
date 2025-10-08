@@ -812,7 +812,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const map = L.map('map').setView([-0.7893, 113.9213], 7); 
     
     
-    L.tileLayer('https:
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '© OpenStreetMap contributors',
         maxZoom: 13 
     }).addTo(map);

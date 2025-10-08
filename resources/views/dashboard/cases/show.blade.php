@@ -656,7 +656,7 @@ $(document).ready(function() {
         const map = L.map('caseMap').setView([-0.7893, 113.9213], 8);
 
         
-        L.tileLayer('https:
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             attribution: '© OpenStreetMap contributors'
         }).addTo(map);
 
