@@ -41,7 +41,7 @@
             
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav ms-auto align-items-center">
-                    {{-- Public pages --}}
+                    {{-- Important menu items visible --}}
                     <li class="nav-item">
                         <a class="nav-link {{ request()->is('/') ? 'active' : '' }}" href="{{ route('home') }}">
                             <i class="fas fa-home me-1"></i> Beranda
@@ -52,46 +52,43 @@
                             <i class="fas fa-map-marked-alt me-1"></i> Peta
                         </a>
                     </li>
-                    <li class="nav-item">
-                        <a class="nav-link {{ request()->is('statistics') ? 'active' : '' }}" href="{{ route('public.statistics') }}">
-                            <i class="fas fa-chart-bar me-1"></i> Statistik
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link {{ request()->is('about') ? 'active' : '' }}" href="{{ route('public.about') }}">
-                            <i class="fas fa-info-circle me-1"></i> Tentang
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link {{ request()->is('contact') ? 'active' : '' }}" href="{{ route('public.contact') }}">
-                            <i class="fas fa-phone me-1"></i> Kontak
-                        </a>
-                    </li>
-                    @auth
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->is('reports/create') ? 'active' : '' }}" href="{{ route('public.reports.create') }}">
-                                <i class="fas fa-exclamation-triangle me-1"></i> Laporkan Kasus
-                            </a>
-                        </li>
-                    @endauth
                     
-                    <li class="nav-item px-2">
-                        <div class="vr bg-light opacity-75 h-100"></div>
+                    {{-- Additional menu dropdown --}}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-ellipsis-h me-1"></i> Lainnya
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item {{ request()->is('statistics') ? 'active' : '' }}" href="{{ route('public.statistics') }}">
+                                <i class="fas fa-chart-bar me-2"></i> Statistik
+                            </a></li>
+                            <li><a class="dropdown-item {{ request()->is('about') ? 'active' : '' }}" href="{{ route('public.about') }}">
+                                <i class="fas fa-info-circle me-2"></i> Tentang
+                            </a></li>
+                            <li><a class="dropdown-item {{ request()->is('contact') ? 'active' : '' }}" href="{{ route('public.contact') }}">
+                                <i class="fas fa-phone me-2"></i> Kontak
+                            </a></li>
+                            @auth
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item {{ request()->is('reports/create') ? 'active' : '' }}" href="{{ route('public.reports.create') }}">
+                                    <i class="fas fa-exclamation-triangle me-2"></i> Laporkan Kasus
+                                </a></li>
+                                @if(in_array(Auth::user()->role, ['admin', 'investigator', 'reporter']))
+                                    <li><a class="dropdown-item {{ request()->is('dashboard*') ? 'active' : '' }}" href="{{ route('dashboard') }}">
+                                        <i class="fas fa-tachometer-alt me-2"></i> Dashboard
+                                    </a></li>
+                                @endif
+                            @endauth
+                        </ul>
                     </li>
 
+                    {{-- Authentication Dropdown --}}
                     @auth
-                        @if(in_array(Auth::user()->role, ['admin', 'investigator', 'reporter']))
-                            <li class="nav-item">
-                                <a class="nav-link {{ request()->is('dashboard*') ? 'active' : '' }}" href="{{ route('dashboard') }}">
-                                    <i class="fas fa-tachometer-alt me-1"></i> Dashboard
-                                </a>
-                            </li>
-                        @endif
                         <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                                 <i class="fas fa-user me-1"></i> {{ Auth::user()->full_name }}
                             </a>
-                            <ul class="dropdown-menu">
+                            <ul class="dropdown-menu dropdown-menu-end">
                                 @if(in_array(Auth::user()->role, ['admin', 'investigator', 'reporter']))
                                     <li><a class="dropdown-item" href="{{ route('profile') }}">
                                         <i class="fas fa-user-cog me-2"></i> Profil
@@ -118,15 +115,18 @@
                             </ul>
                         </li>
                     @else
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->is('login') ? 'active' : '' }}" href="{{ route('login') }}">
-                                <i class="fas fa-sign-in-alt me-1"></i> Login
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fas fa-user me-1"></i> Akun
                             </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->is('register') ? 'active' : '' }}" href="{{ route('register') }}">
-                                <i class="fas fa-user-plus me-1"></i> Register
-                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item {{ request()->is('login') ? 'active' : '' }}" href="{{ route('login') }}">
+                                    <i class="fas fa-sign-in-alt me-2"></i> Login
+                                </a></li>
+                                <li><a class="dropdown-item {{ request()->is('register') ? 'active' : '' }}" href="{{ route('register') }}">
+                                    <i class="fas fa-user-plus me-2"></i> Register
+                                </a></li>
+                            </ul>
                         </li>
                     @endauth
                 </ul>

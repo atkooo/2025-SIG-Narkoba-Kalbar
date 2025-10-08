@@ -565,6 +565,50 @@ body::before {
     margin: 0.5rem 0;
 }
 
+/* Main Navigation Dropdown */
+.navbar-nav .dropdown-menu {
+    background: rgba(30, 58, 138, 0.95);
+    backdrop-filter: blur(15px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    margin-top: 10px;
+    min-width: 200px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    padding: 8px 0;
+}
+
+.navbar-nav .dropdown-item {
+    color: rgba(255, 255, 255, 0.9);
+    padding: 10px 20px;
+    transition: all 0.3s ease;
+    border-radius: 6px;
+    margin: 2px 8px;
+}
+
+.navbar-nav .dropdown-item:hover,
+.navbar-nav .dropdown-item.active {
+    background: rgba(255, 255, 255, 0.15);
+    color: white;
+    transform: translateX(5px);
+}
+
+.navbar-nav .dropdown-divider {
+    border-color: rgba(255, 255, 255, 0.1);
+    margin: 8px 0;
+}
+
+.navbar-nav .dropdown-toggle {
+    color: rgba(255, 255, 255, 0.9) !important;
+    padding: 8px 16px !important;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+}
+
+.navbar-nav .dropdown-toggle:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: white !important;
+}
+
 .dropdown-toggle::after {
     margin-left: 0.5em;
     vertical-align: middle;
