@@ -189,16 +189,16 @@
                         Media Sosial
                     </h6>
                     <div class="social-links">
-                        <a href="https:
+                        <a href="https://instagram.com/bnn_kalbar" target="_blank" rel="noopener noreferrer">
                             <i class="fab fa-instagram"></i>
                         </a>
-                        <a href="https:
+                        <a href="https://facebook.com/bnnkalbar" target="_blank" rel="noopener noreferrer">
                             <i class="fab fa-facebook"></i>
                         </a>
-                        <a href="https:
+                        <a href="https://twitter.com/bnn_kalbar" target="_blank" rel="noopener noreferrer">
                             <i class="fab fa-twitter"></i>
                         </a>
-                        <a href="https:
+                        <a href="https://bnn.go.id" target="_blank" rel="noopener noreferrer">
                             <i class="fas fa-globe"></i>
                         </a>
                     </div>

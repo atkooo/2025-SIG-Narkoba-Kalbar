@@ -201,7 +201,7 @@ class CasesController extends Controller
                         'description' => $evidence->description,
                         'quantity' => $evidence->quantity,
                         'unit' => $evidence->unit,
-                        'drug_type' => $evidence->drugType ? $evidence->drugType->name : null
+                        'drug_type' => $evidence->drugType ? $evidence->drugType->drug_name : null
                     ];
                 }),
                 'reports_count' => $case->reports->count(),

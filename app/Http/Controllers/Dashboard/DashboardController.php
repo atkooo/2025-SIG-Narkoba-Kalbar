@@ -28,8 +28,8 @@ class DashboardController extends Controller
             'total_evidence' => Evidence::count(),
             'total_reports' => Report::count(),
             'total_locations' => Location::count(),
-            'this_month_cases' => CaseModel::whereMonth('created_at', now()->month)
-                ->whereYear('created_at', now()->year)->count(),
+            'this_month_cases' => CaseModel::whereMonth('incident_date', now()->month)
+                ->whereYear('incident_date', now()->year)->count(),
         ];
 
         // Recent activities
@@ -77,8 +77,8 @@ class DashboardController extends Controller
             $date = now()->subMonths($i);
             $monthlyStats[] = [
                 'month' => $date->format('M Y'),
-                'count' => CaseModel::whereMonth('created_at', $date->month)
-                    ->whereYear('created_at', $date->year)
+                'count' => CaseModel::whereMonth('incident_date', $date->month)
+                    ->whereYear('incident_date', $date->year)
                     ->count()
             ];
         }

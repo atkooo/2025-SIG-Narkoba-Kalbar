@@ -15,8 +15,8 @@ class HomeController extends Controller
         $stats = [
             'total_cases' => CaseModel::count(),
             'total_suspects' => Suspect::count(),
-            'this_month_cases' => CaseModel::whereMonth('created_at', now()->month)
-                ->whereYear('created_at', now()->year)->count(),
+            'this_month_cases' => CaseModel::whereMonth('incident_date', now()->month)
+                ->whereYear('incident_date', now()->year)->count(),
         ];
 
         return view('public.home', compact('stats'));

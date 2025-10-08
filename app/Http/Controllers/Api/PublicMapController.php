@@ -145,8 +145,8 @@ class PublicMapController extends Controller
                     'kasasi' => CaseModel::where('status', 'kasasi')->count(),
                     'ditutup' => CaseModel::where('status', 'ditutup')->count(),
                 ],
-                'this_month' => CaseModel::whereMonth('created_at', now()->month)
-                    ->whereYear('created_at', now()->year)
+                'this_month' => CaseModel::whereMonth('incident_date', now()->month)
+                    ->whereYear('incident_date', now()->year)
                     ->count(),
                 'last_updated' => now()->toISOString(),
             ];

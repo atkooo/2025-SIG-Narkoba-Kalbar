@@ -467,8 +467,8 @@ class CasesController extends Controller
             'closed' => CaseModel::where('status', 'ditutup')->count(),
             'with_reports' => CaseModel::has('reports')->count(),
             'without_reports' => CaseModel::doesntHave('reports')->count(),
-            'this_month' => CaseModel::whereMonth('created_at', now()->month)
-                ->whereYear('created_at', now()->year)->count(),
+            'this_month' => CaseModel::whereMonth('incident_date', now()->month)
+                ->whereYear('incident_date', now()->year)->count(),
         ];
     }
 }
