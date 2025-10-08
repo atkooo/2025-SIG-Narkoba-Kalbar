@@ -376,19 +376,19 @@ class CasesController extends Controller
                 'status' => $newStatus,
             ]);
 
-            if ($request->has('locations')) {
-                CaseLocation::where('case_id', $case->case_id)->delete();
-                
-                if (is_array($request->locations)) {
-                    foreach ($request->locations as $locationData) {
-                        if (!empty($locationData['location_id'])) {
-                            CaseLocation::create([
-                                'case_id' => $case->case_id,
-                                'location_id' => $locationData['location_id'],
-                                'location_role' => $locationData['location_role'],
-                                'description' => $locationData['description'] ?? null,
-                            ]);
-                        }
+            // Always delete existing case locations and recreate them
+            CaseLocation::where('case_id', $case->case_id)->delete();
+            
+            // Only recreate locations if they exist in the request
+            if ($request->has('locations') && is_array($request->locations)) {
+                foreach ($request->locations as $locationData) {
+                    if (!empty($locationData['location_id'])) {
+                        CaseLocation::create([
+                            'case_id' => $case->case_id,
+                            'location_id' => $locationData['location_id'],
+                            'location_role' => $locationData['location_role'],
+                            'description' => $locationData['description'] ?? null,
+                        ]);
                     }
                 }
             }

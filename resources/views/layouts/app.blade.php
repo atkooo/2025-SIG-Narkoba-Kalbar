@@ -270,6 +270,48 @@
     {{-- Additional scripts before closing body --}}
     @stack('scripts')
     
+    {{-- Session Flash Messages Handler --}}
+    @if(session('success'))
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                showSuccess('Berhasil!', '{{ session('success') }}');
+            });
+        </script>
+    @endif
+
+    @if(session('error'))
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                showError('Terjadi Kesalahan', '{{ session('error') }}');
+            });
+        </script>
+    @endif
+
+    @if(session('warning'))
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                showWarning('Peringatan', '{{ session('warning') }}');
+            });
+        </script>
+    @endif
+
+    @if(session('info'))
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                showInfo('Informasi', '{{ session('info') }}');
+            });
+        </script>
+    @endif
+
+    @if($errors->any())
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                const errors = @json($errors->all());
+                showValidationError(errors);
+            });
+        </script>
+    @endif
+    
     <script>
     
     function updateCurrentTime() {

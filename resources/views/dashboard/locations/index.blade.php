@@ -132,6 +132,7 @@
                                     <th>Alamat</th>
                                     <th>Kabupaten/Kota</th>
                                     <th>Koordinat</th>
+                                    <th>Case Terkait</th>
                                     <th>Status</th>
                                     <th class="text-center">Aksi</th>
                                 </tr>
@@ -148,6 +149,12 @@
                                                 <small class="text-muted">{{ $location->latitude }}, {{ $location->longitude }}</small>
                                             @else
                                                 <span class="text-muted">-</span>
+                                            @endif
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-primary">{{ $location->cases_count ?? 0 }}</span>
+                                            @if(($location->case_locations_count ?? 0) > 0)
+                                                <span class="badge bg-secondary ms-1">{{ $location->case_locations_count }}</span>
                                             @endif
                                         </td>
                                         <td>

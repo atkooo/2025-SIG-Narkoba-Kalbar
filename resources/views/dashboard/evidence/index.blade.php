@@ -244,7 +244,6 @@
                                     <th>No. Kasus</th>
                                     <th>Jenis Narkoba</th>
                                     <th>Jumlah</th>
-                                    <th>Deskripsi</th>
                                     <th>Lokasi</th>
                                     <th>Status</th>
                                     <th class="text-center">Aksi</th>
@@ -261,7 +260,6 @@
                                         <td>{{ $item->case->case_number ?? '-' }}</td>
                                         <td>{{ $item->drugType->drug_name ?? '-' }}</td>
                                         <td>{{ $item->quantity }} {{ $item->drugType->unit ?? '' }}</td>
-                                        <td>{{ Str::limit($item->description, 30) }}</td>
                                         <td>{{ Str::limit($item->storage_location, 20) }}</td>
                                         <td>
                                             @php
@@ -543,9 +541,9 @@ $(document).ready(function() {
         const value = this.value;
         if (table) {
             if (value === '') {
-                table.column(6).search('').draw();
+                table.column(5).search('').draw();
             } else {
-                table.column(6).search(value).draw();
+                table.column(5).search(value).draw();
             }
         }
         updateActiveFilters();
@@ -600,7 +598,7 @@ $(document).ready(function() {
             
             if (dateFrom || dateTo) {
                 $.fn.dataTable.ext.search.push(function(settings, data, dataIndex) {
-                    const collectedAt = data[8]; 
+                    const collectedAt = data[7]; 
                     if (!collectedAt) return false;
                     
                     const evidenceDate = new Date(collectedAt);
@@ -725,7 +723,7 @@ $(document).ready(function() {
                 break;
             case 'status':
                 $('#statusFilter').val('');
-                if (table) table.column(6).search('').draw();
+                if (table) table.column(5).search('').draw();
                 break;
             case 'quantity':
                 $('#quantityFilter').val('');

@@ -43,6 +43,7 @@
             <form action="{{ route('dashboard.cases.update', $case->case_id) }}" method="POST">
                 @csrf
                 @method('PUT')
+                <input type="hidden" name="has_locations" id="has-locations" value="{{ $case->caseLocations && $case->caseLocations->count() > 0 ? '1' : '0' }}">
                 
                 <div class="row">
                     <!-- Left Column -->
@@ -239,7 +240,7 @@
                     </div>
                 </div>
 
-                <div class="text-end">
+                <div class="text-end mt-4">
                     <button type="submit" class="btn btn-warning btn-lg">
                         <i class="fas fa-save"></i> Update Kasus
                     </button>
@@ -256,29 +257,36 @@
 <script>
 let locationCount = {{ $case->caseLocations ? $case->caseLocations->count() : 0 }};
 
+function updateLocationCount() {
+    const container = document.getElementById('locations-container');
+    const hasLocationsInput = document.getElementById('has-locations');
+    const noMessage = document.getElementById('no-locations-message');
+    
+    if (container.children.length === 0) {
+        hasLocationsInput.value = '0';
+        noMessage.style.display = 'block';
+    } else {
+        hasLocationsInput.value = '1';
+        noMessage.style.display = 'none';
+    }
+}
+
 document.addEventListener('DOMContentLoaded', function() {
     // Initialize existing remove buttons
     document.querySelectorAll('.remove-location').forEach(function(button) {
         button.addEventListener('click', function() {
             const locationGroup = this.closest('.location-group');
-            const container = document.getElementById('locations-container');
-            const noMessage = document.getElementById('no-locations-message');
-            
             locationGroup.remove();
-            
-            if (container.children.length === 0) {
-                noMessage.style.display = 'block';
-            }
+            updateLocationCount();
         });
     });
 });
 
 document.getElementById('add-location').addEventListener('click', function() {
     const container = document.getElementById('locations-container');
-    const noMessage = document.getElementById('no-locations-message');
     
     
-    noMessage.style.display = 'none';
+    updateLocationCount();
     
     
     const locationGroup = document.createElement('div');
@@ -325,11 +333,7 @@ document.getElementById('add-location').addEventListener('click', function() {
     
     locationGroup.querySelector('.remove-location').addEventListener('click', function() {
         locationGroup.remove();
-        
-        
-        if (container.children.length === 0) {
-            noMessage.style.display = 'block';
-        }
+        updateLocationCount();
     });
 });
 
