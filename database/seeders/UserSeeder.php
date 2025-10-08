@@ -18,6 +18,8 @@ class UserSeeder extends Seeder
         $this->createInvestigatorUsers();
         
         $this->createReporterUsers();
+        
+        $this->createMasyarakatUsers();
     }
 
     private function createAdminUsers()
@@ -172,6 +174,67 @@ class UserSeeder extends Seeder
         ];
 
         foreach ($reporterUsers as $user) {
+            User::firstOrCreate(
+                ['username' => $user['username']],
+                [
+                    'email' => $user['email'],
+                    'password' => Hash::make($user['password']),
+                    'full_name' => $user['full_name'],
+                    'phone_number' => $user['phone_number'],
+                    'role' => $user['role'],
+                    'is_active' => true,
+                    'email_verified_at' => now(),
+                ]
+            );
+        }
+    }
+
+    private function createMasyarakatUsers()
+    {
+        $masyarakatUsers = [
+            [
+                'username' => 'masyarakat',
+                'email' => 'masyarakat@bnnp-kalbar.go.id',
+                'password' => 'masyarakat123',
+                'full_name' => 'Masyarakat Umum',
+                'phone_number' => '081234567903',
+                'role' => 'masyarakat',
+            ],
+            [
+                'username' => 'warga_pontianak',
+                'email' => 'warga.pontianak@bnnp-kalbar.go.id',
+                'password' => 'warga123',
+                'full_name' => 'Warga Pontianak',
+                'phone_number' => '081234567904',
+                'role' => 'masyarakat',
+            ],
+            [
+                'username' => 'warga_singkawang',
+                'email' => 'warga.singkawang@bnnp-kalbar.go.id',
+                'password' => 'warga123',
+                'full_name' => 'Warga Singkawang',
+                'phone_number' => '081234567905',
+                'role' => 'masyarakat',
+            ],
+            [
+                'username' => 'warga_ketapang',
+                'email' => 'warga.ketapang@bnnp-kalbar.go.id',
+                'password' => 'warga123',
+                'full_name' => 'Warga Ketapang',
+                'phone_number' => '081234567906',
+                'role' => 'masyarakat',
+            ],
+            [
+                'username' => 'warga_sambas',
+                'email' => 'warga.sambas@bnnp-kalbar.go.id',
+                'password' => 'warga123',
+                'full_name' => 'Warga Sambas',
+                'phone_number' => '081234567907',
+                'role' => 'masyarakat',
+            ]
+        ];
+
+        foreach ($masyarakatUsers as $user) {
             User::firstOrCreate(
                 ['username' => $user['username']],
                 [

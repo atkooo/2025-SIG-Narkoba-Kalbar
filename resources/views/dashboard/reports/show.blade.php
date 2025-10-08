@@ -761,7 +761,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const map = L.map('map').setView([latitude, longitude], 15);
         
         
-        L.tileLayer('https:
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             attribution: '© OpenStreetMap contributors'
         }).addTo(map);
         
