@@ -10,7 +10,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     
     {{-- Font Awesome CSS --}}
-    <link rel="stylesheet" href="https:
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     
     {{-- SweetAlert2 CSS --}}
     <link rel="stylesheet" href="{{ asset('css/cdn/sweetalert2.min.css') }}">
@@ -42,10 +42,29 @@
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav ms-auto align-items-center">
                     {{-- Public pages --}}
-                 
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->is('/') ? 'active' : '' }}" href="{{ route('home') }}">
+                            <i class="fas fa-home me-1"></i> Beranda
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->is('map') ? 'active' : '' }}" href="{{ route('public.map') }}">
+                            <i class="fas fa-map-marked-alt me-1"></i> Peta
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->is('statistics') ? 'active' : '' }}" href="{{ route('public.statistics') }}">
+                            <i class="fas fa-chart-bar me-1"></i> Statistik
+                        </a>
+                    </li>
                     <li class="nav-item">
                         <a class="nav-link {{ request()->is('about') ? 'active' : '' }}" href="{{ route('public.about') }}">
-                            <i class="fas fa-info-circle me-1"></i> Tentang Kami
+                            <i class="fas fa-info-circle me-1"></i> Tentang
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->is('contact') ? 'active' : '' }}" href="{{ route('public.contact') }}">
+                            <i class="fas fa-phone me-1"></i> Kontak
                         </a>
                     </li>
                     @auth
@@ -101,7 +120,12 @@
                     @else
                         <li class="nav-item">
                             <a class="nav-link {{ request()->is('login') ? 'active' : '' }}" href="{{ route('login') }}">
-                                <i class="fas fa-sign-in-alt me-1"></i> Login / Register
+                                <i class="fas fa-sign-in-alt me-1"></i> Login
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->is('register') ? 'active' : '' }}" href="{{ route('register') }}">
+                                <i class="fas fa-user-plus me-1"></i> Register
                             </a>
                         </li>
                     @endauth
@@ -186,13 +210,12 @@
             <div class="row align-items-center">
                 <div class="col-md-6">
                     <p class="mb-0" style="font-size: 0.85rem; color: rgba(255, 255, 255, 0.7);">
-                        &copy; {{ date('Y') }} BNN Provinsi Kalimantan Barat. All rights reserved.
+                        © 2025 NarcWatch
                     </p>
                 </div>
                 <div class="col-md-6 text-end">
                     <p class="mb-0" style="font-size: 0.85rem; color: rgba(255, 255, 255, 0.7);">
-                        <i class="fas fa-code me-1"></i>
-                        Powered by SIG Narkoba Kalbar
+                        BNN Kalimantan Barat
                     </p>
                 </div>
             </div>

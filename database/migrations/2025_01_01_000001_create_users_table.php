@@ -20,7 +20,7 @@ return new class extends Migration
             $table->string('full_name');
             $table->string('phone_number')->nullable();
             $table->string('profile_image')->nullable();
-            $table->enum('role', ['admin', 'investigator', 'reporter', 'masyarakat'])->default('reporter');
+            $table->enum('role', ['admin', 'investigator', 'reporter', 'masyarakat', 'officer'])->default('reporter');
             $table->boolean('is_active')->default(true);
             $table->rememberToken();
             $table->timestamps();

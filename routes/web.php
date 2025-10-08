@@ -27,14 +27,20 @@ use App\Http\Controllers\Dashboard\LocationsController;
 */
 
 
-Route::get('/', [HomeController::class, 'index'])->name('public.index');
+Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/about', [AboutController::class, 'index'])->name('public.about');
 Route::get('/map', [MapController::class, 'index'])->name('public.map');
+Route::get('/statistics', [App\Http\Controllers\Public\StatisticsController::class, 'index'])->name('public.statistics');
+Route::get('/contact', [App\Http\Controllers\Public\ContactController::class, 'index'])->name('public.contact');
 
 
 Route::get('/geojson/kalbar.geojson', function() {
     return response()->file(public_path('geojson/kalbar.geojson'));
 })->name('geojson.kalbar');
+
+// Public API routes
+Route::get('/api/public/map-data', [App\Http\Controllers\Api\PublicMapController::class, 'getMapData'])->name('public.map-data');
+Route::get('/api/public/statistics-data', [App\Http\Controllers\Api\StatisticsController::class, 'index'])->name('public.statistics-data');
 
 
 Route::middleware('auth')->prefix('reports')->group(function () {
@@ -68,14 +74,14 @@ Route::middleware('auth')->group(function () {
 });
 
 
-Route::middleware(['auth', 'role:admin,investigator,reporter'])->group(function () {
+Route::middleware(['auth', 'role:admin,investigator,reporter,officer'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     
     Route::get('/profile', [ProfileController::class, 'index'])->name('profile');
     Route::put('/profile/update', [ProfileController::class, 'update'])->name('profile.update');
-    Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
-    Route::delete('/profile/image', [ProfileController::class, 'deleteProfileImage'])->name('profile.image.delete');
+    Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.update-password');
+    Route::delete('/profile/image', [ProfileController::class, 'deleteProfileImage'])->name('profile.delete-image');
 
     
     Route::prefix('dashboard/cases')->group(function () {

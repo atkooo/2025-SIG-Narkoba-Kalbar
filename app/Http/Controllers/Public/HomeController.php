@@ -19,6 +19,6 @@ class HomeController extends Controller
                 ->whereYear('created_at', now()->year)->count(),
         ];
 
-        return view('public.index', compact('stats'));
+        return view('public.home', compact('stats'));
     }
 }

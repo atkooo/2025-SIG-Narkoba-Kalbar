@@ -314,7 +314,7 @@ class IntegrationTest extends TestCase
             'description' => 'Evidence with multiple photos',
             'location_id' => $location->location_id,
             'collected_at' => '2025-01-15',
-            'status' => 'active',
+            'status' => 'tersimpan',
             'photos' => $files
         ];
 
@@ -402,9 +402,9 @@ class IntegrationTest extends TestCase
         CaseModel::factory()->create(['status' => 'ditutup']);
         CaseModel::factory()->create(['status' => 'dilaporkan']);
 
-        Evidence::factory()->create(['status' => 'active']);
-        Evidence::factory()->create(['status' => 'disposed']);
-        Evidence::factory()->create(['status' => 'destroyed']);
+        Evidence::factory()->create(['status' => 'tersimpan']);
+        Evidence::factory()->create(['status' => 'diproses']);
+        Evidence::factory()->create(['status' => 'dihancurkan']);
 
         // Test search functionality
         $response = $this->actingAs($this->user)
@@ -423,12 +423,12 @@ class IntegrationTest extends TestCase
         // Test combined search and filter
         $response = $this->actingAs($this->user)
             ->get(route('dashboard.evidence.index', [
-                'status' => 'active',
+                'status' => 'tersimpan',
                 'search' => 'test'
             ]));
 
         $response->assertStatus(200);
-        $response->assertSee('active');
+        $response->assertSee('tersimpan');
     }
 
     /** @test */
@@ -601,8 +601,9 @@ class IntegrationTest extends TestCase
             'birth_date' => '1998-01-01',
             'address' => 'Jl. Test No. 123',
             'occupation' => 'Karyawan',
+            'nationality' => 'Indonesia',
             'case_id' => 99999, // Non-existent case
-            'role_in_case' => 'pelaku'
+            'role_in_case' => 'pelaku_utama'
         ];
 
         $response = $this->actingAs($this->user)
@@ -624,7 +625,7 @@ class IntegrationTest extends TestCase
             'description' => 'Test evidence',
             'location_id' => 99999, // Non-existent location
             'collected_at' => '2025-01-15',
-            'status' => 'active'
+            'status' => 'tersimpan'
         ];
 
         $response = $this->actingAs($this->user)
@@ -654,6 +655,7 @@ class IntegrationTest extends TestCase
             'birth_date' => '1998-01-01',
             'address' => 'Jl. Test No. 123',
             'occupation' => 'Karyawan',
+            'nationality' => 'Indonesia',
             'case_id' => $case->case_id,
             'role_in_case' => 'pelaku_utama'
         ];
@@ -661,15 +663,6 @@ class IntegrationTest extends TestCase
         // First request
         $response1 = $this->actingAs($this->user)
             ->post(route('dashboard.suspects.store'), $suspectData);
-
-        // Debug: Check what happened with the first request
-        if ($response1->status() !== 302) {
-            $this->fail('First request failed with status ' . $response1->status() . ': ' . $response1->getContent());
-        }
-        
-        if (!$response1->getSession()->has('success')) {
-            $this->fail('First request did not have success message. Session errors: ' . json_encode($response1->getSession()->get('errors')) . ' Session data: ' . json_encode($response1->getSession()->all()));
-        }
 
         $response1->assertRedirect();
         $response1->assertSessionHas('success');

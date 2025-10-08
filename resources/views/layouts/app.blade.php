@@ -11,7 +11,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     
     {{-- Font Awesome CSS --}}
-    <link rel="stylesheet" href="https:
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     
     {{-- SweetAlert2 CSS --}}
     <link rel="stylesheet" href="{{ asset('css/cdn/sweetalert2.min.css') }}">

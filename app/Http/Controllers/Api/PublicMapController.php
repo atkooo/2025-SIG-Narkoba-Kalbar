@@ -88,6 +88,45 @@ class PublicMapController extends Controller
     }
 
     /**
+     * Get map data for public map (simplified version for tests)
+     */
+    public function getMapData(): JsonResponse
+    {
+        try {
+            $locations = Location::whereNotNull('latitude')
+                ->whereNotNull('longitude')
+                ->get()
+                ->map(function ($location) {
+                    return [
+                        'id' => $location->id,
+                        'name' => $location->location_name,
+                        'address' => $location->address,
+                        'lat' => $location->latitude,
+                        'lng' => $location->longitude,
+                        'district' => $location->district,
+                        'regency' => $location->regency,
+                        'province' => $location->province,
+                        'radius' => 1000 // Default radius
+                    ];
+                });
+
+            return response()->json([
+                'success' => true,
+                'data' => [
+                    'locations' => $locations
+                ]
+            ]);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'error' => 'Failed to get map data',
+                'message' => $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
      * Get cases statistics for public display
      */
     public function getCasesStats(): JsonResponse

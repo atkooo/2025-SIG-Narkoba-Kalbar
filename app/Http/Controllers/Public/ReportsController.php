@@ -149,7 +149,7 @@ class ReportsController extends Controller
             $report = Report::create([
                 'case_id' => null, 
                 'reporter_id' => auth()->id(),
-                'report_type' => 'laporan_masyarakat', 
+                'report_type' => 'investigasi', 
                 'title' => $request->title,
                 'report_content' => $request->report_content,
                 'attachment' => $attachmentPath,

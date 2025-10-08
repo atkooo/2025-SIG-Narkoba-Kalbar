@@ -15,8 +15,8 @@ return new class extends Migration
             $table->id('location_id')->comment('Primary key untuk identifikasi unik lokasi');
             $table->string('location_name')->comment('Nama lokasi atau tempat');
             $table->text('address')->comment('Alamat lengkap lokasi');
-            $table->string('district')->comment('Nama kecamatan');
-            $table->string('regency')->comment('Nama kabupaten/kota');
+            $table->string('district')->nullable()->comment('Nama kecamatan');
+            $table->string('regency')->nullable()->comment('Nama kabupaten/kota');
             $table->string('province')->comment('Nama provinsi');
             $table->decimal('latitude', 10, 6)->nullable()->comment('Koordinat lintang (latitude)');
             $table->decimal('longitude', 10, 6)->nullable()->comment('Koordinat bujur (longitude)');

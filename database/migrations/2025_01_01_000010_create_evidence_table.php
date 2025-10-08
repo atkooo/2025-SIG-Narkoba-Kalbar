@@ -21,7 +21,7 @@ return new class extends Migration
             $table->string('storage_location')->nullable();
             $table->datetime('collected_at')->nullable();
             $table->unsignedBigInteger('collected_by')->nullable();
-            $table->enum('status', ['active', 'disposed', 'destroyed'])->default('active');
+            $table->enum('status', ['active', 'disposed', 'destroyed', 'tersimpan', 'diproses', 'dihancurkan'])->default('active');
             $table->json('photos')->nullable();
             $table->text('notes')->nullable();
             $table->timestamps();

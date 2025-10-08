@@ -26,7 +26,7 @@ class PublicReportsControllerTest extends TestCase
         $this->user = User::factory()->create([
             'email' => 'public@example.com',
             'password' => bcrypt('password'),
-            'role' => 'public'
+            'role' => 'masyarakat'
         ]);
 
         Storage::fake('public');
@@ -40,7 +40,7 @@ class PublicReportsControllerTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertViewIs('public.reports.create');
-        $response->assertSee('Buat Laporan');
+        $response->assertSee('Laporkan Kasus Narkoba');
     }
 
     /** @test */
@@ -70,7 +70,7 @@ class PublicReportsControllerTest extends TestCase
 
         $this->assertDatabaseHas('reports', [
             'title' => 'Test Public Report',
-            'report_type' => 'laporan_masyarakat',
+            'report_type' => 'investigasi',
             'status' => 'pending',
             'is_confidential' => false,
             'is_anonymous' => false
@@ -172,7 +172,7 @@ class PublicReportsControllerTest extends TestCase
     public function it_validates_title_minimum_length()
     {
         $reportData = [
-            'title' => 'Short', // Less than 5 characters
+            'title' => 'Sh', // Less than 5 characters
             'report_content' => 'This is a detailed public report content that meets the minimum requirement of 10 characters for testing purposes.',
             'incident_datetime' => '2025-01-15 14:30:00',
             'latitude' => -0.0263,
@@ -282,6 +282,11 @@ class PublicReportsControllerTest extends TestCase
 
         $response = $this->actingAs($this->user)
             ->get(route('public.reports.my-reports'));
+
+        if ($response->status() !== 200) {
+            dump('Response status: ' . $response->status());
+            dump('Response content: ' . $response->getContent());
+        }
 
         $response->assertStatus(200);
         $response->assertViewIs('public.reports.my-reports');
@@ -399,7 +404,7 @@ class PublicReportsControllerTest extends TestCase
     public function it_can_get_location_info_from_coordinates()
     {
         $response = $this->actingAs($this->user)
-            ->post(route('public.reports.location-info'), [
+            ->post(route('public.reports.get-location-info'), [
                 'latitude' => -0.0263,
                 'longitude' => 109.3425
             ]);

@@ -120,10 +120,20 @@ class SuspectsController extends Controller
         ]);
 
         try {
-            $suspect->update($request->only([
-                'full_name', 'nik', 'alias', 'father_name', 'nationality', 'age', 'gender', 'birth_place', 
-                'birth_date', 'address', 'occupation', 'phone_number'
-            ]));
+            $suspect->update([
+                'full_name' => $request->full_name,
+                'nik' => $request->nik,
+                'alias' => $request->alias,
+                'father_name' => $request->father_name,
+                'nationality' => $request->nationality,
+                'date_of_birth' => $request->birth_date,
+                'birth_place' => $request->birth_place,
+                'age' => $request->age,
+                'address' => $request->address,
+                'occupation' => $request->occupation,
+                'phone_number' => $request->phone_number,
+                'gender' => $request->gender,
+            ]);
 
             return redirect()->route('dashboard.suspects.show', $suspect->suspect_id)
                 ->with('success', 'Data tersangka berhasil diperbarui');

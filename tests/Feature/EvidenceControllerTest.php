@@ -42,7 +42,7 @@ class EvidenceControllerTest extends TestCase
         // Create test drug type
         $this->drugType = DrugType::factory()->create([
             'drug_name' => 'Ganja',
-            'drug_category' => 'Narkotika'
+            'category' => 'Narkotika'
         ]);
 
         // Create test location
@@ -106,8 +106,8 @@ class EvidenceControllerTest extends TestCase
     /** @test */
     public function it_can_store_evidence_with_photos()
     {
-        $photo1 = UploadedFile::fake()->image('evidence1.jpg');
-        $photo2 = UploadedFile::fake()->image('evidence2.jpg');
+        $photo1 = UploadedFile::fake()->create('evidence1.jpg', 1000, 'image/jpeg');
+        $photo2 = UploadedFile::fake()->create('evidence2.jpg', 1000, 'image/jpeg');
 
         $evidenceData = [
             'case_id' => $this->case->case_id,

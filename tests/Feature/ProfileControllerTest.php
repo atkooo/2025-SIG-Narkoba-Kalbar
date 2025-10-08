@@ -69,6 +69,11 @@ class ProfileControllerTest extends TestCase
     /** @test */
     public function it_can_update_profile_with_profile_image()
     {
+        // Skip test if GD extension is not available
+        if (!function_exists('imagecreatetruecolor')) {
+            $this->markTestSkipped('GD extension is not installed');
+        }
+
         $profileImage = UploadedFile::fake()->image('profile.jpg', 200, 200);
 
         $updateData = [
@@ -93,6 +98,11 @@ class ProfileControllerTest extends TestCase
     /** @test */
     public function it_replaces_existing_profile_image_when_updating()
     {
+        // Skip test if GD extension is not available
+        if (!function_exists('imagecreatetruecolor')) {
+            $this->markTestSkipped('GD extension is not installed');
+        }
+
         // First, set an existing profile image
         $oldImage = UploadedFile::fake()->image('old-profile.jpg');
         $oldImagePath = $oldImage->store('profile_images', 'public');
@@ -192,6 +202,11 @@ class ProfileControllerTest extends TestCase
     /** @test */
     public function it_validates_profile_image_file_size()
     {
+        // Skip test if GD extension is not available
+        if (!function_exists('imagecreatetruecolor')) {
+            $this->markTestSkipped('GD extension is not installed');
+        }
+
         $largeImage = UploadedFile::fake()->image('large-profile.jpg')->size(3000); // 3MB
 
         $updateData = [
@@ -274,6 +289,11 @@ class ProfileControllerTest extends TestCase
     /** @test */
     public function it_can_delete_profile_image()
     {
+        // Skip test if GD extension is not available
+        if (!function_exists('imagecreatetruecolor')) {
+            $this->markTestSkipped('GD extension is not installed');
+        }
+
         // First, set a profile image
         $profileImage = UploadedFile::fake()->image('profile.jpg');
         $imagePath = $profileImage->store('profile_images', 'public');

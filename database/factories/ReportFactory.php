@@ -22,7 +22,7 @@ class ReportFactory extends Factory
         return [
             'case_id' => CaseModel::factory(),
             'title' => $this->faker->sentence(4),
-            'report_type' => $this->faker->randomElement(['laporan_masyarakat', 'laporan_internal']),
+            'report_type' => $this->faker->randomElement(['investigasi', 'pengawasan', 'penutup', 'statistik']),
             'report_content' => $this->faker->paragraphs(3, true),
             'status' => $this->faker->randomElement(['pending', 'approved', 'rejected', 'need_info']),
             'is_confidential' => $this->faker->boolean(20),

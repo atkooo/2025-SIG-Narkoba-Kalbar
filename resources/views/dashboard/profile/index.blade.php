@@ -279,7 +279,7 @@
                     </h5>
                 </div>
                 <div class="card-body">
-                    <form id="passwordChangeForm" action="{{ route('profile.password') }}" method="POST">
+                    <form id="passwordChangeForm" action="{{ route('profile.update-password') }}" method="POST">
                         @csrf
                         @method('PUT')
                         
@@ -640,7 +640,7 @@ function deleteProfileImage(event) {
             const loadingAlert = showLoading('Menghapus Gambar...', 'Mohon tunggu sebentar');
             
             
-            fetch('{{ route('profile.image.delete') }}', {
+            fetch('{{ route('profile.delete-image') }}', {
                 method: 'DELETE',
                 headers: {
                     'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),

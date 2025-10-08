@@ -19,7 +19,7 @@
                     </div>
                     
                     <h1 class="hero-title">
-                        <span class="text-gradient">SIG Narkoba Kalbar</span>
+                        <span class="text-gradient">NarcWatch</span>
                         <br><span class="hero-subtitle-text">Sistem Informasi Geografis</span>
                     </h1>
                     

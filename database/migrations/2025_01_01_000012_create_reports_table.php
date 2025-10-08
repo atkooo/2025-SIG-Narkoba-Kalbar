@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id('report_id');
             $table->unsignedBigInteger('case_id')->nullable();
             $table->unsignedBigInteger('reporter_id')->nullable();
-            $table->enum('report_type', ['laporan_masyarakat', 'laporan_internal'])->default('laporan_masyarakat');
+            $table->enum('report_type', ['investigasi', 'pengawasan', 'penutup', 'statistik'])->default('investigasi');
             $table->string('title');
             $table->text('report_content');
             $table->string('attachment')->nullable();

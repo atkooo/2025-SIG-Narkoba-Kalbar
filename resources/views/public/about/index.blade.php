@@ -18,7 +18,7 @@
                             <span>Tentang Kami</span>
                         </div>
                         <h1 class="hero-title">
-                            <span class="title-main">SIG Narkoba Kalbar</span>
+                            <span class="title-main">Tentang NarcWatch</span>
                             <span class="title-sub">Sistem Informasi Geografis</span>
             </h1>
                         <p class="hero-description">

@@ -16,8 +16,28 @@ class EvidenceController extends Controller
 {
     public function index(Request $request)
     {
+        $query = Evidence::with(['case', 'drugType', 'collectedBy', 'location']);
         
-        $evidence = Evidence::with(['case', 'drugType', 'collectedBy', 'location'])->orderBy('evidence_id', 'desc')->get();
+        // Filter by status
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+        
+        // Search functionality
+        if ($request->filled('search')) {
+            $searchTerm = $request->search;
+            $query->where(function($q) use ($searchTerm) {
+                $q->where('description', 'like', "%{$searchTerm}%")
+                  ->orWhereHas('case', function($caseQuery) use ($searchTerm) {
+                      $caseQuery->where('case_number', 'like', "%{$searchTerm}%");
+                  })
+                  ->orWhereHas('drugType', function($drugQuery) use ($searchTerm) {
+                      $drugQuery->where('drug_name', 'like', "%{$searchTerm}%");
+                  });
+            });
+        }
+        
+        $evidence = $query->orderBy('evidence_id', 'desc')->get();
         
         $stats = [
             'total' => Evidence::count(),
@@ -52,7 +72,7 @@ class EvidenceController extends Controller
             'description' => 'required|string',
             'location_id' => 'required|exists:locations,location_id',
             'collected_at' => 'required|date',
-            'status' => 'required|in:active,disposed,destroyed',
+            'status' => 'required|in:tersimpan,diproses,dihancurkan',
             'photos.*' => 'nullable|file|mimes:jpeg,png,jpg,gif,txt|max:2048',
             'notes' => 'nullable|string',
         ]);
@@ -139,7 +159,7 @@ class EvidenceController extends Controller
             'description' => 'required|string',
             'location_id' => 'required|exists:locations,location_id',
             'collected_at' => 'required|date',
-            'status' => 'required|in:active,disposed,destroyed',
+            'status' => 'required|in:tersimpan,diproses,dihancurkan',
             'photos.*' => 'nullable|file|mimes:jpeg,png,jpg,gif,txt|max:2048',
             'notes' => 'nullable|string',
         ]);
@@ -244,7 +264,10 @@ class EvidenceController extends Controller
     {
         $evidence->load(['case', 'drugType', 'location']);
         
-        return view('dashboard.evidence.label', compact('evidence'));
+        $pdf = Pdf::loadView('dashboard.evidence.label', compact('evidence'));
+        $pdf->setPaper('A4', 'portrait');
+        
+        return $pdf->stream('evidence-label-' . $evidence->evidence_id . '.pdf');
     }
 
     public function history(Evidence $evidence)

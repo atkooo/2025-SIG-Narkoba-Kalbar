@@ -15,8 +15,24 @@ class ReportsController extends Controller
 {
     public function index(Request $request)
     {
-        
-        $reports = Report::with(['case', 'reporter', 'approver', 'location'])->orderBy('report_id', 'desc')->get();
+        $query = Report::with(['case', 'reporter', 'approver', 'location'])
+            ->orderBy('report_id', 'desc');
+
+        // Filter by status
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        // Search functionality
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('report_content', 'like', "%{$search}%")
+                  ->orWhere('title', 'like', "%{$search}%");
+            });
+        }
+
+        $reports = $query->get();
         
         $stats = [
             'total' => Report::count(),
@@ -42,7 +58,7 @@ class ReportsController extends Controller
         $request->validate([
             'case_id' => 'required|exists:cases,case_id',
             'report_type' => 'required|in:investigasi,pengawasan,penutup,statistik',
-            'report_content' => 'required|string',
+            'report_content' => 'required|string|min:50',
             'attachment' => 'nullable|file|mimes:pdf,doc,docx,xls,xlsx|max:10240', 
         ]);
 
@@ -59,10 +75,16 @@ class ReportsController extends Controller
                 'case_id' => $request->case_id,
                 'reporter_id' => auth()->id(),
                 'report_type' => $request->report_type,
+                'title' => $request->title ?? 'Laporan ' . ucfirst($request->report_type),
                 'report_content' => $request->report_content,
                 'attachment' => $attachmentPath,
                 'submitted_at' => now(),
                 'status' => 'pending',
+                'report_number' => $this->generateReportNumber(),
+                'incident_datetime' => $request->incident_datetime,
+                'location_id' => $request->location_id,
+                'is_confidential' => $request->boolean('is_confidential'),
+                'is_anonymous' => $request->boolean('is_anonymous'),
             ]);
 
             DB::commit();
@@ -132,7 +154,7 @@ class ReportsController extends Controller
 
         $request->validate([
             'report_type' => 'required|in:investigasi,pengawasan,penutup,statistik',
-            'report_content' => 'required|string',
+            'report_content' => 'required|string|min:50',
             'attachment' => 'nullable|file|mimes:pdf,doc,docx,xls,xlsx|max:10240',
         ]);
 
@@ -213,7 +235,7 @@ class ReportsController extends Controller
     public function reject(Request $request, Report $report)
     {
         $request->validate([
-            'admin_notes' => 'required|string|max:500',
+            'rejection_reason' => 'required|string|max:500',
         ]);
 
         try {
@@ -221,7 +243,7 @@ class ReportsController extends Controller
                 'status' => 'rejected',
                 'approved_by' => auth()->id(),
                 'approved_at' => now(),
-                'admin_notes' => $request->admin_notes,
+                'admin_notes' => $request->rejection_reason,
             ]);
 
             return redirect()->route('dashboard.reports.show', $report->report_id)
@@ -291,8 +313,8 @@ class ReportsController extends Controller
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function($q) use ($search) {
-                $q->where('title', 'like', "%{$search}%")
-                  ->orWhere('report_content', 'like', "%{$search}%");
+                $q->where('report_content', 'like', "%{$search}%")
+                  ->orWhere('title', 'like', "%{$search}%");
             });
         }
 
@@ -415,5 +437,16 @@ class ReportsController extends Controller
         } catch (\Exception $e) {
             return back()->withErrors(['error' => 'Terjadi kesalahan saat mengirim permintaan: ' . $e->getMessage()]);
         }
+    }
+
+    private function generateReportNumber()
+    {
+        $year = date('Y');
+        $month = date('m');
+        $count = Report::whereYear('created_at', $year)
+            ->whereMonth('created_at', $month)
+            ->count() + 1;
+        
+        return "RPT-{$year}{$month}-" . str_pad($count, 4, '0', STR_PAD_LEFT);
     }
 }
