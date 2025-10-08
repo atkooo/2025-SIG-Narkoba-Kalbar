@@ -325,7 +325,7 @@ class CasesController extends Controller
             'status' => 'required|in:dilaporkan,investigasi,pengembangan,kasasi,ditutup',
             'locations' => 'nullable|array',
             'locations.*.location_id' => 'required_with:locations|exists:locations,location_id',
-            'locations.*.location_role' => 'required_with:locations|in:crime_scene,arrest_location,evidence_storage',
+            'locations.*.location_role' => 'required_with:locations|in:tempat_kejadian,tempat_penyimpanan,tempat_penangkapan,tempat_lainnya',
             'locations.*.description' => 'nullable|string',
         ]);
 

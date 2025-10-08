@@ -208,9 +208,10 @@
                                                         <label class="form-label">Peran Lokasi <span class="text-danger">*</span></label>
                                                         <select class="form-select" name="locations[{{ $index }}][location_role]" required>
                                                             <option value="">Pilih Peran</option>
-                                                            <option value="crime_scene" {{ $caseLocation->location_role == 'crime_scene' ? 'selected' : '' }}>Tempat Kejadian</option>
-                                                            <option value="arrest_location" {{ $caseLocation->location_role == 'arrest_location' ? 'selected' : '' }}>Tempat Penangkapan</option>
-                                                            <option value="evidence_storage" {{ $caseLocation->location_role == 'evidence_storage' ? 'selected' : '' }}>Tempat Penyimpanan</option>
+                                                            <option value="tempat_kejadian" {{ $caseLocation->location_role == 'tempat_kejadian' ? 'selected' : '' }}>Tempat Kejadian</option>
+                                                            <option value="tempat_penyimpanan" {{ $caseLocation->location_role == 'tempat_penyimpanan' ? 'selected' : '' }}>Tempat Penyimpanan</option>
+                                                            <option value="tempat_penangkapan" {{ $caseLocation->location_role == 'tempat_penangkapan' ? 'selected' : '' }}>Tempat Penangkapan</option>
+                                                            <option value="tempat_lainnya" {{ $caseLocation->location_role == 'tempat_lainnya' ? 'selected' : '' }}>Tempat Lainnya</option>
                                                         </select>
                                                     </div>
                                                     <div class="col-md-4">
@@ -255,6 +256,23 @@
 <script>
 let locationCount = {{ $case->caseLocations ? $case->caseLocations->count() : 0 }};
 
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize existing remove buttons
+    document.querySelectorAll('.remove-location').forEach(function(button) {
+        button.addEventListener('click', function() {
+            const locationGroup = this.closest('.location-group');
+            const container = document.getElementById('locations-container');
+            const noMessage = document.getElementById('no-locations-message');
+            
+            locationGroup.remove();
+            
+            if (container.children.length === 0) {
+                noMessage.style.display = 'block';
+            }
+        });
+    });
+});
+
 document.getElementById('add-location').addEventListener('click', function() {
     const container = document.getElementById('locations-container');
     const noMessage = document.getElementById('no-locations-message');
@@ -282,9 +300,10 @@ document.getElementById('add-location').addEventListener('click', function() {
                 <label class="form-label">Peran Lokasi <span class="text-danger">*</span></label>
                 <select class="form-select" name="locations[${locationCount}][location_role]" required>
                     <option value="">Pilih Peran</option>
-                    <option value="crime_scene">Tempat Kejadian</option>
-                    <option value="arrest_location">Tempat Penangkapan</option>
-                    <option value="evidence_storage">Tempat Penyimpanan</option>
+                    <option value="tempat_kejadian">Tempat Kejadian</option>
+                    <option value="tempat_penyimpanan">Tempat Penyimpanan</option>
+                    <option value="tempat_penangkapan">Tempat Penangkapan</option>
+                    <option value="tempat_lainnya">Tempat Lainnya</option>
                 </select>
             </div>
             <div class="col-md-4">
@@ -305,22 +324,6 @@ document.getElementById('add-location').addEventListener('click', function() {
     
     
     locationGroup.querySelector('.remove-location').addEventListener('click', function() {
-        locationGroup.remove();
-        
-        
-        if (container.children.length === 0) {
-            noMessage.style.display = 'block';
-        }
-    });
-});
-
-
-document.querySelectorAll('.remove-location').forEach(function(button) {
-    button.addEventListener('click', function() {
-        const locationGroup = this.closest('.location-group');
-        const container = document.getElementById('locations-container');
-        const noMessage = document.getElementById('no-locations-message');
-        
         locationGroup.remove();
         
         
