@@ -25,13 +25,15 @@ class PublicMapController extends Controller
 
             
             $query = CaseModel::with(['location', 'reports.location'])
-                ->whereHas('location', function($q) {
-                    $q->whereNotNull('latitude')
-                      ->whereNotNull('longitude');
-                })
-                ->orWhereHas('reports.location', function($q) {
-                    $q->whereNotNull('latitude')
-                      ->whereNotNull('longitude');
+                ->where(function($q) {
+                    $q->whereHas('location', function($subQ) {
+                        $subQ->whereNotNull('latitude')
+                             ->whereNotNull('longitude');
+                    })
+                    ->orWhereHas('reports.location', function($subQ) {
+                        $subQ->whereNotNull('latitude')
+                             ->whereNotNull('longitude');
+                    });
                 });
 
             
@@ -41,10 +43,10 @@ class PublicMapController extends Controller
 
             
             if ($dateFrom) {
-                $query->where('incident_date', '>=', $dateFrom);
+                $query->whereDate('incident_date', '>=', $dateFrom);
             }
             if ($dateTo) {
-                $query->where('incident_date', '<=', $dateTo);
+                $query->whereDate('incident_date', '<=', $dateTo);
             }
 
             

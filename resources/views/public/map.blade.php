@@ -1004,10 +1004,10 @@ document.addEventListener('DOMContentLoaded', function() {
         if (statusFilter && statusFilter !== 'all') {
             params.append('status', statusFilter);
         }
-        if (dateFromFilter) {
+        if (dateFromFilter && dateFromFilter.trim() !== '') {
             params.append('date_from', dateFromFilter);
         }
-        if (dateToFilter) {
+        if (dateToFilter && dateToFilter.trim() !== '') {
             params.append('date_to', dateToFilter);
         }
         
