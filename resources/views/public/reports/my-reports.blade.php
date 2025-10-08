@@ -167,7 +167,7 @@
                                                 @endswitch
                                             </td>
                                             <td>
-                                                {{ $report->submitted_at->format('d/m/Y H:i') }}
+                                                {{ $report->submitted_at ? $report->submitted_at->format('d/m/Y H:i') : 'Tidak tersedia' }}
                                             </td>
                                             <td>
                                                 <a href="{{ route('public.reports.show', $report->report_id) }}" 

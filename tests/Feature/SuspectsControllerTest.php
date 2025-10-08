@@ -160,6 +160,11 @@ class SuspectsControllerTest extends TestCase
         $response->assertStatus(200);
         $response->assertViewIs('dashboard.suspects.show');
         $response->assertSee('Test Suspect');
+        
+        // Clean up any output buffers
+        if (ob_get_level()) {
+            ob_end_clean();
+        }
     }
 
     /** @test */

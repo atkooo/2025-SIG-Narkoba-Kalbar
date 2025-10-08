@@ -17,11 +17,22 @@ class StatisticsController extends Controller
     {
         $statistics = [
             'total_cases' => CaseModel::count(),
+            'total_suspects' => Suspect::count(),
+            'total_evidence' => Evidence::count(),
+            'total_reports' => Report::count(),
+            'total_locations' => Location::count(),
             'active_cases' => CaseModel::whereIn('status', ['dilaporkan', 'investigasi', 'pengembangan'])->count(),
             'closed_cases' => CaseModel::where('status', 'ditutup')->count(),
-            'total_locations' => Location::count(),
             'monthly_stats' => $this->getMonthlyStats(),
             'case_status_distribution' => CaseModel::selectRaw('status, COUNT(*) as count')
+                ->groupBy('status')
+                ->pluck('count', 'status')
+                ->toArray(),
+            'evidence_status_distribution' => Evidence::selectRaw('status, COUNT(*) as count')
+                ->groupBy('status')
+                ->pluck('count', 'status')
+                ->toArray(),
+            'report_status_distribution' => Report::selectRaw('status, COUNT(*) as count')
                 ->groupBy('status')
                 ->pluck('count', 'status')
                 ->toArray(),

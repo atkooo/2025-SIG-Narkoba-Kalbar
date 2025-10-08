@@ -119,7 +119,7 @@ class IntegrationTest extends TestCase
         $report1 = Report::factory()->create([
             'case_id' => $case->case_id,
             'title' => 'Initial Investigation Report',
-            'report_type' => 'laporan_internal',
+            'report_type' => 'investigasi',
             'report_content' => 'This is a detailed investigation report that meets the minimum requirement of 50 characters for testing purposes.',
             'status' => 'approved'
         ]);
@@ -127,7 +127,7 @@ class IntegrationTest extends TestCase
         $report2 = Report::factory()->create([
             'case_id' => $case->case_id,
             'title' => 'Evidence Collection Report',
-            'report_type' => 'laporan_internal',
+            'report_type' => 'investigasi',
             'report_content' => 'This is a detailed evidence collection report that meets the minimum requirement of 50 characters for testing purposes.',
             'status' => 'pending'
         ]);
@@ -460,7 +460,7 @@ class IntegrationTest extends TestCase
 
         // Test rejection workflow
         $rejectionData = [
-            'admin_notes' => 'Insufficient evidence provided'
+            'rejection_reason' => 'Insufficient evidence provided'
         ];
 
         $report2 = Report::factory()->create([

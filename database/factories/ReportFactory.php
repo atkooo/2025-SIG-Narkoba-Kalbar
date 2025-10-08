@@ -30,6 +30,7 @@ class ReportFactory extends Factory
             'reporter_id' => User::factory(),
             'location_id' => Location::factory(),
             'incident_datetime' => $this->faker->optional()->dateTimeBetween('-1 year', 'now'),
+            'submitted_at' => $this->faker->dateTimeBetween('-6 months', 'now'),
             'attachment' => null,
             'admin_notes' => null,
             'requested_info' => null,

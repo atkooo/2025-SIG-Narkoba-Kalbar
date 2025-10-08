@@ -291,8 +291,10 @@ class Report extends Model
     public function getReportTypeLabel(): string
     {
         return match($this->report_type) {
-            'laporan_masyarakat' => 'Laporan Masyarakat',
-            'laporan_internal' => 'Laporan Internal',
+            'investigasi' => 'Investigasi',
+            'pengawasan' => 'Pengawasan',
+            'penutup' => 'Penutup',
+            'statistik' => 'Statistik',
             default => 'Tidak Diketahui'
         };
     }
@@ -300,8 +302,10 @@ class Report extends Model
     public function getReportTypeColor(): string
     {
         return match($this->report_type) {
-            'laporan_masyarakat' => 'info',
-            'laporan_internal' => 'warning',
+            'investigasi' => 'primary',
+            'pengawasan' => 'warning',
+            'penutup' => 'success',
+            'statistik' => 'info',
             default => 'secondary'
         };
     }

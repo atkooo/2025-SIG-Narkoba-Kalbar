@@ -37,7 +37,7 @@ class SuspectsController extends Controller
     {
         $request->validate([
             'full_name' => 'required|string|max:255',
-            'nik' => 'required|string|size:16|unique:suspects,nik',
+            'nik' => 'required|string|size:16|regex:/^[0-9]+$/|unique:suspects,nik',
             'alias' => 'nullable|string|max:255',
             'father_name' => 'nullable|string|max:255',
             'nationality' => 'nullable|string|max:100',

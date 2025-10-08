@@ -93,7 +93,7 @@ class ModelTest extends TestCase
     {
         $report = Report::factory()->create([
             'title' => 'Test Report',
-            'report_type' => 'laporan_masyarakat',
+            'report_type' => 'investigasi',
             'report_content' => 'Test report content',
             'status' => 'pending',
             'is_confidential' => false,
@@ -101,7 +101,7 @@ class ModelTest extends TestCase
         ]);
 
         $this->assertEquals('Test Report', $report->title);
-        $this->assertEquals('laporan_masyarakat', $report->report_type);
+        $this->assertEquals('investigasi', $report->report_type);
         $this->assertEquals('Test report content', $report->report_content);
         $this->assertEquals('pending', $report->status);
         $this->assertFalse($report->is_confidential);

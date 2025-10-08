@@ -283,11 +283,6 @@ class PublicReportsControllerTest extends TestCase
         $response = $this->actingAs($this->user)
             ->get(route('public.reports.my-reports'));
 
-        if ($response->status() !== 200) {
-            dump('Response status: ' . $response->status());
-            dump('Response content: ' . $response->getContent());
-        }
-
         $response->assertStatus(200);
         $response->assertViewIs('public.reports.my-reports');
         $response->assertSee('My Test Report');

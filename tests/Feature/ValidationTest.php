@@ -431,7 +431,7 @@ class ValidationTest extends TestCase
     public function it_validates_public_report_title_minimum_length()
     {
         $reportData = [
-            'title' => 'Short', // Less than 5 characters
+            'title' => 'Sh', // Less than 5 characters
             'report_content' => 'This is a detailed public report content that meets the minimum requirement of 10 characters for testing purposes.',
             'incident_datetime' => '2025-01-15 14:30:00',
             'latitude' => -0.0263,
@@ -556,8 +556,7 @@ class ValidationTest extends TestCase
 
         $response->assertSessionHasErrors([
             'current_password',
-            'password',
-            'password_confirmation'
+            'password'
         ]);
     }
 
