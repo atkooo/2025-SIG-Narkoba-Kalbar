@@ -17,17 +17,22 @@
 @endsection
 @section('content')
     <x-page-layout 
-        title="Tambah Tersangka" 
-        icon="fas fa-plus"
+        title="Manajemen Tersangka" 
+        icon="fas fa-user-plus"
         :breadcrumb="$breadcrumb ?? null"
     >
+        <x-slot name="actions">
+            <a href="{{ route('dashboard.suspects.index') }}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-2"></i>Kembali ke Daftar
+            </a>
+        </x-slot>
         <div class="row">
             <div class="col-12">
                 <div class="card">
                     <div class="card-header">
                         <h5 class="card-title mb-0">
                             <i class="fas fa-user-plus me-2"></i>
-                            Form Tambah Tersangka
+                            Form Data Tersangka
                         </h5>
                     </div>
                     <div class="card-body">

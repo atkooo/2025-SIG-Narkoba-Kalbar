@@ -47,16 +47,24 @@
         :stats="$statsData"
     >
         <x-slot name="actions">
-            <div class="btn-group" role="group">
-                <button type="button" class="btn btn-outline-danger" id="bulkDeleteBtn" disabled>
-                    <i class="fas fa-trash me-2"></i>Hapus Terpilih
-                </button>
-                <button type="button" class="btn btn-outline-success" id="bulkExportBtn" disabled>
-                    <i class="fas fa-file-pdf me-2"></i>Export Terpilih
-                </button>
+            <div class="d-flex gap-2 align-items-center">
+                <!-- Bulk Actions -->
+                <div class="btn-group" role="group">
+                    <button type="button" class="btn btn-outline-danger btn-sm" id="bulkDeleteBtn" disabled>
+                        <i class="fas fa-trash me-1"></i>Hapus Terpilih
+                    </button>
+                    <button type="button" class="btn btn-outline-success btn-sm" id="bulkExportBtn" disabled>
+                        <i class="fas fa-file-pdf me-1"></i>Export Terpilih
+                    </button>
+                </div>
+                
+                <!-- Separator -->
+                <div class="vr"></div>
+                
+                <!-- Export Actions -->
                 <div class="dropdown">
-                    <button class="btn btn-outline-primary dropdown-toggle" type="button" data-bs-toggle="dropdown">
-                        <i class="fas fa-download me-2"></i>Export Semua
+                    <button class="btn btn-outline-primary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                        <i class="fas fa-download me-1"></i>Export Semua
                     </button>
                     <ul class="dropdown-menu">
                         <li><a class="dropdown-item" href="{{ route('dashboard.suspects.export') }}">
@@ -73,9 +81,11 @@
                         </a></li>
                     </ul>
                 </div>
-                <x-modern-button href="{{ route('dashboard.suspects.create') }}" variant="primary" icon="fas fa-plus">
-                    Tambah Tersangka
-                </x-modern-button>
+                
+                <!-- Primary Action -->
+                <a href="{{ route('dashboard.suspects.create') }}" class="btn btn-primary">
+                    <i class="fas fa-plus me-2"></i>Tambah Tersangka
+                </a>
             </div>
         </x-slot>
 

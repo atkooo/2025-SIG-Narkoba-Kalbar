@@ -34,7 +34,7 @@ class CaseNumberGenerator
         $monthRoman = self::getMonthRoman($currentMonth);
         
         // Generate the case number
-        $caseNumber = "LKN / {$formattedNumber}-NAR / {$monthRoman} / {$currentYear} / BNNP-Kalimantan Barat";
+        $caseNumber = "LKN/{$formattedNumber}-NAR/{$monthRoman}/{$currentYear}/BNNP-Kalimantan Barat";
         
         return $caseNumber;
     }
@@ -51,8 +51,8 @@ class CaseNumberGenerator
         $highestNumber = 0;
         
         foreach ($cases as $case) {
-            // Extract number from format like "LKN / 0008-NAR / V / 2025 / BNNP-Kalimantan Barat"
-            if (preg_match('/LKN\s*\/\s*(\d+)-/', $case->case_number, $matches)) {
+            // Extract number from format like "LKN/0008-NAR/V/2025/BNNP-Kalimantan Barat"
+            if (preg_match('/LKN\/(\d+)-/', $case->case_number, $matches)) {
                 $number = (int) $matches[1];
                 if ($number > $highestNumber) {
                     $highestNumber = $number;
@@ -91,7 +91,7 @@ class CaseNumberGenerator
      */
     public static function parse(string $caseNumber): ?array
     {
-        $pattern = '/^LKN\s*\/\s*(\d{4})-NAR\s*\/\s*([IVX]+(?:[IVX]+)?)\s*\/\s*(\d{4})\s*\/\s*BNNP-Kalimantan\s+Barat$/';
+        $pattern = '/^LKN\/(\d{4})-NAR\/([IVX]+(?:[IVX]+)?)\/(\d{4})\/BNNP-Kalimantan\s+Barat$/';
         
         if (preg_match($pattern, $caseNumber, $matches)) {
             return [
@@ -120,7 +120,7 @@ class CaseNumberGenerator
      */
     public static function extractYear(string $caseNumber): ?int
     {
-        if (preg_match('/\/\s*(\d{4})\s*\/\s*BNNP/', $caseNumber, $matches)) {
+        if (preg_match('/\/(\d{4})\/BNNP/', $caseNumber, $matches)) {
             return (int) $matches[1];
         }
         
@@ -132,7 +132,7 @@ class CaseNumberGenerator
      */
     public static function extractNumber(string $caseNumber): ?int
     {
-        if (preg_match('/LKN\s*\/\s*(\d+)-/', $caseNumber, $matches)) {
+        if (preg_match('/LKN\/(\d+)-/', $caseNumber, $matches)) {
             return (int) $matches[1];
         }
         

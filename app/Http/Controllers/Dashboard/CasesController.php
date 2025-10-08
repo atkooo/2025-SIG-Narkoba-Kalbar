@@ -196,10 +196,11 @@ class CasesController extends Controller
 
     public function getCaseMapData(CaseModel $case)
     {
-        $case->load(['reports.location', 'location']);
+        $case->load(['reports.location', 'location', 'caseLocations.location']);
         
         $locations = collect();
         
+        // Add case primary location
         if ($case->location && $case->location->latitude && $case->location->longitude) {
             $locations->push([
                 'type' => 'case_primary',
@@ -213,6 +214,26 @@ class CasesController extends Controller
                 'longitude' => (float) $case->location->longitude,
                 'reports' => []
             ]);
+        }
+        
+        // Add case locations (from case_locations table)
+        foreach ($case->caseLocations as $caseLocation) {
+            if ($caseLocation->location && $caseLocation->location->latitude && $caseLocation->location->longitude) {
+                $locations->push([
+                    'type' => 'case_location',
+                    'location_id' => $caseLocation->location->location_id,
+                    'name' => $caseLocation->location->location_name,
+                    'address' => $caseLocation->location->address,
+                    'district' => $caseLocation->location->district,
+                    'regency' => $caseLocation->location->regency,
+                    'province' => $caseLocation->location->province,
+                    'latitude' => (float) $caseLocation->location->latitude,
+                    'longitude' => (float) $caseLocation->location->longitude,
+                    'location_role' => $caseLocation->location_role,
+                    'description' => $caseLocation->description,
+                    'reports' => []
+                ]);
+            }
         }
         
         $reportLocations = $case->reports()

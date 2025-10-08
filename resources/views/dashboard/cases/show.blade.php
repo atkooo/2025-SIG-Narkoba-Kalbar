@@ -157,6 +157,81 @@
         </div>
     </div>
 
+    <!-- Case Locations Section -->
+    @if($case->caseLocations && $case->caseLocations->count() > 0)
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">
+                <i class="fas fa-map-marked-alt text-info"></i> Lokasi Terkait Kasus
+                <span class="badge bg-info ms-2">{{ $case->caseLocations->count() }} lokasi</span>
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                @foreach($case->caseLocations as $caseLocation)
+                    <div class="col-md-6 col-lg-4 mb-3">
+                        <div class="card border {{ $caseLocation->location_role == 'tempat_kejadian' ? 'border-danger' : ($caseLocation->location_role == 'tempat_penangkapan' ? 'border-warning' : 'border-info') }}">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h6 class="card-title mb-0">
+                                        <i class="fas fa-map-marker-alt {{ $caseLocation->location_role == 'tempat_kejadian' ? 'text-danger' : ($caseLocation->location_role == 'tempat_penangkapan' ? 'text-warning' : 'text-info') }}"></i>
+                                        {{ $caseLocation->location->location_name }}
+                                    </h6>
+                                    <span class="badge bg-{{ $caseLocation->location_role == 'tempat_kejadian' ? 'danger' : ($caseLocation->location_role == 'tempat_penangkapan' ? 'warning' : 'info') }}">
+                                        @switch($caseLocation->location_role)
+                                            @case('tempat_kejadian')
+                                                Tempat Kejadian
+                                                @break
+                                            @case('tempat_penyimpanan')
+                                                Tempat Penyimpanan
+                                                @break
+                                            @case('tempat_penangkapan')
+                                                Tempat Penangkapan
+                                                @break
+                                            @case('tempat_lainnya')
+                                                Tempat Lainnya
+                                                @break
+                                            @default
+                                                {{ ucfirst(str_replace('_', ' ', $caseLocation->location_role)) }}
+                                        @endswitch
+                                    </span>
+                                </div>
+                                
+                                <div class="location-details">
+                                    <p class="mb-1">
+                                        <small class="text-muted"><strong>Alamat:</strong></small>
+                                        <small>{{ $caseLocation->location->address }}</small>
+                                    </p>
+                                    <p class="mb-1">
+                                        <small class="text-muted"><strong>Daerah:</strong></small>
+                                        <small>{{ $caseLocation->location->district }}, {{ $caseLocation->location->regency }}</small>
+                                    </p>
+                                    <p class="mb-1">
+                                        <small class="text-muted"><strong>Provinsi:</strong></small>
+                                        <small>{{ $caseLocation->location->province }}</small>
+                                    </p>
+                                    @if($caseLocation->location->latitude && $caseLocation->location->longitude)
+                                        <p class="mb-1">
+                                            <small class="text-muted"><strong>Koordinat:</strong></small>
+                                            <small>{{ $caseLocation->location->latitude }}, {{ $caseLocation->location->longitude }}</small>
+                                        </p>
+                                    @endif
+                                    @if($caseLocation->description)
+                                        <p class="mb-1">
+                                            <small class="text-muted"><strong>Deskripsi:</strong></small>
+                                            <small>{{ Str::limit($caseLocation->description, 50) }}</small>
+                                        </p>
+                                    @endif
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    </div>
+    @endif
+
     <!-- Suspects Section -->
     @if($case->caseSuspects && $case->caseSuspects->count() > 0)
     <div class="card mb-4">
@@ -440,10 +515,22 @@
         <div class="card-body">
             <div id="caseMap" style="height: 400px; width: 100%;"></div>
             <div class="mt-3">
-                <small class="text-muted">
-                    <i class="fas fa-info-circle"></i> 
-                    Garis merah menunjukkan koneksi antara lokasi-lokasi laporan terkait kasus ini.
-                </small>
+                <div class="row">
+                    <div class="col-md-8">
+                        <small class="text-muted">
+                            <i class="fas fa-info-circle"></i> 
+                            Garis merah menunjukkan koneksi antara lokasi-lokasi terkait kasus ini.
+                        </small>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="map-legend">
+                            <small class="text-muted"><strong>Legenda:</strong></small><br>
+                            <small><span class="badge bg-danger me-1">C</span> Lokasi Utama Kasus</small><br>
+                            <small><span class="badge bg-success me-1">L</span> Lokasi Terkait</small><br>
+                            <small><span class="badge bg-primary me-1">R</span> Lokasi Laporan</small>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -598,8 +685,30 @@
         font-size: 0.75rem;
     }
 
+    /* Location Details Styling */
+    .location-details p {
+        margin-bottom: 0.5rem;
+    }
+
+    .location-details .badge {
+        font-size: 0.75rem;
+    }
+
     .card.border-danger .card-body {
         background: linear-gradient(135deg, #fff5f5 0%, #ffffff 100%);
+    }
+
+    .card.border-warning .card-body {
+        background: linear-gradient(135deg, #fffbf0 0%, #ffffff 100%);
+    }
+
+    .card.border-info .card-body {
+        background: linear-gradient(135deg, #f0f8ff 0%, #ffffff 100%);
+    }
+
+    /* Map Legend Styling */
+    .map-legend {
+        text-align: right;
     }
 
     .card.border-secondary .card-body {
@@ -691,6 +800,9 @@ $(document).ready(function() {
                         if (location.type === 'case_primary') {
                             markerColor = '#dc3545'; 
                             iconText = 'C';
+                        } else if (location.type === 'case_location') {
+                            markerColor = '#28a745'; 
+                            iconText = 'L';
                         } else if (location.type === 'report_location') {
                             markerColor = '#007bff'; 
                             iconText = 'R';
@@ -727,6 +839,30 @@ $(document).ready(function() {
                                 <div class="popup-info"><strong>Daerah:</strong> ${location.district}, ${location.regency}</div>
                                 <div class="popup-info"><strong>Provinsi:</strong> ${location.province}</div>
                         `;
+                        
+                        // Add location role info for case locations
+                        if (location.type === 'case_location' && location.location_role) {
+                            let roleText = location.location_role;
+                            switch(location.location_role) {
+                                case 'tempat_kejadian':
+                                    roleText = 'Tempat Kejadian';
+                                    break;
+                                case 'tempat_penyimpanan':
+                                    roleText = 'Tempat Penyimpanan';
+                                    break;
+                                case 'tempat_penangkapan':
+                                    roleText = 'Tempat Penangkapan';
+                                    break;
+                                case 'tempat_lainnya':
+                                    roleText = 'Tempat Lainnya';
+                                    break;
+                            }
+                            popupContent += `<div class="popup-info"><strong>Peran:</strong> ${roleText}</div>`;
+                        }
+                        
+                        if (location.type === 'case_location' && location.description) {
+                            popupContent += `<div class="popup-info"><strong>Deskripsi:</strong> ${location.description}</div>`;
+                        }
 
                         if (location.reports && location.reports.length > 0) {
                             popupContent += `
