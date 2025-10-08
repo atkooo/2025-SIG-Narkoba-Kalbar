@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Report;
 use App\Models\ReportFollowup;
 use App\Models\CaseModel;
+use App\Models\CaseLocation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -447,13 +448,20 @@ class ReportsController extends Controller
             
             $case = CaseModel::create([
                 'incident_date' => $request->incident_date,
-                'location_id' => $request->location_id,
                 'description' => $request->description,
                 'reported_by' => $report->reporter_id,
                 'source' => 'laporan',
                 'status' => 'investigasi',
                 'handled_by' => auth()->id(),
                 'unit' => 'Bid Berantas',
+            ]);
+
+            // Create case_location relationship
+            CaseLocation::create([
+                'case_id' => $case->case_id,
+                'location_id' => $request->location_id,
+                'location_role' => 'tempat_kejadian',
+                'description' => 'Lokasi utama kasus dari laporan',
             ]);
 
             

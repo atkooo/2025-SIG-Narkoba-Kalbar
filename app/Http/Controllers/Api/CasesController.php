@@ -14,7 +14,7 @@ class CasesController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
-        $query = CaseModel::with(['reporter', 'handler', 'location'])
+        $query = CaseModel::with(['reporter', 'handler', 'caseLocations.location'])
             ->orderBy('created_at', 'desc');
 
         // Filter by status
@@ -58,7 +58,7 @@ class CasesController extends Controller
             ], 404);
         }
 
-        $case->load(['reporter', 'handler', 'location', 'caseSuspects.suspect', 'evidence.drugType']);
+        $case->load(['reporter', 'handler', 'caseLocations.location', 'caseSuspects.suspect', 'evidence.drugType']);
 
         return response()->json([
             'success' => true,
@@ -68,7 +68,7 @@ class CasesController extends Controller
 
     public function export(Request $request)
     {
-        $query = CaseModel::with(['reporter', 'handler', 'location', 'caseSuspects.suspect', 'evidence.drugType'])
+        $query = CaseModel::with(['reporter', 'handler', 'caseLocations.location', 'caseSuspects.suspect', 'evidence.drugType'])
             ->orderBy('created_at', 'desc');
 
         // Apply filters
@@ -147,7 +147,7 @@ class CasesController extends Controller
                     $case->description,
                     $case->reporter ? $case->reporter->name : '',
                     $case->handler ? $case->handler->name : '',
-                    $case->location ? $case->location->name : '',
+                    $case->caseLocations->count() > 0 ? $case->caseLocations->first()->location->location_name : '',
                     $case->caseSuspects->count(),
                     $case->evidence->count(),
                     $case->reports->count(),
@@ -183,11 +183,11 @@ class CasesController extends Controller
                     'name' => $case->handler->name,
                     'email' => $case->handler->email
                 ] : null,
-                'location' => $case->location ? [
-                    'name' => $case->location->name,
-                    'address' => $case->location->address,
-                    'district' => $case->location->district,
-                    'regency' => $case->location->regency
+                'location' => $case->caseLocations->first()?->location ? [
+                    'name' => $case->caseLocations->first()->location->location_name,
+                    'address' => $case->caseLocations->first()->location->address,
+                    'district' => $case->caseLocations->first()->location->district,
+                    'regency' => $case->caseLocations->first()->location->regency
                 ] : null,
                 'suspects' => $case->caseSuspects->map(function ($caseSuspect) {
                     return [

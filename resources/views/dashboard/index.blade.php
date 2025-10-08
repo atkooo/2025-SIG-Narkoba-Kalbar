@@ -301,8 +301,8 @@
                                                     @if($case->getAllLocationsFromReports()->count() > 1)
                                                         <br><span class="badge bg-light text-dark">+{{ $case->getAllLocationsFromReports()->count() - 1 }} lokasi</span>
                                                     @endif
-                                                @elseif($case->location)
-                                                    {{ $case->location->regency }}, {{ $case->location->district }}
+                                                @elseif($case->caseLocations->count() > 0)
+                                                    {{ $case->caseLocations->first()->location->regency }}, {{ $case->caseLocations->first()->location->district }}
                                                 @else
                                                     <span class="text-muted">-</span>
                                                 @endif

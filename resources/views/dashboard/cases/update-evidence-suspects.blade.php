@@ -43,7 +43,7 @@
                 </div>
                 <div class="col-md-6">
                     <p><strong>Deskripsi:</strong> {{ Str::limit($case->description, 100) }}</p>
-                    <p><strong>Lokasi:</strong> {{ $case->location->location_name ?? 'Tidak tersedia' }}</p>
+                    <p><strong>Lokasi:</strong> {{ $case->caseLocations->count() > 0 ? $case->caseLocations->first()->location->location_name : 'Tidak tersedia' }}</p>
                 </div>
             </div>
         </div>

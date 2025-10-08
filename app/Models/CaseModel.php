@@ -19,7 +19,6 @@ class CaseModel extends Model
     protected $fillable = [
         'case_number',
         'incident_date',
-        'location_id',
         'status',
         'source',
         'reported_by',
@@ -87,10 +86,6 @@ class CaseModel extends Model
         return $this->hasMany(CaseStatusLog::class, 'case_id', 'case_id');
     }
 
-    public function location(): BelongsTo
-    {
-        return $this->belongsTo(Location::class, 'location_id', 'location_id');
-    }
 
     
     public function suspects(): BelongsToMany

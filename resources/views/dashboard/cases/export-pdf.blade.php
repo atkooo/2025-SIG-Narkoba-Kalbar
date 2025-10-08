@@ -190,7 +190,7 @@
                 <td>{{ $case->unit ?? '-' }}</td>
                 <td>{{ $case->reporter ? $case->reporter->full_name : '-' }}</td>
                 <td>{{ $case->handler ? $case->handler->full_name : '-' }}</td>
-                <td>{{ $case->location ? $case->location->location_name : '-' }}</td>
+                <td>{{ $case->caseLocations->count() > 0 ? $case->caseLocations->first()->location->location_name : '-' }}</td>
                 <td>{{ $case->caseSuspects->count() }}</td>
                 <td>{{ $case->evidence->count() }}</td>
                 <td>{{ Str::limit($case->description, 50) }}</td>

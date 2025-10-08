@@ -72,25 +72,7 @@
                             @enderror
                         </div>
 
-                        <div class="mb-3">
-                            <label for="location_id" class="form-label">
-                                <i class="fas fa-map-marker-alt text-primary"></i> Lokasi Utama <span class="text-danger">*</span>
-                                <small class="text-muted ms-2">Pilih lokasi utama terkait kasus</small>
-                            </label>
-                            <select class="form-select @error('location_id') is-invalid @enderror" 
-                                    id="location_id" name="location_id" required>
-                                <option value="">Pilih Lokasi</option>
-                                @foreach($locations as $location)
-                                    <option value="{{ $location->location_id }}" 
-                                            {{ old('location_id', $case->location_id) == $location->location_id ? 'selected' : '' }}>
-                                        {{ $location->location_name }} - {{ $location->district }}, {{ $location->regency }}
-                                    </option>
-                                @endforeach
-                            </select>
-                            @error('location_id')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
+                        <!-- Removed single location field - now using case_locations section below -->
 
                         <div class="mb-3">
                             <label for="source" class="form-label">
@@ -181,7 +163,7 @@
                             <div class="card-header">
                                 <h6 class="mb-0">
                                     <i class="fas fa-map-marker-alt text-success"></i> Lokasi Terkait 
-                                    <small class="text-muted">(lokasi tambahan terkait kasus)</small>
+                                    <small class="text-muted">(minimal satu lokasi diperlukan)</small>
                                     <button type="button" class="btn btn-sm btn-success float-end" id="add-location">
                                         <i class="fas fa-plus"></i> Tambah Lokasi
                                     </button>

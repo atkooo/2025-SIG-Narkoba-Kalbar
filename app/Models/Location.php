@@ -35,10 +35,6 @@ class Location extends Model
         return $this->hasMany(CaseLocation::class, 'location_id', 'location_id');
     }
 
-    public function cases(): HasMany
-    {
-        return $this->hasMany(CaseModel::class, 'location_id', 'location_id');
-    }
 
     public function reports(): HasMany
     {

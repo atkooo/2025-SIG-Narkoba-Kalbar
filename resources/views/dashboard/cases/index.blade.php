@@ -282,10 +282,10 @@
                                                         <br><span class="badge bg-light text-dark">+{{ $case->getAllLocationsFromReports()->count() - 1 }} lokasi</span>
                                                     @endif
                                                 </small>
-                                            @elseif($case->location)
+                                            @elseif($case->caseLocations->count() > 0)
                                                 <small class="text-muted">
                                                     <i class="fas fa-map-marker-alt me-1"></i>
-                                                    {{ $case->location->regency }}, {{ $case->location->district }}
+                                                    {{ $case->caseLocations->first()->location->regency }}, {{ $case->caseLocations->first()->location->district }}
                                                 </small>
                                             @else
                                                 <small class="text-muted">-</small>

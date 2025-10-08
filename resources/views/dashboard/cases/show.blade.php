@@ -144,10 +144,16 @@
                         @if($allLocations->count() > 1)
                             <p><strong>Total Lokasi:</strong> <span class="badge bg-info">{{ $allLocations->count() }} lokasi</span></p>
                         @endif
-                    @elseif($case->location)
-                        <p><strong>Lokasi:</strong> {{ $case->location->location_name }}</p>
-                        <p><strong>Alamat:</strong> {{ $case->location->address }}</p>
-                        <p><strong>Daerah:</strong> {{ $case->location->district }}, {{ $case->location->regency }}, {{ $case->location->province }}</p>
+                    @elseif($case->caseLocations->count() > 0)
+                        @php
+                            $primaryLocation = $case->caseLocations->first()->location;
+                        @endphp
+                        <p><strong>Lokasi:</strong> {{ $primaryLocation->location_name }}</p>
+                        <p><strong>Alamat:</strong> {{ $primaryLocation->address }}</p>
+                        <p><strong>Daerah:</strong> {{ $primaryLocation->district }}, {{ $primaryLocation->regency }}, {{ $primaryLocation->province }}</p>
+                        @if($case->caseLocations->count() > 1)
+                            <p><strong>Total Lokasi:</strong> <span class="badge bg-info">{{ $case->caseLocations->count() }} lokasi</span></p>
+                        @endif
                     @else
                         <p><strong>Lokasi:</strong> <span class="text-muted">Tidak tersedia</span></p>
                     @endif
@@ -552,7 +558,7 @@
     </div>
 
     <!-- Case Map -->
-    @if($case->hasLocationsFromReports() || $case->location)
+    @if($case->hasLocationsFromReports() || $case->caseLocations->count() > 0)
     <div class="card mb-4">
         <div class="card-header">
             <h5 class="mb-0">
@@ -805,7 +811,7 @@
 @push('scripts')
 <script>
 $(document).ready(function() {
-    @if($case->hasLocationsFromReports() || $case->location)
+    @if($case->hasLocationsFromReports() || $case->caseLocations->count() > 0)
     
     function initCaseMap() {
         

@@ -20,7 +20,7 @@ class CasesController extends Controller
 {
     public function index(Request $request)
     {
-        $query = CaseModel::with(['reporter', 'handler', 'caseSuspects.suspect', 'evidence.drugType', 'reports.location', 'location'])
+        $query = CaseModel::with(['reporter', 'handler', 'caseSuspects.suspect', 'evidence.drugType', 'reports.location', 'caseLocations.location'])
             ->withCount(['reports', 'caseSuspects', 'evidence'])
             ->orderBy('created_at', 'desc');
 
@@ -29,7 +29,7 @@ class CasesController extends Controller
             $query->where(function($q) use ($search) {
                 $q->where('case_number', 'like', "%{$search}%")
                   ->orWhere('description', 'like', "%{$search}%")
-                  ->orWhereHas('location', function($locationQuery) use ($search) {
+                  ->orWhereHas('caseLocations.location', function($locationQuery) use ($search) {
                       $locationQuery->where('location_name', 'like', "%{$search}%")
                                    ->orWhere('address', 'like', "%{$search}%")
                                    ->orWhere('district', 'like', "%{$search}%")
@@ -89,50 +89,19 @@ class CasesController extends Controller
             'reported_by' => 'nullable|exists:users,user_id',
             'source' => 'required|in:laporan,internal',
             'status' => 'required|in:dilaporkan,investigasi,pengembangan,kasasi,ditutup',
-            'location_type' => 'required|in:existing,new',
-            'locations' => 'nullable|array',
-            'locations.*.location_id' => 'required_with:locations|exists:locations,location_id',
-            'locations.*.location_role' => 'required_with:locations|in:tempat_kejadian,tempat_penyimpanan,tempat_penangkapan,tempat_lainnya',
+            'locations' => 'required|array|min:1',
+            'locations.*.location_id' => 'required|exists:locations,location_id',
+            'locations.*.location_role' => 'required|in:tempat_kejadian,tempat_penyimpanan,tempat_penangkapan,tempat_lainnya',
             'locations.*.description' => 'nullable|string',
         ];
-
-        if ($request->location_type === 'existing') {
-            $validationRules['location_id'] = 'required|exists:locations,location_id';
-        } else {
-            $validationRules['new_location_name'] = 'required|string|max:255';
-            $validationRules['new_address'] = 'required|string';
-            $validationRules['new_district'] = 'required|string|max:100';
-            $validationRules['new_regency'] = 'required|string|max:100';
-            $validationRules['new_province'] = 'required|string|max:100';
-            $validationRules['new_latitude'] = 'required|numeric|between:-90,90';
-            $validationRules['new_longitude'] = 'required|numeric|between:-180,180';
-        }
 
         $request->validate($validationRules);
 
         try {
             DB::beginTransaction();
 
-            $locationId = null;
-
-            if ($request->location_type === 'existing') {
-                $locationId = $request->location_id;
-            } else {
-                $newLocation = Location::create([
-                    'location_name' => $request->new_location_name,
-                    'address' => $request->new_address,
-                    'district' => $request->new_district,
-                    'regency' => $request->new_regency,
-                    'province' => $request->new_province,
-                    'latitude' => $request->new_latitude,
-                    'longitude' => $request->new_longitude,
-                ]);
-                $locationId = $newLocation->location_id;
-            }
-
             $case = CaseModel::create([
                 'incident_date' => $request->incident_date . ' ' . $request->incident_time,
-                'location_id' => $locationId,
                 'description' => $request->description,
                 'reported_by' => $request->reported_by,
                 'source' => $request->source,
@@ -150,25 +119,19 @@ class CasesController extends Controller
                 'reason_for_change' => 'Kasus baru dibuat',
             ]);
 
-            if ($request->has('locations') && is_array($request->locations)) {
-                foreach ($request->locations as $locationData) {
-                    if (!empty($locationData['location_id'])) {
-                        CaseLocation::create([
-                            'case_id' => $case->case_id,
-                            'location_id' => $locationData['location_id'],
-                            'location_role' => $locationData['location_role'],
-                            'description' => $locationData['description'] ?? null,
-                        ]);
-                    }
-                }
+            // Create case_location relationships
+            foreach ($request->locations as $locationData) {
+                CaseLocation::create([
+                    'case_id' => $case->case_id,
+                    'location_id' => $locationData['location_id'],
+                    'location_role' => $locationData['location_role'],
+                    'description' => $locationData['description'] ?? null,
+                ]);
             }
 
             DB::commit();
 
             $successMessage = 'Kasus berhasil dibuat dengan nomor: ' . $case->case_number;
-            if ($request->location_type === 'new') {
-                $successMessage .= ' dan lokasi baru berhasil ditambahkan ke master data.';
-            }
 
             return redirect()->route('dashboard.cases.show', $case->case_id)
                 ->with('success', $successMessage);
@@ -184,7 +147,7 @@ class CasesController extends Controller
         $case->load([
             'reporter', 'handler', 'caseSuspects.suspect', 
             'evidence.drugType', 'caseLocations.location', 'reports.reporter',
-            'reports.location', 'reports.approver', 'statusLogs.changedBy', 'location'
+            'reports.location', 'reports.approver', 'statusLogs.changedBy'
         ]);
 
         $reportSummary = $case->getReportSummary();
@@ -196,25 +159,12 @@ class CasesController extends Controller
 
     public function getCaseMapData(CaseModel $case)
     {
-        $case->load(['reports.location', 'location', 'caseLocations.location']);
+        $case->load(['reports.location', 'caseLocations.location']);
         
         $locations = collect();
         
-        // Add case primary location
-        if ($case->location && $case->location->latitude && $case->location->longitude) {
-            $locations->push([
-                'type' => 'case_primary',
-                'location_id' => $case->location->location_id,
-                'name' => $case->location->location_name,
-                'address' => $case->location->address,
-                'district' => $case->location->district,
-                'regency' => $case->location->regency,
-                'province' => $case->location->province,
-                'latitude' => (float) $case->location->latitude,
-                'longitude' => (float) $case->location->longitude,
-                'reports' => []
-            ]);
-        }
+        // Add case locations (from case_locations table)
+        // Note: No more primary location - all locations are managed through case_locations table
         
         // Add case locations (from case_locations table)
         foreach ($case->caseLocations as $caseLocation) {
@@ -330,7 +280,7 @@ class CasesController extends Controller
     {
         $users = User::where('is_active', true)->get(['user_id', 'full_name', 'role']);
         $locations = Location::orderBy('location_name')->get(['location_id', 'location_name']);
-        $case->load(['caseLocations.location', 'location']);
+        $case->load(['caseLocations.location']);
         return view('dashboard.cases.edit', compact('case', 'users', 'locations'));
     }
 
@@ -339,14 +289,13 @@ class CasesController extends Controller
         $request->validate([
             'incident_date' => 'required|date',
             'incident_time' => 'required',
-            'location_id' => 'required|exists:locations,location_id',
             'description' => 'required|string',
             'reported_by' => 'nullable|exists:users,user_id',
             'source' => 'required|in:laporan,internal',
             'status' => 'required|in:dilaporkan,investigasi,pengembangan,kasasi,ditutup',
-            'locations' => 'nullable|array',
-            'locations.*.location_id' => 'required_with:locations|exists:locations,location_id',
-            'locations.*.location_role' => 'required_with:locations|in:tempat_kejadian,tempat_penyimpanan,tempat_penangkapan,tempat_lainnya',
+            'locations' => 'required|array|min:1',
+            'locations.*.location_id' => 'required|exists:locations,location_id',
+            'locations.*.location_role' => 'required|in:tempat_kejadian,tempat_penyimpanan,tempat_penangkapan,tempat_lainnya',
             'locations.*.description' => 'nullable|string',
         ]);
 
@@ -369,7 +318,6 @@ class CasesController extends Controller
 
             $case->update([
                 'incident_date' => $request->incident_date . ' ' . $request->incident_time,
-                'location_id' => $request->location_id,
                 'description' => $request->description,
                 'reported_by' => $request->reported_by,
                 'source' => $request->source,

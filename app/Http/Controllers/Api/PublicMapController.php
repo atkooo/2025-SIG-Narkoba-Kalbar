@@ -24,9 +24,9 @@ class PublicMapController extends Controller
             $limit = $request->get('limit', 1000);
 
             
-            $query = CaseModel::with(['location', 'reports.location'])
+            $query = CaseModel::with(['caseLocations.location', 'reports.location'])
                 ->where(function($q) {
-                    $q->whereHas('location', function($subQ) {
+                    $q->whereHas('caseLocations.location', function($subQ) {
                         $subQ->whereNotNull('latitude')
                              ->whereNotNull('longitude');
                     })
@@ -58,9 +58,11 @@ class PublicMapController extends Controller
             $features = [];
 
             foreach ($cases as $case) {
-                
-                if ($case->location && $case->location->latitude && $case->location->longitude) {
-                    $features[] = $this->createCaseFeature($case, $case->location, 'primary');
+                // Add case locations from case_locations table
+                foreach ($case->caseLocations as $caseLocation) {
+                    if ($caseLocation->location && $caseLocation->location->latitude && $caseLocation->location->longitude) {
+                        $features[] = $this->createCaseFeature($case, $caseLocation->location, 'case_location');
+                    }
                 }
             }
 
