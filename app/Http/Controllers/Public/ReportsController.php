@@ -300,7 +300,7 @@ class ReportsController extends Controller
     {
         try {
             
-            $url = "https:
+            $url = "https://api.opencagedata.com/geocode/v1/json?q={$latitude}+{$longitude}&key=" . config('services.opencage.key');
             
             $context = stream_context_create([
                 'http' => [

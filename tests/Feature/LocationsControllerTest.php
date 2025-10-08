@@ -392,7 +392,7 @@ class LocationsControllerTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertSee($case->case_number);
-        $response->assertSee('tempat_kejadian');
+        $response->assertSee('Tempat kejadian');
     }
 
     /** @test */

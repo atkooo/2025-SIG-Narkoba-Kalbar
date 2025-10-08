@@ -411,6 +411,48 @@ class CasesController extends Controller
         return $pdf->download('kasus-' . $case->case_number . '.pdf');
     }
 
+    public function export(Request $request)
+    {
+        $query = CaseModel::with(['reporter', 'handler', 'location', 'caseSuspects.suspect', 'evidence.drugType'])
+            ->orderBy('created_at', 'desc');
+
+        // Apply filters
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('case_number', 'like', "%{$search}%")
+                  ->orWhere('description', 'like', "%{$search}%");
+            });
+        }
+
+        if ($request->filled('date_from')) {
+            $query->whereDate('incident_date', '>=', $request->date_from);
+        }
+
+        if ($request->filled('date_to')) {
+            $query->whereDate('incident_date', '<=', $request->date_to);
+        }
+
+        if ($request->filled('unit')) {
+            $query->where('unit', $request->unit);
+        }
+
+        $cases = $query->get();
+        $format = $request->get('format', 'pdf');
+
+        if ($format === 'pdf') {
+            $pdf = Pdf::loadView('dashboard.cases.export-pdf', compact('cases'));
+            $pdf->setPaper('A4', 'landscape');
+            return $pdf->download('cases-export-' . now()->format('Y-m-d') . '.pdf');
+        }
+
+        return response()->json(['message' => 'Only PDF export is supported']);
+    }
+
     private function getCaseStats()
     {
         return [

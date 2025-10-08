@@ -10,8 +10,25 @@ class LocationsController extends Controller
 {
     public function index(Request $request)
     {
+        $query = Location::with('caseLocations.case')->orderBy('location_name', 'asc');
         
-        $locations = Location::with('caseLocations.case')->orderBy('location_name', 'asc')->get();
+        // Search functionality
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('location_name', 'like', "%{$search}%")
+                  ->orWhere('address', 'like', "%{$search}%")
+                  ->orWhere('district', 'like', "%{$search}%")
+                  ->orWhere('regency', 'like', "%{$search}%");
+            });
+        }
+        
+        // Filter by regency
+        if ($request->filled('regency')) {
+            $query->where('regency', $request->regency);
+        }
+        
+        $locations = $query->get();
         
         $stats = [
             'total' => Location::count(),
@@ -263,7 +280,7 @@ class LocationsController extends Controller
     private function getRegenciesFromAPI(): array
     {
         try {
-            $apiUrl = 'https:
+            $apiUrl = 'https://api.atkooo.com/api/regencies/kalbar';
             $response = file_get_contents($apiUrl);
             
             if ($response === false) {

@@ -82,6 +82,7 @@ Route::middleware(['auth', 'role:admin,investigator,reporter'])->group(function 
         Route::get('/', [CasesController::class, 'index'])->name('dashboard.cases.index');
         Route::get('/create', [CasesController::class, 'create'])->name('dashboard.cases.create');
         Route::post('/', [CasesController::class, 'store'])->name('dashboard.cases.store');
+        Route::get('/export/pdf', [CasesController::class, 'export'])->name('dashboard.cases.export');
         Route::get('/{case}', [CasesController::class, 'show'])->name('dashboard.cases.show');
         Route::get('/{case}/edit', [CasesController::class, 'edit'])->name('dashboard.cases.edit');
         Route::put('/{case}', [CasesController::class, 'update'])->name('dashboard.cases.update');
@@ -123,6 +124,8 @@ Route::middleware(['auth', 'role:admin,investigator,reporter'])->group(function 
         Route::get('/', [ReportsController::class, 'index'])->name('dashboard.reports.index');
         Route::get('/create', [ReportsController::class, 'create'])->name('dashboard.reports.create');
         Route::post('/', [ReportsController::class, 'store'])->name('dashboard.reports.store');
+        Route::get('/export/pdf', [ReportsController::class, 'export'])->name('dashboard.reports.export');
+        Route::get('/tools/monthly', [ReportsController::class, 'generateMonthlyReport'])->name('dashboard.reports.monthly');
         Route::get('/{report}', [ReportsController::class, 'show'])->name('dashboard.reports.show');
         Route::get('/{report}/edit', [ReportsController::class, 'edit'])->name('dashboard.reports.edit');
         Route::put('/{report}', [ReportsController::class, 'update'])->name('dashboard.reports.update');
@@ -133,7 +136,6 @@ Route::middleware(['auth', 'role:admin,investigator,reporter'])->group(function 
         Route::post('/{report}/associate-case', [ReportsController::class, 'associateWithCase'])->name('dashboard.reports.associate-case');
         Route::post('/{report}/create-case', [ReportsController::class, 'createCaseFromReport'])->name('dashboard.reports.create-case');
         Route::get('/{report}/pdf', [ReportsController::class, 'generatePdf'])->name('dashboard.reports.pdf');
-        Route::get('/tools/monthly', [ReportsController::class, 'generateMonthlyReport'])->name('dashboard.reports.monthly');
     });
 
     
@@ -145,7 +147,9 @@ Route::middleware(['auth', 'role:admin,investigator,reporter'])->group(function 
         Route::get('/{location}/edit', [LocationsController::class, 'edit'])->name('dashboard.locations.edit');
         Route::put('/{location}', [LocationsController::class, 'update'])->name('dashboard.locations.update');
         Route::delete('/{location}', [LocationsController::class, 'destroy'])->name('dashboard.locations.destroy');
-    Route::get('/api/existing-locations', [LocationsController::class, 'getExistingLocations'])->name('dashboard.locations.existing-locations');
-    Route::post('/api/district-coordinates', [LocationsController::class, 'getDistrictCoordinates'])->name('dashboard.locations.district-coordinates');
+        
+        // API routes
+        Route::get('/api/existing-locations', [LocationsController::class, 'getExistingLocations'])->name('dashboard.locations.api.existing-locations');
+        Route::post('/api/district-coordinates', [LocationsController::class, 'getDistrictCoordinates'])->name('dashboard.locations.api.district-coordinates');
     });
 });

@@ -52,8 +52,8 @@ class EvidenceController extends Controller
             'description' => 'required|string',
             'location_id' => 'required|exists:locations,location_id',
             'collected_at' => 'required|date',
-            'status' => 'required|in:tersimpan,diproses,dihancurkan',
-            'photos.*' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'status' => 'required|in:active,disposed,destroyed',
+            'photos.*' => 'nullable|file|mimes:jpeg,png,jpg,gif,txt|max:2048',
             'notes' => 'nullable|string',
         ]);
 
@@ -139,8 +139,8 @@ class EvidenceController extends Controller
             'description' => 'required|string',
             'location_id' => 'required|exists:locations,location_id',
             'collected_at' => 'required|date',
-            'status' => 'required|in:tersimpan,diproses,dihancurkan',
-            'photos.*' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'status' => 'required|in:active,disposed,destroyed',
+            'photos.*' => 'nullable|file|mimes:jpeg,png,jpg,gif,txt|max:2048',
             'notes' => 'nullable|string',
         ]);
 

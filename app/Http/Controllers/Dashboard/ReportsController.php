@@ -278,6 +278,44 @@ class ReportsController extends Controller
         return $pdf->download($filename);
     }
 
+    public function export(Request $request)
+    {
+        $query = Report::with(['case', 'reporter', 'approver', 'location'])
+            ->orderBy('created_at', 'desc');
+
+        // Apply filters
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('title', 'like', "%{$search}%")
+                  ->orWhere('report_content', 'like', "%{$search}%");
+            });
+        }
+
+        if ($request->filled('date_from')) {
+            $query->whereDate('created_at', '>=', $request->date_from);
+        }
+
+        if ($request->filled('date_to')) {
+            $query->whereDate('created_at', '<=', $request->date_to);
+        }
+
+        $reports = $query->get();
+        $format = $request->get('format', 'pdf');
+
+        if ($format === 'pdf') {
+            $pdf = Pdf::loadView('dashboard.reports.export-pdf', compact('reports'));
+            $pdf->setPaper('A4', 'landscape');
+            return $pdf->download('reports-export-' . now()->format('Y-m-d') . '.pdf');
+        }
+
+        return response()->json(['message' => 'Only PDF export is supported']);
+    }
+
     /**
      * Associate report with existing case
      */
