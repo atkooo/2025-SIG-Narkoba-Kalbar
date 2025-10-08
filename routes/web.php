@@ -74,7 +74,7 @@ Route::middleware('auth')->group(function () {
 });
 
 
-Route::middleware(['auth', 'role:admin,investigator,reporter,officer'])->group(function () {
+Route::middleware(['auth', 'role:admin,investigator,reporter,officer,super_admin'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     

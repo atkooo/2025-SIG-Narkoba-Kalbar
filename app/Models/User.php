@@ -98,7 +98,8 @@ class User extends Authenticatable
      */
     public function hasRole(string $role): bool
     {
-        return $this->roles()->where('name', $role)->exists();
+        // Check both the role column and the roles relationship
+        return $this->role === $role || $this->roles()->where('name', $role)->exists();
     }
 
     /**
@@ -223,6 +224,11 @@ class User extends Authenticatable
     public function isReporter(): bool
     {
         return $this->role === 'reporter';
+    }
+    
+    public function isSuperAdmin(): bool
+    {
+        return $this->role === 'super_admin';
     }
 
     /**

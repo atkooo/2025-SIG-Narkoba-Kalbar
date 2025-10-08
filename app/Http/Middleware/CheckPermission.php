@@ -21,6 +21,11 @@ class CheckPermission
 
         $user = auth()->user();
         
+        // Super Admin bypass - has all permissions
+        if ($user->hasRole('super_admin')) {
+            return $next($request);
+        }
+        
         // Check if user has the required permission
         if (!$user->hasPermission($permission)) {
             abort(403, 'Anda tidak memiliki izin untuk mengakses halaman ini.');

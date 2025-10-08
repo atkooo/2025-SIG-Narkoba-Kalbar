@@ -1077,10 +1077,25 @@ small {
    }
 
    .dashboard-page .navbar-nav .nav-link {
-       color: #ecf0f1 !important;
+       color: white !important;
        padding: 8px 15px;
        display: flex;
        align-items: center;
+       transition: all 0.3s ease;
+   }
+   
+   .dashboard-page .navbar-nav .nav-link:hover {
+       color: rgba(255, 255, 255, 0.8) !important;
+   }
+   
+   .dashboard-page .navbar-nav .nav-link:focus {
+       color: white !important;
+       box-shadow: none;
+   }
+   
+   .dashboard-page .navbar-nav .dropdown-toggle::after {
+       color: white;
+       border-top-color: white;
    }
 
    .dashboard-page .navbar-nav {
@@ -1096,30 +1111,56 @@ small {
        position: relative;
    }
 
-  .dashboard-page .navbar-nav .dropdown-menu {
-      margin-top: 5px;
-      z-index: 1050;
-      min-width: 220px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-      border: 1px solid #ddd;
-      border-radius: var(--radius-lg);
-  }
+.dashboard-page .navbar-nav .dropdown-menu {
+    margin-top: 5px;
+    z-index: 1050;
+    min-width: 220px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: var(--radius-lg);
+    background-color: #1e3a8a;
+}
 
 .dashboard-page .navbar-nav .dropdown-item {
     padding: 10px 15px;
-    color: #333;
+    color: white !important;
+    transition: all 0.3s ease;
 }
 
 .dashboard-page .navbar-nav .dropdown-item:hover {
-    background-color: #f8f9fa;
-    color: var(--primary-blue);
+    background-color: rgba(255, 255, 255, 0.1) !important;
+    color: white !important;
 }
 
+.dashboard-page .navbar-nav .dropdown-item:focus {
+    background-color: rgba(255, 255, 255, 0.1) !important;
+    color: white !important;
+}
 
-   .dashboard-page .navbar-nav .dropdown-item i {
-       width: 16px;
-       text-align: center;
-   }
+.dashboard-page .navbar-nav .dropdown-item i {
+    width: 16px;
+    text-align: center;
+    color: white !important;
+    margin-right: 8px;
+}
+
+.dashboard-page .navbar-nav .dropdown-divider {
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+.dashboard-page .navbar-nav .dropdown-item button {
+    background: none;
+    border: none;
+    color: white !important;
+    width: 100%;
+    text-align: left;
+    padding: 0;
+}
+
+.dashboard-page .navbar-nav .dropdown-item button:hover {
+    background: none !important;
+    color: white !important;
+}
 
    .dashboard-page .navbar-brand {
        color: var(--light-blue) !important;
