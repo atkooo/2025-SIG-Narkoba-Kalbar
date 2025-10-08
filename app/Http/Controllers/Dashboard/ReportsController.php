@@ -107,13 +107,13 @@ class ReportsController extends Controller
     {
         $report->load(['case.reporter', 'case.handler', 'reporter', 'approver', 'followups.submitter', 'location']);
         
-        
+        // Always provide cases for approved reports that don't have a case yet
         $cases = null;
-        if (!$report->hasCase()) {
+        if ($report->isApproved() && !$report->hasCase()) {
             $cases = CaseModel::with('location')
-                ->whereIn('status', ['investigasi', 'pengembangan', 'kasasi'])
+                ->whereIn('status', ['dilaporkan', 'investigasi'])
                 ->orderBy('case_number')
-                ->get(['case_id', 'case_number', 'location_id']);
+                ->get(['case_id', 'case_number', 'status', 'location_id']);
         }
         
         return view('dashboard.reports.show', compact('report', 'cases'));
@@ -224,21 +224,55 @@ class ReportsController extends Controller
                 'admin_notes' => $request->admin_notes,
             ]);
 
+            if ($request->ajax()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Laporan berhasil disetujui'
+                ]);
+            }
+
             return redirect()->route('dashboard.reports.show', $report->report_id)
                 ->with('success', 'Laporan berhasil disetujui');
 
         } catch (\Exception $e) {
+            if ($request->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Terjadi kesalahan saat menyetujui laporan: ' . $e->getMessage()
+                ], 500);
+            }
+
             return back()->withErrors(['error' => 'Terjadi kesalahan saat menyetujui laporan: ' . $e->getMessage()]);
         }
     }
 
     public function reject(Request $request, Report $report)
     {
+        \Log::info('Reject request received', [
+            'report_id' => $report->report_id,
+            'request_data' => $request->all(),
+            'user_id' => auth()->id(),
+            'user_role' => auth()->user()->role ?? 'not_logged_in',
+            'is_ajax' => $request->ajax(),
+            'headers' => $request->headers->all()
+        ]);
+
         $request->validate([
             'rejection_reason' => 'required|string|max:500',
         ]);
 
         try {
+            \Log::info('Starting validation', [
+                'rejection_reason' => $request->rejection_reason,
+                'rejection_reason_length' => strlen($request->rejection_reason ?? ''),
+                'rejection_reason_type' => gettype($request->rejection_reason)
+            ]);
+
+            \Log::info('Validation passed', [
+                'report_id' => $report->report_id,
+                'rejection_reason' => $request->rejection_reason
+            ]);
+
             $report->update([
                 'status' => 'rejected',
                 'approved_by' => auth()->id(),
@@ -246,10 +280,35 @@ class ReportsController extends Controller
                 'admin_notes' => $request->rejection_reason,
             ]);
 
+            \Log::info('Report successfully rejected', [
+                'report_id' => $report->report_id,
+                'new_status' => $report->status
+            ]);
+
+            if ($request->ajax()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Laporan berhasil ditolak'
+                ]);
+            }
+
             return redirect()->route('dashboard.reports.show', $report->report_id)
                 ->with('success', 'Laporan berhasil ditolak');
 
         } catch (\Exception $e) {
+            \Log::error('Error rejecting report', [
+                'report_id' => $report->report_id,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+
+            if ($request->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Terjadi kesalahan saat menolak laporan: ' . $e->getMessage()
+                ], 500);
+            }
+
             return back()->withErrors(['error' => 'Terjadi kesalahan saat menolak laporan: ' . $e->getMessage()]);
         }
     }
@@ -419,11 +478,27 @@ class ReportsController extends Controller
      */
     public function requestInfo(Request $request, Report $report)
     {
+        \Log::info('Request Info received', [
+            'report_id' => $report->report_id,
+            'request_data' => $request->all(),
+            'user_id' => auth()->id(),
+            'user_role' => auth()->user()->role ?? 'not_logged_in',
+            'is_ajax' => $request->ajax(),
+            'headers' => $request->headers->all()
+        ]);
+
         $request->validate([
             'requested_info' => 'required|string|min:10|max:1000',
         ]);
 
         try {
+            \Log::info('Starting request info update', [
+                'report_id' => $report->report_id,
+                'requested_info' => $request->requested_info,
+                'requested_info_length' => strlen($request->requested_info ?? ''),
+                'requested_info_type' => gettype($request->requested_info)
+            ]);
+
             $report->update([
                 'status' => 'need_info',
                 'requested_info' => $request->requested_info,
@@ -431,10 +506,35 @@ class ReportsController extends Controller
                 'approved_by' => auth()->id(),
             ]);
 
+            \Log::info('Request info update successful', [
+                'report_id' => $report->report_id,
+                'new_status' => $report->status
+            ]);
+
+            if ($request->ajax()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Permintaan informasi tambahan berhasil dikirim ke pelapor'
+                ]);
+            }
+
             return redirect()->route('dashboard.reports.show', $report->report_id)
                 ->with('success', 'Permintaan informasi tambahan berhasil dikirim ke pelapor');
 
         } catch (\Exception $e) {
+            \Log::error('Error in request info', [
+                'report_id' => $report->report_id,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+
+            if ($request->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Terjadi kesalahan saat mengirim permintaan: ' . $e->getMessage()
+                ], 500);
+            }
+
             return back()->withErrors(['error' => 'Terjadi kesalahan saat mengirim permintaan: ' . $e->getMessage()]);
         }
     }

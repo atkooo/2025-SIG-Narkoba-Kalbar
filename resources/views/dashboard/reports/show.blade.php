@@ -582,10 +582,10 @@
                             @csrf
                             <div class="mb-3">
                                 <label class="form-label">Alasan Penolakan <span class="text-danger">*</span></label>
-                                <textarea class="form-control @error('admin_notes') is-invalid @enderror" 
-                                    name="admin_notes" rows="4" required 
-                                    placeholder="Berikan alasan penolakan yang jelas dan konstruktif...">{{ old('admin_notes') }}</textarea>
-                                @error('admin_notes')
+                                <textarea class="form-control @error('rejection_reason') is-invalid @enderror" 
+                                    name="rejection_reason" rows="4" required 
+                                    placeholder="Berikan alasan penolakan yang jelas dan konstruktif...">{{ old('rejection_reason') }}</textarea>
+                                @error('rejection_reason')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
                                 <div class="form-text">Alasan penolakan akan dikirim kepada pelapor.</div>
@@ -946,10 +946,44 @@ document.addEventListener('DOMContentLoaded', function() {
     if (approveBtn) {
         approveBtn.addEventListener('click', function(e) {
             e.preventDefault();
+            const form = this.closest('form');
+            const formData = new FormData(form);
+            
             showConfirm('Konfirmasi Persetujuan', 'Setujui laporan ini?', 'Ya, Setujui', 'Batal').then((result) => {
                 if (result.isConfirmed) {
                     showLoading('Memproses Persetujuan...', 'Mohon tunggu sebentar');
-                    this.closest('form').submit();
+                    
+                    // Submit form via fetch
+                    fetch(form.action, {
+                        method: 'POST',
+                        body: formData,
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                        }
+                    })
+                    .then(response => {
+                        closeAlert(); // Close loading
+                        if (response.ok) {
+                            return response.json();
+                        }
+                        throw new Error('Network response was not ok');
+                    })
+                    .then(data => {
+                        if (data.success) {
+                            showSuccess('Berhasil!', data.message);
+                            setTimeout(() => {
+                                window.location.reload();
+                            }, 1500);
+                        } else {
+                            showError('Terjadi Kesalahan', data.message || 'Gagal menyetujui laporan');
+                        }
+                    })
+                    .catch(error => {
+                        closeAlert(); // Close loading
+                        showError('Terjadi Kesalahan', 'Gagal menyetujui laporan. Silakan coba lagi.');
+                        console.error('Error:', error);
+                    });
                 }
             });
         });
@@ -960,10 +994,60 @@ document.addEventListener('DOMContentLoaded', function() {
     if (needInfoBtn) {
         needInfoBtn.addEventListener('click', function(e) {
             e.preventDefault();
+            const form = this.closest('form');
+            const formData = new FormData(form);
+            
             showConfirm('Konfirmasi Permintaan', 'Kirim permintaan informasi tambahan?', 'Ya, Kirim', 'Batal').then((result) => {
                 if (result.isConfirmed) {
                     showLoading('Mengirim Permintaan...', 'Mohon tunggu sebentar');
-                    this.closest('form').submit();
+                    
+                    // Debug form data
+                    console.log('Need Info Form action:', form.action);
+                    console.log('Need Info Form data entries:');
+                    for (let [key, value] of formData.entries()) {
+                        console.log(key, value);
+                    }
+                    
+                    // Submit form via fetch
+                    fetch(form.action, {
+                        method: 'POST',
+                        body: formData,
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                        }
+                    })
+                    .then(response => {
+                        closeAlert(); // Close loading
+                        console.log('Need Info Response status:', response.status);
+                        console.log('Need Info Response ok:', response.ok);
+                        
+                        if (response.ok) {
+                            return response.json();
+                        } else {
+                            return response.text().then(text => {
+                                console.error('Need Info Error response text:', text);
+                                throw new Error(`HTTP ${response.status}: ${text}`);
+                            });
+                        }
+                    })
+                    .then(data => {
+                        console.log('Need Info Response data:', data);
+                        if (data.success) {
+                            showSuccess('Berhasil!', data.message);
+                            setTimeout(() => {
+                                window.location.reload();
+                            }, 1500);
+                        } else {
+                            showError('Terjadi Kesalahan', data.message || 'Gagal mengirim permintaan');
+                        }
+                    })
+                    .catch(error => {
+                        closeAlert(); // Close loading
+                        console.error('Need Info Error Details:', error);
+                        console.error('Need Info Error Response:', error.response);
+                        showError('Terjadi Kesalahan', 'Gagal mengirim permintaan. Silakan coba lagi. Error: ' + error.message);
+                    });
                 }
             });
         });
@@ -974,10 +1058,60 @@ document.addEventListener('DOMContentLoaded', function() {
     if (rejectBtn) {
         rejectBtn.addEventListener('click', function(e) {
             e.preventDefault();
+            const form = this.closest('form');
+            const formData = new FormData(form);
+            
             showConfirm('Konfirmasi Penolakan', 'Tolak laporan ini?', 'Ya, Tolak', 'Batal').then((result) => {
                 if (result.isConfirmed) {
                     showLoading('Memproses Penolakan...', 'Mohon tunggu sebentar');
-                    this.closest('form').submit();
+                    
+                    // Debug form data
+                    console.log('Form action:', form.action);
+                    console.log('Form data entries:');
+                    for (let [key, value] of formData.entries()) {
+                        console.log(key, value);
+                    }
+                    
+                    // Submit form via fetch
+                    fetch(form.action, {
+                        method: 'POST',
+                        body: formData,
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                        }
+                    })
+                    .then(response => {
+                        closeAlert(); // Close loading
+                        console.log('Response status:', response.status);
+                        console.log('Response ok:', response.ok);
+                        
+                        if (response.ok) {
+                            return response.json();
+                        } else {
+                            return response.text().then(text => {
+                                console.error('Error response text:', text);
+                                throw new Error(`HTTP ${response.status}: ${text}`);
+                            });
+                        }
+                    })
+                    .then(data => {
+                        console.log('Response data:', data);
+                        if (data.success) {
+                            showSuccess('Berhasil!', data.message);
+                            setTimeout(() => {
+                                window.location.reload();
+                            }, 1500);
+                        } else {
+                            showError('Terjadi Kesalahan', data.message || 'Gagal menolak laporan');
+                        }
+                    })
+                    .catch(error => {
+                        closeAlert(); // Close loading
+                        console.error('Reject Error Details:', error);
+                        console.error('Error Response:', error.response);
+                        showError('Terjadi Kesalahan', 'Gagal menolak laporan. Silakan coba lagi. Error: ' + error.message);
+                    });
                 }
             });
         });
