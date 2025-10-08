@@ -21,21 +21,38 @@
     </li>
 @endsection
 @section('content')
-    <x-page-layout 
+    <x-page-header 
         title="Edit Tersangka" 
         icon="fas fa-edit"
-        :breadcrumb="$breadcrumb ?? null"
     >
-        <div class="row">
-            <div class="col-12">
-                <div class="card">
-                    <div class="card-header">
-                        <h5 class="card-title mb-0">
-                            <i class="fas fa-user-edit me-2"></i>
-                            Form Edit Tersangka - {{ $suspect->full_name }}
-                        </h5>
+        <x-slot name="actions">
+            <x-modern-button href="{{ route('dashboard.suspects.show', $suspect->suspect_id) }}" variant="secondary" icon="fas fa-eye">
+                Lihat Detail
+            </x-modern-button>
+            <x-modern-button href="{{ route('dashboard.suspects.index') }}" variant="outline" icon="fas fa-arrow-left">
+                Kembali ke Daftar
+            </x-modern-button>
+        </x-slot>
+    </x-page-header>
+
+    <!-- Form Section -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm bg-gradient-light">
+                <div class="card-header bg-transparent border-0 py-3">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <div class="bg-warning rounded-circle p-2">
+                                <i class="fas fa-user-edit text-white"></i>
+                            </div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="mb-0 fw-bold text-dark">Form Edit Tersangka - {{ $suspect->full_name }}</h6>
+                            <small class="text-muted">Perbarui data tersangka dengan informasi terbaru</small>
+                        </div>
                     </div>
-                    <div class="card-body">
+                </div>
+                <div class="card-body pt-0">
                         <form action="{{ route('dashboard.suspects.update', $suspect->suspect_id) }}" method="POST" id="suspectForm">
                             @csrf
                             @method('PUT')
@@ -304,7 +321,7 @@
                 </div>
             </div>
         </div>
-    </x-page-layout>
+    </div>
 @endsection
 
 @push('scripts')

@@ -11,40 +11,9 @@
     </li>
 @endsection
 @section('content')
-    @php
-        $statsData = [
-            [
-                'title' => 'Total Tersangka',
-                'value' => $stats['total'] ?? 0,
-                'icon' => 'fas fa-user-times',
-                'iconColor' => 'linear-gradient(135deg, #8b5cf6, #7c3aed)'
-            ],
-            [
-                'title' => 'Laki-laki',
-                'value' => $stats['male'] ?? 0,
-                'icon' => 'fas fa-male',
-                'iconColor' => 'linear-gradient(135deg, #3b82f6, #1d4ed8)'
-            ],
-            [
-                'title' => 'Perempuan',
-                'value' => $stats['female'] ?? 0,
-                'icon' => 'fas fa-female',
-                'iconColor' => 'linear-gradient(135deg, #ec4899, #be185d)'
-            ],
-            [
-                'title' => 'Usia < 25',
-                'value' => $stats['young'] ?? 0,
-                'icon' => 'fas fa-child',
-                'iconColor' => 'linear-gradient(135deg, #f59e0b, #d97706)'
-            ]
-        ];
-    @endphp
-
-    <x-page-layout 
+    <x-page-header 
         title="Manajemen Tersangka" 
         icon="fas fa-user-times"
-        :breadcrumb="$breadcrumb ?? null"
-        :stats="$statsData"
     >
         <x-slot name="actions">
             <div class="d-flex gap-2 align-items-center">
@@ -83,16 +52,72 @@
                 </div>
                 
                 <!-- Primary Action -->
-                <a href="{{ route('dashboard.suspects.create') }}" class="btn btn-primary">
-                    <i class="fas fa-plus me-2"></i>Tambah Tersangka
-                </a>
+                <x-modern-button href="{{ route('dashboard.suspects.create') }}" variant="primary" icon="fas fa-plus">
+                    Tambah Tersangka
+                </x-modern-button>
             </div>
         </x-slot>
+    </x-page-header>
 
-        <x-slot name="content">
-            <div class="modern-table">
-                <!-- Unified Card for Filter and Table -->
-                <div class="card border-0 shadow-sm bg-gradient-light">
+    <!-- Statistics Cards -->
+    <div class="row mb-5">
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="stats-card">
+                <x-stats-card 
+                    title="Total Tersangka"
+                    :value="$stats['total'] ?? 0"
+                    icon="fas fa-user-times"
+                    icon-color="linear-gradient(135deg, #8b5cf6, #7c3aed)"
+                    change="Semua tersangka terdaftar"
+                    change-type="neutral"
+                />
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="stats-card">
+                <x-stats-card 
+                    title="Laki-laki"
+                    :value="$stats['male'] ?? 0"
+                    icon="fas fa-male"
+                    icon-color="linear-gradient(135deg, #3b82f6, #1d4ed8)"
+                    change="Tersangka laki-laki"
+                    change-type="neutral"
+                />
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="stats-card">
+                <x-stats-card 
+                    title="Perempuan"
+                    :value="$stats['female'] ?? 0"
+                    icon="fas fa-female"
+                    icon-color="linear-gradient(135deg, #ec4899, #be185d)"
+                    change="Tersangka perempuan"
+                    change-type="neutral"
+                />
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="stats-card">
+                <x-stats-card 
+                    title="Usia < 25"
+                    :value="$stats['young'] ?? 0"
+                    icon="fas fa-child"
+                    icon-color="linear-gradient(135deg, #f59e0b, #d97706)"
+                    change="Tersangka usia muda"
+                    change-type="neutral"
+                />
+            </div>
+        </div>
+    </div>
+
+    <!-- Content Section -->
+    <div class="modern-table">
+        <!-- Unified Card for Filter and Table -->
+        <div class="card border-0 shadow-sm bg-gradient-light">
                     <!-- Filter Section -->
                     <div class="card-header bg-transparent border-0 py-3">
                         <div class="d-flex align-items-center">
@@ -335,8 +360,8 @@
                     </div>
                 </div>
             </div>
-        </x-slot>
-    </x-page-layout>
+        </div>
+    </div>
 @endsection
 
 @push('styles')
@@ -559,6 +584,9 @@ $(document).ready(function() {
         const startIndex = (currentPage - 1) * cardsPerPage;
         const endIndex = startIndex + cardsPerPage;
         
+        // Remove fade-in class from all cards first
+        allCards.removeClass('fade-in');
+        
         allCards.hide();
         visibleCards.slice(startIndex, endIndex).show().addClass('fade-in');
         
@@ -635,6 +663,9 @@ $(document).ready(function() {
         const startIndex = (currentPage - 1) * cardsPerPage + 1;
         const endIndex = Math.min(currentPage * cardsPerPage, visibleCards.length);
         const totalItems = visibleCards.length;
+        
+        // Remove existing pagination info to prevent stacking
+        $('.pagination-info').remove();
         
         let infoHtml = `
             <div class="pagination-info">

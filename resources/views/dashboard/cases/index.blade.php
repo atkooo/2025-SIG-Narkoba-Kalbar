@@ -11,50 +11,76 @@
     </li>
 @endsection
 @section('content')
-    @php
-        $statsData = [
-            [
-                'title' => 'Total Kasus',
-                'value' => $stats['total'] ?? 0,
-                'icon' => 'fas fa-clipboard-list',
-                'iconColor' => 'linear-gradient(135deg, #3b82f6, #1d4ed8)'
-            ],
-            [
-                'title' => 'Kasus Aktif',
-                'value' => $stats['active'] ?? 0,
-                'icon' => 'fas fa-hourglass-half',
-                'iconColor' => 'linear-gradient(135deg, #f59e0b, #d97706)'
-            ],
-            [
-                'title' => 'Kasus Selesai',
-                'value' => $stats['completed'] ?? 0,
-                'icon' => 'fas fa-check-circle',
-                'iconColor' => 'linear-gradient(135deg, #10b981, #059669)'
-            ],
-            [
-                'title' => 'Kasus Pengadilan',
-                'value' => $stats['court'] ?? 0,
-                'icon' => 'fas fa-gavel',
-                'iconColor' => 'linear-gradient(135deg, #8b5cf6, #7c3aed)'
-            ]
-        ];
-    @endphp
-
-    <x-page-layout 
+    <x-page-header 
         title="Manajemen Kasus" 
         icon="fas fa-clipboard-list"
-        :breadcrumb="$breadcrumb ?? null"
-        :stats="$statsData"
     >
         <x-slot name="actions">
-            <x-modern-button href="{{ route('dashboard.cases.create') }}" variant="primary" icon="fas fa-plus">Kasus Baru
+            <x-modern-button href="{{ route('dashboard.cases.create') }}" variant="primary" icon="fas fa-plus">
+                Kasus Baru
             </x-modern-button>
         </x-slot>
+    </x-page-header>
 
-        <x-slot name="content">
-            <div class="modern-table">
-                <!-- Unified Card for Filter and Table -->
-                    <div class="card border-0 shadow-sm bg-gradient-light">
+    <!-- Statistics Cards -->
+    <div class="row mb-5">
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="stats-card">
+                <x-stats-card 
+                    title="Total Kasus"
+                    :value="$stats['total'] ?? 0"
+                    icon="fas fa-clipboard-list"
+                    icon-color="linear-gradient(135deg, #3b82f6, #1d4ed8)"
+                    change="Semua kasus yang tercatat"
+                    change-type="neutral"
+                />
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="stats-card">
+                <x-stats-card 
+                    title="Kasus Aktif"
+                    :value="$stats['active'] ?? 0"
+                    icon="fas fa-hourglass-half"
+                    icon-color="linear-gradient(135deg, #f59e0b, #d97706)"
+                    change="Kasus dalam proses"
+                    change-type="neutral"
+                />
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="stats-card">
+                <x-stats-card 
+                    title="Kasus Selesai"
+                    :value="$stats['completed'] ?? 0"
+                    icon="fas fa-check-circle"
+                    icon-color="linear-gradient(135deg, #10b981, #059669)"
+                    change="Kasus yang telah selesai"
+                    change-type="positive"
+                />
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="stats-card">
+                <x-stats-card 
+                    title="Kasus Pengadilan"
+                    :value="$stats['court'] ?? 0"
+                    icon="fas fa-gavel"
+                    icon-color="linear-gradient(135deg, #8b5cf6, #7c3aed)"
+                    change="Kasus dalam pengadilan"
+                    change-type="neutral"
+                />
+            </div>
+        </div>
+    </div>
+
+    <!-- Content Section -->
+    <div class="modern-table">
+        <!-- Unified Card for Filter and Table -->
+        <div class="card border-0 shadow-sm bg-gradient-light">
                     <!-- Filter Section -->
                         <div class="card-header bg-transparent border-0 py-3">
                             <div class="d-flex align-items-center">
@@ -345,8 +371,8 @@
                     </div>
                 </div>
             </div>
-        </x-slot>
-    </x-page-layout>
+        </div>
+    </div>
 @endsection
 
 @push('styles')

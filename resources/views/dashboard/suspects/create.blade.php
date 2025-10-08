@@ -16,26 +16,35 @@
     </li>
 @endsection
 @section('content')
-    <x-page-layout 
-        title="Manajemen Tersangka" 
+    <x-page-header 
+        title="Tambah Tersangka" 
         icon="fas fa-user-plus"
-        :breadcrumb="$breadcrumb ?? null"
     >
         <x-slot name="actions">
-            <a href="{{ route('dashboard.suspects.index') }}" class="btn btn-outline-secondary">
-                <i class="fas fa-arrow-left me-2"></i>Kembali ke Daftar
-            </a>
+            <x-modern-button href="{{ route('dashboard.suspects.index') }}" variant="secondary" icon="fas fa-arrow-left">
+                Kembali ke Daftar
+            </x-modern-button>
         </x-slot>
-        <div class="row">
-            <div class="col-12">
-                <div class="card">
-                    <div class="card-header">
-                        <h5 class="card-title mb-0">
-                            <i class="fas fa-user-plus me-2"></i>
-                            Form Data Tersangka
-                        </h5>
+    </x-page-header>
+
+    <!-- Form Section -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm bg-gradient-light">
+                <div class="card-header bg-transparent border-0 py-3">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <div class="bg-primary rounded-circle p-2">
+                                <i class="fas fa-user-plus text-white"></i>
+                            </div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="mb-0 fw-bold text-dark">Form Data Tersangka</h6>
+                            <small class="text-muted">Lengkapi data tersangka dengan informasi yang akurat</small>
+                        </div>
                     </div>
-                    <div class="card-body">
+                </div>
+                <div class="card-body pt-0">
                         <form action="{{ route('dashboard.suspects.store') }}" method="POST" id="suspectForm">
                             @csrf
                             
@@ -305,7 +314,7 @@
                 </div>
             </div>
         </div>
-    </x-page-layout>
+    </div>
 @endsection
 
 @push('scripts')
