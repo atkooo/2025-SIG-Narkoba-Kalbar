@@ -116,24 +116,24 @@
 
 @push('scripts')
 <script>
-// API Wilayah Indonesia
-const API_BASE_URL = 'https://atkooo.github.io/api-wilayah-indonesia/api';
 
-// Load provinces on page load
+const API_BASE_URL = 'https:
+
+
 document.addEventListener('DOMContentLoaded', function() {
-    // Set province values
+    
     document.getElementById('province').value = 'KALIMANTAN BARAT';
     document.getElementById('province_id').value = '61';
     
-    // Load regencies (ID: 61)
+    
     loadRegencies('61');
     
-    // Handle regency selection
+    
     document.getElementById('regency_id').addEventListener('change', function() {
         const regencyId = this.value;
         const regencyName = this.options[this.selectedIndex].text;
         
-        // Update hidden regency field
+        
         document.getElementById('regency').value = regencyName;
         
         if (regencyId) {
@@ -143,15 +143,15 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
     
-    // Handle district selection
+    
     document.getElementById('district_id').addEventListener('change', function() {
         const districtId = this.value;
         const districtName = this.options[this.selectedIndex].text;
         document.getElementById('district').value = districtName;
         
-        // Zoom to selected district when changed
+        
         if (districtId && districtName !== 'Pilih Kecamatan...') {
-            // Show loading popup while processing district coordinates
+            
             Swal.fire({
                 title: 'Memproses Lokasi...',
                 text: 'Sedang memuat peta dan mencari koordinat untuk ' + districtName,
@@ -165,12 +165,12 @@ document.addEventListener('DOMContentLoaded', function() {
             
             setTimeout(() => {
                 zoomToDistrict(districtId);
-            }, 500); // Short delay to ensure map is ready
+            }, 500); 
         }
     });
 });
 
-// Load regencies by province ID
+
 async function loadRegencies(provinceId) {
     try {
         const response = await fetch(`${API_BASE_URL}/regencies/${provinceId}.json`);
@@ -178,10 +178,10 @@ async function loadRegencies(provinceId) {
         
         const regencySelect = document.getElementById('regency_id');
         
-        // Clear existing options except the first one
+        
         regencySelect.innerHTML = '<option value="">Pilih Kabupaten/Kota...</option>';
         
-        // Add regencies to dropdown
+        
         regencies.forEach(regency => {
             const option = document.createElement('option');
             option.value = regency.id;
@@ -189,10 +189,10 @@ async function loadRegencies(provinceId) {
             regencySelect.appendChild(option);
         });
         
-        // Enable regency dropdown
+        
         regencySelect.disabled = false;
         
-        // Set current regency if exists
+        
         const currentRegency = document.getElementById('regency').value;
         if (currentRegency) {
             const regencyOption = Array.from(regencySelect.options).find(option => 
@@ -215,7 +215,7 @@ async function loadRegencies(provinceId) {
     }
 }
 
-// Load districts by regency ID
+
 async function loadDistricts(regencyId) {
     try {
         const response = await fetch(`${API_BASE_URL}/districts/${regencyId}.json`);
@@ -223,10 +223,10 @@ async function loadDistricts(regencyId) {
         
         const districtSelect = document.getElementById('district_id');
         
-        // Clear existing options except the first one
+        
         districtSelect.innerHTML = '<option value="">Pilih Kecamatan...</option>';
         
-        // Add districts to dropdown
+        
         districts.forEach(district => {
             const option = document.createElement('option');
             option.value = district.id;
@@ -234,10 +234,10 @@ async function loadDistricts(regencyId) {
             districtSelect.appendChild(option);
         });
         
-        // Enable district dropdown
+        
         districtSelect.disabled = false;
         
-        // Set current district if exists
+        
         const currentDistrict = document.getElementById('district').value;
         if (currentDistrict) {
             const districtOption = Array.from(districtSelect.options).find(option => 
@@ -259,7 +259,7 @@ async function loadDistricts(regencyId) {
     }
 }
 
-// Reset regencies dropdown
+
 function resetRegencies() {
     const regencySelect = document.getElementById('regency_id');
     regencySelect.innerHTML = '<option value="">Pilih Kabupaten/Kota...</option>';
@@ -268,7 +268,7 @@ function resetRegencies() {
     resetDistricts();
 }
 
-// Reset districts dropdown
+
 function resetDistricts() {
     const districtSelect = document.getElementById('district_id');
     districtSelect.innerHTML = '<option value="">Pilih Kecamatan...</option>';
@@ -276,7 +276,7 @@ function resetDistricts() {
     document.getElementById('district').value = '';
 }
 
-// Zoom to selected district coordinates
+
 async function zoomToDistrict(districtId) {
     try {
         const response = await fetch('/dashboard/locations/api/district-coordinates', {
@@ -293,10 +293,10 @@ async function zoomToDistrict(districtId) {
         const data = await response.json();
         
         if (data.success) {
-            // Close loading popup
+            
             Swal.close();
             
-            // Show success message
+            
             Swal.fire({
                 icon: 'success',
                 title: 'Lokasi Ditemukan!',
@@ -305,14 +305,14 @@ async function zoomToDistrict(districtId) {
                 showConfirmButton: false
             });
             
-            // Zoom to district coordinates with moderate zoom level
+            
             setTimeout(() => {
                 if (window.zoomToCoordinates) {
                     window.zoomToCoordinates('locationEditMap', data.data.latitude, data.data.longitude, 13);
                 }
             }, 800);
         } else {
-            // Close loading popup and show error
+            
             Swal.close();
             Swal.fire({
                 icon: 'error',
@@ -322,7 +322,7 @@ async function zoomToDistrict(districtId) {
             });
         }
     } catch (error) {
-        // Close loading popup and show error
+        
         Swal.close();
         Swal.fire({
             icon: 'error',

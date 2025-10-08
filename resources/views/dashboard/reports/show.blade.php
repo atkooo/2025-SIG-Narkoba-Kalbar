@@ -614,12 +614,12 @@
                 
                 actionRadios.forEach(radio => {
                     radio.addEventListener('change', function() {
-                        // Hide all forms
+                        
                         actionForms.forEach(form => {
                             form.style.display = 'none';
                         });
                         
-                        // Show selected form
+                        
                         let formId = this.value;
                         if (formId === 'need_info') {
                             formId = 'needInfo';
@@ -633,12 +633,12 @@
             });
             
             function resetActionForm() {
-                // Uncheck all radio buttons
+                
                 document.querySelectorAll('input[name="adminAction"]').forEach(radio => {
                     radio.checked = false;
                 });
                 
-                // Hide all forms
+                
                 document.querySelectorAll('.action-form').forEach(form => {
                     form.style.display = 'none';
                 });
@@ -754,21 +754,21 @@
 @push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    // Get coordinates from location relationship
+    
     const latitude = {{ $report->location->latitude ?? 'null' }};
     const longitude = {{ $report->location->longitude ?? 'null' }};
     
-    // Check if coordinates are valid
+    
     if (latitude && longitude) {
-        // Initialize map
+        
         const map = L.map('map').setView([latitude, longitude], 15);
         
-        // Add OpenStreetMap tiles
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        
+        L.tileLayer('https:
             attribution: '© OpenStreetMap contributors'
         }).addTo(map);
         
-        // Add marker for the incident location
+        
         const marker = L.marker([latitude, longitude]).addTo(map);
         marker.bindPopup(`
             <strong>Lokasi Kejadian</strong><br>
@@ -776,7 +776,7 @@ document.addEventListener('DOMContentLoaded', function() {
             <small>Koordinat: ${latitude}, ${longitude}</small>
         `).openPopup();
     } else {
-        // Show error message if coordinates are not available
+        
         document.getElementById('map').innerHTML = '<div class="alert alert-warning text-center"><i class="fas fa-exclamation-triangle me-2"></i>Koordinat lokasi tidak tersedia</div>';
     }
 });

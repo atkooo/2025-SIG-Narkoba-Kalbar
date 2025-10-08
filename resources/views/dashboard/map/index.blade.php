@@ -205,16 +205,16 @@ $(document).ready(function() {
     let isClusteringEnabled = true;
     let currentData = null;
 
-    // Initialize map
+    
     function initMap() {
-        // Center on Kalimantan Barat
+        
         map = L.map('map').setView([-0.7893, 113.9213], 7);
 
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        L.tileLayer('https:
             attribution: '© OpenStreetMap contributors'
         }).addTo(map);
 
-        // Initialize marker cluster group
+        
         markerClusterGroup = L.markerClusterGroup({
             chunkedLoading: true,
             maxClusterRadius: 50,
@@ -226,7 +226,7 @@ $(document).ready(function() {
         map.addLayer(markerClusterGroup);
     }
 
-    // Load case data
+    
     function loadCaseData() {
         const filters = {
             date_from: $('#dateFrom').val(),
@@ -254,22 +254,22 @@ $(document).ready(function() {
         });
     }
 
-    // Update map with new data
+    
     function updateMap(data) {
-        // Clear existing markers
+        
         markerClusterGroup.clearLayers();
         markers = [];
         clusters = [];
 
         if (isClusteringEnabled && data.clusters.length > 0) {
-            // Show clusters
+            
             data.clusters.forEach(function(cluster) {
                 const clusterMarker = createClusterMarker(cluster);
                 markerClusterGroup.addLayer(clusterMarker);
                 clusters.push(clusterMarker);
             });
         } else {
-            // Show individual cases
+            
             data.cases.forEach(function(caseData) {
                 const marker = createCaseMarker(caseData);
                 markerClusterGroup.addLayer(marker);
@@ -278,7 +278,7 @@ $(document).ready(function() {
         }
     }
 
-    // Create cluster marker
+    
     function createClusterMarker(cluster) {
         const clusterIcon = L.divIcon({
             className: 'custom-cluster-icon',
@@ -317,7 +317,7 @@ $(document).ready(function() {
         return marker;
     }
 
-    // Create case marker
+    
     function createCaseMarker(caseData) {
         const statusColors = {
             'dilaporkan': '#ffc107',
@@ -364,7 +364,7 @@ $(document).ready(function() {
         return marker;
     }
 
-    // Create cluster popup content
+    
     function createClusterPopupContent(cluster) {
         const drugTypesHtml = cluster.drug_types.map(drug => 
             `<span class="drug-badge">${drug}</span>`
@@ -388,7 +388,7 @@ $(document).ready(function() {
         `;
     }
 
-    // Create case popup content
+    
     function createCasePopupContent(caseData) {
         const drugTypesHtml = caseData.drug_types.map(drug => 
             `<span class="drug-badge">${drug}</span>`
@@ -409,7 +409,7 @@ $(document).ready(function() {
         `;
     }
 
-    // Create cluster modal content
+    
     function createClusterModalContent(cluster) {
         const casesHtml = cluster.cases.map(caseData => `
             <tr>
@@ -447,7 +447,7 @@ $(document).ready(function() {
         `;
     }
 
-    // Create case modal content
+    
     function createCaseModalContent(caseData) {
         const drugTypesHtml = caseData.drug_types.map(drug => 
             `<span class="drug-badge">${drug}</span>`
@@ -479,7 +479,7 @@ $(document).ready(function() {
         `;
     }
 
-    // Update statistics
+    
     function updateStatistics(stats) {
         $('#totalCases').text(stats.total_cases);
         $('#totalClusters').text(stats.total_clusters);
@@ -487,7 +487,7 @@ $(document).ready(function() {
         $('#activeCases').text(stats.total_cases - (currentData?.cases.filter(c => c.status === 'ditutup').length || 0));
     }
 
-    // Event handlers
+    
     $('#applyFilters').click(function() {
         loadCaseData();
     });
@@ -512,7 +512,7 @@ $(document).ready(function() {
         }
     });
 
-    // Global functions for popup buttons
+    
     window.showClusterDetails = function(lat, lng) {
         $('#clusterModal').modal('show');
     };
@@ -521,7 +521,7 @@ $(document).ready(function() {
         $('#caseModal').modal('show');
     };
 
-    // Initialize
+    
     initMap();
     loadCaseData();
 });

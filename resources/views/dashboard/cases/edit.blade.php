@@ -259,10 +259,10 @@ document.getElementById('add-location').addEventListener('click', function() {
     const container = document.getElementById('locations-container');
     const noMessage = document.getElementById('no-locations-message');
     
-    // Hide no locations message
+    
     noMessage.style.display = 'none';
     
-    // Create location field group
+    
     const locationGroup = document.createElement('div');
     locationGroup.className = 'location-group border rounded p-3 mb-3';
     locationGroup.innerHTML = `
@@ -303,18 +303,18 @@ document.getElementById('add-location').addEventListener('click', function() {
     container.appendChild(locationGroup);
     locationCount++;
     
-    // Add remove functionality
+    
     locationGroup.querySelector('.remove-location').addEventListener('click', function() {
         locationGroup.remove();
         
-        // Show no locations message if no locations left
+        
         if (container.children.length === 0) {
             noMessage.style.display = 'block';
         }
     });
 });
 
-// Add remove functionality to existing location groups
+
 document.querySelectorAll('.remove-location').forEach(function(button) {
     button.addEventListener('click', function() {
         const locationGroup = this.closest('.location-group');
@@ -323,14 +323,14 @@ document.querySelectorAll('.remove-location').forEach(function(button) {
         
         locationGroup.remove();
         
-        // Show no locations message if no locations left
+        
         if (container.children.length === 0) {
             noMessage.style.display = 'block';
         }
     });
 });
 
-// Status change detection
+
 document.getElementById('status').addEventListener('change', function() {
     const originalStatus = '{{ $case->status }}';
     const newStatus = this.value;

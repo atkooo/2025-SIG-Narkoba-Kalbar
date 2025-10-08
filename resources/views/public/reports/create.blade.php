@@ -429,41 +429,41 @@
 
 @push('scripts')
 <script>
-// Initialize map when page loads
+
 let map;
 let marker;
 let existingLocationMarkers = [];
 let selectedExistingLocation = null;
 
 document.addEventListener('DOMContentLoaded', function() {
-    // Initialize map centered on Kalimantan Barat
+    
     map = L.map('map').setView([-0.7893, 113.9213], 8);
     
-    // Set minimum/maximum bounds for Kalimantan Barat
+    
     const kalbarBounds = L.latLngBounds(
-        [-2.5, 108.0], // Southwest corner
-        [1.5, 115.0]   // Northeast corner
+        [-2.5, 108.0], 
+        [1.5, 115.0]   
     );
     map.setMaxBounds(kalbarBounds);
     
-    // Add OpenStreetMap tiles
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    
+    L.tileLayer('https:
         attribution: '© OpenStreetMap contributors',
         maxBounds: kalbarBounds
     }).addTo(map);
     
-    // Load Kalbar GeoJSON boundary
+    
     loadKalbarBoundary();
     
-    // Load existing locations
+    
     loadExistingLocations();
     
-    // Add click event to map
+    
     map.on('click', function(e) {
         const lat = e.latlng.lat;
         const lng = e.latlng.lng;
         
-        // Validate that click is within Kalimantan Barat bounds
+        
         if (!isWithinKalbarBounds(lat, lng)) {
             Swal.fire({
                 icon: 'warning',
@@ -474,25 +474,25 @@ document.addEventListener('DOMContentLoaded', function() {
             return;
         }
         
-        // Check if click is on existing location marker
+        
         if (isClickOnExistingLocation(e.latlng)) {
-            return; // Don't create new marker if clicking on existing location
+            return; 
         }
         
-        // Hide existing location selection
+        
         hideExistingLocationSelection();
         
-        // Update hidden inputs
+        
         document.getElementById('latitude').value = lat;
         document.getElementById('longitude').value = lng;
         document.getElementById('selected-location-id').value = '';
         
-        // Remove existing marker
+        
         if (marker) {
             map.removeLayer(marker);
         }
         
-        // Add new marker
+        
         marker = L.marker([lat, lng], {
             icon: L.divIcon({
                 className: 'custom-marker-new',
@@ -502,20 +502,20 @@ document.addEventListener('DOMContentLoaded', function() {
             })
         }).addTo(map);
         
-        // Show coordinates in popup
+        
         marker.bindPopup(`<strong>Lokasi Baru</strong><br>Koordinat: ${lat.toFixed(6)}, ${lng.toFixed(6)}`).openPopup();
         
-        // Show coordinates display
+        
         const coordinatesDisplay = document.getElementById('coordinates-display');
         const coordinatesText = document.getElementById('coordinates-text');
         coordinatesText.textContent = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
         coordinatesDisplay.style.display = 'block';
         
-        // Zoom to selected location
+        
         map.setView([lat, lng], 15);
     });
     
-    // Set default location if coordinates exist
+    
     const existingLat = document.getElementById('latitude').value;
     const existingLng = document.getElementById('longitude').value;
     
@@ -524,7 +524,7 @@ document.addEventListener('DOMContentLoaded', function() {
         marker = L.marker([existingLat, existingLng]).addTo(map);
         marker.bindPopup(`Koordinat: ${existingLat}, ${existingLng}`).openPopup();
         
-        // Show coordinates display
+        
         const coordinatesDisplay = document.getElementById('coordinates-display');
         const coordinatesText = document.getElementById('coordinates-text');
         coordinatesText.textContent = `${existingLat}, ${existingLng}`;
@@ -532,12 +532,12 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 });
 
-// Load Kalbar boundary from GeoJSON
+
 function loadKalbarBoundary() {
     fetch('/geojson/kalbar.geojson')
         .then(response => response.json())
         .then(data => { 
-            // Add Kalbar boundary to map
+            
             L.geoJSON(data, {
                 style: {
                     color: '#28a745',
@@ -553,15 +553,15 @@ function loadKalbarBoundary() {
         });
 }
 
-// Check if coordinates are within Kalimantan Barat bounds
+
 function isWithinKalbarBounds(lat, lng) {
-    // Approximate bounds for Kalimantan Barat
-    // These bounds are conservative to ensure all of Kalbar is covered
+    
+    
     const kalbarBounds = {
-        north: 1.5,    // Northernmost point
-        south: -2.5,   // Southernmost point  
-        east: 115.0,   // Easternmost point
-        west: 108.0    // Westernmost point
+        north: 1.5,    
+        south: -2.5,   
+        east: 115.0,   
+        west: 108.0    
     };
     
     return lat >= kalbarBounds.south && 
@@ -570,7 +570,7 @@ function isWithinKalbarBounds(lat, lng) {
            lng <= kalbarBounds.east;
 }
 
-// Load existing locations and display them on map
+
 function loadExistingLocations() {
     fetch('{{ route("public.reports.existing-locations") }}')
         .then(response => response.json())
@@ -586,7 +586,7 @@ function loadExistingLocations() {
         });
 }
 
-// Add existing location marker to map
+
 function addExistingLocationMarker(location) {
     const marker = L.marker([location.lat, location.lng], {
         icon: L.divIcon({
@@ -597,7 +597,7 @@ function addExistingLocationMarker(location) {
         })
     }).addTo(map);
     
-    // Add radius circle
+    
     const circle = L.circle([location.lat, location.lng], {
         color: '#28a745',
         fillColor: '#28a745',
@@ -605,7 +605,7 @@ function addExistingLocationMarker(location) {
         radius: location.radius
     }).addTo(map);
     
-    // Create popup content
+    
     const popupContent = `
         <div style="min-width: 200px;">
             <h6 class="mb-2 text-success">
@@ -626,7 +626,7 @@ function addExistingLocationMarker(location) {
     
     marker.bindPopup(popupContent);
     
-    // Store marker reference
+    
     existingLocationMarkers.push({
         marker: marker,
         circle: circle,
@@ -634,15 +634,15 @@ function addExistingLocationMarker(location) {
     });
 }
 
-// Check if click is on existing location marker
+
 function isClickOnExistingLocation(clickedLatLng) {
-    const tolerance = 0.0001; // Small tolerance for click detection
+    const tolerance = 0.0001; 
     
     for (let item of existingLocationMarkers) {
         const markerLatLng = item.marker.getLatLng();
         const distance = clickedLatLng.distanceTo(markerLatLng);
         
-        if (distance < 50) { // 50 meters tolerance
+        if (distance < 50) { 
             return true;
         }
     }
@@ -650,42 +650,42 @@ function isClickOnExistingLocation(clickedLatLng) {
     return false;
 }
 
-// Select existing location
+
 function selectExistingLocation(locationId) {
     const locationItem = existingLocationMarkers.find(item => item.location.id === locationId);
     
     if (locationItem) {
         selectedExistingLocation = locationItem.location;
         
-        // Update hidden inputs
+        
         document.getElementById('latitude').value = locationItem.location.lat;
         document.getElementById('longitude').value = locationItem.location.lng;
         document.getElementById('selected-location-id').value = locationItem.location.id;
         
-        // Update address field
+        
         document.getElementById('detailed_address').value = locationItem.location.address;
         
-        // Remove existing marker
+        
         if (marker) {
             map.removeLayer(marker);
             marker = null;
         }
         
-        // Show existing location selection
+        
         showExistingLocationSelection(locationItem.location);
         
-        // Show coordinates display
+        
         const coordinatesDisplay = document.getElementById('coordinates-display');
         const coordinatesText = document.getElementById('coordinates-text');
         coordinatesText.textContent = `${locationItem.location.lat.toFixed(6)}, ${locationItem.location.lng.toFixed(6)}`;
         coordinatesDisplay.style.display = 'block';
         
-        // Zoom to location
+        
         map.setView([locationItem.location.lat, locationItem.location.lng], 15);
     }
 }
 
-// Show existing location selection UI
+
 function showExistingLocationSelection(location) {
     const selectionDiv = document.getElementById('existing-location-selection');
     const infoDiv = document.getElementById('existing-location-info');
@@ -716,14 +716,14 @@ function showExistingLocationSelection(location) {
     selectionDiv.style.display = 'block';
 }
 
-// Hide existing location selection UI
+
 function hideExistingLocationSelection() {
     const selectionDiv = document.getElementById('existing-location-selection');
     selectionDiv.style.display = 'none';
     selectedExistingLocation = null;
 }
 
-// Get location type label
+
 function getLocationTypeLabel(type) {
     const labels = {
         'tempat_kejadian': 'Tempat Kejadian',
@@ -735,26 +735,26 @@ function getLocationTypeLabel(type) {
     return labels[type] || type;
 }
 
-// Event listeners for existing location selection buttons
+
 document.getElementById('use-existing-location').addEventListener('click', function() {
     if (selectedExistingLocation) {
-        // Location is already selected, just hide the selection UI
+        
         hideExistingLocationSelection();
     }
 });
 
 document.getElementById('create-new-location').addEventListener('click', function() {
-    // Clear selected location
+    
     document.getElementById('selected-location-id').value = '';
     selectedExistingLocation = null;
     
-    // Hide selection UI
+    
     hideExistingLocationSelection();
     
-    // Clear address field
+    
     document.getElementById('detailed_address').value = '';
     
-    // Show message
+    
     Swal.fire({
         icon: 'info',
         title: 'Lokasi Baru',
@@ -764,7 +764,7 @@ document.getElementById('create-new-location').addEventListener('click', functio
     });
 });
 
-// Step navigation functions
+
 function nextStep(currentStep) {
     if (currentStep === 1) {
         if (!validateStep1()) return;
@@ -772,47 +772,47 @@ function nextStep(currentStep) {
         if (!validateStep2()) return;
     }
 
-    // Hide current step
+    
     document.getElementById(`step${currentStep}-content`).classList.remove('active');
-    // Show next step
+    
     document.getElementById(`step${currentStep + 1}-content`).classList.add('active');
     
-    // Update progress indicators - using component data attributes
+    
     updateStepProgress(currentStep + 1);
 
-    // Update review data if going to step 3
+    
     if (currentStep === 2) {
         updateReviewData();
     }
 }
 
 function prevStep(currentStep) {
-    // Hide current step
+    
     document.getElementById(`step${currentStep}-content`).classList.remove('active');
-    // Show previous step
+    
     document.getElementById(`step${currentStep - 1}-content`).classList.add('active');
     
-    // Update progress indicators - using component data attributes
+    
     updateStepProgress(currentStep - 1);
 }
 
 function updateStepProgress(step) {
-    // Get the step progress container
+    
     const stepContainer = document.querySelector('.step-progress-container');
     if (!stepContainer) return;
     
-    // Update data attribute
+    
     stepContainer.setAttribute('data-current-step', step);
     
-    // Update step progress class
+    
     const stepProgress = stepContainer.querySelector('.step-progress');
     if (stepProgress) {
-        // Remove all step classes
+        
         stepProgress.classList.remove('step-1', 'step-2', 'step-3');
-        // Add current step class
+        
         stepProgress.classList.add(`step-${step}`);
         
-        // Update individual step items using ID
+        
         for (let i = 1; i <= 3; i++) {
             const stepElement = document.getElementById(`step${i}`);
             if (stepElement) {
@@ -828,9 +828,9 @@ function updateStepProgress(step) {
     }
 }
 
-// Step progress is initialized by the component on page load
 
-// Validation functions
+
+
 function validateStep1() {
     const title = document.getElementById('title').value;
     const reportContent = document.getElementById('report_content').value;
@@ -950,17 +950,17 @@ function isValidPhoneNumber(phone) {
     return /^[0-9]{10,13}$/.test(phone.replace(/[-\s]/g, ''));
 }
 
-// Update review data
+
 function updateReviewData() {
-    // Get title
+    
     const title = document.getElementById('title').value;
     document.getElementById('review-title').textContent = title || '-';
     
-    // Get report content
+    
     const reportContent = document.getElementById('report_content').value;
     document.getElementById('review-content').textContent = reportContent || '-';
     
-    // Get attachment
+    
     const attachment = document.getElementById('attachment').files[0];
     const attachmentPreview = document.getElementById('attachment-preview');
     const attachmentImage = document.getElementById('attachment-image');
@@ -968,9 +968,9 @@ function updateReviewData() {
     if (attachment) {
         document.getElementById('review-attachment').textContent = attachment.name;
         
-        // Check if it's an image file
+        
         if (attachment.type.startsWith('image/')) {
-            // Show image preview
+            
             const reader = new FileReader();
             reader.onload = function(e) {
                 attachmentImage.src = e.target.result;
@@ -978,7 +978,7 @@ function updateReviewData() {
             };
             reader.readAsDataURL(attachment);
         } else {
-            // Hide image preview for non-image files
+            
             attachmentPreview.style.display = 'none';
         }
     } else {
@@ -986,28 +986,28 @@ function updateReviewData() {
         attachmentPreview.style.display = 'none';
     }
     
-    // Get incident datetime
+    
     const incidentDatetime = document.getElementById('incident_datetime').value;
     document.getElementById('review-incident-datetime').textContent = incidentDatetime ? new Date(incidentDatetime).toLocaleString('id-ID') : '-';
     
-    // Get location data
+    
     const latitude = document.getElementById('latitude').value;
     const longitude = document.getElementById('longitude').value;
     const detailedAddress = document.getElementById('detailed_address').value;
     document.getElementById('review-location').textContent = detailedAddress || '-';
     document.getElementById('review-coordinates').textContent = (latitude && longitude) ? `${parseFloat(latitude).toFixed(6)}, ${parseFloat(longitude).toFixed(6)}` : '-';
     
-    // Get location info from coordinates
+    
     if (latitude && longitude) {
         getLocationInfoForPreview(latitude, longitude);
     } else {
-        // Reset location info if no coordinates
+        
         document.getElementById('review-province').textContent = '-';
         document.getElementById('review-regency').textContent = '-';
         document.getElementById('review-district').textContent = '-';
     }
     
-    // Get confidentiality status
+    
     const isConfidential = document.getElementById('is_confidential').checked;
     const isAnonymous = document.getElementById('is_anonymous').checked;
     
@@ -1020,26 +1020,26 @@ function updateReviewData() {
     
     document.getElementById('review-confidentiality').textContent = confidentialityStatus;
     
-    // Get reporter data
+    
     document.getElementById('review-name').textContent = document.getElementById('reporter_name').value || '-';
     document.getElementById('review-phone').textContent = document.getElementById('reporter_phone').value || '-';
     document.getElementById('review-email').textContent = document.getElementById('reporter_email').value || '-';
     document.getElementById('review-address').textContent = document.getElementById('reporter_address').value || '-';
     
-    // Get reporter relation
+    
     const relationSelect = document.getElementById('reporter_relation');
     const selectedRelation = relationSelect.options[relationSelect.selectedIndex];
     document.getElementById('review-relation').textContent = selectedRelation.text || '-';
 }
 
-// Get location info from coordinates for preview
+
 function getLocationInfoForPreview(latitude, longitude) {
-    // Show loading state
+    
     document.getElementById('review-province').innerHTML = '<i class="fas fa-spinner fa-spin"></i> Memuat...';
     document.getElementById('review-regency').innerHTML = '<i class="fas fa-spinner fa-spin"></i> Memuat...';
     document.getElementById('review-district').innerHTML = '<i class="fas fa-spinner fa-spin"></i> Memuat...';
     
-    // Make AJAX request to get location info
+    
     fetch('{{ route("public.reports.get-location-info") }}', {
         method: 'POST',
         headers: {
@@ -1058,7 +1058,7 @@ function getLocationInfoForPreview(latitude, longitude) {
             document.getElementById('review-regency').textContent = data.data.regency || 'Tidak Diketahui';
             document.getElementById('review-district').textContent = data.data.district || 'Tidak Diketahui';
         } else {
-            // Show error state
+            
             document.getElementById('review-province').textContent = 'Gagal memuat';
             document.getElementById('review-regency').textContent = 'Gagal memuat';
             document.getElementById('review-district').textContent = 'Gagal memuat';
@@ -1066,23 +1066,23 @@ function getLocationInfoForPreview(latitude, longitude) {
     })
     .catch(error => {
         console.error('Error getting location info:', error);
-        // Show error state
+        
         document.getElementById('review-province').textContent = 'Gagal memuat';
         document.getElementById('review-regency').textContent = 'Gagal memuat';
         document.getElementById('review-district').textContent = 'Gagal memuat';
     });
 }
 
-// Handle form submission with SweetAlert
+
 document.getElementById('reportForm').addEventListener('submit', function(e) {
     e.preventDefault();
     
-    // Validate all steps before submission
+    
     if (!validateStep1() || !validateStep2()) {
         return false;
     }
     
-    // Show confirmation dialog
+    
     Swal.fire({
         title: 'Kirim Laporan?',
         text: 'Pastikan semua informasi sudah benar',
@@ -1094,7 +1094,7 @@ document.getElementById('reportForm').addEventListener('submit', function(e) {
         cancelButtonText: 'Batal'
     }).then((result) => {
         if (result.isConfirmed) {
-            // Show loading
+            
             Swal.fire({
                 title: 'Mengirim Laporan...',
                 text: 'Mohon tunggu sebentar',
@@ -1106,20 +1106,20 @@ document.getElementById('reportForm').addEventListener('submit', function(e) {
                 }
             });
             
-            // Submit form
+            
             this.submit();
         }
     });
 });
 
-// Prevent form submission on enter key
+
 document.getElementById('reportForm').addEventListener('keypress', function(e) {
     if (e.key === 'Enter') {
         e.preventDefault();
     }
 });
 
-// Handle server-side validation errors
+
 @if ($errors->any())
     document.addEventListener('DOMContentLoaded', function() {
         const errors = @json($errors->all());
@@ -1132,7 +1132,7 @@ document.getElementById('reportForm').addEventListener('keypress', function(e) {
     });
 @endif
 
-// Handle success message from session
+
 @if (session('success'))
     document.addEventListener('DOMContentLoaded', function() {
         Swal.fire({
@@ -1148,7 +1148,7 @@ document.getElementById('reportForm').addEventListener('keypress', function(e) {
     });
 @endif
 
-// Handle error message from session
+
 @if (session('error'))
     document.addEventListener('DOMContentLoaded', function() {
         Swal.fire({
@@ -1160,7 +1160,7 @@ document.getElementById('reportForm').addEventListener('keypress', function(e) {
     });
 @endif
 
-// Function to preview attachment in step 1
+
 function previewAttachment(input) {
     const previewContainer = document.getElementById('attachment-preview-step1');
     const previewImage = document.getElementById('attachment-image-step1');
@@ -1168,7 +1168,7 @@ function previewAttachment(input) {
     if (input.files && input.files[0]) {
         const file = input.files[0];
         
-        // Check if it's an image file
+        
         if (file.type.startsWith('image/')) {
             const reader = new FileReader();
             reader.onload = function(e) {
@@ -1177,7 +1177,7 @@ function previewAttachment(input) {
             };
             reader.readAsDataURL(file);
         } else {
-            // Hide preview for non-image files
+            
             previewContainer.style.display = 'none';
         }
     } else {

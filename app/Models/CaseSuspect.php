@@ -11,7 +11,7 @@ class CaseSuspect extends Model
 {
     use HasFactory;
 
-    // Remove custom primary key - use default 'id'
+    
     
     protected $fillable = [
         'case_id',
@@ -28,7 +28,7 @@ class CaseSuspect extends Model
         'updated_at' => 'datetime',
     ];
 
-    // Relationships
+    
     public function case(): BelongsTo
     {
         return $this->belongsTo(CaseModel::class, 'case_id', 'case_id');

@@ -472,7 +472,7 @@
 $(document).ready(function() {
     let table = null;
     
-    // Initialize DataTable
+    
     if ($('#evidenceTable').length) {
         try {
             table = $('#evidenceTable').DataTable({
@@ -480,13 +480,13 @@ $(document).ready(function() {
             lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
             order: [[0, 'desc']],
             columnDefs: [
-                { orderable: false, targets: -1 }, // Disable sorting on action column
-                { targets: '_all', defaultContent: '' } // Handle missing data gracefully
+                { orderable: false, targets: -1 }, 
+                { targets: '_all', defaultContent: '' } 
             ],
             responsive: true,
             autoWidth: false,
-            destroy: true, // Allow reinitialization
-            searching: false, // Disable built-in search since we have custom search
+            destroy: true, 
+            searching: false, 
             dom: '<"dt-layout-row"<"dt-layout-cell dt-layout-start"l>>rt<"dt-layout-row"<"dt-layout-cell dt-layout-start"p><"dt-layout-cell dt-layout-end"i>>',
             layout: {
                 topStart: 'length',
@@ -517,7 +517,7 @@ $(document).ready(function() {
         }
     }
     
-    // Live search functionality
+    
     $('#liveSearch').on('keyup', function() {
         if (table) {
             table.search(this.value).draw();
@@ -525,7 +525,7 @@ $(document).ready(function() {
         updateActiveFilters();
     });
     
-    // Drug Type filter
+    
     $('#drugTypeFilter').on('change', function() {
         const value = this.value;
         if (table) {
@@ -538,7 +538,7 @@ $(document).ready(function() {
         updateActiveFilters();
     });
     
-    // Status filter
+    
     $('#statusFilter').on('change', function() {
         const value = this.value;
         if (table) {
@@ -551,7 +551,7 @@ $(document).ready(function() {
         updateActiveFilters();
     });
     
-    // Quantity filter
+    
     $('#quantityFilter').on('change', function() {
         const value = this.value;
         if (table) {
@@ -576,13 +576,13 @@ $(document).ready(function() {
         updateActiveFilters();
     });
     
-    // Date range filters
+    
     $('#dateFrom, #dateTo').on('change', function() {
         applyDateFilter();
         updateActiveFilters();
     });
     
-    // Case number filter
+    
     $('#caseNumberFilter').on('keyup', function() {
         const value = this.value;
         if (table) {
@@ -596,11 +596,11 @@ $(document).ready(function() {
         const dateTo = $('#dateTo').val();
         
         if (table) {
-            $.fn.dataTable.ext.search.pop(); // Remove previous date filter
+            $.fn.dataTable.ext.search.pop(); 
             
             if (dateFrom || dateTo) {
                 $.fn.dataTable.ext.search.push(function(settings, data, dataIndex) {
-                    const collectedAt = data[8]; // Date column index
+                    const collectedAt = data[8]; 
                     if (!collectedAt) return false;
                     
                     const evidenceDate = new Date(collectedAt);
@@ -629,18 +629,18 @@ $(document).ready(function() {
         
         if (table) {
             table.search('').columns().search('').draw();
-            $.fn.dataTable.ext.search.pop(); // Remove date filter
+            $.fn.dataTable.ext.search.pop(); 
         }
         updateActiveFilters();
     }
     
-    // Update active filters display
+    
     function updateActiveFilters() {
         const activeFiltersDiv = $('#activeFilters');
         const filterBadgesDiv = $('#filterBadges');
         const badges = [];
         
-        // Search filter
+        
         const searchValue = $('#liveSearch').val();
         if (searchValue) {
             badges.push(`<span class="filter-badge">
@@ -649,7 +649,7 @@ $(document).ready(function() {
             </span>`);
         }
         
-        // Drug Type filter
+        
         const drugTypeValue = $('#drugTypeFilter').val();
         if (drugTypeValue) {
             badges.push(`<span class="filter-badge">
@@ -658,7 +658,7 @@ $(document).ready(function() {
             </span>`);
         }
         
-        // Status filter
+        
         const statusValue = $('#statusFilter').val();
         if (statusValue) {
             badges.push(`<span class="filter-badge">
@@ -667,7 +667,7 @@ $(document).ready(function() {
             </span>`);
         }
         
-        // Quantity filter
+        
         const quantityValue = $('#quantityFilter').val();
         if (quantityValue) {
             const quantityText = {
@@ -681,7 +681,7 @@ $(document).ready(function() {
             </span>`);
         }
         
-        // Date range filters
+        
         const dateFrom = $('#dateFrom').val();
         const dateTo = $('#dateTo').val();
         if (dateFrom || dateTo) {
@@ -693,7 +693,7 @@ $(document).ready(function() {
             </span>`);
         }
         
-        // Case number filter
+        
         const caseNumberValue = $('#caseNumberFilter').val();
         if (caseNumberValue) {
             badges.push(`<span class="filter-badge">
@@ -710,7 +710,7 @@ $(document).ready(function() {
         }
     }
     
-    // Clear individual filters
+    
     $(document).on('click', '[data-filter]', function() {
         const filterType = $(this).data('filter');
         
@@ -747,27 +747,27 @@ $(document).ready(function() {
         updateActiveFilters();
     });
     
-    // Clear all filters
+    
     $('#clearAllFilters').on('click', function() {
         resetAllFilters();
     });
     
-    // Add focus effects
+    
     $('.search-filters .form-control, .search-filters .form-select').on('focus', function() {
         $(this).closest('.form-floating').addClass('focused');
     }).on('blur', function() {
         $(this).closest('.form-floating').removeClass('focused');
     });
     
-    // Keyboard shortcuts
+    
     $(document).on('keydown', function(e) {
-        // Ctrl/Cmd + K to focus search
+        
         if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
             e.preventDefault();
             $('#liveSearch').focus();
         }
         
-        // Escape to clear search
+        
         if (e.key === 'Escape' && $('#liveSearch').is(':focus')) {
             $('#liveSearch').val('');
             if (table) table.search('').draw();
@@ -775,7 +775,7 @@ $(document).ready(function() {
         }
     });
     
-    // Bulk actions functionality
+    
     $('#select-all').on('change', function() {
         const isChecked = this.checked;
         $('.evidence-checkbox').prop('checked', isChecked);

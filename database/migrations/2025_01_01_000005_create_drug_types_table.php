@@ -22,7 +22,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        // Insert default drug types data
+        
         DB::table('drug_types')->insert([
             [
                 'drug_name' => 'Ganja',

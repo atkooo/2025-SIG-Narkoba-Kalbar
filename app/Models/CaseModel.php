@@ -13,7 +13,6 @@ class CaseModel extends Model
 {
     use HasFactory;
 
-    protected $table = 'cases'; // Specify the actual table name since we're using CaseModel for class name
     
     protected $primaryKey = 'case_id';
     
@@ -43,7 +42,6 @@ class CaseModel extends Model
         parent::boot();
 
         static::creating(function ($case) {
-            // Only generate case number if not already set
             if (empty($case->case_number)) {
                 $case->case_number = CaseNumberGenerator::generate(
                     $case->incident_date,
@@ -53,7 +51,7 @@ class CaseModel extends Model
         });
     }
 
-    // Relationships
+    
     public function reporter(): BelongsTo
     {
         return $this->belongsTo(User::class, 'reported_by', 'user_id');
@@ -94,7 +92,7 @@ class CaseModel extends Model
         return $this->belongsTo(Location::class, 'location_id', 'location_id');
     }
 
-    // Many-to-many relationships
+    
     public function suspects(): BelongsToMany
     {
         return $this->belongsToMany(Suspect::class, 'case_suspects', 'case_id', 'suspect_id')
@@ -109,7 +107,7 @@ class CaseModel extends Model
                     ->withTimestamps();
     }
 
-    // Get all locations from related reports
+    
     public function getReportLocations()
     {
         return $this->reports()
@@ -121,7 +119,7 @@ class CaseModel extends Model
             ->unique('location_id');
     }
 
-    // Get primary location from reports (most common or first)
+    
     public function getPrimaryLocationFromReports()
     {
         $locations = $this->getReportLocations();
@@ -130,11 +128,11 @@ class CaseModel extends Model
             return null;
         }
 
-        // Return the first location as primary
+        
         return $locations->first();
     }
 
-    // Get all unique locations from reports with their details
+    
     public function getAllLocationsFromReports()
     {
         return $this->reports()
@@ -171,13 +169,13 @@ class CaseModel extends Model
             });
     }
 
-    // Check if case has locations from reports
+    
     public function hasLocationsFromReports(): bool
     {
         return $this->reports()->whereNotNull('location_id')->exists();
     }
 
-    // New methods to better reflect case as parent of reports
+    
     public function getReportCount(): int
     {
         return $this->reports()->count();
@@ -233,17 +231,17 @@ class CaseModel extends Model
 
         $reports = $this->reports()->get();
         
-        // If all reports are approved, case can be considered investigated
+        
         if ($reports->where('status', 'approved')->count() === $reports->count()) {
             return 'investigated';
         }
         
-        // If any reports are pending, case is under review
+        
         if ($reports->where('status', 'pending')->isNotEmpty()) {
             return 'under_review';
         }
         
-        // If any reports need info, case needs more information
+        
         if ($reports->where('status', 'need_info')->isNotEmpty()) {
             return 'needs_info';
         }
@@ -255,7 +253,7 @@ class CaseModel extends Model
     {
         $timeline = [];
         
-        // Add case creation
+        
         $timeline[] = [
             'date' => $this->created_at,
             'type' => 'case_created',
@@ -264,7 +262,7 @@ class CaseModel extends Model
             'user' => $this->handler,
         ];
         
-        // Add reports
+        
         foreach ($this->reports()->with('reporter')->orderBy('submitted_at')->get() as $report) {
             $timeline[] = [
                 'date' => $report->submitted_at,
@@ -287,7 +285,7 @@ class CaseModel extends Model
             }
         }
         
-        // Add status changes
+        
         foreach ($this->statusLogs()->with('changedBy')->orderBy('changed_at')->get() as $log) {
             $timeline[] = [
                 'date' => $log->changed_at,
@@ -299,7 +297,7 @@ class CaseModel extends Model
             ];
         }
         
-        // Sort by date
+        
         usort($timeline, function($a, $b) {
             return $a['date'] <=> $b['date'];
         });
@@ -396,7 +394,7 @@ class CaseModel extends Model
         return $query->where('case_number', 'like', "%{$unit}%");
     }
 
-    // Additional useful scopes
+    
     public function scopeActive($query)
     {
         return $query->whereIn('status', ['dilaporkan', 'investigasi', 'pengembangan']);

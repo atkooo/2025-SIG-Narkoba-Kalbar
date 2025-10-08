@@ -14,17 +14,17 @@ return new class extends Migration
         Schema::create('suspects', function (Blueprint $table) {
             $table->id('suspect_id');
             $table->string('full_name');
-            $table->string('nik', 16)->nullable(); // Made nullable for CSV import compatibility
+            $table->string('nik', 16)->nullable(); 
             $table->string('alias')->nullable();
             $table->string('father_name')->nullable();
             $table->string('nationality')->default('Indonesia');
-            $table->date('date_of_birth')->nullable(); // Made nullable for CSV import compatibility
+            $table->date('date_of_birth')->nullable(); 
             $table->string('birth_place')->nullable();
             $table->integer('age')->nullable();
-            $table->text('address')->nullable(); // Made nullable for CSV import compatibility
+            $table->text('address')->nullable(); 
             $table->string('occupation')->nullable();
             $table->string('phone_number', 20)->nullable();
-            $table->enum('gender', ['laki-laki', 'perempuan'])->nullable(); // Changed to Indonesian values and made nullable
+            $table->enum('gender', ['laki-laki', 'perempuan'])->nullable(); 
             $table->timestamps();
         });
     }

@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
+
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -73,7 +73,7 @@ class User extends Authenticatable
         return null;
     }
 
-    // Relationships
+    
     public function reportedCases(): HasMany
     {
         return $this->hasMany(CaseModel::class, 'reported_by', 'user_id');
@@ -114,7 +114,7 @@ class User extends Authenticatable
         return $this->hasMany(EvidenceHistory::class, 'user_id', 'user_id');
     }
 
-    // Scopes
+    
     public function scopeActive($query)
     {
         return $query->where('is_active', true);
@@ -125,7 +125,7 @@ class User extends Authenticatable
         return $query->where('role', $role);
     }
 
-    // Helper methods
+    
     public function isAdmin(): bool
     {
         return $this->role === 'admin';

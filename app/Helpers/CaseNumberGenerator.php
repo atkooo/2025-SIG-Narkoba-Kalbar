@@ -17,25 +17,25 @@ class CaseNumberGenerator
      */
     public static function generate($incidentDate = null, $unit = null)
     {
-        // Use incident date or current date
+        
         $date = $incidentDate ? Carbon::parse($incidentDate) : Carbon::now();
         $year = $date->year;
         $month = $date->month;
         
-        // Default unit if not provided
+        
         $unit = $unit ?: 'Bid Berantas';
         
-        // Generate Roman numeral for month
+        
         $romanMonth = self::toRoman($month);
         
-        // Get sequence number for this month/year/unit combination
+        
         $sequence = self::getNextSequence($year, $month, $unit);
         
-        // Format sequence with leading zeros (2 digits)
+        
         $formattedSequence = str_pad($sequence, 2, '0', STR_PAD_LEFT);
         
-        // Generate case number without spaces
-        $unit = str_replace(' ', '', $unit); // Remove spaces from unit
+        
+        $unit = str_replace(' ', '', $unit); 
         return "LKN/{$formattedSequence}-{$unit}/{$romanMonth}/{$year}/BNNP-KB";
     }
     
@@ -65,10 +65,10 @@ class CaseNumberGenerator
      */
     private static function getNextSequence($year, $month, $unit)
     {
-        // Clean the unit for comparison
+        
         $cleanUnit = str_replace(' ', '', $unit);
         
-        // Get the last sequence number for this year/month/unit combination
+        
         $lastCase = CaseModel::whereYear('incident_date', $year)
             ->whereMonth('incident_date', $month)
             ->where(function($query) use ($unit, $cleanUnit) {
@@ -82,7 +82,7 @@ class CaseNumberGenerator
             return 1;
         }
         
-        // Parse the last case number to get sequence
+        
         $parsed = self::parse($lastCase->case_number);
         return ($parsed['sequence'] ?? 0) + 1;
     }
@@ -95,11 +95,11 @@ class CaseNumberGenerator
      */
     public static function parse($caseNumber)
     {
-        // Clean the case number first
+        
         $caseNumber = self::clean($caseNumber);
         
-        // Pattern: LKN/XX-UNIT/ROMAN/YYYY/BNNP-SUFFIX (without spaces)
-        // Handle both "BNNP-KB" and "BNNP-KalimantanBarat" formats
+        
+        
         $pattern = '/LKN\/(\d+)-([^\/]+)\/([IVXLCDM]+)\/(\d+)\/BNNP-([^\/]+)/i';
         
         if (preg_match($pattern, $caseNumber, $matches)) {

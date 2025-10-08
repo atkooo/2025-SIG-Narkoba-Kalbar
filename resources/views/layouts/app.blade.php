@@ -11,7 +11,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     
     {{-- Font Awesome CSS --}}
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https:
     
     {{-- SweetAlert2 CSS --}}
     <link rel="stylesheet" href="{{ asset('css/cdn/sweetalert2.min.css') }}">
@@ -271,7 +271,7 @@
     @stack('scripts')
     
     <script>
-    // Update current time every second
+    
     function updateCurrentTime() {
         const now = new Date();
         const options = {
@@ -292,7 +292,7 @@
         }
     }
 
-    // Toggle navigation group
+    
     function toggleNavGroup(groupId) {
         const content = document.getElementById(groupId + '-content');
         const arrow = document.getElementById(groupId + '-arrow');
@@ -306,12 +306,12 @@
         }
     }
 
-    // Update time immediately and then every second
+    
     document.addEventListener('DOMContentLoaded', function() {
         updateCurrentTime();
         setInterval(updateCurrentTime, 1000);
         
-        // Auto-expand Master Data group if any child is active
+        
         const masterDataGroup = document.querySelector('.nav-group');
         const activeChild = masterDataGroup.querySelector('.nav-group-content a.active');
         if (activeChild) {

@@ -17,13 +17,13 @@ class PublicMapController extends Controller
     public function getCasesGeoJSON(Request $request): JsonResponse
     {
         try {
-            // Get filter parameters
+            
             $status = $request->get('status');
             $dateFrom = $request->get('date_from');
             $dateTo = $request->get('date_to');
             $limit = $request->get('limit', 1000);
 
-            // Build query for cases with locations
+            
             $query = CaseModel::with(['location', 'reports.location'])
                 ->whereHas('location', function($q) {
                     $q->whereNotNull('latitude')
@@ -34,12 +34,12 @@ class PublicMapController extends Controller
                       ->whereNotNull('longitude');
                 });
 
-            // Apply status filter
+            
             if ($status && $status !== 'all') {
                 $query->where('status', $status);
             }
 
-            // Apply date filters
+            
             if ($dateFrom) {
                 $query->where('incident_date', '>=', $dateFrom);
             }
@@ -47,16 +47,16 @@ class PublicMapController extends Controller
                 $query->where('incident_date', '<=', $dateTo);
             }
 
-            // Limit results
+            
             $query->limit($limit);
 
             $cases = $query->get();
 
-            // Create GeoJSON features
+            
             $features = [];
 
             foreach ($cases as $case) {
-                // Add case primary location only (representing all reports in the case)
+                
                 if ($case->location && $case->location->latitude && $case->location->longitude) {
                     $features[] = $this->createCaseFeature($case, $case->location, 'primary');
                 }
@@ -127,7 +127,7 @@ class PublicMapController extends Controller
      */
     private function createCaseFeature(CaseModel $case, Location $location, string $type = 'primary'): array
     {
-        // Anonymize coordinates by adding random offset (within ~500m radius)
+        
         $anonymizedCoords = $this->anonymizeCoordinates(
             (float) $location->latitude, 
             (float) $location->longitude
@@ -172,7 +172,7 @@ class PublicMapController extends Controller
      */
     private function createReportFeature(CaseModel $case, Report $report, Location $location): array
     {
-        // Anonymize coordinates by adding random offset (within ~500m radius)
+        
         $anonymizedCoords = $this->anonymizeCoordinates(
             (float) $location->latitude, 
             (float) $location->longitude
@@ -244,7 +244,7 @@ class PublicMapController extends Controller
         $generalizedAddress = $this->generalizeAddress($location->address);
         $anonymizedDescription = $this->anonymizeDescription($case->description);
         
-        // Generate report summary
+        
         $reportSummary = '';
         if ($reportCount > 0) {
             $approvedReports = $case->reports->where('status', 'approved')->count();
@@ -381,9 +381,9 @@ class PublicMapController extends Controller
      */
     private function anonymizeCoordinates(float $latitude, float $longitude): array
     {
-        // Add random offset within ~500m radius (approximately 0.0045 degrees)
-        $offsetLat = (mt_rand(-450, 450) / 100000); // ~500m in degrees
-        $offsetLng = (mt_rand(-450, 450) / 100000); // ~500m in degrees
+        
+        $offsetLat = (mt_rand(-450, 450) / 100000); 
+        $offsetLng = (mt_rand(-450, 450) / 100000); 
         
         return [
             'latitude' => $latitude + $offsetLat,
@@ -396,7 +396,7 @@ class PublicMapController extends Controller
      */
     private function anonymizeCaseId(string $caseId): string
     {
-        // Replace with generic identifier
+        
         return 'CASE-' . substr(md5($caseId), 0, 6);
     }
 
@@ -409,7 +409,7 @@ class PublicMapController extends Controller
             return 'N/A';
         }
         
-        // Keep only year and generic identifier
+        
         if (preg_match('/(\d{4})/', $caseNumber, $matches)) {
             return 'KASUS-' . $matches[1] . '-' . substr(md5($caseNumber), 0, 4);
         }
@@ -434,7 +434,7 @@ class PublicMapController extends Controller
             return 'N/A';
         }
         
-        // Keep only year and generic identifier
+        
         if (preg_match('/(\d{4})/', $reportNumber, $matches)) {
             return 'LAP-' . $matches[1] . '-' . substr(md5($reportNumber), 0, 4);
         }
@@ -451,7 +451,7 @@ class PublicMapController extends Controller
             return 'Laporan Kasus Narkoba';
         }
         
-        // Replace with generic title
+        
         return 'Laporan Kasus Narkoba';
     }
 
@@ -464,7 +464,7 @@ class PublicMapController extends Controller
             return 'Informasi kasus narkoba di wilayah ini';
         }
         
-        // Limit and generalize description
+        
         $generalized = 'Kasus narkoba yang dilaporkan di wilayah ini. Informasi detail tidak tersedia untuk keamanan.';
         
         return strlen($generalized) > 100 ? substr($generalized, 0, 100) . '...' : $generalized;
@@ -479,7 +479,7 @@ class PublicMapController extends Controller
             return 'Lokasi Umum';
         }
         
-        // Replace specific location names with generic terms
+        
         $generalized = 'Lokasi Umum';
         
         return $generalized;
@@ -494,7 +494,7 @@ class PublicMapController extends Controller
             return 'Alamat tidak tersedia';
         }
         
-        // Replace specific address with generic information
+        
         return 'Alamat tidak ditampilkan untuk keamanan';
     }
 }

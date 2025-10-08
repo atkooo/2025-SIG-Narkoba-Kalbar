@@ -35,7 +35,7 @@ class Suspect extends Model
         'updated_at' => 'datetime',
     ];
 
-    // Relationships
+    
     public function cases(): BelongsToMany
     {
         return $this->belongsToMany(CaseModel::class, 'case_suspects', 'suspect_id', 'case_id')
@@ -55,7 +55,7 @@ class Suspect extends Model
                     ->with('location');
     }
 
-    // Scopes
+    
     public function scopeByGender($query, $gender)
     {
         return $query->where('gender', $gender);
@@ -73,7 +73,7 @@ class Suspect extends Model
         });
     }
 
-    // Helper methods
+    
     public function isMainSuspect(): bool
     {
         return $this->caseSuspects()->where('role_in_case', 'pelaku_utama')->exists();

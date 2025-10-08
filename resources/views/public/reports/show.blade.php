@@ -469,11 +469,11 @@
 @push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    // Get coordinates from location using safe methods
+    
     const latitude = {{ $report->getLatitude() ?? 'null' }};
     const longitude = {{ $report->getLongitude() ?? 'null' }};
     
-    // Validate coordinates
+    
     if (latitude === null || longitude === null || isNaN(latitude) || isNaN(longitude)) {
         console.error('Invalid coordinates:', latitude, longitude);
         const mapElement = document.getElementById('map');
@@ -483,15 +483,15 @@ document.addEventListener('DOMContentLoaded', function() {
         return;
     }
     
-    // Initialize map
+    
     const map = L.map('map').setView([latitude, longitude], 15);
     
-    // Add OpenStreetMap tiles
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    
+    L.tileLayer('https:
         attribution: '© OpenStreetMap contributors'
     }).addTo(map);
     
-    // Add marker for the incident location
+    
     const marker = L.marker([latitude, longitude]).addTo(map);
     marker.bindPopup(`
         <strong>Lokasi Kejadian</strong><br>
@@ -505,7 +505,7 @@ document.addEventListener('DOMContentLoaded', function() {
 @push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    // Show message if no location data
+    
     const mapElement = document.getElementById('map');
     if (mapElement) {
         mapElement.innerHTML = '<div class="d-flex align-items-center justify-content-center h-100 text-muted"><i class="fas fa-map-marker-alt me-2"></i>Peta tidak tersedia - lokasi tidak tersedia</div>';

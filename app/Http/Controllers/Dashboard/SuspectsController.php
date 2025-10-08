@@ -13,7 +13,6 @@ class SuspectsController extends Controller
 {
     public function index(Request $request)
     {
-        // Load all suspects with their case relationships for DataTables
         $suspects = Suspect::with('caseSuspects.case')->orderBy('full_name', 'asc')->get();
         
         $stats = [
@@ -56,7 +55,7 @@ class SuspectsController extends Controller
         try {
             DB::beginTransaction();
 
-            // Create suspect
+            
             $suspect = Suspect::create([
                 'full_name' => $request->full_name,
                 'nik' => $request->nik,
@@ -72,7 +71,7 @@ class SuspectsController extends Controller
                 'gender' => $request->gender,
             ]);
 
-            // Link suspect to case
+            
             $suspect->caseSuspects()->create([
                 'case_id' => $request->case_id,
                 'role_in_case' => $request->role_in_case,
@@ -153,7 +152,7 @@ class SuspectsController extends Controller
         try {
             $query = Suspect::with('caseSuspects.case');
             
-            // Apply filters if any
+            
             if ($request->has('gender') && $request->gender) {
                 $query->where('gender', $request->gender);
             }

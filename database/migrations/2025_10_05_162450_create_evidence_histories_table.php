@@ -14,13 +14,13 @@ return new class extends Migration
         Schema::create('evidence_histories', function (Blueprint $table) {
             $table->id('history_id');
             $table->unsignedBigInteger('evidence_id');
-            $table->string('action'); // created, updated, deleted, status_changed
-            $table->string('field_name')->nullable(); // field yang diubah
-            $table->text('old_value')->nullable(); // nilai lama
-            $table->text('new_value')->nullable(); // nilai baru
-            $table->text('description')->nullable(); // deskripsi perubahan
-            $table->unsignedBigInteger('user_id')->nullable(); // user yang melakukan perubahan
-            $table->json('metadata')->nullable(); // data tambahan
+            $table->string('action'); 
+            $table->string('field_name')->nullable(); 
+            $table->text('old_value')->nullable(); 
+            $table->text('new_value')->nullable(); 
+            $table->text('description')->nullable(); 
+            $table->unsignedBigInteger('user_id')->nullable(); 
+            $table->json('metadata')->nullable(); 
             $table->timestamps();
             
             $table->foreign('evidence_id')->references('evidence_id')->on('evidence')->onDelete('cascade');

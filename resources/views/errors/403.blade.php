@@ -83,17 +83,17 @@
     </div>
     
     <script>
-        // Ensure the home button is clickable
+        
         document.addEventListener('DOMContentLoaded', function() {
             const homeButton = document.querySelector('.btn-home');
             if (homeButton) {
-                // Remove any potential event blocking
+                
                 homeButton.style.pointerEvents = 'auto';
                 homeButton.style.cursor = 'pointer';
                 
-                // Add click event listener as backup
+                
                 homeButton.addEventListener('click', function(e) {
-                    // Allow the default link behavior
+                    
                     window.location.href = this.href;
                 });
             }

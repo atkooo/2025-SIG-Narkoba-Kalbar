@@ -241,23 +241,23 @@
 
 @push('scripts')
 <script>
-// Update unit text when drug type changes
+
 document.getElementById('drug_type_id').addEventListener('change', function() {
     const selectedOption = this.options[this.selectedIndex];
     const unitText = document.getElementById('unit-text');
     
-    // This would ideally fetch unit from drug type data, but for now using gram
+    
     if (this.value) {
-        unitText.textContent = 'gram'; // Can be made dynamic based on drug type
+        unitText.textContent = 'gram'; 
     }
 });
 
-// Image preview functionality for new photos
+
 document.getElementById('photos').addEventListener('change', function(e) {
     const files = e.target.files;
     const previewContainer = document.getElementById('new-photo-preview') || createNewPreviewContainer();
     
-    // Clear previous previews
+    
     previewContainer.innerHTML = '';
     
     Array.from(files).forEach((file, index) => {
@@ -286,10 +286,10 @@ function createNewPreviewContainer() {
     return container;
 }
 
-// Remove photo function
+
 function removePhoto(photoPath) {
     if (confirm('Yakin ingin menghapus foto ini?')) {
-        // Add to delete photos array
+        
         let deletePhotosInput = document.getElementById('delete_photos');
         if (!deletePhotosInput) {
             deletePhotosInput = document.createElement('input');
@@ -299,14 +299,14 @@ function removePhoto(photoPath) {
             document.querySelector('form').appendChild(deletePhotosInput);
         }
         
-        // Create new input for this photo
+        
         const deleteInput = document.createElement('input');
         deleteInput.type = 'hidden';
         deleteInput.name = 'delete_photos[]';
         deleteInput.value = photoPath;
         document.querySelector('form').appendChild(deleteInput);
         
-        // Remove from current photos display
+        
         const photoElement = event.target.closest('.col-4');
         photoElement.remove();
     }

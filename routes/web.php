@@ -26,17 +26,17 @@ use App\Http\Controllers\Dashboard\LocationsController;
 |
 */
 
-// root
+
 Route::get('/', [HomeController::class, 'index'])->name('public.index');
 Route::get('/about', [AboutController::class, 'index'])->name('public.about');
 Route::get('/map', [MapController::class, 'index'])->name('public.map');
 
-// GeoJSON routes
+
 Route::get('/geojson/kalbar.geojson', function() {
     return response()->file(public_path('geojson/kalbar.geojson'));
 })->name('geojson.kalbar');
 
-// Public reports routes - require authentication
+
 Route::middleware('auth')->prefix('reports')->group(function () {
     Route::get('/create', [PublicReportsController::class, 'create'])->name('public.reports.create');
     Route::post('/create', [PublicReportsController::class, 'store'])->name('public.reports.store');
@@ -47,7 +47,7 @@ Route::middleware('auth')->prefix('reports')->group(function () {
     Route::post('/{id}/submit-additional-info', [PublicReportsController::class, 'submitAdditionalInfo'])->name('public.reports.submit-additional-info');
 });
 
-// Authentication Routes
+
 Route::middleware('guest')->group(function () {
     Route::get('login', [LoginController::class, 'showLoginForm'])->name('login');
     Route::post('login', [LoginController::class, 'login']);
@@ -58,7 +58,7 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('logout', [LoginController::class, 'logout'])->name('logout');
     
-    // Public profile routes - accessible by masyarakat users
+    
     Route::prefix('public')->group(function () {
         Route::get('/profile', [App\Http\Controllers\Public\ProfileController::class, 'index'])->name('public.profile');
         Route::put('/profile/update', [App\Http\Controllers\Public\ProfileController::class, 'update'])->name('public.profile.update');
@@ -67,17 +67,17 @@ Route::middleware('auth')->group(function () {
     });
 });
 
-// Dashboard routes - only accessible by admin, investigator, and reporter
+
 Route::middleware(['auth', 'role:admin,investigator,reporter'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-    // Dashboard profile routes - accessible by admin/staff
+    
     Route::get('/profile', [ProfileController::class, 'index'])->name('profile');
     Route::put('/profile/update', [ProfileController::class, 'update'])->name('profile.update');
     Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
     Route::delete('/profile/image', [ProfileController::class, 'deleteProfileImage'])->name('profile.image.delete');
 
-    // Case Management routes
+    
     Route::prefix('dashboard/cases')->group(function () {
         Route::get('/', [CasesController::class, 'index'])->name('dashboard.cases.index');
         Route::get('/create', [CasesController::class, 'create'])->name('dashboard.cases.create');
@@ -90,7 +90,7 @@ Route::middleware(['auth', 'role:admin,investigator,reporter'])->group(function 
         Route::get('/{case}/map-data', [CasesController::class, 'getCaseMapData'])->name('dashboard.cases.map-data');
     });
 
-    // Suspect Management routes
+    
     Route::prefix('dashboard/suspects')->group(function () {
         Route::get('/', [SuspectsController::class, 'index'])->name('dashboard.suspects.index');
         Route::get('/create', [SuspectsController::class, 'create'])->name('dashboard.suspects.create');
@@ -103,7 +103,7 @@ Route::middleware(['auth', 'role:admin,investigator,reporter'])->group(function 
         Route::post('/bulk-action', [SuspectsController::class, 'bulkAction'])->name('dashboard.suspects.bulk-action');
     });
 
-    // Evidence Management routes
+    
     Route::prefix('dashboard/evidence')->group(function () {
         Route::get('/', [EvidenceController::class, 'index'])->name('dashboard.evidence.index');
         Route::get('/create', [EvidenceController::class, 'create'])->name('dashboard.evidence.create');
@@ -118,7 +118,7 @@ Route::middleware(['auth', 'role:admin,investigator,reporter'])->group(function 
         Route::post('/bulk-action', [EvidenceController::class, 'bulkAction'])->name('dashboard.evidence.bulk-action');
     });
 
-    // Reports Management routes
+    
     Route::prefix('dashboard/reports')->group(function () {
         Route::get('/', [ReportsController::class, 'index'])->name('dashboard.reports.index');
         Route::get('/create', [ReportsController::class, 'create'])->name('dashboard.reports.create');
@@ -136,7 +136,7 @@ Route::middleware(['auth', 'role:admin,investigator,reporter'])->group(function 
         Route::get('/tools/monthly', [ReportsController::class, 'generateMonthlyReport'])->name('dashboard.reports.monthly');
     });
 
-    // Locations Management routes
+    
     Route::prefix('dashboard/locations')->group(function () {
         Route::get('/', [LocationsController::class, 'index'])->name('dashboard.locations.index');
         Route::get('/create', [LocationsController::class, 'create'])->name('dashboard.locations.create');

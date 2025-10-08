@@ -337,7 +337,7 @@
 $(document).ready(function() {
     let table = null;
     
-    // Initialize DataTable
+    
     if ($('#locationsTable').length) {
         try {
             table = $('#locationsTable').DataTable({
@@ -345,13 +345,13 @@ $(document).ready(function() {
             lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
             order: [[0, 'desc']],
             columnDefs: [
-                { orderable: false, targets: -1 }, // Disable sorting on action column
-                { targets: '_all', defaultContent: '' } // Handle missing data gracefully
+                { orderable: false, targets: -1 }, 
+                { targets: '_all', defaultContent: '' } 
             ],
             responsive: true,
             autoWidth: false,
-            destroy: true, // Allow reinitialization
-            searching: true, // Enable built-in search for custom implementation
+            destroy: true, 
+            searching: true, 
             dom: '<"dt-layout-row"<"dt-layout-cell dt-layout-start"l>>rt<"dt-layout-row"<"dt-layout-cell dt-layout-start"p><"dt-layout-cell dt-layout-end"i>>',
             layout: {
                 topStart: 'length',
@@ -385,7 +385,7 @@ $(document).ready(function() {
         }
     }
     
-    // Live search functionality
+    
     $('#liveSearch').on('keyup', function() {
         if (table) {
             const searchValue = this.value.trim();
@@ -396,7 +396,7 @@ $(document).ready(function() {
     });
     
     
-    // Regency filter
+    
     $('#regencyFilter').on('change', function() {
         const value = this.value;
         console.log('Regency filter changed to:', value);
@@ -410,7 +410,7 @@ $(document).ready(function() {
         updateActiveFilters();
     });
     
-    // Coordinate filter
+    
     $('#coordinateFilter').on('change', function() {
         const value = this.value;
         console.log('Coordinate filter changed to:', value);
@@ -418,23 +418,23 @@ $(document).ready(function() {
             if (value === '') {
                 table.column(4).search('').draw();
             } else if (value === 'has-coordinates') {
-                // Filter for rows that have coordinates (not just "-")
+                
                 table.column(4).search('^(?!-).*', true, false).draw();
             } else if (value === 'no-coordinates') {
-                // Filter for rows that show "-" (no coordinates)
+                
                 table.column(4).search('^-$', true, false).draw();
             }
         }
         updateActiveFilters();
     });
     
-    // Update active filters display
+    
     function updateActiveFilters() {
         const activeFiltersDiv = $('#activeFilters');
         const filterBadgesDiv = $('#filterBadges');
         const badges = [];
         
-        // Search filter
+        
         const searchValue = $('#liveSearch').val();
         if (searchValue) {
             badges.push(`<span class="filter-badge">
@@ -444,7 +444,7 @@ $(document).ready(function() {
         }
         
         
-        // Regency filter
+        
         const regencyValue = $('#regencyFilter').val();
         if (regencyValue) {
             badges.push(`<span class="filter-badge">
@@ -453,7 +453,7 @@ $(document).ready(function() {
             </span>`);
         }
         
-        // Coordinate filter
+        
         const coordinateValue = $('#coordinateFilter').val();
         if (coordinateValue) {
             const coordinateText = {
@@ -474,7 +474,7 @@ $(document).ready(function() {
         }
     }
     
-    // Clear individual filters
+    
     $(document).on('click', '[data-filter]', function() {
         const filterType = $(this).data('filter');
         
@@ -495,7 +495,7 @@ $(document).ready(function() {
         updateActiveFilters();
     });
     
-    // Clear all filters
+    
     $('#clearAllFilters').on('click', function() {
         $('#liveSearch').val('');
         $('#regencyFilter').val('');
@@ -507,22 +507,22 @@ $(document).ready(function() {
         updateActiveFilters();
     });
     
-    // Add focus effects
+    
     $('.search-filters .form-control, .search-filters .form-select').on('focus', function() {
         $(this).closest('.form-floating').addClass('focused');
     }).on('blur', function() {
         $(this).closest('.form-floating').removeClass('focused');
     });
     
-    // Keyboard shortcuts
+    
     $(document).on('keydown', function(e) {
-        // Ctrl/Cmd + K to focus search
+        
         if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
             e.preventDefault();
             $('#liveSearch').focus();
         }
         
-        // Escape to clear search
+        
         if (e.key === 'Escape' && $('#liveSearch').is(':focus')) {
             $('#liveSearch').val('');
             if (table) table.search('').draw();

@@ -82,7 +82,6 @@ document.querySelector('form').addEventListener('submit', function(e) {
         return;
     }
     
-    // Show loading
     Swal.fire({
         title: 'Memproses Login...',
         text: 'Mohon tunggu sebentar',
@@ -95,7 +94,6 @@ document.querySelector('form').addEventListener('submit', function(e) {
     });
 });
 
-// Handle server-side validation errors
 @if ($errors->any())
     document.addEventListener('DOMContentLoaded', function() {
         const errors = @json($errors->all());
@@ -108,7 +106,6 @@ document.querySelector('form').addEventListener('submit', function(e) {
     });
 @endif
 
-// Handle success message from session
 @if (session('success'))
     document.addEventListener('DOMContentLoaded', function() {
         Swal.fire({
@@ -124,7 +121,6 @@ document.querySelector('form').addEventListener('submit', function(e) {
     });
 @endif
 
-// Handle error message from session
 @if (session('error'))
     document.addEventListener('DOMContentLoaded', function() {
         Swal.fire({

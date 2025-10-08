@@ -795,33 +795,33 @@
 @push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    // Check if Leaflet is loaded
+    
     if (typeof L === 'undefined') {
         console.error('Leaflet library not loaded!');
         return;
     }
     
-    // Check if map container exists
+    
     const mapContainer = document.getElementById('map');
     if (!mapContainer) {
         console.error('Map container not found!');
         return;
     }
     
-    // Initialize map
-    const map = L.map('map').setView([-0.7893, 113.9213], 7); // Center on Kalimantan Barat
     
-    // Add OpenStreetMap tiles
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    const map = L.map('map').setView([-0.7893, 113.9213], 7); 
+    
+    
+    L.tileLayer('https:
         attribution: '© OpenStreetMap contributors',
-        maxZoom: 13 // Limit max zoom to keep heatmap visible
+        maxZoom: 13 
     }).addTo(map);
     
-    // Set map zoom limits
+    
     map.setMaxZoom(13);
     map.setMinZoom(6);
     
-    // Initialize marker cluster group
+    
     const markers = L.markerClusterGroup({
         chunkedLoading: true,
         maxClusterRadius: 50,
@@ -830,31 +830,31 @@ document.addEventListener('DOMContentLoaded', function() {
         zoomToBoundsOnClick: true
     });
     
-    // Add cluster group to map
+    
     map.addLayer(markers);
     
-    // Initialize boundary layer
+    
     let boundaryLayer = null;
     let isBoundaryVisible = true;
     
-    // Force map to resize after a short delay to ensure proper rendering
+    
     setTimeout(function() {
         map.invalidateSize();
     }, 100);
     
-    // Loading overlay
+    
     const loadingOverlay = document.getElementById('mapLoadingOverlay');
     
-    // Enhanced loading with progress
+    
     function showLoading() {
         loadingOverlay.classList.add('show');
         
-        // Reset progress
+        
         const progressBar = document.getElementById('loadingProgressBar');
         const loadingStatus = document.getElementById('loadingStatus');
         progressBar.style.width = '0%';
         
-        // Simulate progress
+        
         let progress = 0;
         const progressInterval = setInterval(function() {
             progress += Math.random() * 15;
@@ -862,7 +862,7 @@ document.addEventListener('DOMContentLoaded', function() {
             
             progressBar.style.width = progress + '%';
             
-            // Update status messages
+            
             if (progress < 30) {
                 loadingStatus.textContent = 'Menyiapkan peta...';
             } else if (progress < 60) {
@@ -872,10 +872,10 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         }, 200);
         
-        // Store interval for cleanup
+        
         loadingOverlay.progressInterval = progressInterval;
         
-        // Show manual close button after 5 seconds
+        
         setTimeout(function() {
             const hideBtn = document.getElementById('hideLoadingBtn');
             if (loadingOverlay.classList.contains('show')) {
@@ -884,28 +884,28 @@ document.addEventListener('DOMContentLoaded', function() {
         }, 5000);
     }
     
-    // Hide loading with completion
+    
     function hideLoading() {
-        // Complete progress bar
+        
         const progressBar = document.getElementById('loadingProgressBar');
         const loadingStatus = document.getElementById('loadingStatus');
         
         progressBar.style.width = '100%';
         loadingStatus.textContent = 'Selesai!';
         
-        // Clear progress interval
+        
         if (loadingOverlay.progressInterval) {
             clearInterval(loadingOverlay.progressInterval);
         }
         
-        // Hide after short delay
+        
         setTimeout(function() {
             loadingOverlay.classList.remove('show');
             document.getElementById('hideLoadingBtn').style.display = 'none';
         }, 500);
     }
     
-    // Load Kalimantan Barat boundary
+    
     function loadKalimantanBaratBoundary() {
         if (boundaryLayer) {
             map.removeLayer(boundaryLayer);
@@ -914,7 +914,7 @@ document.addEventListener('DOMContentLoaded', function() {
         fetch('/geojson/kalbar.geojson')
             .then(response => response.json())
             .then(data => {
-                // Styling untuk batas provinsi
+                
                 const boundaryStyle = {
                     color: '#2c3e50',
                     weight: 3,
@@ -923,7 +923,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     fillOpacity: 0.1
                 };
                 
-                // Hover style
+                
                 const hoverStyle = {
                     color: '#e74c3c',
                     weight: 4,
@@ -932,11 +932,11 @@ document.addEventListener('DOMContentLoaded', function() {
                     fillOpacity: 0.2
                 };
                 
-                // Tambahkan GeoJSON layer ke peta
+                
                 boundaryLayer = L.geoJSON(data, {
                     style: boundaryStyle,
                     onEachFeature: function(feature, layer) {
-                        // Popup informasi kabupaten/kota
+                        
                         const props = feature.properties;
                         const popupContent = `
                             <div class="province-popup">
@@ -953,7 +953,7 @@ document.addEventListener('DOMContentLoaded', function() {
                             className: 'province-boundary-popup'
                         });
                         
-                        // Hover effects
+                        
                         layer.on('mouseover', function(e) {
                             this.setStyle(hoverStyle);
                         });
@@ -964,7 +964,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     }
                 });
                 
-                // Tambahkan layer ke peta jika boundary visible
+                
                 if (isBoundaryVisible) {
                     map.addLayer(boundaryLayer);
                 }
@@ -976,7 +976,7 @@ document.addEventListener('DOMContentLoaded', function() {
             });
     }
     
-    // Toggle boundary visibility
+    
     function toggleBoundaryVisibility(show) {
         isBoundaryVisible = show;
         if (boundaryLayer) {
@@ -988,10 +988,10 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
     
-    // Store current map data for reuse
+    
     let currentMapData = null;
     
-    // Load map data
+    
     function loadMapData() {
         showLoading();
         
@@ -999,7 +999,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const dateFromFilter = document.getElementById('dateFromFilter').value;
         const dateToFilter = document.getElementById('dateToFilter').value;
         
-        // Build query parameters
+        
         const params = new URLSearchParams();
         if (statusFilter && statusFilter !== 'all') {
             params.append('status', statusFilter);
@@ -1011,7 +1011,7 @@ document.addEventListener('DOMContentLoaded', function() {
             params.append('date_to', dateToFilter);
         }
         
-        // Fetch GeoJSON data
+        
         fetch(`/api/public/cases.geojson?${params.toString()}`)
             .then(response => {
                 if (!response.ok) {
@@ -1020,13 +1020,13 @@ document.addEventListener('DOMContentLoaded', function() {
                 return response.json();
             })
             .then(data => {
-                // Store data for reuse
+                
                 currentMapData = data;
                 
-                // Clear existing markers
+                
                 markers.clearLayers();
                 
-                // Add new markers
+                
                 if (data.features && data.features.length > 0) {
                     const geoJsonLayer = L.geoJSON(data, {
                         pointToLayer: function(feature, latlng) {
@@ -1035,7 +1035,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         onEachFeature: function(feature, layer) {
                             const props = feature.properties;
                             
-                            // Add popup
+                            
                             if (props.popup_content) {
                                 layer.bindPopup(props.popup_content, {
                                     maxWidth: 400,
@@ -1043,9 +1043,9 @@ document.addEventListener('DOMContentLoaded', function() {
                                 });
                             }
                             
-                            // Add click event
+                            
                             layer.on('click', function() {
-                                // You can add additional click handling here
+                                
                             });
                         }
                     });
@@ -1053,66 +1053,66 @@ document.addEventListener('DOMContentLoaded', function() {
                     markers.addLayer(geoJsonLayer);
                 }
                 
-                // Always hide loading, regardless of whether we have data
+                
                 hideLoading();
             })
             .catch(error => {
                 console.error('Error loading map data:', error);
                 hideLoading();
                 
-                // Show error message
+                
                 alert('Gagal memuat data peta. Silakan coba lagi.');
             });
     }
     
-    // Create heatmap marker
+    
     function createHeatmapMarker(feature, latlng) {
         const props = feature.properties;
         
-        // Enhanced heatmap colors based on report count
-        let heatmapColor = '#10b981'; // Emerald green for low activity
+        
+        let heatmapColor = '#10b981'; 
         let intensity = 0.4;
         
         if (props.report_count) {
             const reportCount = parseInt(props.report_count);
             if (reportCount <= 1) {
-                heatmapColor = '#10b981'; // Emerald green - low
+                heatmapColor = '#10b981'; 
                 intensity = 0.4;
             } else if (reportCount <= 3) {
-                heatmapColor = '#f59e0b'; // Amber - medium
+                heatmapColor = '#f59e0b'; 
                 intensity = 0.6;
             } else if (reportCount <= 5) {
-                heatmapColor = '#f97316'; // Orange - high
+                heatmapColor = '#f97316'; 
                 intensity = 0.8;
             } else {
-                heatmapColor = '#ef4444'; // Red - very high
+                heatmapColor = '#ef4444'; 
                 intensity = 1.0;
             }
         }
         
-        // Heatmap sizing with minimum size limit - tidak mengecil saat zoom out
-        const currentZoom = map.getZoom();
-        const baseSize = 35; // Base size
-        const minSize = 25; // Minimum size yang tetap terlihat
-        const maxSize = 70; // Maximum size saat zoom in (dikurangi untuk zoom level 13)
         
-        // Zoom factor dengan batas minimum
+        const currentZoom = map.getZoom();
+        const baseSize = 35; 
+        const minSize = 25; 
+        const maxSize = 70; 
+        
+        
         let zoomFactor;
         if (currentZoom <= 7) {
-            zoomFactor = 1.0; // Tetap ukuran normal saat zoom out
+            zoomFactor = 1.0; 
         } else if (currentZoom <= 9) {
-            zoomFactor = 1.2; // Sedikit lebih besar
+            zoomFactor = 1.2; 
         } else if (currentZoom <= 11) {
-            zoomFactor = 1.5; // Lebih besar lagi
+            zoomFactor = 1.5; 
         } else if (currentZoom <= 12) {
-            zoomFactor = 1.8; // Hampir maksimum
+            zoomFactor = 1.8; 
         } else {
-            zoomFactor = 2.0; // Maximum saat zoom in penuh (level 13)
+            zoomFactor = 2.0; 
         }
         
         const reportCount = parseInt(props.report_count) || 1;
         
-        // Size multiplier berdasarkan report count
+        
         let sizeMultiplier = 1;
         if (reportCount <= 1) {
             sizeMultiplier = 0.9;
@@ -1124,7 +1124,7 @@ document.addEventListener('DOMContentLoaded', function() {
             sizeMultiplier = 1.4;
         }
         
-        // Hitung ukuran dengan batas minimum dan maximum
+        
         let heatmapSize = Math.round(baseSize * zoomFactor * sizeMultiplier);
         heatmapSize = Math.max(minSize, Math.min(maxSize, heatmapSize));
         
@@ -1148,16 +1148,16 @@ document.addEventListener('DOMContentLoaded', function() {
         return L.marker(latlng, { icon: icon });
     }
     
-    // Update heatmap sizes without reloading data
+    
     function updateHeatmapSizes() {
         if (!currentMapData || !currentMapData.features) {
             return;
         }
         
-        // Clear existing markers
+        
         markers.clearLayers();
         
-        // Recreate markers with new sizes
+        
         if (currentMapData.features.length > 0) {
             const geoJsonLayer = L.geoJSON(currentMapData, {
                 pointToLayer: function(feature, latlng) {
@@ -1166,7 +1166,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 onEachFeature: function(feature, layer) {
                     const props = feature.properties;
                     
-                    // Add popup
+                    
                     if (props.popup_content) {
                         layer.bindPopup(props.popup_content, {
                             maxWidth: 400,
@@ -1174,9 +1174,9 @@ document.addEventListener('DOMContentLoaded', function() {
                         });
                     }
                     
-                    // Add click event
+                    
                     layer.on('click', function() {
-                        // You can add additional click handling here
+                        
                     });
                 }
             });
@@ -1185,19 +1185,19 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
     
-    // Event listeners
+    
     document.getElementById('statusFilter').addEventListener('change', loadMapData);
     document.getElementById('dateFromFilter').addEventListener('change', loadMapData);
     document.getElementById('dateToFilter').addEventListener('change', loadMapData);
     document.getElementById('refreshData').addEventListener('click', loadMapData);
     document.getElementById('hideLoadingBtn').addEventListener('click', hideLoading);
     
-    // Boundary toggle event listener
+    
     document.getElementById('showBoundary').addEventListener('change', function() {
         toggleBoundaryVisibility(this.checked);
     });
     
-    // Auto refresh functionality
+    
     let autoRefreshInterval;
     const autoRefreshCheckbox = document.getElementById('autoRefresh');
     
@@ -1205,7 +1205,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (autoRefreshInterval) {
             clearInterval(autoRefreshInterval);
         }
-        autoRefreshInterval = setInterval(loadMapData, 5 * 60 * 1000); // 5 minutes
+        autoRefreshInterval = setInterval(loadMapData, 5 * 60 * 1000); 
     }
     
     function stopAutoRefresh() {
@@ -1223,38 +1223,38 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
     
-    // Load initial data
+    
     loadMapData();
     
-    // Load boundary on page load
+    
     loadKalimantanBaratBoundary();
     
-    // Update heatmap size on zoom change
+    
     map.on('zoomend', function() {
-        // Update zoom level display
+        
         document.getElementById('zoomLevel').textContent = map.getZoom();
-        // Update existing heatmap sizes without reloading data
+        
         updateHeatmapSizes();
     });
     
-    // Update zoom level display on zoom start
+    
     map.on('zoomstart', function() {
         document.getElementById('zoomLevel').textContent = map.getZoom();
     });
     
-    // Start auto refresh if enabled
+    
     if (autoRefreshCheckbox.checked) {
         startAutoRefresh();
     }
     
-    // Fallback: Hide loading after 10 seconds if still showing
+    
     setTimeout(function() {
         if (loadingOverlay.classList.contains('show')) {
             hideLoading();
         }
     }, 10000);
     
-    // Cleanup on page unload
+    
     window.addEventListener('beforeunload', function() {
         stopAutoRefresh();
     });

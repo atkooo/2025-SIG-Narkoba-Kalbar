@@ -11,9 +11,9 @@ return [
     | in dompdf_config.inc.php. You can also override the entire config file.
     |
     */
-    'show_warnings' => false,   // Throw an Exception on warnings from dompdf
+    'show_warnings' => false,   
 
-    'public_path' => null,  // Override the public path if needed
+    'public_path' => null,  
 
     /*
      * Dejavu Sans font is missing glyphs for converted entities, turn it off if you need to show € and £.
@@ -45,7 +45,7 @@ return [
          * Times-Roman, Times-Bold, Times-BoldItalic, Times-Italic,
          * Symbol, ZapfDingbats.
          */
-        'font_dir' => storage_path('fonts'), // advised by dompdf (https://github.com/dompdf/dompdf/pull/782)
+        'font_dir' => storage_path('fonts'), 
 
         /**
          * The location of the DOMPDF font cache directory
@@ -91,10 +91,10 @@ return [
          * @var array
          */
         'allowed_protocols' => [
-            'data://' => ['rules' => []],
-            'file://' => ['rules' => []],
-            'http://' => ['rules' => []],
-            'https://' => ['rules' => []],
+            'data:
+            'file:
+            'http:
+            'https:
         ],
 
         /**
@@ -136,16 +136,16 @@ return [
          * look at {@link GD_Adapter} for more information.  GD support is
          * experimental, so use it at your own risk.
          *
-         * @link http://www.pdflib.com
-         * @link http://www.ros.co.nz/pdf
-         * @link http://www.php.net/image
+         * @link http:
+         * @link http:
+         * @link http:
          */
         'pdf_backend' => 'CPDF',
 
         /**
          * html target media view which should be rendered into pdf.
          * List of types and parsing rules for future extensions:
-         * http://www.w3.org/TR/REC-html40/types.html
+         * http:
          *   screen, tty, tv, projection, handheld, print, braille, aural, all
          * Note: aural is deprecated in CSS 2.1 because it is replaced by speech in CSS 3.
          * Note, even though the generated pdf file is intended for print output,
@@ -229,7 +229,7 @@ return [
          * This setting may increase the risk of system exploit.
          * Do not change this settings without understanding the consequences.
          * Additional documentation is available on the dompdf wiki at:
-         * https://github.com/dompdf/dompdf/wiki
+         * https:
          *
          * @var bool
          */
@@ -263,7 +263,7 @@ return [
          *  This setting may increase the risk of system exploit. Do not change
          *  this settings without understanding the consequences. Additional
          *  documentation is available on the dompdf wiki at:
-         *  https://github.com/dompdf/dompdf/wiki
+         *  https:
          *
          * @var bool
          */

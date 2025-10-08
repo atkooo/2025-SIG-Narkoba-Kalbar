@@ -163,13 +163,13 @@
 
 @push('scripts')
 <script>
-// Auto-resize textarea
+
 document.getElementById('report_content').addEventListener('input', function() {
     this.style.height = 'auto';
     this.style.height = this.scrollHeight + 'px';
 });
 
-// Form validation
+
 document.querySelector('form').addEventListener('submit', function(e) {
     const caseId = document.getElementById('case_id').value;
     const reportType = document.getElementById('report_type').value;

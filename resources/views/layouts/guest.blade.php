@@ -10,7 +10,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     
     {{-- Font Awesome CSS --}}
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https:
     
     {{-- SweetAlert2 CSS --}}
     <link rel="stylesheet" href="{{ asset('css/cdn/sweetalert2.min.css') }}">
@@ -165,16 +165,16 @@
                         Media Sosial
                     </h6>
                     <div class="social-links">
-                        <a href="https://www.instagram.com/infobnn_prov_kalbar/" target="_blank" title="Instagram">
+                        <a href="https:
                             <i class="fab fa-instagram"></i>
                         </a>
-                        <a href="https://www.facebook.com/bnnpkalimantanbarat/" target="_blank" title="Facebook">
+                        <a href="https:
                             <i class="fab fa-facebook"></i>
                         </a>
-                        <a href="https://twitter.com/info_bnnpkalbar" target="_blank" title="Twitter">
+                        <a href="https:
                             <i class="fab fa-twitter"></i>
                         </a>
-                        <a href="https://kalbar.bnn.go.id" target="_blank" title="Website Resmi">
+                        <a href="https:
                             <i class="fas fa-globe"></i>
                         </a>
                     </div>

@@ -14,7 +14,7 @@ class DashboardController extends Controller
 {
     public function index()
     {
-        // Get statistics
+        
         $stats = [
             'total_cases' => CaseModel::count(),
             'cases_reported' => CaseModel::where('status', 'dilaporkan')->count(),
@@ -27,18 +27,18 @@ class DashboardController extends Controller
                 ->whereYear('created_at', now()->year)->count(),
         ];
 
-        // Get recent cases
+        
         $recentCases = CaseModel::with(['reporter'])
             ->orderBy('created_at', 'desc')
             ->limit(5)
             ->get();
 
-        // Get recent locations
+        
         $recentLocations = Location::orderBy('created_at', 'desc')
             ->limit(5)
             ->get();
 
-        // Get drug types statistics
+        
         $drugTypesStats = DrugType::where('active', true)
             ->orderBy('drug_name')
             ->get();

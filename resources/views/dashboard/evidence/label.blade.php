@@ -216,9 +216,9 @@
 @endpush
 
 @push('scripts')
-<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+<script src="https:
 <script>
-// Generate QR Code
+
 document.addEventListener('DOMContentLoaded', function() {
     const qrData = {
         id: {{ $evidence->evidence_id }},
@@ -241,7 +241,7 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 });
 
-// Download QR Code
+
 function downloadQRCode() {
     const canvas = document.querySelector('#qrcode canvas');
     if (canvas) {
@@ -252,7 +252,7 @@ function downloadQRCode() {
     }
 }
 
-// Print function
+
 function printLabel() {
     window.print();
 }

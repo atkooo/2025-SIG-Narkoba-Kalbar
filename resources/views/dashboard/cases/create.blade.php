@@ -288,7 +288,7 @@
 <script>
 let locationCount = 0;
 
-// Location type toggle functionality
+
 document.addEventListener('DOMContentLoaded', function() {
     const existingLocationRadio = document.getElementById('existing_location');
     const newLocationRadio = document.getElementById('new_location');
@@ -301,13 +301,13 @@ document.addEventListener('DOMContentLoaded', function() {
             existingLocationSection.style.display = 'block';
             newLocationSection.style.display = 'none';
             locationIdSelect.required = true;
-            // Clear new location form validation
+            
             clearNewLocationValidation();
         } else {
             existingLocationSection.style.display = 'none';
             newLocationSection.style.display = 'block';
             locationIdSelect.required = false;
-            // Clear existing location validation
+            
             clearExistingLocationValidation();
         }
     }
@@ -348,11 +348,11 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // Add event listeners
+    
     existingLocationRadio.addEventListener('change', toggleLocationSections);
     newLocationRadio.addEventListener('change', toggleLocationSections);
 
-    // Initial state based on old input
+    
     const checkedRadio = document.querySelector('input[name="location_type"]:checked');
     if (checkedRadio && checkedRadio.value === 'new') {
         newLocationSection.style.display = 'block';
@@ -364,12 +364,12 @@ document.addEventListener('DOMContentLoaded', function() {
         toggleLocationSections();
     }
 
-    // Form validation before submit
+    
     document.querySelector('form').addEventListener('submit', function(e) {
         if (newLocationRadio.checked) {
             setNewLocationValidation();
             
-            // Check if coordinates are selected
+            
             const latitude = document.querySelector('[name="new_latitude"]').value;
             const longitude = document.querySelector('[name="new_longitude"]').value;
             
@@ -392,10 +392,10 @@ document.getElementById('add-location').addEventListener('click', function() {
     const container = document.getElementById('locations-container');
     const noMessage = document.getElementById('no-locations-message');
     
-    // Hide no locations message
+    
     noMessage.style.display = 'none';
     
-    // Create location field group
+    
     const locationGroup = document.createElement('div');
     locationGroup.className = 'location-group border rounded p-3 mb-3';
     locationGroup.innerHTML = `
@@ -437,11 +437,11 @@ document.getElementById('add-location').addEventListener('click', function() {
     container.appendChild(locationGroup);
     locationCount++;
     
-    // Add remove functionality
+    
     locationGroup.querySelector('.remove-location').addEventListener('click', function() {
         locationGroup.remove();
         
-        // Show no locations message if no locations left
+        
         if (container.children.length === 0) {
             noMessage.style.display = 'block';
         }

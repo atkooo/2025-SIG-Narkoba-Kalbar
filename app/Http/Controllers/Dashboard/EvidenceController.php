@@ -16,7 +16,7 @@ class EvidenceController extends Controller
 {
     public function index(Request $request)
     {
-        // Load all evidence with their relationships for DataTables
+        
         $evidence = Evidence::with(['case', 'drugType', 'collectedBy', 'location'])->orderBy('evidence_id', 'desc')->get();
         
         $stats = [
@@ -60,7 +60,7 @@ class EvidenceController extends Controller
         try {
             DB::beginTransaction();
 
-            // Upload photos if any
+            
             $photoPaths = [];
             if ($request->hasFile('photos')) {
                 foreach ($request->file('photos') as $photo) {
@@ -69,7 +69,7 @@ class EvidenceController extends Controller
                 }
             }
 
-            // Create evidence
+            
             $evidence = Evidence::create([
                 'case_id' => $request->case_id,
                 'drug_type_id' => $request->drug_type_id,
@@ -86,7 +86,7 @@ class EvidenceController extends Controller
 
             DB::commit();
 
-            // Log creation
+            
             EvidenceHistory::logAction(
                 $evidence->evidence_id,
                 'created',
@@ -103,7 +103,7 @@ class EvidenceController extends Controller
         } catch (\Exception $e) {
             DB::rollBack();
             
-            // Delete uploaded photos if database fails
+            
             if (!empty($photoPaths)) {
                 foreach ($photoPaths as $path) {
                     Storage::disk('public')->delete($path);
@@ -150,7 +150,7 @@ class EvidenceController extends Controller
             $currentPhotos = json_decode($evidence->photos ?? '[]', true) ?? [];
             $photoPaths = $currentPhotos;
 
-            // Handle new photo uploads
+            
             if ($request->hasFile('photos')) {
                 foreach ($request->file('photos') as $photo) {
                     $path = $photo->store('evidence_photos', 'public');
@@ -158,7 +158,7 @@ class EvidenceController extends Controller
                 }
             }
 
-            // Handle photo deletions
+            
             if ($request->has('delete_photos')) {
                 foreach ($request->delete_photos as $photoPath) {
                     if (($key = array_search($photoPath, $photoPaths)) !== false) {
@@ -166,10 +166,10 @@ class EvidenceController extends Controller
                         Storage::disk('public')->delete($photoPath);
                     }
                 }
-                $photoPaths = array_values($photoPaths); // Reindex array
+                $photoPaths = array_values($photoPaths); 
             }
 
-            // Update evidence
+            
             $oldData = $evidence->toArray();
             $evidence->update([
                 'case_id' => $request->case_id,
@@ -184,7 +184,7 @@ class EvidenceController extends Controller
                 'notes' => $request->notes,
             ]);
 
-            // Log changes
+            
             $newData = $evidence->fresh()->toArray();
             foreach ($oldData as $field => $oldValue) {
                 if ($field !== 'updated_at' && $oldValue != $newData[$field]) {
@@ -213,7 +213,7 @@ class EvidenceController extends Controller
     public function destroy(Evidence $evidence)
     {
         try {
-            // Log deletion
+            
             EvidenceHistory::logAction(
                 $evidence->evidence_id,
                 'deleted',
@@ -224,7 +224,7 @@ class EvidenceController extends Controller
                 ['case_number' => $evidence->case->case_number ?? null]
             );
 
-            // Delete associated photos
+            
             $photos = json_decode($evidence->photos ?? '[]', true) ?? [];
             foreach ($photos as $photoPath) {
                 Storage::disk('public')->delete($photoPath);
@@ -271,7 +271,7 @@ class EvidenceController extends Controller
             return $pdf->download('evidence-report-' . now()->format('Y-m-d') . '.pdf');
         }
         
-        // For Excel export (would need Laravel Excel package)
+        
         return response()->json(['message' => 'Excel export not implemented yet']);
     }
 
@@ -294,7 +294,7 @@ class EvidenceController extends Controller
                 case 'delete':
                     $evidence = Evidence::whereIn('evidence_id', $evidenceIds)->get();
                     foreach ($evidence as $item) {
-                        // Log deletion
+                        
                         EvidenceHistory::logAction(
                             $item->evidence_id,
                             'deleted',
@@ -305,7 +305,7 @@ class EvidenceController extends Controller
                             ['case_number' => $item->case->case_number ?? null]
                         );
                         
-                        // Delete photos
+                        
                         $photos = json_decode($item->photos ?? '[]', true) ?? [];
                         foreach ($photos as $photo) {
                             Storage::disk('public')->delete($photo);

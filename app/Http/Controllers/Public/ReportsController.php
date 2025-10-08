@@ -16,8 +16,8 @@ class ReportsController extends Controller
 {
     public function create()
     {
-        // Public reports don't need to select existing cases
-        // Admin will handle case association and verification
+        
+        
         return view('public.reports.create');
     }
 
@@ -78,7 +78,7 @@ class ReportsController extends Controller
                     'district' => $location->district,
                     'regency' => $location->regency,
                     'province' => $location->province,
-                    'radius' => 100, // 100 meters radius
+                    'radius' => 100, 
                 ];
             });
 
@@ -99,7 +99,7 @@ class ReportsController extends Controller
         $request->validate([
             'title' => 'required|string|min:5|max:100',
             'report_content' => 'required|string|min:10',
-            'attachment' => 'nullable|file|mimes:pdf,doc,docx,xls,xlsx,jpg,jpeg,png|max:10240', // 10MB
+            'attachment' => 'nullable|file|mimes:pdf,doc,docx,xls,xlsx,jpg,jpeg,png|max:10240', 
             'incident_datetime' => 'required|date',
             'latitude' => 'required|numeric|between:-90,90',
             'longitude' => 'required|numeric|between:-180,180',
@@ -114,7 +114,7 @@ class ReportsController extends Controller
             'selected_location_id' => 'nullable|exists:locations,location_id',
         ]);
 
-        // Additional validation: Check if coordinates are within Kalimantan Barat
+        
         if (!$this->isWithinKalbarBounds($request->latitude, $request->longitude)) {
             return back()->withErrors([
                 'latitude' => 'Koordinat harus berada dalam wilayah Kalimantan Barat'
@@ -124,7 +124,7 @@ class ReportsController extends Controller
         try {
             DB::beginTransaction();
 
-            // Generate report number
+            
             $reportNumber = $this->generateReportNumber();
 
             $attachmentPath = null;
@@ -132,12 +132,12 @@ class ReportsController extends Controller
                 $attachmentPath = $request->file('attachment')->store('report_attachments', 'public');
             }
 
-            // Handle location selection
+            
             if ($request->selected_location_id) {
-                // Use existing location
+                
                 $location = Location::findOrFail($request->selected_location_id);
             } else {
-                // Create or find location based on coordinates
+                
                 $location = $this->createOrFindLocation(
                     $request->latitude,
                     $request->longitude,
@@ -145,11 +145,11 @@ class ReportsController extends Controller
                 );
             }
 
-            // Create report without case_id - admin will handle case association
+            
             $report = Report::create([
-                'case_id' => null, // No case association required
+                'case_id' => null, 
                 'reporter_id' => auth()->id(),
-                'report_type' => 'laporan_masyarakat', // Default untuk laporan masyarakat
+                'report_type' => 'laporan_masyarakat', 
                 'title' => $request->title,
                 'report_content' => $request->report_content,
                 'attachment' => $attachmentPath,
@@ -162,8 +162,8 @@ class ReportsController extends Controller
                 'is_anonymous' => $request->boolean('is_anonymous'),
             ]);
 
-            // Store reporter information in session or create a separate table if needed
-            // For now, we'll store it in the report content as additional info
+            
+            
             $additionalInfo = [
                 'reporter_name' => $request->reporter_name,
                 'reporter_phone' => $request->reporter_phone,
@@ -189,11 +189,11 @@ class ReportsController extends Controller
         } catch (\Exception $e) {
             DB::rollBack();
             
-            // Log the error for debugging
+            
             \Log::error('Error creating report: ' . $e->getMessage());
             \Log::error('Stack trace: ' . $e->getTraceAsString());
             
-            // Only delete attachment if it was created
+            
             if (isset($attachmentPath) && $attachmentPath) {
                 Storage::disk('public')->delete($attachmentPath);
             }
@@ -214,14 +214,14 @@ class ReportsController extends Controller
         $day = date('d');
         
         try {
-            // Get the last report number for this date
+            
             $datePrefix = "LAP-KALBAR-{$year}-{$month}-{$day}";
             $lastReport = Report::where('report_number', 'like', "{$datePrefix}%")
                 ->orderBy('report_number', 'desc')
                 ->first();
             
             if ($lastReport && $lastReport->report_number) {
-                // Extract the sequence number and increment
+                
                 $lastNumber = (int) substr($lastReport->report_number, -4);
                 $newNumber = $lastNumber + 1;
             } else {
@@ -230,7 +230,7 @@ class ReportsController extends Controller
             
             return "{$datePrefix}-" . str_pad($newNumber, 4, '0', STR_PAD_LEFT);
         } catch (\Exception $e) {
-            // Fallback if there's any database error
+            
             \Log::error('Error generating report number: ' . $e->getMessage());
             return "LAP-KALBAR-{$year}-{$month}-{$day}-0001";
         }
@@ -241,10 +241,10 @@ class ReportsController extends Controller
      */
     private function createOrFindLocation($latitude, $longitude, $detailedAddress)
     {
-        // Extract location name from address (first part before comma or first 50 chars)
+        
         $locationName = $this->extractLocationName($detailedAddress);
         
-        // First check if location already exists by unique constraint (location_name + address)
+        
         $existingLocation = Location::where('location_name', $locationName)
             ->where('address', $detailedAddress)
             ->first();
@@ -253,7 +253,7 @@ class ReportsController extends Controller
             return $existingLocation;
         }
         
-        // Check if location already exists within 100 meters (approximately 0.001 degrees)
+        
         $tolerance = 0.001;
         
         $existingLocation = Location::whereBetween('latitude', [$latitude - $tolerance, $latitude + $tolerance])
@@ -282,7 +282,7 @@ class ReportsController extends Controller
      */
     private function extractLocationName($address)
     {
-        // Take first part before comma, or first 50 characters
+        
         $parts = explode(',', $address);
         $name = trim($parts[0]);
         
@@ -299,8 +299,8 @@ class ReportsController extends Controller
     private function getLocationFromCoordinates($latitude, $longitude)
     {
         try {
-            // Use Nominatim (OpenStreetMap) for reverse geocoding
-            $url = "https://nominatim.openstreetmap.org/reverse?format=json&lat={$latitude}&lon={$longitude}&zoom=18&addressdetails=1";
+            
+            $url = "https:
             
             $context = stream_context_create([
                 'http' => [
@@ -326,22 +326,22 @@ class ReportsController extends Controller
             
             $address = $data['address'];
             
-            // Extract location information
+            
             $district = $this->extractLocationComponent($address, ['suburb', 'village', 'town', 'city_district']);
             $regency = $this->extractLocationComponent($address, ['city', 'municipality', 'county']);
             $province = $this->extractLocationComponent($address, ['state', 'province']);
             
-            // Default to Kalimantan Barat if province not found or not in West Kalimantan
+            
             if (!$province || !$this->isInWestKalimantan($province)) {
                 $province = 'Kalimantan Barat';
             }
             
-            // If regency not found, try to determine from coordinates
+            
             if (!$regency || $regency === 'Tidak Diketahui') {
                 $regency = $this->determineRegencyFromCoordinates($latitude, $longitude);
             }
             
-            // If district not found, try to determine from coordinates
+            
             if (!$district || $district === 'Tidak Diketahui') {
                 $district = $this->determineDistrictFromCoordinates($latitude, $longitude);
             }
@@ -355,7 +355,7 @@ class ReportsController extends Controller
         } catch (\Exception $e) {
             \Log::warning('Reverse geocoding failed: ' . $e->getMessage());
             
-            // Fallback: determine location from coordinates using predefined boundaries
+            
             return [
                 'district' => $this->determineDistrictFromCoordinates($latitude, $longitude),
                 'regency' => $this->determineRegencyFromCoordinates($latitude, $longitude),
@@ -402,7 +402,7 @@ class ReportsController extends Controller
      */
     private function determineRegencyFromCoordinates($latitude, $longitude)
     {
-        // Approximate boundaries for regencies in West Kalimantan
+        
         $regencyBoundaries = [
             'Kota Pontianak' => [
                 'min_lat' => -0.2, 'max_lat' => 0.1,
@@ -477,8 +477,8 @@ class ReportsController extends Controller
      */
     private function determineDistrictFromCoordinates($latitude, $longitude)
     {
-        // For now, return the regency name as district
-        // In a more sophisticated implementation, you could have district boundaries
+        
+        
         $regency = $this->determineRegencyFromCoordinates($latitude, $longitude);
         
         if ($regency === 'Kota Pontianak') {
@@ -486,20 +486,20 @@ class ReportsController extends Controller
         } elseif ($regency === 'Kota Singkawang') {
             return 'Singkawang';
         } else {
-            // For kabupaten, extract the name without "Kabupaten"
+            
             return str_replace('Kabupaten ', '', $regency);
         }
     }
 
     public function myReports()
     {
-        // Get all reports created by the authenticated user
+        
         $reports = Report::with(['case', 'approver', 'location'])
             ->where('reporter_id', auth()->id())
             ->orderBy('submitted_at', 'desc')
             ->get();
 
-        // Get statistics for the user's reports
+        
         $stats = [
             'total' => $reports->count(),
             'pending' => $reports->where('status', 'pending')->count(),
@@ -513,7 +513,7 @@ class ReportsController extends Controller
 
     public function show($id)
     {
-        // Get report that belongs to the authenticated user
+        
         $report = Report::with(['case', 'approver', 'followups.submitter', 'location'])
             ->where('report_id', $id)
             ->where('reporter_id', auth()->id())
@@ -545,7 +545,7 @@ class ReportsController extends Controller
                 $attachmentPath = $request->file('attachment')->store('report_followups', 'public');
             }
 
-            // Create a new follow-up record
+            
             ReportFollowup::create([
                 'report_id' => $report->report_id,
                 'additional_info' => $request->additional_info,
@@ -554,7 +554,7 @@ class ReportsController extends Controller
                 'submitted_by' => auth()->id(),
             ]);
 
-            // Update report status back to pending for admin review
+            
             $report->update([
                 'status' => 'pending',
                 'requested_info' => null,
@@ -582,12 +582,12 @@ class ReportsController extends Controller
      */
     private function isWithinKalbarBounds($latitude, $longitude)
     {
-        // Approximate bounds for Kalimantan Barat
+        
         $kalbarBounds = [
-            'north' => 1.5,     // Northernmost point
-            'south' => -2.5,    // Southernmost point
-            'east' => 115.0,    // Easternmost point
-            'west' => 108.0     // Westernmost point
+            'north' => 1.5,     
+            'south' => -2.5,    
+            'east' => 115.0,    
+            'west' => 108.0     
         ];
         
         return $latitude >= $kalbarBounds['south'] && 

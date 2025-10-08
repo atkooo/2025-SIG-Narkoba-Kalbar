@@ -948,25 +948,25 @@
 @push('scripts')
 <script>
 $(document).ready(function() {
-    // Only initialize DataTables if table exists and has data
+    
     if ($('#casesTable').length > 0) {
         try {
             var table = $('#casesTable').DataTable({
         pageLength: 25,
         lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
-        order: [[1, 'desc']], // Sort by date descending
+        order: [[1, 'desc']], 
         columnDefs: [
-                    { orderable: false, targets: -1 }, // Disable sorting on action column
-                    { targets: '_all', defaultContent: '' }, // Handle missing data gracefully
-                    { type: 'date', targets: 1 } // Specify date type for column 1
+                    { orderable: false, targets: -1 }, 
+                    { targets: '_all', defaultContent: '' }, 
+                    { type: 'date', targets: 1 } 
         ],
         responsive: true,
                 autoWidth: false,
-                destroy: true, // Allow reinitialization
-                searching: true, // Enable built-in search for global search
+                destroy: true, 
+                searching: true, 
                 search: {
-                    regex: true, // Enable regex search
-                    smart: false // Disable smart search for more precise filtering
+                    regex: true, 
+                    smart: false 
                 },
                 dom: '<"dt-layout-row"<"dt-layout-cell dt-layout-start"l>>rt<"dt-layout-row"<"dt-layout-cell dt-layout-start"p><"dt-layout-cell dt-layout-end"i>>',
         layout: {
@@ -998,28 +998,28 @@ $(document).ready(function() {
         }
     }
 
-    // Live Search Implementation
+    
     let searchTimeout;
     
-    // Live search functionality
+    
     $('#liveSearch').on('input', function() {
         clearTimeout(searchTimeout);
         const searchTerm = $(this).val();
         
         searchTimeout = setTimeout(function() {
             if (table) {
-                // Use global search for live search
+                
                 table.search(searchTerm, false, true).draw();
                 updateActiveFilters();
             }
-        }, 300); // Debounce for performance
+        }, 300); 
     });
     
-    // Status filter
+    
     $('#statusFilter').on('change', function() {
         const statusValue = $(this).val();
         if (table) {
-            // Filter based on status column (column 2, index 2)
+            
             if (statusValue) {
                 table.column(2).search(statusValue, false, true).draw();
             } else {
@@ -1029,13 +1029,13 @@ $(document).ready(function() {
         }
     });
     
-    // Report Status filter
+    
     $('#reportStatusFilter').on('change', function() {
         const reportStatusValue = $(this).val();
         if (table) {
-            // Filter based on report status - we need to search in the detail column (column 4, index 4)
+            
             if (reportStatusValue) {
-                // Search for report status badges in the detail column
+                
                 table.column(4).search(reportStatusValue, false, true).draw();
             } else {
                 table.column(4).search('').draw();
@@ -1044,16 +1044,16 @@ $(document).ready(function() {
         }
     });
     
-    // Has Reports filter
+    
     $('#hasReportsFilter').on('change', function() {
         const hasReportsValue = $(this).val();
         if (table) {
-            // Filter based on whether cases have reports - search in detail column (column 4, index 4)
+            
             if (hasReportsValue === 'yes') {
-                // Search for cases with report badges
+                
                 table.column(4).search('laporan', false, true).draw();
             } else if (hasReportsValue === 'no') {
-                // Search for cases without report badges (those showing '-')
+                
                 table.column(4).search('^-$', true, true).draw();
             } else {
                 table.column(4).search('').draw();
@@ -1062,32 +1062,32 @@ $(document).ready(function() {
         }
     });
     
-    // Date From filter
+    
     $('#dateFromFilter').on('change', function() {
         applyDateRangeFilter();
     });
     
-    // Date To filter
+    
     $('#dateToFilter').on('change', function() {
         applyDateRangeFilter();
     });
     
-    // Date Range Toggle Button
+    
     $('#dateRangeToggle').on('click', function() {
         const panel = $('#dateRangePanel');
         const button = $(this);
         
         if (panel.hasClass('expanded')) {
-            // Collapse
+            
             panel.removeClass('expanded');
             button.removeClass('active');
             button.find('.date-range-text').text('Date Range');
         } else {
-            // Expand
+            
             panel.addClass('expanded');
             button.addClass('active');
             
-            // Update button text if dates are selected
+            
             const dateFrom = $('#dateFromFilter').val();
             const dateTo = $('#dateToFilter').val();
             
@@ -1121,7 +1121,7 @@ $(document).ready(function() {
         }
     });
     
-    // Quick date buttons
+    
     $('.quick-date-btn').on('click', function() {
         const range = $(this).data('range');
         const today = new Date();
@@ -1157,28 +1157,28 @@ $(document).ready(function() {
         applyDateRangeFilter();
     });
     
-    // Function to apply date range filter
+    
     function applyDateRangeFilter() {
         const dateFrom = $('#dateFromFilter').val();
         const dateTo = $('#dateToFilter').val();
         
         if (table) {
-            // Clear existing custom date range filters first
+            
             $.fn.dataTable.ext.search = $.fn.dataTable.ext.search.filter(function(fn) {
                 return fn.toString().indexOf('dateRangeFilter') === -1;
             });
             
             if (dateFrom || dateTo) {
-                // Apply custom filter for date range
+                
                 $.fn.dataTable.ext.search.push(function dateRangeFilter(settings, data, dataIndex) {
                     if (settings.nTable.id !== 'casesTable') {
                         return true;
                     }
                     
-                    const dateColumn = data[1]; // Date column is at index 1
+                    const dateColumn = data[1]; 
                     if (!dateColumn) return true;
                     
-                    // Extract date from the date column (format: "DD MMM YYYY")
+                    
                     const dateMatch = dateColumn.match(/(\d{1,2})\s+(\w{3})\s+(\d{4})/);
                     if (!dateMatch) return true;
                     
@@ -1186,7 +1186,7 @@ $(document).ready(function() {
                     const monthName = dateMatch[2];
                     const year = parseInt(dateMatch[3]);
                     
-                    // Convert month name to number
+                    
                     const monthMap = {
                         'Jan': 0, 'Feb': 1, 'Mar': 2, 'Apr': 3, 'May': 4, 'Jun': 5,
                         'Jul': 6, 'Aug': 7, 'Sep': 8, 'Oct': 9, 'Nov': 10, 'Dec': 11
@@ -1217,7 +1217,7 @@ $(document).ready(function() {
         }
     }
     
-    // Function to update date range button text
+    
     function updateDateRangeButtonText() {
         const button = $('#dateRangeToggle');
         const dateFrom = $('#dateFromFilter').val();
@@ -1252,7 +1252,7 @@ $(document).ready(function() {
         }
     }
     
-    // Update active filters display
+    
     function updateActiveFilters() {
         const badges = [];
         const searchTerm = $('#liveSearch').val();
@@ -1340,7 +1340,7 @@ $(document).ready(function() {
         }
     }
     
-    // Clear individual filters
+    
     $(document).on('click', '[data-filter]', function() {
         const filterType = $(this).data('filter');
         
@@ -1364,7 +1364,7 @@ $(document).ready(function() {
             case 'dateRange':
                 $('#dateFromFilter').val('');
                 $('#dateToFilter').val('');
-                // Clear custom date range filter
+                
                 $.fn.dataTable.ext.search = $.fn.dataTable.ext.search.filter(function(fn) {
                     return fn.toString().indexOf('dateRangeFilter') === -1;
                 });
@@ -1374,7 +1374,7 @@ $(document).ready(function() {
         updateActiveFilters();
     });
     
-    // Clear all filters
+    
     $('#clearAllFilters').on('click', function() {
         $('#liveSearch').val('');
         $('#statusFilter').val('');
@@ -1385,7 +1385,7 @@ $(document).ready(function() {
         
         if (table) {
             table.search('').columns().search('').draw();
-            // Clear custom date range filter
+            
             $.fn.dataTable.ext.search = $.fn.dataTable.ext.search.filter(function(fn) {
                 return fn.toString().indexOf('dateRangeFilter') === -1;
             });
@@ -1394,7 +1394,7 @@ $(document).ready(function() {
         updateActiveFilters();
     });
     
-    // Debug function to check table state
+    
     function debugTableState() {
         if (table) {
             console.log('Table info:', table.info());
@@ -1403,12 +1403,12 @@ $(document).ready(function() {
         }
     }
     
-    // Add debug button (remove in production)
+    
     if (typeof console !== 'undefined') {
         window.debugTable = debugTableState;
     }
     
-    // Delete case functionality
+    
     $(document).on('click', '.delete-case-btn', function() {
         const caseId = $(this).data('case-id');
         const caseNumber = $(this).data('case-number');
@@ -1440,7 +1440,7 @@ $(document).ready(function() {
             focusCancel: true
         }).then((result) => {
             if (result.isConfirmed) {
-                // Show loading
+                
                 Swal.fire({
                     title: 'Menghapus Kasus...',
                     text: 'Sedang memproses penghapusan kasus',
@@ -1452,7 +1452,7 @@ $(document).ready(function() {
                     }
                 });
                 
-                // Create form and submit
+                
                 const form = $('<form>', {
                     'method': 'POST',
                     'action': '{{ route("dashboard.cases.destroy", ":caseId") }}'.replace(':caseId', caseId)
@@ -1476,29 +1476,29 @@ $(document).ready(function() {
         });
     });
     
-    // Add focus effects
+    
     $('.search-form .form-control, .search-form .form-select').on('focus', function() {
         $(this).closest('.form-floating').addClass('focused');
     }).on('blur', function() {
         $(this).closest('.form-floating').removeClass('focused');
     });
     
-    // Keyboard shortcuts
+    
     $(document).on('keydown', function(e) {
-        // Ctrl/Cmd + K to focus search
+        
         if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
             e.preventDefault();
             $('#liveSearch').focus();
         }
         
-        // Escape to clear search
+        
         if (e.key === 'Escape' && $('#liveSearch').is(':focus')) {
             $('#liveSearch').val('');
             if (table) table.search('').draw();
             updateActiveFilters();
         }
         
-        // Escape to clear date filters when focused
+        
         if (e.key === 'Escape' && ($('#dateFromFilter').is(':focus') || $('#dateToFilter').is(':focus'))) {
             $('#dateFromFilter').val('');
             $('#dateToFilter').val('');

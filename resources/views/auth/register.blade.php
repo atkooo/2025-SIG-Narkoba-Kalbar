@@ -123,49 +123,49 @@
 <script>
 
 function nextStep(currentStep) {
-    // Basic validation for each step
+    
     if (currentStep === 1) {
         if (!validateStep1()) return;
     } else if (currentStep === 2) {
         if (!validateStep2()) return;
     }
 
-    // Hide current step
+    
     document.getElementById(`step${currentStep}-content`).classList.remove('active');
-    // Show next step
+    
     document.getElementById(`step${currentStep + 1}-content`).classList.add('active');
     
-    // Update progress indicators - using component data attributes
+    
     updateStepProgress(currentStep + 1);
 }
 
 function prevStep(currentStep) {
-    // Hide current step
+    
     document.getElementById(`step${currentStep}-content`).classList.remove('active');
-    // Show previous step
+    
     document.getElementById(`step${currentStep - 1}-content`).classList.add('active');
     
-    // Update progress indicators - using component data attributes
+    
     updateStepProgress(currentStep - 1);
 }
 
 function updateStepProgress(step) {
-    // Get the step progress container
+    
     const stepContainer = document.querySelector('.step-progress-container');
     if (!stepContainer) return;
     
-    // Update data attribute
+    
     stepContainer.setAttribute('data-current-step', step);
     
-    // Update step progress class
+    
     const stepProgress = stepContainer.querySelector('.step-progress');
     if (stepProgress) {
-        // Remove all step classes
+        
         stepProgress.classList.remove('step-1', 'step-2', 'step-3');
-        // Add current step class
+        
         stepProgress.classList.add(`step-${step}`);
         
-        // Update individual step items using ID
+        
         for (let i = 1; i <= 3; i++) {
             const stepElement = document.getElementById(`step${i}`);
             if (stepElement) {
@@ -243,11 +243,11 @@ function isValidPhoneNumber(phone) {
     return /^[0-9]{10,13}$/.test(phone.replace(/[-\s]/g, ''));
 }
 
-// Handle form submission with SweetAlert
+
 document.getElementById('registerForm').addEventListener('submit', function(e) {
     e.preventDefault();
     
-    // Show loading
+    
     Swal.fire({
         title: 'Mendaftarkan Akun...',
         text: 'Mohon tunggu sebentar',
@@ -259,18 +259,18 @@ document.getElementById('registerForm').addEventListener('submit', function(e) {
         }
     });
     
-    // Submit form
+    
     this.submit();
 });
 
-// Prevent form submission on enter key
+
 document.getElementById('registerForm').addEventListener('keypress', function(e) {
     if (e.key === 'Enter') {
         e.preventDefault();
     }
 });
 
-// Handle server-side validation errors
+
 @if ($errors->any())
     document.addEventListener('DOMContentLoaded', function() {
         const errors = @json($errors->all());
@@ -283,7 +283,7 @@ document.getElementById('registerForm').addEventListener('keypress', function(e)
     });
 @endif
 
-// Handle success message from session
+
 @if (session('success'))
     document.addEventListener('DOMContentLoaded', function() {
         Swal.fire({
@@ -299,7 +299,7 @@ document.getElementById('registerForm').addEventListener('keypress', function(e)
     });
 @endif
 
-// Handle error message from session
+
 @if (session('error'))
     document.addEventListener('DOMContentLoaded', function() {
         Swal.fire({

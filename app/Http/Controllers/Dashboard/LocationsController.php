@@ -10,7 +10,7 @@ class LocationsController extends Controller
 {
     public function index(Request $request)
     {
-        // Load all locations with their relationships for DataTables
+        
         $locations = Location::with('caseLocations.case')->orderBy('location_name', 'asc')->get();
         
         $stats = [
@@ -18,7 +18,7 @@ class LocationsController extends Controller
             'with_coordinates' => Location::whereNotNull('latitude')->whereNotNull('longitude')->count(),
         ];
 
-        // Get regencies from API atkooo for Kalimantan Barat (province ID: 61)
+        
         $regencies = $this->getRegenciesFromAPI();
 
         return view('dashboard.locations.index', compact('locations', 'stats', 'regencies'));
@@ -109,7 +109,7 @@ class LocationsController extends Controller
             ->whereNotNull('latitude')
             ->whereNotNull('longitude');
             
-            // Exclude specific location if provided (useful for edit forms)
+            
             if ($request->has('exclude') && $request->exclude) {
                 $query->where('location_id', '!=', $request->exclude);
             }
@@ -125,7 +125,7 @@ class LocationsController extends Controller
                         'district' => $location->district,
                         'regency' => $location->regency,
                         'province' => $location->province,
-                        'radius' => 100, // 100 meters radius
+                        'radius' => 100, 
                     ];
                 });
 
@@ -153,15 +153,15 @@ class LocationsController extends Controller
         try {
             $districtId = $request->district_id;
             
-            // Load GeoJSON data
+            
             $geojsonPath = public_path('geojson/kalbar.geojson');
             $geojsonData = json_decode(file_get_contents($geojsonPath), true);
             
-            // Find district by extracting regency ID from district ID
-            // District ID format: 6110010 -> Regency ID: 6110
-            $regencyId = substr($districtId, 0, 4); // Take first 4 digits as regency ID
             
-            // Find regency by ID in GeoJSON
+            
+            $regencyId = substr($districtId, 0, 4); 
+            
+            
             $districtFeature = null;
             foreach ($geojsonData['features'] as $feature) {
                 if (isset($feature['properties']['CC_2']) && $feature['properties']['CC_2'] === $regencyId) {
@@ -171,7 +171,7 @@ class LocationsController extends Controller
             }
             
             if ($districtFeature) {
-                // Calculate centroid from geometry
+                
                 $geometry = $districtFeature['geometry'];
                 $coordinates = $this->calculateCentroid($geometry);
                 
@@ -186,7 +186,7 @@ class LocationsController extends Controller
                 ]);
             }
             
-            // Fallback to default coordinates (Pontianak)
+            
             return response()->json([
                 'success' => true,
                 'data' => [
@@ -225,14 +225,14 @@ class LocationsController extends Controller
             }
         }
         
-        // Calculate centroid
+        
         $sumLat = 0;
         $sumLng = 0;
         $count = count($allCoords);
         
         foreach ($allCoords as $coord) {
-            $sumLng += $coord[0]; // longitude
-            $sumLat += $coord[1]; // latitude
+            $sumLng += $coord[0]; 
+            $sumLat += $coord[1]; 
         }
         
         return [
@@ -263,18 +263,18 @@ class LocationsController extends Controller
     private function getRegenciesFromAPI(): array
     {
         try {
-            $apiUrl = 'https://atkooo.github.io/api-wilayah-indonesia/api/regencies/61.json';
+            $apiUrl = 'https:
             $response = file_get_contents($apiUrl);
             
             if ($response === false) {
-                // Fallback to database if API fails
+                
                 return Location::distinct()->pluck('regency')->filter()->sort()->values()->toArray();
             }
             
             $regencies = json_decode($response, true);
             
             if (json_last_error() !== JSON_ERROR_NONE) {
-                // Fallback to database if JSON decode fails
+                
                 return Location::distinct()->pluck('regency')->filter()->sort()->values()->toArray();
             }
             
@@ -283,7 +283,7 @@ class LocationsController extends Controller
             }, $regencies);
             
         } catch (\Exception $e) {
-            // Fallback to database if any error occurs
+            
             return Location::distinct()->pluck('regency')->filter()->sort()->values()->toArray();
         }
     }

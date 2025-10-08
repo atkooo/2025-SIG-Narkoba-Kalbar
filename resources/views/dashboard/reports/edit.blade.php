@@ -198,13 +198,13 @@
 
 @push('scripts')
 <script>
-// Auto-resize textarea
+
 document.getElementById('report_content').addEventListener('input', function() {
     this.style.height = 'auto';
     this.style.height = this.scrollHeight + 'px';
 });
 
-// Form validation
+
 document.querySelector('form').addEventListener('submit', function(e) {
     const reportType = document.getElementById('report_type').value;
     const reportContent = document.getElementById('report_content').value.trim();
@@ -222,11 +222,11 @@ document.querySelector('form').addEventListener('submit', function(e) {
     }
 });
 
-// File size validation
+
 document.getElementById('attachment').addEventListener('change', function() {
     const file = this.files[0];
     if (file) {
-        const maxSize = 10 * 1024 * 1024; // 10MB
+        const maxSize = 10 * 1024 * 1024; 
         if (file.size > maxSize) {
             alert('Ukuran file terlalu besar. Maksimal 10MB.');
             this.value = '';

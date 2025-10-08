@@ -24,7 +24,7 @@ class CaseLocation extends Model
         'updated_at' => 'datetime',
     ];
 
-    // Relationships
+    
     public function case(): BelongsTo
     {
         return $this->belongsTo(CaseModel::class, 'case_id', 'case_id');

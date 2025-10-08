@@ -13,13 +13,10 @@ class UserSeeder extends Seeder
      */
     public function run(): void
     {
-        // Create Admin Users
         $this->createAdminUsers();
         
-        // Create Investigator Users
         $this->createInvestigatorUsers();
         
-        // Create Reporter Users
         $this->createReporterUsers();
     }
 

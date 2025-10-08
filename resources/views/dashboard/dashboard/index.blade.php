@@ -666,15 +666,15 @@
 @push('scripts')
 <script>
 $(document).ready(function() {
-    // Initialize DataTables for all tables
+    
     const tables = {
         'casesTable': {
             pageLength: 5,
             lengthMenu: [[5, 10, 25, 50], [5, 10, 25, 50]],
-            order: [[1, 'desc']], // Sort by date descending
+            order: [[1, 'desc']], 
             columnDefs: [
-                { orderable: false, targets: [5, 6] }, // Disable sorting on detail and action columns
-                { targets: '_all', defaultContent: '-' } // Default content for empty cells
+                { orderable: false, targets: [5, 6] }, 
+                { targets: '_all', defaultContent: '-' } 
             ],
             responsive: true,
             dom: '<"dt-layout-row"<"dt-layout-cell dt-layout-start"l><"dt-layout-cell dt-layout-center"f>>rt<"dt-layout-row"<"dt-layout-cell dt-layout-start"p><"dt-layout-cell dt-layout-end"i>>',
@@ -699,10 +699,10 @@ $(document).ready(function() {
         'suspectsTable': {
             pageLength: 5,
             lengthMenu: [[5, 10, 25, 50], [5, 10, 25, 50]],
-            order: [[0, 'asc']], // Sort by name ascending
+            order: [[0, 'asc']], 
             columnDefs: [
-                { orderable: false, targets: -1 }, // Disable sorting on action column
-                { targets: '_all', defaultContent: '-' } // Default content for empty cells
+                { orderable: false, targets: -1 }, 
+                { targets: '_all', defaultContent: '-' } 
             ],
             responsive: true,
             dom: '<"dt-layout-row"<"dt-layout-cell dt-layout-start"l><"dt-layout-cell dt-layout-center"f>>rt<"dt-layout-row"<"dt-layout-cell dt-layout-start"p><"dt-layout-cell dt-layout-end"i>>',
@@ -727,10 +727,10 @@ $(document).ready(function() {
         'reportsTable': {
             pageLength: 5,
             lengthMenu: [[5, 10, 25, 50], [5, 10, 25, 50]],
-            order: [[0, 'desc']], // Sort by ID descending
+            order: [[0, 'desc']], 
             columnDefs: [
-                { orderable: false, targets: -1 }, // Disable sorting on action column
-                { targets: '_all', defaultContent: '-' } // Default content for empty cells
+                { orderable: false, targets: -1 }, 
+                { targets: '_all', defaultContent: '-' } 
             ],
             responsive: true,
             dom: '<"dt-layout-row"<"dt-layout-cell dt-layout-start"l><"dt-layout-cell dt-layout-center"f>>rt<"dt-layout-row"<"dt-layout-cell dt-layout-start"p><"dt-layout-cell dt-layout-end"i>>',
@@ -755,10 +755,10 @@ $(document).ready(function() {
         'evidenceTable': {
             pageLength: 5,
             lengthMenu: [[5, 10, 25, 50], [5, 10, 25, 50]],
-            order: [[0, 'desc']], // Sort by ID descending
+            order: [[0, 'desc']], 
             columnDefs: [
-                { orderable: false, targets: -1 }, // Disable sorting on action column
-                { targets: '_all', defaultContent: '-' } // Default content for empty cells
+                { orderable: false, targets: -1 }, 
+                { targets: '_all', defaultContent: '-' } 
             ],
             responsive: true,
             dom: '<"dt-layout-row"<"dt-layout-cell dt-layout-start"l><"dt-layout-cell dt-layout-center"f>>rt<"dt-layout-row"<"dt-layout-cell dt-layout-start"p><"dt-layout-cell dt-layout-end"i>>',
@@ -783,10 +783,10 @@ $(document).ready(function() {
         'locationsTable': {
             pageLength: 5,
             lengthMenu: [[5, 10, 25, 50], [5, 10, 25, 50]],
-            order: [[0, 'asc']], // Sort by name ascending
+            order: [[0, 'asc']], 
             columnDefs: [
-                { orderable: false, targets: -1 }, // Disable sorting on action column
-                { targets: '_all', defaultContent: '-' } // Default content for empty cells
+                { orderable: false, targets: -1 }, 
+                { targets: '_all', defaultContent: '-' } 
             ],
             responsive: true,
             dom: '<"dt-layout-row"<"dt-layout-cell dt-layout-start"l><"dt-layout-cell dt-layout-center"f>>rt<"dt-layout-row"<"dt-layout-cell dt-layout-start"p><"dt-layout-cell dt-layout-end"i>>',
@@ -810,11 +810,11 @@ $(document).ready(function() {
         }
     };
 
-    // Initialize each table
+    
     Object.keys(tables).forEach(tableId => {
         if ($('#' + tableId).length) {
             try {
-                // Check if table has data before initializing DataTables
+                
                 const table = $('#' + tableId);
                 const tbody = table.find('tbody');
                 const hasData = tbody.find('tr').length > 0 && !tbody.find('tr').hasClass('empty-state');
@@ -822,7 +822,7 @@ $(document).ready(function() {
                 if (hasData) {
                     $('#' + tableId).DataTable(tables[tableId]);
                 } else {
-                    // Initialize with minimal config for empty tables
+                    
                     $('#' + tableId).DataTable({
                         ...tables[tableId],
                         data: [],
@@ -833,7 +833,7 @@ $(document).ready(function() {
                 }
             } catch (error) {
                 console.warn('Error initializing DataTable for ' + tableId + ':', error);
-                // Fallback: initialize with basic config
+                
                 try {
                     $('#' + tableId).DataTable({
                         pageLength: 5,
@@ -849,7 +849,7 @@ $(document).ready(function() {
         }
     });
 
-    // Tab configuration with titles and descriptions
+    
     const tabConfig = {
         'cases': {
             title: 'Daftar Kasus Terbaru',
@@ -908,7 +908,7 @@ $(document).ready(function() {
         }
     };
 
-    // Function to update tab title and description
+    
     function updateTabInfo(tabId) {
         const config = tabConfig[tabId];
         if (!config) return;
@@ -917,16 +917,16 @@ $(document).ready(function() {
         const descriptionElement = $('#tabDescription');
         const actionsElement = $('#tabActions');
 
-        // Update title with icon
+        
         titleElement.html(`
             <i class="${config.icon} ${config.iconColor} me-2"></i>
             ${config.title}
         `);
 
-        // Update description
+        
         descriptionElement.text(config.description);
 
-        // Update action button
+        
         if (config.actionDisabled) {
             actionsElement.html(`
                 <button class="btn btn-outline-secondary btn-sm" disabled>
@@ -944,31 +944,31 @@ $(document).ready(function() {
         }
     }
 
-    // Add event listeners to all tab buttons
+    
     $('#dashboardTabs button[data-bs-toggle="tab"]').on('shown.bs.tab', function(event) {
-        const targetTab = $(event.target).attr('data-bs-target').substring(1); // Remove #
+        const targetTab = $(event.target).attr('data-bs-target').substring(1); 
         updateTabInfo(targetTab);
     });
 
-    // Initialize with the active tab (cases)
+    
     updateTabInfo('cases');
 
-    // Add click functionality to stats cards
+    
     $('.clickable-stats-card').on('click', function() {
         const targetRoute = $(this).data('route');
         
         if (targetRoute) {
-            // Add visual feedback
+            
             $(this).addClass('clicked');
             
-            // Redirect to the route after a short delay for visual feedback
+            
             setTimeout(() => {
                 window.location.href = targetRoute;
             }, 150);
         }
     });
     
-    // Delete case functionality
+    
     $(document).on('click', '.delete-case-btn', function() {
         const caseId = $(this).data('case-id');
         const caseNumber = $(this).data('case-number');
@@ -1000,7 +1000,7 @@ $(document).ready(function() {
             focusCancel: true
         }).then((result) => {
             if (result.isConfirmed) {
-                // Show loading
+                
                 Swal.fire({
                     title: 'Menghapus Kasus...',
                     text: 'Sedang memproses penghapusan kasus',
@@ -1012,7 +1012,7 @@ $(document).ready(function() {
                     }
                 });
                 
-                // Create form and submit
+                
                 const form = $('<form>', {
                     'method': 'POST',
                     'action': '{{ route("dashboard.cases.destroy", ":caseId") }}'.replace(':caseId', caseId)

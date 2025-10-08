@@ -457,7 +457,7 @@
 $(document).ready(function() {
     let table = null;
     
-    // Initialize DataTable
+    
     if ($('#reportsTable').length) {
         try {
             table = $('#reportsTable').DataTable({
@@ -465,13 +465,13 @@ $(document).ready(function() {
             lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
             order: [[0, 'desc']],
             columnDefs: [
-                { orderable: false, targets: -1 }, // Disable sorting on action column
-                { targets: '_all', defaultContent: '' } // Handle missing data gracefully
+                { orderable: false, targets: -1 }, 
+                { targets: '_all', defaultContent: '' } 
             ],
             responsive: true,
             autoWidth: false,
-            destroy: true, // Allow reinitialization
-            searching: false, // Disable built-in search since we have custom search
+            destroy: true, 
+            searching: false, 
             dom: '<"dt-layout-row"<"dt-layout-cell dt-layout-start"l>>rt<"dt-layout-row"<"dt-layout-cell dt-layout-start"p><"dt-layout-cell dt-layout-end"i>>',
             layout: {
                 topStart: 'length',
@@ -502,7 +502,7 @@ $(document).ready(function() {
         }
     }
     
-    // Live search functionality
+    
     $('#liveSearch').on('keyup', function() {
         if (table) {
             table.search(this.value).draw();
@@ -511,7 +511,7 @@ $(document).ready(function() {
     });
     
     
-    // Report Type filter
+    
     $('#reportTypeFilter').on('change', function() {
         const value = this.value;
         if (table) {
@@ -524,7 +524,7 @@ $(document).ready(function() {
         updateActiveFilters();
     });
     
-    // Status filter
+    
     $('#statusFilter').on('change', function() {
         const value = this.value;
         if (table) {
@@ -537,7 +537,7 @@ $(document).ready(function() {
         updateActiveFilters();
     });
     
-    // Date filter
+    
     $('#dateFilter').on('change', function() {
         const value = this.value;
         if (table) {
@@ -573,13 +573,13 @@ $(document).ready(function() {
         updateActiveFilters();
     });
     
-    // Update active filters display
+    
     function updateActiveFilters() {
         const activeFiltersDiv = $('#activeFilters');
         const filterBadgesDiv = $('#filterBadges');
         const badges = [];
         
-        // Search filter
+        
         const searchValue = $('#liveSearch').val();
         if (searchValue) {
             badges.push(`<span class="filter-badge">
@@ -589,7 +589,7 @@ $(document).ready(function() {
         }
         
         
-        // Report Type filter
+        
         const reportTypeValue = $('#reportTypeFilter').val();
         if (reportTypeValue) {
             const typeText = {
@@ -607,7 +607,7 @@ $(document).ready(function() {
             </span>`);
         }
         
-        // Status filter
+        
         const statusValue = $('#statusFilter').val();
         if (statusValue) {
             const statusText = {
@@ -622,7 +622,7 @@ $(document).ready(function() {
             </span>`);
         }
         
-        // Date filter
+        
         const dateValue = $('#dateFilter').val();
         if (dateValue) {
             const dateText = {
@@ -645,7 +645,7 @@ $(document).ready(function() {
         }
     }
     
-    // Clear individual filters
+    
     $(document).on('click', '[data-filter]', function() {
         const filterType = $(this).data('filter');
         
@@ -670,7 +670,7 @@ $(document).ready(function() {
         updateActiveFilters();
     });
     
-    // Clear all filters
+    
     $('#clearAllFilters').on('click', function() {
         $('#liveSearch').val('');
         $('#reportTypeFilter').val('');
@@ -683,22 +683,22 @@ $(document).ready(function() {
         updateActiveFilters();
     });
     
-    // Add focus effects
+    
     $('.search-filters .form-control, .search-filters .form-select').on('focus', function() {
         $(this).closest('.form-floating').addClass('focused');
     }).on('blur', function() {
         $(this).closest('.form-floating').removeClass('focused');
     });
     
-    // Keyboard shortcuts
+    
     $(document).on('keydown', function(e) {
-        // Ctrl/Cmd + K to focus search
+        
         if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
             e.preventDefault();
             $('#liveSearch').focus();
         }
         
-        // Escape to clear search
+        
         if (e.key === 'Escape' && $('#liveSearch').is(':focus')) {
             $('#liveSearch').val('');
             if (table) table.search('').draw();

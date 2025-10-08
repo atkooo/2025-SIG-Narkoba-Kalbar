@@ -15,7 +15,7 @@ class ReportsController extends Controller
 {
     public function index(Request $request)
     {
-        // Load all reports with their relationships for DataTables
+        
         $reports = Report::with(['case', 'reporter', 'approver', 'location'])->orderBy('report_id', 'desc')->get();
         
         $stats = [
@@ -43,7 +43,7 @@ class ReportsController extends Controller
             'case_id' => 'required|exists:cases,case_id',
             'report_type' => 'required|in:investigasi,pengawasan,penutup,statistik',
             'report_content' => 'required|string',
-            'attachment' => 'nullable|file|mimes:pdf,doc,docx,xls,xlsx|max:10240', // 10MB
+            'attachment' => 'nullable|file|mimes:pdf,doc,docx,xls,xlsx|max:10240', 
         ]);
 
         try {
@@ -54,7 +54,7 @@ class ReportsController extends Controller
                 $attachmentPath = $request->file('attachment')->store('report_attachments', 'public');
             }
 
-            // Create report
+            
             $report = Report::create([
                 'case_id' => $request->case_id,
                 'reporter_id' => auth()->id(),
@@ -85,7 +85,7 @@ class ReportsController extends Controller
     {
         $report->load(['case.reporter', 'case.handler', 'reporter', 'approver', 'followups.submitter', 'location']);
         
-        // Get all cases for association dropdown if report doesn't have case
+        
         $cases = null;
         if (!$report->hasCase()) {
             $cases = CaseModel::with('location')
@@ -99,13 +99,13 @@ class ReportsController extends Controller
 
     public function edit(Report $report)
     {
-        // Only allow edit if status is pending AND user is the original reporter
+        
         if ($report->status !== 'pending') {
             return redirect()->route('dashboard.reports.show', $report->report_id)
                 ->withErrors(['error' => 'Laporan yang sudah disetujui tidak dapat diedit']);
         }
 
-        // Only the original reporter can edit their report
+        
         if ($report->reporter_id !== auth()->id()) {
             return redirect()->route('dashboard.reports.show', $report->report_id)
                 ->withErrors(['error' => 'Anda hanya dapat mengedit laporan yang Anda buat sendiri']);
@@ -118,13 +118,13 @@ class ReportsController extends Controller
 
     public function update(Request $request, Report $report)
     {
-        // Only allow update if status is pending AND user is the original reporter
+        
         if ($report->status !== 'pending') {
             return redirect()->route('dashboard.reports.show', $report->report_id)
                 ->withErrors(['error' => 'Laporan yang sudah disetujui tidak dapat diedit']);
         }
 
-        // Only the original reporter can update their report
+        
         if ($report->reporter_id !== auth()->id()) {
             return redirect()->route('dashboard.reports.show', $report->report_id)
                 ->withErrors(['error' => 'Anda hanya dapat mengedit laporan yang Anda buat sendiri']);
@@ -141,18 +141,18 @@ class ReportsController extends Controller
 
             $attachmentPath = $report->attachment;
 
-            // Handle new attachment upload
+            
             if ($request->hasFile('attachment')) {
-                // Delete old attachment
+                
                 if ($attachmentPath) {
                     Storage::disk('public')->delete($attachmentPath);
                 }
                 
-                // Store new attachment
+                
                 $attachmentPath = $request->file('attachment')->store('report_attachments', 'public');
             }
 
-            // Update report
+            
             $report->update([
                 'report_type' => $request->report_type,
                 'report_content' => $request->report_content,
@@ -173,7 +173,7 @@ class ReportsController extends Controller
     public function destroy(Report $report)
     {
         try {
-            // Delete attachment if exists
+            
             if ($report->attachment) {
                 Storage::disk('public')->delete($report->attachment);
             }
@@ -283,7 +283,7 @@ class ReportsController extends Controller
      */
     public function associateWithCase(Request $request, Report $report)
     {
-        // Check if report is approved
+        
         if (!$report->isApproved()) {
             return back()->withErrors(['error' => 'Laporan harus disetujui terlebih dahulu sebelum dapat dikaitkan dengan kasus.']);
         }
@@ -311,7 +311,7 @@ class ReportsController extends Controller
      */
     public function createCaseFromReport(Request $request, Report $report)
     {
-        // Check if report is approved
+        
         if (!$report->isApproved()) {
             return back()->withErrors(['error' => 'Laporan harus disetujui terlebih dahulu sebelum dapat dibuat menjadi kasus baru.']);
         }
@@ -325,7 +325,7 @@ class ReportsController extends Controller
         try {
             DB::beginTransaction();
 
-            // Create case (case number will be auto-generated by the model)
+            
             $case = CaseModel::create([
                 'incident_date' => $request->incident_date,
                 'location_id' => $request->location_id,
@@ -337,7 +337,7 @@ class ReportsController extends Controller
                 'unit' => 'Bid Berantas',
             ]);
 
-            // Update report to link with new case
+            
             $report->update([
                 'case_id' => $case->case_id,
                 'admin_notes' => 'Kasus baru dibuat dari laporan ini',

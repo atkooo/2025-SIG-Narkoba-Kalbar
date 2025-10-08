@@ -11,7 +11,7 @@ class HomeController extends Controller
 {
     public function index()
     {
-        // Get statistics for public display
+        
         $stats = [
             'total_cases' => CaseModel::count(),
             'total_suspects' => Suspect::count(),

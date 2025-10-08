@@ -46,7 +46,7 @@ class Report extends Model
         'updated_at' => 'datetime',
     ];
 
-    // Relationships
+    
     public function case(): BelongsTo
     {
         return $this->belongsTo(CaseModel::class, 'case_id', 'case_id');
@@ -72,7 +72,7 @@ class Report extends Model
         return $this->belongsTo(Location::class, 'location_id', 'location_id');
     }
 
-    // Helper methods
+    
     public function hasCase(): bool
     {
         return !is_null($this->case_id);
@@ -125,7 +125,7 @@ class Report extends Model
         };
     }
 
-    // New helper methods for additional fields
+    
     public function isConfidential(): bool
     {
         return $this->is_confidential;
@@ -192,7 +192,7 @@ class Report extends Model
         }
     }
 
-    // Follow-up helper methods
+    
     public function hasFollowups(): bool
     {
         return $this->followups()->exists();
@@ -203,14 +203,14 @@ class Report extends Model
         return $this->followups()->latest('submitted_at')->first();
     }
 
-    // Report number helper methods
+    
     public function getFormattedReportNumber(): string
     {
         if (!$this->report_number) {
             return 'Nomor tidak tersedia';
         }
 
-        // Parse the report number format: LAP-KALBAR-YYYY-MM-DD-XXXX
+        
         if (preg_match('/^LAP-KALBAR-(\d{4})-(\d{2})-(\d{2})-(\d{4})$/', $this->report_number, $matches)) {
             $year = $matches[1];
             $month = $matches[2];
@@ -221,7 +221,7 @@ class Report extends Model
             return "LAP-KALBAR-{$day} {$monthName} {$year}-{$sequence}";
         }
 
-        // Fallback for old format or other formats
+        
         return $this->report_number;
     }
 
@@ -237,7 +237,7 @@ class Report extends Model
             ];
         }
 
-        // Parse the report number format: LAP-KALBAR-YYYY-MM-DD-XXXX
+        
         if (preg_match('/^LAP-KALBAR-(\d{4})-(\d{2})-(\d{2})-(\d{4})$/', $this->report_number, $matches)) {
             $year = $matches[1];
             $month = $matches[2];
@@ -256,7 +256,7 @@ class Report extends Model
             ];
         }
 
-        // Fallback for old format
+        
         return [
             'full' => $this->report_number,
             'short' => $this->report_number,

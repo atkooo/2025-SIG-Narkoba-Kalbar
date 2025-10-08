@@ -198,7 +198,7 @@ function togglePassword(fieldId) {
     }
 }
 
-// Profile Update Form Handler
+
 document.getElementById('profileUpdateForm').addEventListener('submit', async function(e) {
     e.preventDefault();
     
@@ -206,10 +206,10 @@ document.getElementById('profileUpdateForm').addEventListener('submit', async fu
     const submitButton = this.querySelector('button[type="submit"]');
     const originalText = submitButton.innerHTML;
     
-    // Show loading
+    
     const loadingAlert = showLoading('Memperbarui Profile...', 'Mohon tunggu sebentar');
     
-    // Disable submit button
+    
     submitButton.disabled = true;
     submitButton.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Memproses...';
     
@@ -226,53 +226,53 @@ document.getElementById('profileUpdateForm').addEventListener('submit', async fu
         const result = await response.json();
         
         if (response.ok) {
-            // Close loading
+            
             loadingAlert.close();
             
-            // Show success notification
+            
             showSuccess('Berhasil!', 'Profile berhasil diperbarui');
             
-            // Reset form state
+            
             submitButton.disabled = false;
             submitButton.innerHTML = originalText;
             
-            // Clear preview flag if exists
+            
             const imagePreviewContainer = document.getElementById('imagePreviewContainer');
             imagePreviewContainer.removeAttribute('data-has-preview');
             
-            // Reload page after a short delay to show updated data
+            
             setTimeout(() => {
                 window.location.reload();
             }, 1500);
         } else {
-            // Close loading
+            
             loadingAlert.close();
             
-            // Show error notification
+            
             if (result.errors) {
                 showValidationError(result.errors);
             } else {
                 showError('Gagal!', result.message || 'Terjadi kesalahan saat memperbarui profile');
             }
             
-            // Reset form state
+            
             submitButton.disabled = false;
             submitButton.innerHTML = originalText;
         }
     } catch (error) {
-        // Close loading
+        
         loadingAlert.close();
         
-        // Show error notification
+        
         showError('Gagal!', 'Terjadi kesalahan jaringan. Silakan coba lagi.');
         
-        // Reset form state
+        
         submitButton.disabled = false;
         submitButton.innerHTML = originalText;
     }
 });
 
-// Password Change Form Handler
+
 document.getElementById('passwordChangeForm').addEventListener('submit', async function(e) {
     e.preventDefault();
     
@@ -280,10 +280,10 @@ document.getElementById('passwordChangeForm').addEventListener('submit', async f
     const submitButton = this.querySelector('button[type="submit"]');
     const originalText = submitButton.innerHTML;
     
-    // Show loading
+    
     const loadingAlert = showLoading('Mengubah Password...', 'Mohon tunggu sebentar');
     
-    // Disable submit button
+    
     submitButton.disabled = true;
     submitButton.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Memproses...';
     
@@ -300,65 +300,65 @@ document.getElementById('passwordChangeForm').addEventListener('submit', async f
         const result = await response.json();
         
         if (response.ok) {
-            // Close loading
+            
             loadingAlert.close();
             
-            // Show success notification
+            
             showSuccess('Berhasil!', 'Password berhasil diubah');
             
-            // Reset form
+            
             this.reset();
             
-            // Reset form state
+            
             submitButton.disabled = false;
             submitButton.innerHTML = originalText;
         } else {
-            // Close loading
+            
             loadingAlert.close();
             
-            // Show error notification
+            
             if (result.errors) {
                 showValidationError(result.errors);
             } else {
                 showError('Gagal!', result.message || 'Terjadi kesalahan saat mengubah password');
             }
             
-            // Reset form state
+            
             submitButton.disabled = false;
             submitButton.innerHTML = originalText;
         }
     } catch (error) {
-        // Close loading
+        
         loadingAlert.close();
         
-        // Show error notification
+        
         showError('Gagal!', 'Terjadi kesalahan jaringan. Silakan coba lagi.');
         
-        // Reset form state
+        
         submitButton.disabled = false;
         submitButton.innerHTML = originalText;
     }
 });
 
-// Show success notification if redirected with success message
+
 @if(session('success'))
     document.addEventListener('DOMContentLoaded', function() {
         showSuccess('Berhasil!', '{{ session('success') }}');
     });
 @endif
 
-// Image upload functionality
+
 document.addEventListener('DOMContentLoaded', function() {
     const imageUploadArea = document.getElementById('imageUploadArea');
     const profileImageInput = document.getElementById('profileImageInput');
     const imagePreviewContainer = document.getElementById('imagePreviewContainer');
 
-    // Click to upload
+    
     imageUploadArea.addEventListener('click', function() {
         profileImageInput.click();
     });
 
-    // File input change
+    
     profileImageInput.addEventListener('change', function(e) {
         const file = e.target.files[0];
         if (file) {
@@ -366,7 +366,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 
-    // Drag and drop functionality
+    
     imageUploadArea.addEventListener('dragover', function(e) {
         e.preventDefault();
         imageUploadArea.classList.add('dragover');
@@ -404,7 +404,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     </button>
                 </div>
             `;
-            // Mark that we have a preview (not saved image)
+            
             imagePreviewContainer.setAttribute('data-has-preview', 'true');
         };
         reader.readAsDataURL(file);
@@ -412,7 +412,7 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 function removeImagePreview(event) {
-    // Prevent event bubbling to avoid triggering image upload
+    
     if (event) {
         event.stopPropagation();
         event.preventDefault();
@@ -421,11 +421,11 @@ function removeImagePreview(event) {
     const imagePreviewContainer = document.getElementById('imagePreviewContainer');
     const profileImageInput = document.getElementById('profileImageInput');
     
-    // Check if we're removing a preview (not saved image)
+    
     const hasPreview = imagePreviewContainer.getAttribute('data-has-preview') === 'true';
     
     if (hasPreview) {
-        // If it's just a preview (not saved), restore to original state
+        
         @if($user->profile_image)
             imagePreviewContainer.innerHTML = `
                 <img src="{{ $user->profile_image_url }}" alt="Current Profile" class="image-preview" id="currentImagePreview" style="width: 200px !important; height: 200px !important; object-fit: cover !important; margin: 10px auto !important; display: block !important; border-radius: 50% !important;">
@@ -442,22 +442,22 @@ function removeImagePreview(event) {
                 <p class="text-muted small">Supports: JPG, PNG, GIF (Max: 2MB)</p>
             `;
         @endif
-        // Remove the preview flag
+        
         imagePreviewContainer.removeAttribute('data-has-preview');
     }
     
-    // Clear the file input
+    
     profileImageInput.value = '';
 }
 
 function deleteProfileImage(event) {
-    // Prevent event bubbling to avoid triggering image upload
+    
     if (event) {
         event.stopPropagation();
         event.preventDefault();
     }
     
-    // Show confirmation dialog using SweetAlert
+    
     Swal.fire({
         title: 'Hapus Gambar Profil?',
         text: 'Apakah Anda yakin ingin menghapus gambar profil? Tindakan ini tidak dapat dibatalkan.',
@@ -472,10 +472,10 @@ function deleteProfileImage(event) {
         }
     }).then((result) => {
         if (result.isConfirmed) {
-            // Show loading
+            
             const loadingAlert = showLoading('Menghapus Gambar...', 'Mohon tunggu sebentar');
             
-            // Make delete request
+            
             fetch('{{ route('public.profile.image.delete') }}', {
                 method: 'DELETE',
                 headers: {
@@ -488,7 +488,7 @@ function deleteProfileImage(event) {
                 loadingAlert.close();
                 
                 if (data.success) {
-                    // Show success alert
+                    
                     Swal.fire({
                         icon: 'success',
                         title: 'Berhasil!',
@@ -500,7 +500,7 @@ function deleteProfileImage(event) {
                         position: 'top-end'
                     });
                     
-                    // Reload page to show updated state
+                    
                     setTimeout(() => {
                         window.location.reload();
                     }, 2000);

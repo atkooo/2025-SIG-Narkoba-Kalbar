@@ -15,7 +15,7 @@ class MapController extends Controller
      */
     public function index(Request $request)
     {
-        // Get basic statistics for the page
+        
         $stats = [
             'total_cases' => CaseModel::count(),
             'total_reports' => Report::count(),
@@ -34,7 +34,7 @@ class MapController extends Controller
                 ->count(),
         ];
 
-        // Get filter options
+        
         $statusOptions = [
             'all' => 'Semua Status',
             'dilaporkan' => 'Dilaporkan',

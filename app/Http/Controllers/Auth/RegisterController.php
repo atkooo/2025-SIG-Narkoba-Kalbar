@@ -36,7 +36,7 @@ class RegisterController extends Controller
 
         auth()->login($user);
 
-        // Redirect ke profile publik karena semua user register mendapat role masyarakat
+        
         return redirect()->route('public.index');
     }
 }

@@ -74,7 +74,7 @@
                                         @if($location->latitude && $location->longitude)
                                             {{ $location->latitude }}, {{ $location->longitude }}
                                             <br><small class="text-muted">
-                                                <a href="https://maps.google.com/?q={{ $location->latitude }},{{ $location->longitude }}" 
+                                                <a href="https:
                                                    target="_blank" class="text-decoration-none">
                                                     <i class="fas fa-external-link-alt"></i> Lihat di Google Maps
                                                 </a>
@@ -174,7 +174,7 @@
                             <i class="fas fa-list"></i> Daftar Lokasi
                         </a>
                         @if($location->latitude && $location->longitude)
-                            <a href="https://maps.google.com/?q={{ $location->latitude }},{{ $location->longitude }}" 
+                            <a href="https:
                                target="_blank" class="btn btn-info">
                                 <i class="fas fa-map"></i> Lihat di Google Maps
                             </a>

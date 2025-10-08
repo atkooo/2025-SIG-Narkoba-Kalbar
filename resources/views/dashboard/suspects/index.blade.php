@@ -537,14 +537,14 @@ $(document).ready(function() {
     let allCards = $('.suspect-card');
     let visibleCards = allCards;
     let currentPage = 1;
-    let cardsPerPage = 9; // 3x3 grid
+    let cardsPerPage = 9; 
     
-    // Initialize card display
+    
     function initializeCards() {
         updateCardDisplay();
     }
     
-    // Update card display based on current page
+    
     function updateCardDisplay() {
         const startIndex = (currentPage - 1) * cardsPerPage;
         const endIndex = startIndex + cardsPerPage;
@@ -555,7 +555,7 @@ $(document).ready(function() {
         updatePagination();
     }
     
-    // Update pagination
+    
     function updatePagination() {
         const totalPages = Math.ceil(visibleCards.length / cardsPerPage);
         const pagination = $('.pagination');
@@ -569,14 +569,14 @@ $(document).ready(function() {
         
         let paginationHtml = '';
         
-        // Previous button
+        
         if (currentPage > 1) {
             paginationHtml += `<li class="page-item"><a class="page-link" href="#" data-page="${currentPage - 1}"><i class="fas fa-angle-left"></i> Previous</a></li>`;
         } else {
             paginationHtml += `<li class="page-item disabled"><span class="page-link"><i class="fas fa-angle-left"></i> Previous</span></li>`;
         }
         
-        // Page numbers with smart ellipsis
+        
         const maxVisiblePages = 5;
         let startPage = Math.max(1, currentPage - Math.floor(maxVisiblePages / 2));
         let endPage = Math.min(totalPages, startPage + maxVisiblePages - 1);
@@ -607,7 +607,7 @@ $(document).ready(function() {
             paginationHtml += `<li class="page-item"><a class="page-link" href="#" data-page="${totalPages}">${totalPages}</a></li>`;
         }
         
-        // Next button
+        
         if (currentPage < totalPages) {
             paginationHtml += `<li class="page-item"><a class="page-link" href="#" data-page="${currentPage + 1}">Next <i class="fas fa-angle-right"></i></a></li>`;
         } else {
@@ -616,11 +616,11 @@ $(document).ready(function() {
         
         pagination.html(paginationHtml);
         
-        // Update pagination info
+        
         updatePaginationInfo();
     }
     
-    // Update pagination info
+    
     function updatePaginationInfo() {
         const startIndex = (currentPage - 1) * cardsPerPage + 1;
         const endIndex = Math.min(currentPage * cardsPerPage, visibleCards.length);
@@ -637,7 +637,7 @@ $(document).ready(function() {
         $('.pagination').before(infoHtml);
     }
     
-    // Pagination click handler
+    
     $(document).on('click', '.pagination a', function(e) {
         e.preventDefault();
         const page = parseInt($(this).data('page'));
@@ -647,34 +647,34 @@ $(document).ready(function() {
         }
     });
     
-    // Initialize
+    
     initializeCards();
     
-    // Live search functionality
+    
     $('#liveSearch').on('keyup', function() {
         filterCards();
         updateActiveFilters();
     });
     
-    // Gender filter
+    
     $('#genderFilter').on('change', function() {
         filterCards();
         updateActiveFilters();
     });
     
-    // Age filter
+    
     $('#ageFilter').on('change', function() {
         filterCards();
         updateActiveFilters();
     });
     
-    // Case filter
+    
     $('#caseFilter').on('change', function() {
         filterCards();
         updateActiveFilters();
     });
     
-    // Filter cards based on current filters
+    
     function filterCards() {
         const searchTerm = $('#liveSearch').val().toLowerCase();
         const genderFilter = $('#genderFilter').val();
@@ -688,17 +688,17 @@ $(document).ready(function() {
             const age = parseInt($card.data('age')) || 0;
             const cases = $card.data('cases') || '';
             
-            // Search filter
+            
             if (searchTerm && !name.includes(searchTerm)) {
                 return false;
             }
             
-            // Gender filter
+            
             if (genderFilter && gender !== genderFilter) {
                 return false;
             }
             
-            // Age filter
+            
             if (ageFilter) {
                 switch(ageFilter) {
                     case '18-25':
@@ -716,7 +716,7 @@ $(document).ready(function() {
                 }
             }
     
-    // Case filter
+    
             if (caseFilter && cases !== caseFilter) {
                 return false;
             }
@@ -724,17 +724,17 @@ $(document).ready(function() {
             return true;
         });
         
-        currentPage = 1; // Reset to first page
+        currentPage = 1; 
         updateCardDisplay();
     }
     
-    // Update active filters display
+    
     function updateActiveFilters() {
         const activeFiltersDiv = $('#activeFilters');
         const filterBadgesDiv = $('#filterBadges');
         const badges = [];
         
-        // Search filter
+        
         const searchValue = $('#liveSearch').val();
         if (searchValue) {
             badges.push(`<span class="filter-badge">
@@ -743,7 +743,7 @@ $(document).ready(function() {
             </span>`);
         }
         
-        // Gender filter
+        
         const genderValue = $('#genderFilter').val();
         if (genderValue) {
             const genderText = genderValue === 'male' ? 'Laki-laki' : 'Perempuan';
@@ -753,7 +753,7 @@ $(document).ready(function() {
             </span>`);
         }
         
-        // Age filter
+        
         const ageValue = $('#ageFilter').val();
         if (ageValue) {
             badges.push(`<span class="filter-badge">
@@ -762,7 +762,7 @@ $(document).ready(function() {
             </span>`);
         }
         
-        // Case filter
+        
         const caseValue = $('#caseFilter').val();
         if (caseValue) {
             const caseText = caseValue === 'has-case' ? 'Has Case' : 'No Case';
@@ -780,7 +780,7 @@ $(document).ready(function() {
         }
     }
     
-    // Clear individual filters
+    
     $(document).on('click', '[data-filter]', function() {
         const filterType = $(this).data('filter');
         
@@ -802,7 +802,7 @@ $(document).ready(function() {
         updateActiveFilters();
     });
     
-    // Clear all filters
+    
     $('#clearAllFilters').on('click', function() {
         $('#liveSearch').val('');
         $('#genderFilter').val('');
@@ -813,22 +813,22 @@ $(document).ready(function() {
         updateActiveFilters();
     });
     
-    // Add focus effects
+    
     $('.search-filters .form-control, .search-filters .form-select').on('focus', function() {
         $(this).closest('.form-floating').addClass('focused');
     }).on('blur', function() {
         $(this).closest('.form-floating').removeClass('focused');
     });
     
-    // Keyboard shortcuts
+    
     $(document).on('keydown', function(e) {
-        // Ctrl/Cmd + K to focus search
+        
         if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
             e.preventDefault();
             $('#liveSearch').focus();
         }
         
-        // Escape to clear search
+        
         if (e.key === 'Escape' && $('#liveSearch').is(':focus')) {
             $('#liveSearch').val('');
             filterCards();
@@ -836,10 +836,10 @@ $(document).ready(function() {
         }
     });
 
-    // Bulk Actions JavaScript
+    
     let selectedSuspects = [];
     
-    // Handle checkbox changes
+    
     $(document).on('change', '.suspect-checkbox', function() {
         const suspectId = $(this).val();
         const isChecked = $(this).is(':checked');
@@ -856,7 +856,7 @@ $(document).ready(function() {
         updateSelectAllCheckbox();
     });
     
-    // Select all checkbox
+    
     $('#selectAllSuspects').on('change', function() {
         const isChecked = $(this).is(':checked');
         $('.suspect-checkbox').prop('checked', isChecked);
@@ -872,7 +872,7 @@ $(document).ready(function() {
         updateBulkButtons();
     });
     
-    // Update select all checkbox state
+    
     function updateSelectAllCheckbox() {
         const totalCheckboxes = $('.suspect-checkbox').length;
         const checkedCheckboxes = $('.suspect-checkbox:checked').length;
@@ -886,7 +886,7 @@ $(document).ready(function() {
         }
     }
     
-    // Update bulk action buttons
+    
     function updateBulkButtons() {
         const hasSelection = selectedSuspects.length > 0;
         $('#bulkDeleteBtn').prop('disabled', !hasSelection);
@@ -901,7 +901,7 @@ $(document).ready(function() {
         }
     }
     
-    // Bulk delete
+    
     $('#bulkDeleteBtn').on('click', function() {
         if (selectedSuspects.length === 0) return;
         
@@ -921,13 +921,13 @@ $(document).ready(function() {
         });
     });
     
-    // Bulk export
+    
     $('#bulkExportBtn').on('click', function() {
         if (selectedSuspects.length === 0) return;
         performBulkAction('export');
     });
     
-    // Perform bulk action
+    
     function performBulkAction(action) {
         const form = $('<form>', {
             method: 'POST',
@@ -958,7 +958,7 @@ $(document).ready(function() {
         form.submit();
     }
     
-    // Individual delete function
+    
     window.confirmDeleteSuspect = function(suspectId, suspectName) {
         Swal.fire({
             title: 'Konfirmasi Hapus',

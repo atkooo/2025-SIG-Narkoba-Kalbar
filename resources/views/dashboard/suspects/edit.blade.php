@@ -310,7 +310,7 @@
 @push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    // Auto calculate age from birth date
+    
     const birthDateInput = document.getElementById('birth_date');
     const ageInput = document.getElementById('age');
     
@@ -329,19 +329,19 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 
-    // NIK validation
+    
     const nikInput = document.getElementById('nik');
     nikInput.addEventListener('input', function() {
         this.value = this.value.replace(/[^0-9]/g, '');
     });
 
-    // Phone number validation
+    
     const phoneInput = document.getElementById('phone_number');
     phoneInput.addEventListener('input', function() {
         this.value = this.value.replace(/[^0-9+\-\s]/g, '');
     });
 
-    // Form validation
+    
     const form = document.getElementById('suspectForm');
     form.addEventListener('submit', function(e) {
         const nik = nikInput.value;

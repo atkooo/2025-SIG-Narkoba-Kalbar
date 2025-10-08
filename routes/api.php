@@ -19,7 +19,7 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
 });
 
-// Public API routes for map data
+
 Route::prefix('public')->group(function () {
     Route::get('/cases.geojson', [PublicMapController::class, 'getCasesGeoJSON']);
     Route::get('/cases/stats', [PublicMapController::class, 'getCasesStats']);

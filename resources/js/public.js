@@ -1,10 +1,10 @@
-// Simple animations on load
+
 document.addEventListener('DOMContentLoaded', function () {
     const fadeElements = document.querySelectorAll('.fade-in');
     const slideElements = document.querySelectorAll('.slide-up');
     const navbar = document.querySelector('.navbar');
 
-    // Navbar scroll effect
+    
     function handleScroll() {
         if (navbar) {
             if (window.scrollY > 50) {
@@ -17,10 +17,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
     window.addEventListener('scroll', handleScroll);
 
-    // Initial check for page load
+    
     handleScroll();
 
-    // Existing animations
+    
     fadeElements.forEach((element, index) => {
         setTimeout(() => {
             element.style.opacity = '1';
@@ -38,12 +38,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
 });
 
-// Button hover effects
+
 const actionBtns = document.querySelectorAll('.action-btn');
 if (actionBtns.length > 0) {
     actionBtns.forEach(btn => {
         btn.addEventListener('mouseenter', function () {
-            // Removed transform to prevent jumping effect
+            
             this.style.transform = 'scale(1.02)';
         });
 
@@ -53,12 +53,12 @@ if (actionBtns.length > 0) {
     });
 }
 
-// Card hover effects
+
 const infoCards = document.querySelectorAll('.info-card');
 if (infoCards.length > 0) {
     infoCards.forEach(card => {
         card.addEventListener('mouseenter', function () {
-            // Removed transform to prevent jumping effect
+            
             this.style.transform = 'none';
         });
 

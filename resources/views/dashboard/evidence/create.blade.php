@@ -198,23 +198,23 @@
 
 @push('scripts')
 <script>
-// Update unit text when drug type changes
+
 document.getElementById('drug_type_id').addEventListener('change', function() {
     const selectedOption = this.options[this.selectedIndex];
     const unitText = document.getElementById('unit-text');
     
-    // This would ideally fetch unit from drug type data, but for now using gram
+    
     if (this.value) {
-        unitText.textContent = 'gram'; // Can be made dynamic based on drug type
+        unitText.textContent = 'gram'; 
     }
 });
 
-// Image preview functionality
+
 document.getElementById('photos').addEventListener('change', function(e) {
     const files = e.target.files;
     const previewContainer = document.getElementById('image-preview') || createPreviewContainer();
     
-    // Clear previous previews
+    
     previewContainer.innerHTML = '';
     
     Array.from(files).forEach((file, index) => {

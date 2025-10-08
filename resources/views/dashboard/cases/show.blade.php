@@ -650,17 +650,17 @@
 <script>
 $(document).ready(function() {
     @if($case->hasLocationsFromReports() || $case->location)
-    // Initialize case map
+    
     function initCaseMap() {
-        // Create map centered on Kalimantan Barat
+        
         const map = L.map('caseMap').setView([-0.7893, 113.9213], 8);
 
-        // Add tile layer
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        
+        L.tileLayer('https:
             attribution: '© OpenStreetMap contributors'
         }).addTo(map);
 
-        // Load case map data
+        
         $.ajax({
             url: '{{ route("dashboard.cases.map-data", $case->case_id) }}',
             method: 'GET',
@@ -670,7 +670,7 @@ $(document).ready(function() {
                     const geojson = data.geojson;
                     const locations = data.locations;
 
-                    // Add GeoJSON layer for connecting lines
+                    
                     L.geoJSON(geojson, {
                         style: function(feature) {
                             if (feature.geometry.type === 'LineString') {
@@ -683,16 +683,16 @@ $(document).ready(function() {
                         }
                     }).addTo(map);
 
-                    // Add markers for each location
+                    
                     locations.forEach(function(location) {
-                        let markerColor = '#6c757d'; // Default gray
+                        let markerColor = '#6c757d'; 
                         let iconText = 'L';
                         
                         if (location.type === 'case_primary') {
-                            markerColor = '#dc3545'; // Red for case primary location
+                            markerColor = '#dc3545'; 
                             iconText = 'C';
                         } else if (location.type === 'report_location') {
-                            markerColor = '#007bff'; // Blue for report locations
+                            markerColor = '#007bff'; 
                             iconText = 'R';
                         }
 
@@ -719,7 +719,7 @@ $(document).ready(function() {
                             icon: customIcon
                         });
 
-                        // Create popup content
+                        
                         let popupContent = `
                             <div class="case-map-popup">
                                 <div class="popup-title">${location.name}</div>
@@ -757,7 +757,7 @@ $(document).ready(function() {
                         marker.addTo(map);
                     });
 
-                    // Fit map to show all locations
+                    
                     if (locations.length > 0) {
                         const group = new L.featureGroup();
                         locations.forEach(function(location) {
@@ -775,11 +775,11 @@ $(document).ready(function() {
         });
     }
 
-    // Initialize map when page loads
+    
     initCaseMap();
     @endif
     
-    // Delete case functionality
+    
     $('.delete-case-btn').on('click', function() {
         const caseId = $(this).data('case-id');
         const caseNumber = $(this).data('case-number');
@@ -811,7 +811,7 @@ $(document).ready(function() {
             focusCancel: true
         }).then((result) => {
             if (result.isConfirmed) {
-                // Show loading
+                
                 Swal.fire({
                     title: 'Menghapus Kasus...',
                     text: 'Sedang memproses penghapusan kasus',
@@ -823,7 +823,7 @@ $(document).ready(function() {
                     }
                 });
                 
-                // Create form and submit
+                
                 const form = $('<form>', {
                     'method': 'POST',
                     'action': '{{ route("dashboard.cases.destroy", ":caseId") }}'.replace(':caseId', caseId)
