@@ -99,6 +99,46 @@
                             <!-- New Location Form -->
                             <div id="new-location-section" style="display: {{ old('location_type') == 'new' ? 'block' : 'none' }};">
                                 <div class="row">
+                                    <div class="col-md-4">
+                                        <div class="mb-3">
+                                            <label for="new_province_id" class="form-label">Provinsi <span class="text-danger">*</span></label>
+                                            <select class="form-select @error('new_province_id') is-invalid @enderror" 
+                                                    id="new_province_id" name="new_province_id" required>
+                                                <option value="">Pilih Provinsi</option>
+                                                <option value="61" selected>KALIMANTAN BARAT</option>
+                                            </select>
+                                            @error('new_province_id')
+                                                <div class="invalid-feedback">{{ $message }}</div>
+                                            @enderror
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="mb-3">
+                                            <label for="new_regency_id" class="form-label">Kabupaten/Kota <span class="text-danger">*</span></label>
+                                            <select class="form-select @error('new_regency_id') is-invalid @enderror" 
+                                                    id="new_regency_id" name="new_regency_id" required disabled>
+                                                <option value="">Pilih Kabupaten/Kota</option>
+                                            </select>
+                                            @error('new_regency_id')
+                                                <div class="invalid-feedback">{{ $message }}</div>
+                                            @enderror
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="mb-3">
+                                            <label for="new_district_id" class="form-label">Kecamatan <span class="text-danger">*</span></label>
+                                            <select class="form-select @error('new_district_id') is-invalid @enderror" 
+                                                    id="new_district_id" name="new_district_id" required disabled>
+                                                <option value="">Pilih Kecamatan</option>
+                                            </select>
+                                            @error('new_district_id')
+                                                <div class="invalid-feedback">{{ $message }}</div>
+                                            @enderror
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="row">
                                     <div class="col-md-6">
                                         <div class="mb-3">
                                             <label for="new_location_name" class="form-label">Nama Lokasi <span class="text-danger">*</span></label>
@@ -123,41 +163,10 @@
                                     </div>
                                 </div>
                                 
-                                <div class="row">
-                                    <div class="col-md-4">
-                                        <div class="mb-3">
-                                            <label for="new_district" class="form-label">Kecamatan <span class="text-danger">*</span></label>
-                                            <input type="text" class="form-control @error('new_district') is-invalid @enderror" 
-                                                   id="new_district" name="new_district" 
-                                                   value="{{ old('new_district') }}" placeholder="Nama kecamatan">
-                                            @error('new_district')
-                                                <div class="invalid-feedback">{{ $message }}</div>
-                                            @enderror
-                                        </div>
-                                    </div>
-                                    <div class="col-md-4">
-                                        <div class="mb-3">
-                                            <label for="new_regency" class="form-label">Kabupaten/Kota <span class="text-danger">*</span></label>
-                                            <input type="text" class="form-control @error('new_regency') is-invalid @enderror" 
-                                                   id="new_regency" name="new_regency" 
-                                                   value="{{ old('new_regency') }}" placeholder="Nama kabupaten/kota">
-                                            @error('new_regency')
-                                                <div class="invalid-feedback">{{ $message }}</div>
-                                            @enderror
-                                        </div>
-                                    </div>
-                                    <div class="col-md-4">
-                                        <div class="mb-3">
-                                            <label for="new_province" class="form-label">Provinsi <span class="text-danger">*</span></label>
-                                            <input type="text" class="form-control @error('new_province') is-invalid @enderror" 
-                                                   id="new_province" name="new_province" 
-                                                   value="{{ old('new_province', 'Kalimantan Barat') }}" placeholder="Nama provinsi">
-                                            @error('new_province')
-                                                <div class="invalid-feedback">{{ $message }}</div>
-                                            @enderror
-                                        </div>
-                                    </div>
-                                </div>
+                                <!-- Hidden fields untuk menyimpan nama wilayah -->
+                                <input type="hidden" id="new_province" name="new_province" value="KALIMANTAN BARAT">
+                                <input type="hidden" id="new_regency" name="new_regency">
+                                <input type="hidden" id="new_district" name="new_district">
 
                                 <!-- Map Coordinate Picker -->
                                 <div class="mb-3">
@@ -288,7 +297,12 @@
 <script>
 let locationCount = 0;
 
+// API Configuration
+const API_BASE_URL = 'https://atkooo.github.io/api-wilayah-indonesia/api';
+
 document.addEventListener('DOMContentLoaded', function() {
+    // Initialize API integration for new location form
+    initializeLocationAPI();
     const existingLocationRadio = document.getElementById('existing_location');
     const newLocationRadio = document.getElementById('new_location');
     const existingLocationSection = document.getElementById('existing-location-section');
@@ -312,7 +326,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     function clearNewLocationValidation() {
-        const newLocationFields = ['new_location_name', 'new_address', 'new_district', 'new_regency', 'new_province', 'new_latitude', 'new_longitude'];
+        const newLocationFields = ['new_location_name', 'new_address', 'new_district_id', 'new_regency_id', 'new_province_id', 'new_latitude', 'new_longitude'];
         newLocationFields.forEach(fieldName => {
             const field = document.querySelector(`[name="${fieldName}"]`);
             if (field) {
@@ -327,7 +341,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     function setNewLocationValidation() {
-        const newLocationFields = ['new_location_name', 'new_address', 'new_district', 'new_regency', 'new_province', 'new_latitude', 'new_longitude'];
+        const newLocationFields = ['new_location_name', 'new_address', 'new_district_id', 'new_regency_id', 'new_province_id', 'new_latitude', 'new_longitude'];
         newLocationFields.forEach(fieldName => {
             const field = document.querySelector(`[name="${fieldName}"]`);
             if (field) {
@@ -432,5 +446,124 @@ document.getElementById('add-location').addEventListener('click', function() {
         }
     });
 });
+
+// API Integration Functions
+async function initializeLocationAPI() {
+    try {
+        // Load regencies for Kalimantan Barat (province ID: 61)
+        await loadRegencies('61');
+    } catch (error) {
+        console.error('Error initializing location API:', error);
+        showError('Error', 'Gagal memuat data wilayah. Silakan refresh halaman.');
+    }
+}
+
+async function loadRegencies(provinceId) {
+    try {
+        const response = await fetch(`${API_BASE_URL}/regencies/${provinceId}.json`);
+        const regencies = await response.json();
+        
+        const regencySelect = document.getElementById('new_regency_id');
+        
+        // Clear existing options
+        regencySelect.innerHTML = '<option value="">Pilih Kabupaten/Kota...</option>';
+        
+        // Add regency options
+        regencies.forEach(regency => {
+            const option = document.createElement('option');
+            option.value = regency.id;
+            option.textContent = regency.name;
+            regencySelect.appendChild(option);
+        });
+        
+        // Enable regency select
+        regencySelect.disabled = false;
+        
+        // Set up event listener for regency change
+        regencySelect.addEventListener('change', function() {
+            if (this.value) {
+                loadDistricts(this.value);
+                // Update hidden field
+                document.getElementById('new_regency').value = this.options[this.selectedIndex].textContent;
+            } else {
+                resetDistricts();
+            }
+        });
+        
+    } catch (error) {
+        console.error('Error loading regencies:', error);
+        showError('Error', 'Gagal memuat data kabupaten/kota');
+    }
+}
+
+async function loadDistricts(regencyId) {
+    try {
+        const response = await fetch(`${API_BASE_URL}/districts/${regencyId}.json`);
+        const districts = await response.json();
+        
+        const districtSelect = document.getElementById('new_district_id');
+        
+        // Clear existing options
+        districtSelect.innerHTML = '<option value="">Pilih Kecamatan...</option>';
+        
+        // Add district options
+        districts.forEach(district => {
+            const option = document.createElement('option');
+            option.value = district.id;
+            option.textContent = district.name;
+            districtSelect.appendChild(option);
+        });
+        
+        // Enable district select
+        districtSelect.disabled = false;
+        
+        // Set up event listener for district change
+        districtSelect.addEventListener('change', function() {
+            if (this.value) {
+                // Update hidden field
+                document.getElementById('new_district').value = this.options[this.selectedIndex].textContent;
+            }
+        });
+        
+    } catch (error) {
+        console.error('Error loading districts:', error);
+        showError('Error', 'Gagal memuat data kecamatan');
+    }
+}
+
+function resetDistricts() {
+    const districtSelect = document.getElementById('new_district_id');
+    districtSelect.innerHTML = '<option value="">Pilih Kecamatan...</option>';
+    districtSelect.disabled = true;
+    document.getElementById('new_district').value = '';
+}
+
+// Utility functions
+function showError(title, message) {
+    if (typeof Swal !== 'undefined') {
+        Swal.fire({
+            icon: 'error',
+            title: title,
+            text: message,
+            confirmButtonText: 'OK'
+        });
+    } else {
+        alert(`${title}: ${message}`);
+    }
+}
+
+function showLoading(title, text) {
+    if (typeof Swal !== 'undefined') {
+        Swal.fire({
+            title: title,
+            text: text,
+            allowOutsideClick: false,
+            showConfirmButton: false,
+            willOpen: () => {
+                Swal.showLoading();
+            }
+        });
+    }
+}
 </script>
 @endpush
