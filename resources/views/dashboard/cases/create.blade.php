@@ -288,7 +288,6 @@
 <script>
 let locationCount = 0;
 
-
 document.addEventListener('DOMContentLoaded', function() {
     const existingLocationRadio = document.getElementById('existing_location');
     const newLocationRadio = document.getElementById('new_location');
@@ -333,17 +332,6 @@ document.addEventListener('DOMContentLoaded', function() {
             const field = document.querySelector(`[name="${fieldName}"]`);
             if (field) {
                 field.required = true;
-            }
-        });
-    }
-
-    function clearNewLocationValidation() {
-        const newLocationFields = ['new_location_name', 'new_address', 'new_district', 'new_regency', 'new_province', 'new_latitude', 'new_longitude'];
-        newLocationFields.forEach(fieldName => {
-            const field = document.querySelector(`[name="${fieldName}"]`);
-            if (field) {
-                field.required = false;
-                field.classList.remove('is-invalid');
             }
         });
     }

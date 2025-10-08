@@ -8,6 +8,217 @@ body.dashboard-page {
     font-family: var(--font-family-base);
 }
 
+/* Ensure map components don't interfere with layout */
+.map-coordinate-picker {
+    position: relative;
+    z-index: 1;
+    isolation: isolate;
+}
+
+.map-coordinate-picker .leaflet-container {
+    position: relative;
+    z-index: 1;
+}
+
+.map-coordinate-picker .leaflet-popup {
+    z-index: 1000 !important;
+}
+
+.map-coordinate-picker .leaflet-control-container {
+    z-index: 1000 !important;
+}
+
+/* Ensure main content doesn't interfere with sidebar/navbar */
+main.content {
+    position: relative;
+    z-index: 1;
+    isolation: isolate;
+}
+
+/* Ensure form elements don't interfere with layout */
+.card {
+    position: relative;
+    z-index: 1;
+    isolation: isolate;
+}
+
+.form-control {
+    position: relative;
+    z-index: 1;
+}
+
+/* Ensure form sections don't interfere with layout */
+.form-section {
+    position: relative;
+    z-index: 1;
+    isolation: isolate;
+}
+
+/* Ensure location sections don't interfere with layout */
+#new-location-section,
+#existing-location-section {
+    position: relative;
+    z-index: 1;
+    isolation: isolate;
+}
+
+/* Ensure locations container doesn't interfere with layout */
+#locations-container {
+    position: relative;
+    z-index: 1;
+    isolation: isolate;
+}
+
+/* Ensure form validation doesn't interfere with layout */
+.invalid-feedback {
+    position: relative;
+    z-index: 1;
+}
+
+/* Ensure form groups don't interfere with layout */
+.form-group {
+    position: relative;
+    z-index: 1;
+    isolation: isolate;
+}
+
+/* Ensure row elements don't interfere with layout */
+.row {
+    position: relative;
+    z-index: 1;
+    isolation: isolate;
+}
+
+/* Ensure col elements don't interfere with layout */
+.col-md-6,
+.col-md-4,
+.col-md-3,
+.col-12 {
+    position: relative;
+    z-index: 1;
+    isolation: isolate;
+}
+
+/* Ensure form elements don't interfere with layout */
+.form-check {
+    position: relative;
+    z-index: 1;
+    isolation: isolate;
+}
+
+.form-check-input {
+    position: relative;
+    z-index: 1;
+}
+
+.form-check-label {
+    position: relative;
+    z-index: 1;
+}
+
+/* Ensure form select elements don't interfere with layout */
+.form-select {
+    position: relative;
+    z-index: 1;
+}
+
+/* Ensure form textarea elements don't interfere with layout */
+textarea {
+    position: relative;
+    z-index: 1;
+}
+
+/* Ensure form input elements don't interfere with layout */
+input[type="text"],
+input[type="date"],
+input[type="time"],
+input[type="email"],
+input[type="password"] {
+    position: relative;
+    z-index: 1;
+}
+
+/* Ensure form labels don't interfere with layout */
+.form-label {
+    position: relative;
+    z-index: 1;
+}
+
+/* Ensure form text elements don't interfere with layout */
+.form-text {
+    position: relative;
+    z-index: 1;
+}
+
+/* Ensure form small elements don't interfere with layout */
+small {
+    position: relative;
+    z-index: 1;
+}
+
+/* Ensure form alert elements don't interfere with layout */
+.alert {
+    position: relative;
+    z-index: 1;
+    isolation: isolate;
+}
+
+/* Ensure form button elements don't interfere with layout */
+.btn {
+    position: relative;
+    z-index: 1;
+}
+
+/* Ensure form button group elements don't interfere with layout */
+.btn-group {
+    position: relative;
+    z-index: 1;
+    isolation: isolate;
+}
+
+/* Ensure form mb elements don't interfere with layout */
+.mb-3,
+.mb-4,
+.mb-5 {
+    position: relative;
+    z-index: 1;
+    isolation: isolate;
+}
+
+/* Ensure form mt elements don't interfere with layout */
+.mt-3,
+.mt-4,
+.mt-5 {
+    position: relative;
+    z-index: 1;
+    isolation: isolate;
+}
+
+/* Ensure form d-flex elements don't interfere with layout */
+.d-flex {
+    position: relative;
+    z-index: 1;
+    isolation: isolate;
+}
+
+/* Ensure form justify-content elements don't interfere with layout */
+.justify-content-between,
+.justify-content-center,
+.justify-content-end {
+    position: relative;
+    z-index: 1;
+    isolation: isolate;
+}
+
+/* Ensure form align-items elements don't interfere with layout */
+.align-items-center,
+.align-items-start,
+.align-items-end {
+    position: relative;
+    z-index: 1;
+    isolation: isolate;
+}
+
 /* ========================================
    BREADCRUMB STYLES
    ======================================== */
@@ -679,6 +890,7 @@ body.dashboard-page {
        box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
        transition: all 0.3s ease;
        z-index: 1000;
+       isolation: isolate;
    }
 
    .sidebar.collapsed {
@@ -817,6 +1029,9 @@ body.dashboard-page {
        min-height: 100vh;
        box-sizing: border-box;
        transition: all 0.3s ease;
+       position: relative;
+       z-index: 1;
+       isolation: isolate;
    }
 
    body.sidebar-collapsed .dashboard-page .content,
@@ -846,6 +1061,7 @@ body.dashboard-page {
        align-items: center;
        overflow: visible;
        transition: all 0.3s ease;
+       isolation: isolate;
    }
 
    body.sidebar-collapsed .dashboard-page .navbar,

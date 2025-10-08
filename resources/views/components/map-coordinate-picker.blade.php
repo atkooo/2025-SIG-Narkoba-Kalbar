@@ -48,10 +48,17 @@
 </div>
 
 @push('styles')
-<link rel="stylesheet" href="https:
 <style>
+    /* Map Coordinate Picker Styles - Scoped to prevent conflicts */
+    .map-coordinate-picker {
+        position: relative;
+        z-index: 1;
+    }
+    
     .map-coordinate-picker .leaflet-container {
         border-radius: 8px;
+        position: relative;
+        z-index: 1;
     }
     
     .map-coordinate-picker .custom-marker-new {
@@ -78,11 +85,19 @@
         border-radius: 50%;
         background-color: inherit;
     }
+    
+    /* Ensure map doesn't interfere with sidebar/navbar */
+    .map-coordinate-picker .leaflet-popup {
+        z-index: 1000 !important;
+    }
+    
+    .map-coordinate-picker .leaflet-control-container {
+        z-index: 1000 !important;
+    }
 </style>
 @endpush
 
 @push('scripts')
-<script src="https:
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     const mapId = '{{ $mapId }}';
