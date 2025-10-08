@@ -133,22 +133,15 @@
                 </div>
                 <div class="col-md-6">
                     @php
-                        $primaryLocation = $case->getPrimaryLocationFromReports();
+                        // Prioritize locations from case_locations over reports
+                        $primaryLocation = $case->getPrimaryLocation();
+                        $primaryCaseLocation = $case->getPrimaryCaseLocation();
                         $allLocations = $case->getAllLocationsFromReports();
                     @endphp
                     
                     @if($primaryLocation)
                         <p><strong>Lokasi Utama:</strong> {{ $primaryLocation->location_name }}</p>
-                        <p><strong>Alamat:</strong> {{ $primaryLocation->address }}</p>
-                        <p><strong>Daerah:</strong> {{ $primaryLocation->district }}, {{ $primaryLocation->regency }}, {{ $primaryLocation->province }}</p>
-                        @if($allLocations->count() > 1)
-                            <p><strong>Total Lokasi:</strong> <span class="badge bg-info">{{ $allLocations->count() }} lokasi</span></p>
-                        @endif
-                    @elseif($case->caseLocations->count() > 0)
-                        @php
-                            $primaryLocation = $case->caseLocations->first()->location;
-                        @endphp
-                        <p><strong>Lokasi:</strong> {{ $primaryLocation->location_name }}</p>
+                        <p><strong>Peran:</strong> <span class="badge bg-primary">{{ ucfirst(str_replace('_', ' ', $primaryCaseLocation->location_role)) }}</span></p>
                         <p><strong>Alamat:</strong> {{ $primaryLocation->address }}</p>
                         <p><strong>Daerah:</strong> {{ $primaryLocation->district }}, {{ $primaryLocation->regency }}, {{ $primaryLocation->province }}</p>
                         @if($case->caseLocations->count() > 1)

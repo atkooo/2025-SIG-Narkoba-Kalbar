@@ -164,13 +164,18 @@ class CasesController extends Controller
         $locations = collect();
         
         // Add case locations (from case_locations table)
-        // Note: No more primary location - all locations are managed through case_locations table
+        $primaryLocationId = null;
+        if ($case->caseLocations->count() > 0) {
+            $primaryCaseLocation = $case->getPrimaryCaseLocation();
+            $primaryLocationId = $primaryCaseLocation ? $primaryCaseLocation->location_id : null;
+        }
         
-        // Add case locations (from case_locations table)
         foreach ($case->caseLocations as $caseLocation) {
             if ($caseLocation->location && $caseLocation->location->latitude && $caseLocation->location->longitude) {
+                $isPrimary = $caseLocation->location_id === $primaryLocationId;
+                
                 $locations->push([
-                    'type' => 'case_location',
+                    'type' => $isPrimary ? 'case_primary' : 'case_location',
                     'location_id' => $caseLocation->location->location_id,
                     'name' => $caseLocation->location->location_name,
                     'address' => $caseLocation->location->address,

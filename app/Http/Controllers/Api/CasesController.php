@@ -147,7 +147,7 @@ class CasesController extends Controller
                     $case->description,
                     $case->reporter ? $case->reporter->name : '',
                     $case->handler ? $case->handler->name : '',
-                    $case->caseLocations->count() > 0 ? $case->caseLocations->first()->location->location_name : '',
+                    $case->getPrimaryLocation() ? $case->getPrimaryLocation()->location_name : '',
                     $case->caseSuspects->count(),
                     $case->evidence->count(),
                     $case->reports->count(),

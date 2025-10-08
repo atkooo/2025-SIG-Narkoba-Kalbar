@@ -164,6 +164,57 @@ class CaseModel extends Model
             });
     }
 
+    /**
+     * Get primary location based on location role priority
+     * Priority: tempat_kejadian > tempat_penangkapan > tempat_penyimpanan > tempat_lainnya
+     */
+    public function getPrimaryLocation()
+    {
+        if ($this->caseLocations->isEmpty()) {
+            return null;
+        }
+
+        // Define role priority
+        $rolePriority = [
+            'tempat_kejadian' => 1,
+            'tempat_penangkapan' => 2,
+            'tempat_penyimpanan' => 3,
+            'tempat_lainnya' => 4,
+        ];
+
+        // Sort by role priority, then by created_at
+        $sortedLocations = $this->caseLocations->sortBy(function ($caseLocation) use ($rolePriority) {
+            return [$rolePriority[$caseLocation->location_role] ?? 999, $caseLocation->created_at];
+        });
+
+        return $sortedLocations->first()->location;
+    }
+
+    /**
+     * Get primary case location (with role info)
+     */
+    public function getPrimaryCaseLocation()
+    {
+        if ($this->caseLocations->isEmpty()) {
+            return null;
+        }
+
+        // Define role priority
+        $rolePriority = [
+            'tempat_kejadian' => 1,
+            'tempat_penangkapan' => 2,
+            'tempat_penyimpanan' => 3,
+            'tempat_lainnya' => 4,
+        ];
+
+        // Sort by role priority, then by created_at
+        $sortedLocations = $this->caseLocations->sortBy(function ($caseLocation) use ($rolePriority) {
+            return [$rolePriority[$caseLocation->location_role] ?? 999, $caseLocation->created_at];
+        });
+
+        return $sortedLocations->first();
+    }
+
     
     public function hasLocationsFromReports(): bool
     {
