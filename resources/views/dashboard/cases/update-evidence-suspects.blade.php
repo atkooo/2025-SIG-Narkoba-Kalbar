@@ -187,20 +187,81 @@
                                 <div class="row">
                                     <div class="col-md-6">
                                         <div class="mb-3">
-                                            <label class="form-label">Nama Tersangka</label>
-                                            <select name="suspects[{{ $index }}][suspect_id]" class="form-select suspect-select" required>
-                                                <option value="">Pilih Tersangka</option>
-                                                @foreach(\App\Models\Suspect::orderBy('full_name')->get() as $suspect)
-                                                    <option value="{{ $suspect->suspect_id }}" 
-                                                        {{ $caseSuspect->suspect_id == $suspect->suspect_id ? 'selected' : '' }}
-                                                        data-name="{{ $suspect->full_name }}"
-                                                        data-nik="{{ $suspect->nik }}"
-                                                        data-age="{{ $suspect->age }}"
-                                                        data-gender="{{ $suspect->gender }}">
-                                                        {{ $suspect->full_name }} ({{ $suspect->nik }})
-                                                    </option>
-                                                @endforeach
-                                            </select>
+                                            <label class="form-label">Tersangka</label>
+                                            <div class="btn-group w-100 mb-2" role="group">
+                                                <input type="radio" class="btn-check" name="suspects[{{ $index }}][suspect_type]" id="existing_suspect_{{ $index }}" value="existing" checked>
+                                                <label class="btn btn-outline-primary" for="existing_suspect_{{ $index }}">Pilih Tersangka</label>
+                                                
+                                                <input type="radio" class="btn-check" name="suspects[{{ $index }}][suspect_type]" id="new_suspect_{{ $index }}" value="new">
+                                                <label class="btn btn-outline-success" for="new_suspect_{{ $index }}">Tersangka Baru</label>
+                                            </div>
+                                            
+                                            <div id="existing_suspect_select_{{ $index }}">
+                                                <select name="suspects[{{ $index }}][suspect_id]" class="form-select suspect-select" required>
+                                                    <option value="">Pilih Tersangka</option>
+                                                    @foreach(\App\Models\Suspect::orderBy('full_name')->get() as $suspect)
+                                                        <option value="{{ $suspect->suspect_id }}" 
+                                                            {{ $caseSuspect->suspect_id == $suspect->suspect_id ? 'selected' : '' }}
+                                                            data-name="{{ $suspect->full_name }}"
+                                                            data-nik="{{ $suspect->nik }}"
+                                                            data-age="{{ $suspect->age }}"
+                                                            data-gender="{{ $suspect->gender }}">
+                                                            {{ $suspect->full_name }} ({{ $suspect->nik }})
+                                                        </option>
+                                                    @endforeach
+                                                </select>
+                                            </div>
+                                            
+                                            <div id="new_suspect_form_{{ $index }}" style="display: none;">
+                                                <div class="row">
+                                                    <div class="col-md-6">
+                                                        <input type="text" name="suspects[{{ $index }}][full_name]" class="form-control mb-2" placeholder="Nama Lengkap">
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <input type="text" name="suspects[{{ $index }}][nik]" class="form-control mb-2" placeholder="NIK (16 digit)" maxlength="16">
+                                                    </div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-md-6">
+                                                        <input type="text" name="suspects[{{ $index }}][alias]" class="form-control mb-2" placeholder="Alias (opsional)">
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <input type="text" name="suspects[{{ $index }}][father_name]" class="form-control mb-2" placeholder="Nama Ayah (opsional)">
+                                                    </div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-md-4">
+                                                        <input type="number" name="suspects[{{ $index }}][age]" class="form-control mb-2" placeholder="Umur" min="1" max="120">
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <select name="suspects[{{ $index }}][gender]" class="form-select mb-2">
+                                                            <option value="">Pilih Jenis Kelamin</option>
+                                                            <option value="laki-laki">Laki-laki</option>
+                                                            <option value="perempuan">Perempuan</option>
+                                                        </select>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <input type="text" name="suspects[{{ $index }}][nationality]" class="form-control mb-2" placeholder="Kewarganegaraan">
+                                                    </div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-md-6">
+                                                        <input type="text" name="suspects[{{ $index }}][birth_place]" class="form-control mb-2" placeholder="Tempat Lahir">
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <input type="date" name="suspects[{{ $index }}][birth_date]" class="form-control mb-2">
+                                                    </div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-md-6">
+                                                        <input type="text" name="suspects[{{ $index }}][occupation]" class="form-control mb-2" placeholder="Pekerjaan">
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <input type="text" name="suspects[{{ $index }}][phone_number]" class="form-control mb-2" placeholder="No. Telepon">
+                                                    </div>
+                                                </div>
+                                                <textarea name="suspects[{{ $index }}][address]" class="form-control mb-2" rows="2" placeholder="Alamat Lengkap"></textarea>
+                                            </div>
                                         </div>
                                     </div>
                                     <div class="col-md-6">
@@ -409,9 +470,35 @@ $(document).ready(function() {
         evidenceIndex++;
     });
 
-    // Remove Evidence
+    // Remove Evidence with confirmation
     $(document).on('click', '.removeEvidenceBtn', function() {
-        $(this).closest('.evidence-item').remove();
+        const evidenceItem = $(this).closest('.evidence-item');
+        const evidenceCount = $('#evidenceContainer .evidence-item').length;
+        
+        if (evidenceCount <= 1) {
+            Swal.fire({
+                title: 'Peringatan',
+                text: 'Minimal harus ada satu barang bukti. Tidak dapat menghapus barang bukti terakhir.',
+                icon: 'warning',
+                confirmButtonText: 'OK'
+            });
+            return;
+        }
+        
+        Swal.fire({
+            title: 'Konfirmasi Hapus',
+            text: 'Apakah Anda yakin ingin menghapus barang bukti ini?',
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#3085d6',
+            confirmButtonText: 'Ya, Hapus',
+            cancelButtonText: 'Batal'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                evidenceItem.remove();
+            }
+        });
     });
 
     // Add Suspect
@@ -432,19 +519,80 @@ $(document).ready(function() {
                 <div class="row">
                     <div class="col-md-6">
                         <div class="mb-3">
-                            <label class="form-label">Nama Tersangka</label>
-                            <select name="suspects[${suspectIndex}][suspect_id]" class="form-select suspect-select" required>
-                                <option value="">Pilih Tersangka</option>
-                                @foreach(\App\Models\Suspect::orderBy('full_name')->get() as $suspect)
-                                    <option value="{{ $suspect->suspect_id }}" 
-                                        data-name="{{ $suspect->full_name }}"
-                                        data-nik="{{ $suspect->nik }}"
-                                        data-age="{{ $suspect->age }}"
-                                        data-gender="{{ $suspect->gender }}">
-                                        {{ $suspect->full_name }} ({{ $suspect->nik }})
-                                    </option>
-                                @endforeach
-                            </select>
+                            <label class="form-label">Tersangka</label>
+                            <div class="btn-group w-100 mb-2" role="group">
+                                <input type="radio" class="btn-check" name="suspects[${suspectIndex}][suspect_type]" id="existing_suspect_${suspectIndex}" value="existing" checked>
+                                <label class="btn btn-outline-primary" for="existing_suspect_${suspectIndex}">Pilih Tersangka</label>
+                                
+                                <input type="radio" class="btn-check" name="suspects[${suspectIndex}][suspect_type]" id="new_suspect_${suspectIndex}" value="new">
+                                <label class="btn btn-outline-success" for="new_suspect_${suspectIndex}">Tersangka Baru</label>
+                            </div>
+                            
+                            <div id="existing_suspect_select_${suspectIndex}">
+                                <select name="suspects[${suspectIndex}][suspect_id]" class="form-select suspect-select" required>
+                                    <option value="">Pilih Tersangka</option>
+                                    @foreach(\App\Models\Suspect::orderBy('full_name')->get() as $suspect)
+                                        <option value="{{ $suspect->suspect_id }}" 
+                                            data-name="{{ $suspect->full_name }}"
+                                            data-nik="{{ $suspect->nik }}"
+                                            data-age="{{ $suspect->age }}"
+                                            data-gender="{{ $suspect->gender }}">
+                                            {{ $suspect->full_name }} ({{ $suspect->nik }})
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            
+                            <div id="new_suspect_form_${suspectIndex}" style="display: none;">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <input type="text" name="suspects[${suspectIndex}][full_name]" class="form-control mb-2" placeholder="Nama Lengkap">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <input type="text" name="suspects[${suspectIndex}][nik]" class="form-control mb-2" placeholder="NIK (16 digit)" maxlength="16">
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <input type="text" name="suspects[${suspectIndex}][alias]" class="form-control mb-2" placeholder="Alias (opsional)">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <input type="text" name="suspects[${suspectIndex}][father_name]" class="form-control mb-2" placeholder="Nama Ayah (opsional)">
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <input type="number" name="suspects[${suspectIndex}][age]" class="form-control mb-2" placeholder="Umur" min="1" max="120">
+                                    </div>
+                                    <div class="col-md-4">
+                                        <select name="suspects[${suspectIndex}][gender]" class="form-select mb-2">
+                                            <option value="">Pilih Jenis Kelamin</option>
+                                            <option value="laki-laki">Laki-laki</option>
+                                            <option value="perempuan">Perempuan</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <input type="text" name="suspects[${suspectIndex}][nationality]" class="form-control mb-2" placeholder="Kewarganegaraan">
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <input type="text" name="suspects[${suspectIndex}][birth_place]" class="form-control mb-2" placeholder="Tempat Lahir">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <input type="date" name="suspects[${suspectIndex}][birth_date]" class="form-control mb-2">
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <input type="text" name="suspects[${suspectIndex}][occupation]" class="form-control mb-2" placeholder="Pekerjaan">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <input type="text" name="suspects[${suspectIndex}][phone_number]" class="form-control mb-2" placeholder="No. Telepon">
+                                    </div>
+                                </div>
+                                <textarea name="suspects[${suspectIndex}][address]" class="form-control mb-2" rows="2" placeholder="Alamat Lengkap"></textarea>
+                            </div>
                         </div>
                     </div>
                     <div class="col-md-6">
@@ -491,9 +639,60 @@ $(document).ready(function() {
         suspectIndex++;
     });
 
-    // Remove Suspect
+    // Remove Suspect with confirmation
     $(document).on('click', '.removeSuspectBtn', function() {
-        $(this).closest('.suspect-item').remove();
+        const suspectItem = $(this).closest('.suspect-item');
+        const suspectCount = $('#suspectsContainer .suspect-item').length;
+        
+        if (suspectCount <= 1) {
+            Swal.fire({
+                title: 'Peringatan',
+                text: 'Minimal harus ada satu tersangka. Tidak dapat menghapus tersangka terakhir.',
+                icon: 'warning',
+                confirmButtonText: 'OK'
+            });
+            return;
+        }
+        
+        Swal.fire({
+            title: 'Konfirmasi Hapus',
+            text: 'Apakah Anda yakin ingin menghapus tersangka ini?',
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#3085d6',
+            confirmButtonText: 'Ya, Hapus',
+            cancelButtonText: 'Batal'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                suspectItem.remove();
+            }
+        });
+    });
+
+    // Toggle between existing and new suspect forms
+    $(document).on('change', 'input[name*="[suspect_type]"]', function() {
+        const index = $(this).attr('name').match(/\[(\d+)\]/)[1];
+        const isNew = $(this).val() === 'new';
+        
+        if (isNew) {
+            $('#existing_suspect_select_' + index).hide();
+            $('#new_suspect_form_' + index).show();
+            $('#existing_suspect_select_' + index + ' select').removeAttr('required');
+            $('#new_suspect_form_' + index + ' input[name*="[full_name]"]').attr('required', true);
+            $('#new_suspect_form_' + index + ' input[name*="[nik]"]').attr('required', true);
+            $('#new_suspect_form_' + index + ' input[name*="[age]"]').attr('required', true);
+            $('#new_suspect_form_' + index + ' select[name*="[gender]"]').attr('required', true);
+            $('#new_suspect_form_' + index + ' input[name*="[birth_place]"]').attr('required', true);
+            $('#new_suspect_form_' + index + ' input[name*="[birth_date]"]').attr('required', true);
+            $('#new_suspect_form_' + index + ' input[name*="[address]"]').attr('required', true);
+            $('#new_suspect_form_' + index + ' input[name*="[occupation]"]').attr('required', true);
+        } else {
+            $('#existing_suspect_select_' + index).show();
+            $('#new_suspect_form_' + index).hide();
+            $('#existing_suspect_select_' + index + ' select').attr('required', true);
+            $('#new_suspect_form_' + index + ' input, #new_suspect_form_' + index + ' select').removeAttr('required');
+        }
     });
 
     // Show suspect info when selected
@@ -543,6 +742,8 @@ $(document).ready(function() {
         
         // Validate required fields
         let hasErrors = false;
+        
+        // Validate evidence
         $('#evidenceContainer .evidence-item').each(function() {
             const requiredFields = $(this).find('[required]');
             requiredFields.each(function() {
@@ -555,16 +756,45 @@ $(document).ready(function() {
             });
         });
         
+        // Validate suspects
         $('#suspectsContainer .suspect-item').each(function() {
-            const requiredFields = $(this).find('[required]');
-            requiredFields.each(function() {
-                if (!$(this).val()) {
-                    $(this).addClass('is-invalid');
+            const suspectItem = $(this);
+            const suspectType = suspectItem.find('input[name*="[suspect_type]"]:checked').val();
+            
+            if (suspectType === 'existing') {
+                // Validate existing suspect selection
+                const suspectSelect = suspectItem.find('select[name*="[suspect_id]"]');
+                if (!suspectSelect.val()) {
+                    suspectSelect.addClass('is-invalid');
                     hasErrors = true;
                 } else {
-                    $(this).removeClass('is-invalid');
+                    suspectSelect.removeClass('is-invalid');
                 }
-            });
+            } else if (suspectType === 'new') {
+                // Validate new suspect fields
+                const requiredNewFields = [
+                    'full_name', 'nik', 'age', 'gender', 'birth_place', 'birth_date', 'address', 'occupation'
+                ];
+                
+                requiredNewFields.forEach(function(field) {
+                    const input = suspectItem.find(`input[name*="[${field}]"], select[name*="[${field}]"]`);
+                    if (!input.val()) {
+                        input.addClass('is-invalid');
+                        hasErrors = true;
+                    } else {
+                        input.removeClass('is-invalid');
+                    }
+                });
+            }
+            
+            // Always validate role_in_case
+            const roleSelect = suspectItem.find('select[name*="[role_in_case]"]');
+            if (!roleSelect.val()) {
+                roleSelect.addClass('is-invalid');
+                hasErrors = true;
+            } else {
+                roleSelect.removeClass('is-invalid');
+            }
         });
         
         if (hasErrors) {

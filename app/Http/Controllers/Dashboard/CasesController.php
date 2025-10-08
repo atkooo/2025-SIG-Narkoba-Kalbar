@@ -485,7 +485,7 @@ class CasesController extends Controller
 
     public function storeEvidenceAndSuspects(Request $request, CaseModel $case)
     {
-        $request->validate([
+        $validationRules = [
             'evidence' => 'nullable|array',
             'evidence.*.evidence_id' => 'nullable|exists:evidence,evidence_id',
             'evidence.*.drug_type_id' => 'required_with:evidence|exists:drug_types,drug_type_id',
@@ -497,12 +497,29 @@ class CasesController extends Controller
             
             'suspects' => 'nullable|array',
             'suspects.*.case_suspect_id' => 'nullable|exists:case_suspects,id',
-            'suspects.*.suspect_id' => 'required_with:suspects|exists:suspects,suspect_id',
+            'suspects.*.suspect_id' => 'nullable|exists:suspects,suspect_id',
             'suspects.*.role_in_case' => 'required_with:suspects|in:pelaku_utama,pelaku_pendukung,saksi,korban',
             'suspects.*.arrest_date' => 'nullable|date',
             'suspects.*.location_id' => 'nullable|exists:locations,location_id',
             'suspects.*.notes' => 'nullable|string',
-        ]);
+            
+            // New suspect fields
+            'suspects.*.suspect_type' => 'nullable|in:existing,new',
+            'suspects.*.full_name' => 'required_if:suspects.*.suspect_type,new|string|max:255',
+            'suspects.*.nik' => 'required_if:suspects.*.suspect_type,new|string|size:16|regex:/^[0-9]+$/',
+            'suspects.*.alias' => 'nullable|string|max:255',
+            'suspects.*.father_name' => 'nullable|string|max:255',
+            'suspects.*.nationality' => 'nullable|string|max:100',
+            'suspects.*.age' => 'required_if:suspects.*.suspect_type,new|integer|min:1|max:120',
+            'suspects.*.gender' => 'required_if:suspects.*.suspect_type,new|in:laki-laki,perempuan',
+            'suspects.*.birth_place' => 'required_if:suspects.*.suspect_type,new|string|max:100',
+            'suspects.*.birth_date' => 'required_if:suspects.*.suspect_type,new|date',
+            'suspects.*.address' => 'required_if:suspects.*.suspect_type,new|string',
+            'suspects.*.occupation' => 'required_if:suspects.*.suspect_type,new|string|max:100',
+            'suspects.*.phone_number' => 'nullable|string|max:15',
+        ];
+
+        $request->validate($validationRules);
 
         try {
             DB::beginTransaction();
@@ -581,10 +598,35 @@ class CasesController extends Controller
                             ]);
                         }
                     } else {
+                        $suspectId = null;
+                        
+                        // Check if this is a new suspect
+                        if (isset($suspectData['suspect_type']) && $suspectData['suspect_type'] === 'new') {
+                            // Create new suspect
+                            $suspect = Suspect::create([
+                                'full_name' => $suspectData['full_name'],
+                                'nik' => $suspectData['nik'],
+                                'alias' => $suspectData['alias'] ?? null,
+                                'father_name' => $suspectData['father_name'] ?? null,
+                                'nationality' => $suspectData['nationality'] ?? null,
+                                'date_of_birth' => $suspectData['birth_date'],
+                                'birth_place' => $suspectData['birth_place'],
+                                'age' => $suspectData['age'],
+                                'address' => $suspectData['address'],
+                                'occupation' => $suspectData['occupation'],
+                                'phone_number' => $suspectData['phone_number'] ?? null,
+                                'gender' => $suspectData['gender'],
+                            ]);
+                            $suspectId = $suspect->suspect_id;
+                        } else {
+                            // Use existing suspect
+                            $suspectId = $suspectData['suspect_id'];
+                        }
+                        
                         // Create new case suspect relationship
                         CaseSuspect::create([
                             'case_id' => $case->case_id,
-                            'suspect_id' => $suspectData['suspect_id'],
+                            'suspect_id' => $suspectId,
                             'role_in_case' => $suspectData['role_in_case'],
                             'arrest_date' => $suspectData['arrest_date'] ?? null,
                             'location_id' => $suspectData['location_id'] ?? null,
