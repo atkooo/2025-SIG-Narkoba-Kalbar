@@ -13,7 +13,7 @@ class CaseModel extends Model
 {
     use HasFactory;
 
-    
+    protected $table = 'cases';
     protected $primaryKey = 'case_id';
     
     protected $fillable = [

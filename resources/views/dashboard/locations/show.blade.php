@@ -30,8 +30,7 @@
                             <i class="fas fa-edit"></i> Edit
                         </a>
                         <form action="{{ route('dashboard.locations.destroy', $location->location_id) }}" 
-                              method="POST" class="d-inline" 
-                              onsubmit="return confirm('Apakah Anda yakin ingin menghapus lokasi ini?')">
+                              method="POST" class="d-inline delete-location-form">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="btn btn-sm btn-danger">
@@ -208,3 +207,23 @@
         </div>
     </div>
 @endsection
+
+@push('scripts')
+<script>
+// Handle delete location confirmation
+document.addEventListener('DOMContentLoaded', function() {
+    const deleteForm = document.querySelector('.delete-location-form');
+    if (deleteForm) {
+        deleteForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            showConfirm('Konfirmasi Hapus', 'Apakah Anda yakin ingin menghapus lokasi ini?', 'Ya, Hapus', 'Batal').then((result) => {
+                if (result.isConfirmed) {
+                    showLoading('Menghapus Lokasi...', 'Mohon tunggu sebentar');
+                    this.submit();
+                }
+            });
+        });
+    }
+});
+</script>
+@endpush

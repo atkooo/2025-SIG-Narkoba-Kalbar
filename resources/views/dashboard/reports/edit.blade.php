@@ -182,7 +182,7 @@
                         Hapus laporan ini jika tidak diperlukan lagi. Tindakan ini tidak dapat dibatalkan.
                     </p>
                     <form method="POST" action="{{ route('dashboard.reports.destroy', $report->report_id) }}" 
-                        onsubmit="return confirm('Yakin ingin menghapus laporan ini? Tindakan ini tidak dapat dibatalkan.')">
+                        class="d-inline delete-report-form">
                         @csrf
                         @method('DELETE')
                         <button type="submit" class="btn btn-danger">
@@ -211,13 +211,13 @@ document.querySelector('form').addEventListener('submit', function(e) {
     
     if (!reportType || !reportContent) {
         e.preventDefault();
-        alert('Mohon lengkapi semua field yang wajib diisi.');
+        showError('Validasi Gagal', 'Mohon lengkapi semua field yang wajib diisi.');
         return false;
     }
     
     if (reportContent.length < 50) {
         e.preventDefault();
-        alert('Isi laporan minimal 50 karakter.');
+        showError('Validasi Gagal', 'Isi laporan minimal 50 karakter.');
         return false;
     }
 });
@@ -228,9 +228,25 @@ document.getElementById('attachment').addEventListener('change', function() {
     if (file) {
         const maxSize = 10 * 1024 * 1024; 
         if (file.size > maxSize) {
-            alert('Ukuran file terlalu besar. Maksimal 10MB.');
+            showError('Validasi Gagal', 'Ukuran file terlalu besar. Maksimal 10MB.');
             this.value = '';
         }
+    }
+});
+
+// Handle delete report confirmation
+document.addEventListener('DOMContentLoaded', function() {
+    const deleteForm = document.querySelector('.delete-report-form');
+    if (deleteForm) {
+        deleteForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            showConfirm('Konfirmasi Hapus', 'Yakin ingin menghapus laporan ini? Tindakan ini tidak dapat dibatalkan.', 'Ya, Hapus', 'Batal').then((result) => {
+                if (result.isConfirmed) {
+                    showLoading('Menghapus Laporan...', 'Mohon tunggu sebentar');
+                    this.submit();
+                }
+            });
+        });
     }
 });
 </script>

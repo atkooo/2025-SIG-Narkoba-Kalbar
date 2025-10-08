@@ -295,7 +295,7 @@
                                                     <i class="fas fa-print"></i>
                                                 </a>
                                                 <form method="POST" action="{{ route('dashboard.evidence.destroy', $item->evidence_id) }}" 
-                                                      class="d-inline" onsubmit="return confirm('Yakin ingin menghapus barang bukti ini?')">
+                                                      class="d-inline delete-evidence-form">
                                                     @csrf
                                                     @method('DELETE')
                                                     <button type="submit" class="btn btn-outline-danger btn-sm" title="Hapus">
@@ -812,7 +812,7 @@ $(document).ready(function() {
         }).get();
         
         if (checkedIds.length === 0) {
-            alert('Pilih minimal satu item');
+            showError('Validasi Gagal', 'Pilih minimal satu item');
             return;
         }
         
@@ -858,7 +858,7 @@ $(document).ready(function() {
         }).get();
         
         if (checkedIds.length === 0) {
-            alert('Pilih minimal satu item');
+            showError('Validasi Gagal', 'Pilih minimal satu item');
             return;
         }
         
@@ -908,6 +908,22 @@ $(document).ready(function() {
             }
         });
     }
+    
+    // Handle individual evidence deletion
+    $(document).on('submit', '.delete-evidence-form', function(e) {
+        e.preventDefault();
+        
+        const form = $(this);
+        const evidenceId = form.find('button[type="submit"]').data('evidence-id') || 
+                          form.attr('action').split('/').pop();
+        
+        showConfirm('Konfirmasi Hapus', 'Yakin ingin menghapus barang bukti ini?', 'Ya, Hapus!', 'Batal').then((result) => {
+            if (result.isConfirmed) {
+                showLoading('Menghapus Barang Bukti...', 'Mohon tunggu sebentar');
+                form[0].submit();
+            }
+        });
+    });
 });
 </script>
 @endpush

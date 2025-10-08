@@ -91,10 +91,10 @@ return [
          * @var array
          */
         'allowed_protocols' => [
-            'data:
-            'file:
-            'http:
-            'https:
+            'data:',
+            'file:',
+            'http:',
+            'https:',
         ],
 
         /**

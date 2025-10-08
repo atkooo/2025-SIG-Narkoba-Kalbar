@@ -423,8 +423,7 @@
                                     </div>
 
                                     <div class="d-grid">
-                                        <button type="submit" class="btn btn-success btn-lg" 
-                                            onclick="return confirm('Kirim informasi tambahan ini?')">
+                                        <button type="submit" class="btn btn-primary submit-additional-info-btn">
                                             <i class="fas fa-paper-plane me-2"></i>Kirim Informasi Tambahan
                                         </button>
                                     </div>
@@ -549,5 +548,21 @@ function openImageModal(imageUrl, imageName) {
     const modal = new bootstrap.Modal(document.getElementById('imageModal'));
     modal.show();
 }
+
+// Handle submit additional info confirmation
+document.addEventListener('DOMContentLoaded', function() {
+    const submitBtn = document.querySelector('.submit-additional-info-btn');
+    if (submitBtn) {
+        submitBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            showConfirm('Konfirmasi Kirim', 'Kirim informasi tambahan ini?', 'Ya, Kirim', 'Batal').then((result) => {
+                if (result.isConfirmed) {
+                    showLoading('Mengirim Informasi...', 'Mohon tunggu sebentar');
+                    this.closest('form').submit();
+                }
+            });
+        });
+    }
+});
 </script>
 @endpush

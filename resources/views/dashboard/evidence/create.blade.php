@@ -199,6 +199,15 @@
 @push('scripts')
 <script>
 
+document.addEventListener('DOMContentLoaded', function() {
+    // Form submission with SweetAlert
+    const form = document.querySelector('form');
+    form.addEventListener('submit', function(e) {
+        // Show loading alert
+        showLoading('Menyimpan Barang Bukti...', 'Mohon tunggu sebentar');
+    });
+});
+
 document.getElementById('drug_type_id').addEventListener('change', function() {
     const selectedOption = this.options[this.selectedIndex];
     const unitText = document.getElementById('unit-text');

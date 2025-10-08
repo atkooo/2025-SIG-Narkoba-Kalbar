@@ -332,5 +332,14 @@ async function zoomToDistrict(districtId) {
         });
     }
 }
+
+// Form submission with SweetAlert
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('form');
+    form.addEventListener('submit', function(e) {
+        // Show loading alert
+        showLoading('Memperbarui Lokasi...', 'Mohon tunggu sebentar');
+    });
+});
 </script>
 @endpush

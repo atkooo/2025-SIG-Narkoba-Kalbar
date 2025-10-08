@@ -8,8 +8,8 @@ use Carbon\Carbon;
 class CaseNumberGenerator
 {
     /**
-     * Generate automatic case number based on BNNP format
-     * Format: LKN/ XX-Bid Berantas / ROMAN / YYYY / BNNP-KB
+     * Generate automatic case number based on KAS format
+     * Format: KAS-YYYY-XXX
      * 
      * @param string|null $incidentDate
      * @param string|null $unit
@@ -20,23 +20,14 @@ class CaseNumberGenerator
         
         $date = $incidentDate ? Carbon::parse($incidentDate) : Carbon::now();
         $year = $date->year;
-        $month = $date->month;
         
         
-        $unit = $unit ?: 'Bid Berantas';
+        $sequence = self::getNextSequence($year);
         
         
-        $romanMonth = self::toRoman($month);
+        $formattedSequence = str_pad($sequence, 3, '0', STR_PAD_LEFT);
         
-        
-        $sequence = self::getNextSequence($year, $month, $unit);
-        
-        
-        $formattedSequence = str_pad($sequence, 2, '0', STR_PAD_LEFT);
-        
-        
-        $unit = str_replace(' ', '', $unit); 
-        return "LKN/{$formattedSequence}-{$unit}/{$romanMonth}/{$year}/BNNP-KB";
+        return "KAS-{$year}-{$formattedSequence}";
     }
     
     /**
@@ -56,25 +47,15 @@ class CaseNumberGenerator
     }
     
     /**
-     * Get next sequence number for given year, month, and unit
+     * Get next sequence number for given year
      * 
      * @param int $year
-     * @param int $month
-     * @param string $unit
      * @return int
      */
-    private static function getNextSequence($year, $month, $unit)
+    private static function getNextSequence($year)
     {
         
-        $cleanUnit = str_replace(' ', '', $unit);
-        
-        
-        $lastCase = CaseModel::whereYear('incident_date', $year)
-            ->whereMonth('incident_date', $month)
-            ->where(function($query) use ($unit, $cleanUnit) {
-                $query->where('case_number', 'like', "%{$unit}%")
-                      ->orWhere('case_number', 'like', "%{$cleanUnit}%");
-            })
+        $lastCase = CaseModel::where('case_number', 'like', "KAS-{$year}-%")
             ->orderBy('case_id', 'desc')
             ->first();
         
@@ -100,16 +81,12 @@ class CaseNumberGenerator
         
         
         
-        $pattern = '/LKN\/(\d+)-([^\/]+)\/([IVXLCDM]+)\/(\d+)\/BNNP-([^\/]+)/i';
+        $pattern = '/KAS-(\d{4})-(\d+)/i';
         
         if (preg_match($pattern, $caseNumber, $matches)) {
             return [
-                'sequence' => (int) $matches[1],
-                'unit' => $matches[2],
-                'month_roman' => $matches[3],
-                'year' => (int) $matches[4],
-                'month' => self::romanToNumber($matches[3]),
-                'suffix' => $matches[5]
+                'sequence' => (int) $matches[2],
+                'year' => (int) $matches[1],
             ];
         }
         

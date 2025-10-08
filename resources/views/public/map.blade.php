@@ -1061,7 +1061,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 hideLoading();
                 
                 
-                alert('Gagal memuat data peta. Silakan coba lagi.');
+                showError('Error', 'Gagal memuat data peta. Silakan coba lagi.');
             });
     }
     

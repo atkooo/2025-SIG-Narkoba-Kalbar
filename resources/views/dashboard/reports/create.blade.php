@@ -177,15 +177,18 @@ document.querySelector('form').addEventListener('submit', function(e) {
     
     if (!caseId || !reportType || !reportContent) {
         e.preventDefault();
-        alert('Mohon lengkapi semua field yang wajib diisi.');
+        showError('Validasi Gagal', 'Mohon lengkapi semua field yang wajib diisi.');
         return false;
     }
     
     if (reportContent.length < 50) {
         e.preventDefault();
-        alert('Isi laporan minimal 50 karakter.');
+        showError('Validasi Gagal', 'Isi laporan minimal 50 karakter.');
         return false;
     }
+    
+    // Show loading alert
+    showLoading('Menyimpan Laporan...', 'Mohon tunggu sebentar');
 });
 </script>
 @endpush

@@ -375,16 +375,13 @@ document.addEventListener('DOMContentLoaded', function() {
             
             if (!latitude || !longitude) {
                 e.preventDefault();
-                Swal.fire({
-                    icon: 'error',
-                    title: 'Koordinat Belum Dipilih',
-                    text: 'Silakan pilih koordinat lokasi di peta terlebih dahulu.',
-                    confirmButtonText: 'OK',
-                    confirmButtonColor: '#dc3545'
-                });
+                showError('Koordinat Belum Dipilih', 'Silakan pilih koordinat lokasi di peta terlebih dahulu.');
                 return false;
             }
         }
+        
+        // Show loading alert for form submission
+        showLoading('Menyimpan Kasus Baru...', 'Mohon tunggu sebentar');
     });
 });
 

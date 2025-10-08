@@ -343,10 +343,13 @@ document.addEventListener('DOMContentLoaded', function() {
         const nik = nikInput.value;
         if (nik.length !== 16) {
             e.preventDefault();
-            alert('NIK harus terdiri dari 16 digit angka');
+            showError('Validasi Gagal', 'NIK harus terdiri dari 16 digit angka');
             nikInput.focus();
             return false;
         }
+        
+        // Show loading alert
+        showLoading('Menyimpan Data Tersangka...', 'Mohon tunggu sebentar');
     });
 });
 </script>

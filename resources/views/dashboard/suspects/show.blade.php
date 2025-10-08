@@ -295,39 +295,35 @@
         </div>
     </x-page-layout>
 
-    <!-- Delete Confirmation Modal -->
-    <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="deleteModalLabel">Konfirmasi Hapus</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    <p>Apakah Anda yakin ingin menghapus tersangka <strong id="suspectName"></strong>?</p>
-                    <p class="text-danger small">Tindakan ini tidak dapat dibatalkan.</p>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                    <form id="deleteForm" method="POST" style="display: inline;">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="btn btn-danger">Hapus</button>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </div>
-@endsection
-
 @push('scripts')
 <script>
 function confirmDelete(suspectId, suspectName) {
-    document.getElementById('suspectName').textContent = suspectName;
-    document.getElementById('deleteForm').action = '{{ route("dashboard.suspects.destroy", ":id") }}'.replace(':id', suspectId);
-    
-    const modal = new bootstrap.Modal(document.getElementById('deleteModal'));
-    modal.show();
+    showConfirm('Konfirmasi Hapus', `Apakah Anda yakin ingin menghapus tersangka "${suspectName}"?`, 'Ya, Hapus!', 'Batal').then((result) => {
+        if (result.isConfirmed) {
+            // Show loading alert
+            showLoading('Menghapus Tersangka...', 'Mohon tunggu sebentar');
+            
+            // Create and submit form
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = '{{ route("dashboard.suspects.destroy", ":id") }}'.replace(':id', suspectId);
+            
+            const tokenInput = document.createElement('input');
+            tokenInput.type = 'hidden';
+            tokenInput.name = '_token';
+            tokenInput.value = '{{ csrf_token() }}';
+            
+            const methodInput = document.createElement('input');
+            methodInput.type = 'hidden';
+            methodInput.name = '_method';
+            methodInput.value = 'DELETE';
+            
+            form.appendChild(tokenInput);
+            form.appendChild(methodInput);
+            document.body.appendChild(form);
+            form.submit();
+        }
+    });
 }
 </script>
 @endpush

@@ -531,8 +531,7 @@
                                     placeholder="Tambahkan catatan untuk persetujuan...">{{ old('admin_notes') }}</textarea>
                             </div>
                             <div class="d-flex gap-2">
-                                <button type="submit" class="btn btn-success flex-fill" 
-                                    onclick="return confirm('Setujui laporan ini?')">
+                                <button type="submit" class="btn btn-success flex-fill approve-report-btn">
                                     <i class="fas fa-check me-1"></i>Konfirmasi Setujui
                                 </button>
                                 <button type="button" class="btn btn-outline-secondary" onclick="resetActionForm()">
@@ -562,8 +561,7 @@
                                 <div class="form-text">Pastikan permintaan informasi jelas dan spesifik.</div>
                             </div>
                             <div class="d-flex gap-2">
-                                <button type="submit" class="btn btn-info flex-fill" 
-                                    onclick="return confirm('Kirim permintaan informasi tambahan?')">
+                                <button type="submit" class="btn btn-warning flex-fill need-info-btn">
                                     <i class="fas fa-paper-plane me-1"></i>Kirim Permintaan
                                 </button>
                                 <button type="button" class="btn btn-outline-secondary" onclick="resetActionForm()">
@@ -593,8 +591,7 @@
                                 <div class="form-text">Alasan penolakan akan dikirim kepada pelapor.</div>
                             </div>
                             <div class="d-flex gap-2">
-                                <button type="submit" class="btn btn-danger flex-fill" 
-                                    onclick="return confirm('Tolak laporan ini?')">
+                                <button type="submit" class="btn btn-danger flex-fill reject-btn">
                                     <i class="fas fa-times me-1"></i>Konfirmasi Tolak
                                 </button>
                                 <button type="button" class="btn btn-outline-secondary" onclick="resetActionForm()">
@@ -827,7 +824,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
                         <i class="fas fa-times me-1"></i>Batal
                     </button>
-                    <button type="submit" class="btn btn-primary" onclick="return confirm('Kaitkan laporan dengan kasus yang dipilih?')">
+                    <button type="submit" class="btn btn-primary link-case-btn">
                         <i class="fas fa-link me-1"></i>Kaitkan Kasus
                     </button>
                 </div>
@@ -899,7 +896,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
                         <i class="fas fa-times me-1"></i>Batal
                     </button>
-                    <button type="submit" class="btn btn-success" onclick="return confirm('Buat kasus baru dari laporan ini?')">
+                    <button type="submit" class="btn btn-success create-case-btn">
                         <i class="fas fa-plus me-1"></i>Buat Kasus
                     </button>
                 </div>
@@ -941,6 +938,81 @@ function openImageModal(imageUrl, imageName) {
     const modal = new bootstrap.Modal(document.getElementById('imageModal'));
     modal.show();
 }
+
+// Handle report action confirmations
+document.addEventListener('DOMContentLoaded', function() {
+    // Approve report
+    const approveBtn = document.querySelector('.approve-report-btn');
+    if (approveBtn) {
+        approveBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            showConfirm('Konfirmasi Persetujuan', 'Setujui laporan ini?', 'Ya, Setujui', 'Batal').then((result) => {
+                if (result.isConfirmed) {
+                    showLoading('Memproses Persetujuan...', 'Mohon tunggu sebentar');
+                    this.closest('form').submit();
+                }
+            });
+        });
+    }
+    
+    // Need more info button
+    const needInfoBtn = document.querySelector('.need-info-btn');
+    if (needInfoBtn) {
+        needInfoBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            showConfirm('Konfirmasi Permintaan', 'Kirim permintaan informasi tambahan?', 'Ya, Kirim', 'Batal').then((result) => {
+                if (result.isConfirmed) {
+                    showLoading('Mengirim Permintaan...', 'Mohon tunggu sebentar');
+                    this.closest('form').submit();
+                }
+            });
+        });
+    }
+    
+    // Reject button
+    const rejectBtn = document.querySelector('.reject-btn');
+    if (rejectBtn) {
+        rejectBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            showConfirm('Konfirmasi Penolakan', 'Tolak laporan ini?', 'Ya, Tolak', 'Batal').then((result) => {
+                if (result.isConfirmed) {
+                    showLoading('Memproses Penolakan...', 'Mohon tunggu sebentar');
+                    this.closest('form').submit();
+                }
+            });
+        });
+    }
+    
+    // Link case button
+    const linkCaseBtn = document.querySelector('.link-case-btn');
+    if (linkCaseBtn) {
+        linkCaseBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            showConfirm('Konfirmasi Kaitan', 'Kaitkan laporan dengan kasus yang dipilih?', 'Ya, Kaitkan', 'Batal').then((result) => {
+                if (result.isConfirmed) {
+                    showLoading('Mengaitkan Kasus...', 'Mohon tunggu sebentar');
+                    this.closest('form').submit();
+                }
+            });
+        });
+    }
+    
+    // Create case button
+    const createCaseBtn = document.querySelector('.create-case-btn');
+    if (createCaseBtn) {
+        createCaseBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            showConfirm('Konfirmasi Pembuatan', 'Buat kasus baru dari laporan ini?', 'Ya, Buat', 'Batal').then((result) => {
+                if (result.isConfirmed) {
+                    showLoading('Membuat Kasus...', 'Mohon tunggu sebentar');
+                    this.closest('form').submit();
+                }
+            });
+        });
+    }
+    
+    // Other action buttons can be added here
+});
 </script>
 @endpush
 

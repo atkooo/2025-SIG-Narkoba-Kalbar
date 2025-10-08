@@ -303,7 +303,7 @@
                             <i class="fas fa-clipboard-list"></i> Lihat Kasus
                         </a>
                         <form method="POST" action="{{ route('dashboard.evidence.destroy', $evidence->evidence_id) }}" 
-                              class="d-inline" onsubmit="return confirm('Yakin ingin menghapus barang bukti ini?')">
+                              class="d-inline delete-evidence-form">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="btn btn-outline-danger w-100">
@@ -345,4 +345,24 @@
         background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
     }
 </style>
+@endpush
+
+@push('scripts')
+<script>
+// Handle delete evidence confirmation
+document.addEventListener('DOMContentLoaded', function() {
+    const deleteForm = document.querySelector('.delete-evidence-form');
+    if (deleteForm) {
+        deleteForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            showConfirm('Konfirmasi Hapus', 'Yakin ingin menghapus barang bukti ini?', 'Ya, Hapus', 'Batal').then((result) => {
+                if (result.isConfirmed) {
+                    showLoading('Menghapus Barang Bukti...', 'Mohon tunggu sebentar');
+                    this.submit();
+                }
+            });
+        });
+    }
+});
+</script>
 @endpush

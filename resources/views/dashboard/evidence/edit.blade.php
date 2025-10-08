@@ -287,8 +287,9 @@ function createNewPreviewContainer() {
 }
 
 
-function removePhoto(photoPath) {
-    if (confirm('Yakin ingin menghapus foto ini?')) {
+async function removePhoto(photoPath) {
+    const result = await showConfirm('Konfirmasi Hapus', 'Yakin ingin menghapus foto ini?', 'Ya, Hapus', 'Batal');
+    if (result.isConfirmed) {
         
         let deletePhotosInput = document.getElementById('delete_photos');
         if (!deletePhotosInput) {

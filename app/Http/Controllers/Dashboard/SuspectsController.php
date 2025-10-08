@@ -49,7 +49,7 @@ class SuspectsController extends Controller
             'occupation' => 'required|string|max:100',
             'phone_number' => 'nullable|string|max:15',
             'case_id' => 'required|exists:cases,case_id',
-            'role_in_case' => 'required|in:pelaku,terlapor,saksi',
+            'role_in_case' => 'required|in:pelaku_utama,pelaku_pendukung,saksi,korban',
         ]);
 
         try {

@@ -140,4 +140,12 @@ class User extends Authenticatable
     {
         return $this->role === 'reporter';
     }
+
+    /**
+     * Find user by email for authentication
+     */
+    public function findForPassport($username)
+    {
+        return $this->where('email', $username)->orWhere('username', $username)->first();
+    }
 }
