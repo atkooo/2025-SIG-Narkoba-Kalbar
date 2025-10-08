@@ -275,32 +275,40 @@ class LocationsController extends Controller
     }
     
     /**
-     * Get regencies from API atkooo for Kalimantan Barat
+     * Get regencies from API Wilayah Indonesia for Kalimantan Barat
+     * Source: https://atkooo.github.io/api-wilayah-indonesia/
      */
     private function getRegenciesFromAPI(): array
     {
         try {
-            $apiUrl = 'https://api.atkooo.com/api/regencies/kalbar';
+            // API untuk mendapatkan kabupaten/kota di Kalimantan Barat (ID provinsi: 61)
+            $apiUrl = 'https://atkooo.github.io/api-wilayah-indonesia/api/regencies/61.json';
             $response = file_get_contents($apiUrl);
             
             if ($response === false) {
-                
+                // Fallback ke data lokal jika API tidak tersedia
                 return Location::distinct()->pluck('regency')->filter()->sort()->values()->toArray();
             }
             
             $regencies = json_decode($response, true);
             
             if (json_last_error() !== JSON_ERROR_NONE) {
-                
+                // Fallback ke data lokal jika response tidak valid
                 return Location::distinct()->pluck('regency')->filter()->sort()->values()->toArray();
             }
             
-            return array_map(function($regency) {
-                return $regency['name'];
-            }, $regencies);
+            // API Wilayah Indonesia mengembalikan struktur {"value": [{"id": "xxx", "name": "yyy"}]}
+            if (is_array($regencies) && isset($regencies['value']) && is_array($regencies['value'])) {
+                return array_map(function($regency) {
+                    return $regency['name'];
+                }, $regencies['value']);
+            }
+            
+            // Fallback jika format tidak sesuai
+            return Location::distinct()->pluck('regency')->filter()->sort()->values()->toArray();
             
         } catch (\Exception $e) {
-            
+            // Fallback ke data lokal jika terjadi error
             return Location::distinct()->pluck('regency')->filter()->sort()->values()->toArray();
         }
     }

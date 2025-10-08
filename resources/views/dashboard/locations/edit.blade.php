@@ -117,7 +117,7 @@
 @push('scripts')
 <script>
 
-const API_BASE_URL = 'https:
+const API_BASE_URL = 'https://atkooo.github.io/api-wilayah-indonesia/api';
 
 
 document.addEventListener('DOMContentLoaded', function() {
