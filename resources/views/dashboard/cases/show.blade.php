@@ -21,6 +21,9 @@
             <a href="{{ route('dashboard.cases.edit', $case->case_id) }}" class="btn btn-warning">
                 <i class="fas fa-edit"></i> Edit Kasus
             </a>
+            <a href="{{ route('dashboard.cases.update-evidence-suspects', $case->case_id) }}" class="btn btn-info">
+                <i class="fas fa-pills"></i> Update Barang Bukti & Tersangka
+            </a>
             <button type="button" class="btn btn-danger delete-case-btn" 
                     data-case-id="{{ $case->case_id }}" 
                     data-case-number="{{ $case->case_number }}">
@@ -233,13 +236,35 @@
     @endif
 
     <!-- Suspects Section -->
-    @if($case->caseSuspects && $case->caseSuspects->count() > 0)
+    @if(!$case->caseSuspects || $case->caseSuspects->count() == 0)
     <div class="card mb-4">
-        <div class="card-header">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">
+                <i class="fas fa-users text-warning"></i> Tersangka Terkait
+                <span class="badge bg-secondary ms-2">0 tersangka</span>
+            </h5>
+            <a href="{{ route('dashboard.cases.update-evidence-suspects', $case->case_id) }}" class="btn btn-warning btn-sm">
+                <i class="fas fa-plus"></i> Tambah Tersangka
+            </a>
+        </div>
+        <div class="card-body">
+            <div class="text-center py-4">
+                <i class="fas fa-users fa-3x text-muted mb-3"></i>
+                <h5 class="text-muted">Belum ada tersangka</h5>
+                <p class="text-muted">Klik tombol "Tambah Tersangka" untuk menambahkan tersangka pertama.</p>
+            </div>
+        </div>
+    </div>
+    @else
+    <div class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
             <h5 class="mb-0">
                 <i class="fas fa-users text-warning"></i> Tersangka Terkait
                 <span class="badge bg-secondary ms-2">{{ $case->caseSuspects->count() }} tersangka</span>
             </h5>
+            <a href="{{ route('dashboard.cases.update-evidence-suspects', $case->case_id) }}" class="btn btn-warning btn-sm">
+                <i class="fas fa-edit"></i> Update Tersangka
+            </a>
         </div>
         <div class="card-body">
             <div class="row">
@@ -301,13 +326,35 @@
     @endif
 
     <!-- Evidence Section -->
-    @if($case->evidence && $case->evidence->count() > 0)
+    @if(!$case->evidence || $case->evidence->count() == 0)
     <div class="card mb-4">
-        <div class="card-header">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">
+                <i class="fas fa-pills text-success"></i> Barang Bukti Terkait
+                <span class="badge bg-secondary ms-2">0</span>
+            </h5>
+            <a href="{{ route('dashboard.cases.update-evidence-suspects', $case->case_id) }}" class="btn btn-success btn-sm">
+                <i class="fas fa-plus"></i> Tambah Barang Bukti
+            </a>
+        </div>
+        <div class="card-body">
+            <div class="text-center py-4">
+                <i class="fas fa-pills fa-3x text-muted mb-3"></i>
+                <h5 class="text-muted">Belum ada barang bukti</h5>
+                <p class="text-muted">Klik tombol "Tambah Barang Bukti" untuk menambahkan barang bukti pertama.</p>
+            </div>
+        </div>
+    </div>
+    @else
+    <div class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
             <h5 class="mb-0">
                 <i class="fas fa-pills text-success"></i> Barang Bukti Terkait
                 <span class="badge bg-secondary ms-2">{{ $case->evidence->count() }}</span>
             </h5>
+            <a href="{{ route('dashboard.cases.update-evidence-suspects', $case->case_id) }}" class="btn btn-success btn-sm">
+                <i class="fas fa-edit"></i> Update Barang Bukti
+            </a>
         </div>
         <div class="card-body">
             @php

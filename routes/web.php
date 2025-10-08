@@ -95,6 +95,8 @@ Route::middleware(['auth', 'role:admin,investigator,reporter,officer'])->group(f
         Route::delete('/{case}', [CasesController::class, 'destroy'])->name('dashboard.cases.destroy');
         Route::get('/{case}/pdf', [CasesController::class, 'generatePdf'])->name('dashboard.cases.pdf');
         Route::get('/{case}/map-data', [CasesController::class, 'getCaseMapData'])->name('dashboard.cases.map-data');
+        Route::get('/{case}/update-evidence-suspects', [CasesController::class, 'updateEvidenceAndSuspects'])->name('dashboard.cases.update-evidence-suspects');
+        Route::post('/{case}/update-evidence-suspects', [CasesController::class, 'storeEvidenceAndSuspects'])->name('dashboard.cases.store-evidence-suspects');
     });
 
     

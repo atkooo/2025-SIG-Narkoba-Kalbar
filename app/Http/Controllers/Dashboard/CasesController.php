@@ -474,6 +474,137 @@ class CasesController extends Controller
         return response()->json(['message' => 'Only PDF export is supported']);
     }
 
+    public function updateEvidenceAndSuspects(CaseModel $case)
+    {
+        $case->load(['evidence.drugType', 'caseSuspects.suspect', 'location']);
+        $drugTypes = \App\Models\DrugType::where('active', true)->orderBy('drug_name')->get();
+        $locations = Location::orderBy('location_name')->get(['location_id', 'location_name']);
+        
+        return view('dashboard.cases.update-evidence-suspects', compact('case', 'drugTypes', 'locations'));
+    }
+
+    public function storeEvidenceAndSuspects(Request $request, CaseModel $case)
+    {
+        $request->validate([
+            'evidence' => 'nullable|array',
+            'evidence.*.evidence_id' => 'nullable|exists:evidence,evidence_id',
+            'evidence.*.drug_type_id' => 'required_with:evidence|exists:drug_types,drug_type_id',
+            'evidence.*.quantity' => 'required_with:evidence|numeric|min:0',
+            'evidence.*.description' => 'required_with:evidence|string',
+            'evidence.*.location_id' => 'required_with:evidence|exists:locations,location_id',
+            'evidence.*.status' => 'required_with:evidence|in:tersimpan,diproses,dihancurkan',
+            'evidence.*.notes' => 'nullable|string',
+            
+            'suspects' => 'nullable|array',
+            'suspects.*.case_suspect_id' => 'nullable|exists:case_suspects,id',
+            'suspects.*.suspect_id' => 'required_with:suspects|exists:suspects,suspect_id',
+            'suspects.*.role_in_case' => 'required_with:suspects|in:pelaku_utama,pelaku_pendukung,saksi,korban',
+            'suspects.*.arrest_date' => 'nullable|date',
+            'suspects.*.location_id' => 'nullable|exists:locations,location_id',
+            'suspects.*.notes' => 'nullable|string',
+        ]);
+
+        try {
+            DB::beginTransaction();
+
+            // Update existing evidence
+            if ($request->has('evidence')) {
+                foreach ($request->evidence as $evidenceData) {
+                    if (isset($evidenceData['evidence_id']) && $evidenceData['evidence_id']) {
+                        // Update existing evidence
+                        $evidence = Evidence::find($evidenceData['evidence_id']);
+                        if ($evidence) {
+                            $oldData = $evidence->toArray();
+                            $evidence->update([
+                                'drug_type_id' => $evidenceData['drug_type_id'],
+                                'quantity' => $evidenceData['quantity'],
+                                'description' => $evidenceData['description'],
+                                'location_id' => $evidenceData['location_id'],
+                                'status' => $evidenceData['status'],
+                                'notes' => $evidenceData['notes'] ?? null,
+                            ]);
+
+                            // Log changes
+                            $newData = $evidence->fresh()->toArray();
+                            foreach ($oldData as $field => $oldValue) {
+                                if ($field !== 'updated_at' && $oldValue != $newData[$field]) {
+                                    \App\Models\EvidenceHistory::logAction(
+                                        $evidence->evidence_id,
+                                        'updated',
+                                        $field,
+                                        $oldValue,
+                                        $newData[$field],
+                                        "Field {$field} diubah melalui update kasus"
+                                    );
+                                }
+                            }
+                        }
+                    } else {
+                        // Create new evidence
+                        $evidence = Evidence::create([
+                            'case_id' => $case->case_id,
+                            'drug_type_id' => $evidenceData['drug_type_id'],
+                            'quantity' => $evidenceData['quantity'],
+                            'description' => $evidenceData['description'],
+                            'location_id' => $evidenceData['location_id'],
+                            'collected_at' => now(),
+                            'collected_by' => auth()->id(),
+                            'status' => $evidenceData['status'],
+                            'notes' => $evidenceData['notes'] ?? null,
+                        ]);
+
+                        \App\Models\EvidenceHistory::logAction(
+                            $evidence->evidence_id,
+                            'created',
+                            null,
+                            null,
+                            null,
+                            'Barang bukti baru ditambahkan melalui update kasus',
+                            ['case_number' => $case->case_number]
+                        );
+                    }
+                }
+            }
+
+            // Update existing suspects
+            if ($request->has('suspects')) {
+                foreach ($request->suspects as $suspectData) {
+                    if (isset($suspectData['case_suspect_id']) && $suspectData['case_suspect_id']) {
+                        // Update existing case suspect relationship
+                        $caseSuspect = CaseSuspect::find($suspectData['case_suspect_id']);
+                        if ($caseSuspect) {
+                            $caseSuspect->update([
+                                'role_in_case' => $suspectData['role_in_case'],
+                                'arrest_date' => $suspectData['arrest_date'] ?? null,
+                                'location_id' => $suspectData['location_id'] ?? null,
+                                'notes' => $suspectData['notes'] ?? null,
+                            ]);
+                        }
+                    } else {
+                        // Create new case suspect relationship
+                        CaseSuspect::create([
+                            'case_id' => $case->case_id,
+                            'suspect_id' => $suspectData['suspect_id'],
+                            'role_in_case' => $suspectData['role_in_case'],
+                            'arrest_date' => $suspectData['arrest_date'] ?? null,
+                            'location_id' => $suspectData['location_id'] ?? null,
+                            'notes' => $suspectData['notes'] ?? null,
+                        ]);
+                    }
+                }
+            }
+
+            DB::commit();
+
+            return redirect()->route('dashboard.cases.show', $case->case_id)
+                ->with('success', 'Barang bukti dan tersangka berhasil diperbarui');
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return back()->withErrors(['error' => 'Terjadi kesalahan saat memperbarui data: ' . $e->getMessage()]);
+        }
+    }
+
     private function getCaseStats()
     {
         return [
