@@ -229,6 +229,26 @@
                     </a>
                 </div>
             </div>
+            
+            {{-- Admin Management Group --}}
+            @if(auth()->user()->hasRole('admin') || auth()->user()->hasRole('super_admin'))
+            <div class="nav-group">
+                <div class="nav-group-header" onclick="toggleNavGroup('admin-management')">
+                    <i class="fas fa-cogs"></i><span>Admin Management</span>
+                    <i class="fas fa-chevron-down nav-group-arrow" id="admin-management-arrow"></i>
+                </div>
+                <div class="nav-group-content" id="admin-management-content">
+                    <a href="{{ route('dashboard.roles.index') }}" data-tooltip="Role Management" class="{{ request()->is('dashboard/roles*') ? 'active' : '' }}">
+                        <i class="fas fa-user-shield"></i><span>Role Management</span>
+                    </a>
+                    
+                    <a href="{{ route('dashboard.permissions.index') }}" data-tooltip="Permission Management" class="{{ request()->is('dashboard/permissions*') ? 'active' : '' }}">
+                        <i class="fas fa-key"></i><span>Permission Management</span>
+                    </a>
+                </div>
+            </div>
+            @endif
+            
             <a href="{{ route('profile') }}" data-tooltip="Profile" class="{{ request()->is('profile*') ? 'active' : '' }}">
                 <i class="fas fa-user-circle"></i><span>Profile</span>
             </a>

@@ -160,4 +160,28 @@ Route::middleware(['auth', 'role:admin,investigator,reporter,officer'])->group(f
         Route::get('/api/existing-locations', [LocationsController::class, 'getExistingLocations'])->name('dashboard.locations.api.existing-locations');
         Route::post('/api/district-coordinates', [LocationsController::class, 'getDistrictCoordinates'])->name('dashboard.locations.api.district-coordinates');
     });
+
+    // Role Management Routes
+    Route::prefix('dashboard/roles')->middleware('permission:roles.view')->group(function () {
+        Route::get('/', [App\Http\Controllers\Dashboard\RoleController::class, 'index'])->name('dashboard.roles.index');
+        Route::get('/create', [App\Http\Controllers\Dashboard\RoleController::class, 'create'])->middleware('permission:roles.create')->name('dashboard.roles.create');
+        Route::post('/', [App\Http\Controllers\Dashboard\RoleController::class, 'store'])->middleware('permission:roles.create')->name('dashboard.roles.store');
+        Route::get('/{role}', [App\Http\Controllers\Dashboard\RoleController::class, 'show'])->name('dashboard.roles.show');
+        Route::get('/{role}/edit', [App\Http\Controllers\Dashboard\RoleController::class, 'edit'])->middleware('permission:roles.edit')->name('dashboard.roles.edit');
+        Route::put('/{role}', [App\Http\Controllers\Dashboard\RoleController::class, 'update'])->middleware('permission:roles.edit')->name('dashboard.roles.update');
+        Route::delete('/{role}', [App\Http\Controllers\Dashboard\RoleController::class, 'destroy'])->middleware('permission:roles.delete')->name('dashboard.roles.destroy');
+        Route::post('/{role}/toggle-status', [App\Http\Controllers\Dashboard\RoleController::class, 'toggleStatus'])->middleware('permission:roles.edit')->name('dashboard.roles.toggle-status');
+    });
+
+    // Permission Management Routes
+    Route::prefix('dashboard/permissions')->middleware('permission:permissions.view')->group(function () {
+        Route::get('/', [App\Http\Controllers\Dashboard\PermissionController::class, 'index'])->name('dashboard.permissions.index');
+        Route::get('/create', [App\Http\Controllers\Dashboard\PermissionController::class, 'create'])->middleware('permission:permissions.create')->name('dashboard.permissions.create');
+        Route::post('/', [App\Http\Controllers\Dashboard\PermissionController::class, 'store'])->middleware('permission:permissions.create')->name('dashboard.permissions.store');
+        Route::get('/{permission}', [App\Http\Controllers\Dashboard\PermissionController::class, 'show'])->name('dashboard.permissions.show');
+        Route::get('/{permission}/edit', [App\Http\Controllers\Dashboard\PermissionController::class, 'edit'])->middleware('permission:permissions.edit')->name('dashboard.permissions.edit');
+        Route::put('/{permission}', [App\Http\Controllers\Dashboard\PermissionController::class, 'update'])->middleware('permission:permissions.edit')->name('dashboard.permissions.update');
+        Route::delete('/{permission}', [App\Http\Controllers\Dashboard\PermissionController::class, 'destroy'])->middleware('permission:permissions.delete')->name('dashboard.permissions.destroy');
+        Route::post('/{permission}/toggle-status', [App\Http\Controllers\Dashboard\PermissionController::class, 'toggleStatus'])->middleware('permission:permissions.edit')->name('dashboard.permissions.toggle-status');
+    });
 });
