@@ -48,16 +48,6 @@ main.content {
     isolation: isolate;
 }
 
-    position: relative;
-    z-index: 1;
-    isolation: isolate;
-}
-
-    position: relative;
-    z-index: 1;
-    isolation: isolate;
-}
-
 .invalid-feedback {
     position: relative;
     z-index: 1;

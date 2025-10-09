@@ -79,7 +79,7 @@ class CaseModel extends Model
 
     public function statusLogs(): HasMany
     {
-        return $this->hasMany(CaseStatus
+        return $this->hasMany(CaseStatusLog::class, 'case_id', 'case_id');
     }
 
     public function suspects(): BelongsToMany

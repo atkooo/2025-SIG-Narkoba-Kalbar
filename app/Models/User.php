@@ -133,7 +133,7 @@ class User extends Authenticatable
     
     public function caseStatusChanges(): HasMany
     {
-        return $this->hasMany(CaseStatus
+        return $this->hasMany(CaseStatusLog::class, 'changed_by', 'user_id');
     }
     
     public function reportFollowups(): HasMany
