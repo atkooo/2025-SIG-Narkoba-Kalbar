@@ -15,33 +15,18 @@ use App\Http\Controllers\Dashboard\EvidenceController;
 use App\Http\Controllers\Dashboard\ReportsController;
 use App\Http\Controllers\Dashboard\LocationsController;
 
-/*
-|--------------------------------------------------------------------------
-| Web Routes
-|--------------------------------------------------------------------------
-|
-| Here is where you can register web routes for your application. These
-| routes are loaded by the RouteServiceProvider and all of them will
-| be assigned to the "web" middleware group. Make something great!
-|
-*/
-
-
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/about', [AboutController::class, 'index'])->name('public.about');
 Route::get('/map', [MapController::class, 'index'])->name('public.map');
 Route::get('/statistics', [App\Http\Controllers\Public\StatisticsController::class, 'index'])->name('public.statistics');
 Route::get('/contact', [App\Http\Controllers\Public\ContactController::class, 'index'])->name('public.contact');
 
-
 Route::get('/geojson/kalbar.geojson', function() {
     return response()->file(public_path('geojson/kalbar.geojson'));
 })->name('geojson.kalbar');
 
-// Public API routes
 Route::get('/api/public/map-data', [App\Http\Controllers\Api\PublicMapController::class, 'getMapData'])->name('public.map-data');
 Route::get('/api/public/statistics-data', [App\Http\Controllers\Api\StatisticsController::class, 'index'])->name('public.statistics-data');
-
 
 Route::middleware('auth')->prefix('reports')->group(function () {
     Route::get('/create', [PublicReportsController::class, 'create'])->name('public.reports.create');
@@ -53,7 +38,6 @@ Route::middleware('auth')->prefix('reports')->group(function () {
     Route::post('/{id}/submit-additional-info', [PublicReportsController::class, 'submitAdditionalInfo'])->name('public.reports.submit-additional-info');
 });
 
-
 Route::middleware('guest')->group(function () {
     Route::get('login', [LoginController::class, 'showLoginForm'])->name('login');
     Route::post('login', [LoginController::class, 'login']);
@@ -63,8 +47,7 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::post('logout', [LoginController::class, 'logout'])->name('logout');
-    
-    
+
     Route::prefix('public')->group(function () {
         Route::get('/profile', [App\Http\Controllers\Public\ProfileController::class, 'index'])->name('public.profile');
         Route::put('/profile/update', [App\Http\Controllers\Public\ProfileController::class, 'update'])->name('public.profile.update');
@@ -73,17 +56,14 @@ Route::middleware('auth')->group(function () {
     });
 });
 
-
 Route::middleware(['auth', 'role:admin,investigator,reporter,officer,super_admin'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-    
     Route::get('/profile', [ProfileController::class, 'index'])->name('profile');
     Route::put('/profile/update', [ProfileController::class, 'update'])->name('profile.update');
     Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.update-password');
     Route::delete('/profile/image', [ProfileController::class, 'deleteProfileImage'])->name('profile.delete-image');
 
-    
     Route::prefix('dashboard/cases')->group(function () {
         Route::get('/', [CasesController::class, 'index'])->name('dashboard.cases.index');
         Route::get('/create', [CasesController::class, 'create'])->name('dashboard.cases.create');
@@ -99,7 +79,6 @@ Route::middleware(['auth', 'role:admin,investigator,reporter,officer,super_admin
         Route::post('/{case}/update-evidence-suspects', [CasesController::class, 'storeEvidenceAndSuspects'])->name('dashboard.cases.store-evidence-suspects');
     });
 
-    
     Route::prefix('dashboard/suspects')->group(function () {
         Route::get('/', [SuspectsController::class, 'index'])->name('dashboard.suspects.index');
         Route::get('/create', [SuspectsController::class, 'create'])->name('dashboard.suspects.create');
@@ -112,7 +91,6 @@ Route::middleware(['auth', 'role:admin,investigator,reporter,officer,super_admin
         Route::post('/bulk-action', [SuspectsController::class, 'bulkAction'])->name('dashboard.suspects.bulk-action');
     });
 
-    
     Route::prefix('dashboard/evidence')->group(function () {
         Route::get('/', [EvidenceController::class, 'index'])->name('dashboard.evidence.index');
         Route::get('/create', [EvidenceController::class, 'create'])->name('dashboard.evidence.create');
@@ -127,7 +105,6 @@ Route::middleware(['auth', 'role:admin,investigator,reporter,officer,super_admin
         Route::post('/bulk-action', [EvidenceController::class, 'bulkAction'])->name('dashboard.evidence.bulk-action');
     });
 
-    
     Route::prefix('dashboard/reports')->group(function () {
         Route::get('/', [ReportsController::class, 'index'])->name('dashboard.reports.index');
         Route::get('/create', [ReportsController::class, 'create'])->name('dashboard.reports.create');
@@ -146,7 +123,6 @@ Route::middleware(['auth', 'role:admin,investigator,reporter,officer,super_admin
         Route::get('/{report}/pdf', [ReportsController::class, 'generatePdf'])->name('dashboard.reports.pdf');
     });
 
-    
     Route::prefix('dashboard/locations')->group(function () {
         Route::get('/', [LocationsController::class, 'index'])->name('dashboard.locations.index');
         Route::get('/create', [LocationsController::class, 'create'])->name('dashboard.locations.create');
@@ -155,13 +131,11 @@ Route::middleware(['auth', 'role:admin,investigator,reporter,officer,super_admin
         Route::get('/{location}/edit', [LocationsController::class, 'edit'])->name('dashboard.locations.edit');
         Route::put('/{location}', [LocationsController::class, 'update'])->name('dashboard.locations.update');
         Route::delete('/{location}', [LocationsController::class, 'destroy'])->name('dashboard.locations.destroy');
-        
-        // API routes
+
         Route::get('/api/existing-locations', [LocationsController::class, 'getExistingLocations'])->name('dashboard.locations.api.existing-locations');
         Route::post('/api/district-coordinates', [LocationsController::class, 'getDistrictCoordinates'])->name('dashboard.locations.api.district-coordinates');
     });
 
-    // Role Management Routes
     Route::prefix('dashboard/roles')->middleware('permission:roles.view')->group(function () {
         Route::get('/', [App\Http\Controllers\Dashboard\RoleController::class, 'index'])->name('dashboard.roles.index');
         Route::get('/create', [App\Http\Controllers\Dashboard\RoleController::class, 'create'])->middleware('permission:roles.create')->name('dashboard.roles.create');
@@ -173,7 +147,6 @@ Route::middleware(['auth', 'role:admin,investigator,reporter,officer,super_admin
         Route::post('/{role}/toggle-status', [App\Http\Controllers\Dashboard\RoleController::class, 'toggleStatus'])->middleware('permission:roles.edit')->name('dashboard.roles.toggle-status');
     });
 
-    // Permission Management Routes
     Route::prefix('dashboard/permissions')->middleware('permission:permissions.view')->group(function () {
         Route::get('/', [App\Http\Controllers\Dashboard\PermissionController::class, 'index'])->name('dashboard.permissions.index');
         Route::get('/create', [App\Http\Controllers\Dashboard\PermissionController::class, 'create'])->middleware('permission:permissions.create')->name('dashboard.permissions.create');

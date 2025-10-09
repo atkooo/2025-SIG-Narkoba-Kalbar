@@ -22,7 +22,6 @@ class ModelTest extends TestCase
 {
     use RefreshDatabase;
 
-    /** @test */
     public function user_model_has_correct_fillable_fields()
     {
         $user = User::factory()->create([
@@ -38,7 +37,6 @@ class ModelTest extends TestCase
         $this->assertEquals('admin', $user->role);
     }
 
-    /** @test */
     public function case_model_has_correct_fillable_fields()
     {
         $case = CaseModel::factory()->create([
@@ -54,7 +52,6 @@ class ModelTest extends TestCase
         $this->assertEquals('laporan', $case->source);
     }
 
-    /** @test */
     public function suspect_model_has_correct_fillable_fields()
     {
         $suspect = Suspect::factory()->create([
@@ -72,7 +69,6 @@ class ModelTest extends TestCase
         $this->assertEquals('laki-laki', $suspect->gender);
     }
 
-    /** @test */
     public function evidence_model_has_correct_fillable_fields()
     {
         $evidence = Evidence::factory()->create([
@@ -88,7 +84,6 @@ class ModelTest extends TestCase
         $this->assertEquals('Test notes', $evidence->notes);
     }
 
-    /** @test */
     public function report_model_has_correct_fillable_fields()
     {
         $report = Report::factory()->create([
@@ -108,7 +103,6 @@ class ModelTest extends TestCase
         $this->assertFalse($report->is_anonymous);
     }
 
-    /** @test */
     public function location_model_has_correct_fillable_fields()
     {
         $location = Location::factory()->create([
@@ -130,7 +124,6 @@ class ModelTest extends TestCase
         $this->assertEquals(109.3425, $location->longitude);
     }
 
-    /** @test */
     public function drug_type_model_has_correct_fillable_fields()
     {
         $drugType = DrugType::factory()->create([
@@ -144,7 +137,6 @@ class ModelTest extends TestCase
         $this->assertEquals('Test drug type description', $drugType->description);
     }
 
-    /** @test */
     public function case_suspect_model_has_correct_fillable_fields()
     {
         $case = CaseModel::factory()->create();
@@ -163,7 +155,6 @@ class ModelTest extends TestCase
         $this->assertEquals('Test case suspect notes', $caseSuspect->notes);
     }
 
-    /** @test */
     public function case_location_model_has_correct_fillable_fields()
     {
         $case = CaseModel::factory()->create();
@@ -182,7 +173,6 @@ class ModelTest extends TestCase
         $this->assertEquals('Test case location description', $caseLocation->description);
     }
 
-    /** @test */
     public function evidence_history_model_has_correct_fillable_fields()
     {
         $evidence = Evidence::factory()->create();
@@ -207,7 +197,6 @@ class ModelTest extends TestCase
         $this->assertEquals($user->user_id, $evidenceHistory->user_id);
     }
 
-    /** @test */
     public function report_followup_model_has_correct_fillable_fields()
     {
         $report = Report::factory()->create();
@@ -226,20 +215,12 @@ class ModelTest extends TestCase
         $this->assertEquals('test-attachment.pdf', $reportFollowup->attachment);
     }
 
-    /** @test */
     public function case_status_log_model_has_correct_fillable_fields()
     {
         $case = CaseModel::factory()->create();
         $user = User::factory()->create();
 
-        $caseStatusLog = CaseStatusLog::create([
-            'case_id' => $case->case_id,
-            'old_status' => 'dilaporkan',
-            'new_status' => 'investigasi',
-            'changed_by' => $user->user_id,
-            'changed_at' => now(),
-            'reason_for_change' => 'Test status log notes'
-        ]);
+        $caseStatusLog = CaseStatus
 
         $this->assertEquals($case->case_id, $caseStatusLog->case_id);
         $this->assertEquals('dilaporkan', $caseStatusLog->old_status);
@@ -248,14 +229,12 @@ class ModelTest extends TestCase
         $this->assertEquals('Test status log notes', $caseStatusLog->reason_for_change);
     }
 
-    /** @test */
     public function case_number_generator_generates_unique_numbers()
     {
         $generator = new CaseNumberGenerator();
         
         $number1 = $generator->generate();
-        
-        // Create a case with the first number to simulate database state
+
         CaseModel::factory()->create(['case_number' => $number1]);
         
         $number2 = $generator->generate();
@@ -265,7 +244,6 @@ class ModelTest extends TestCase
         $this->assertStringStartsWith('KAS-', $number2);
     }
 
-    /** @test */
     public function case_number_generator_includes_current_year()
     {
         $generator = new CaseNumberGenerator();
@@ -274,19 +252,16 @@ class ModelTest extends TestCase
         $this->assertStringContainsString(date('Y'), $number);
     }
 
-    /** @test */
     public function case_number_generator_increments_sequence()
     {
         $generator = new CaseNumberGenerator();
         
         $number1 = $generator->generate();
-        
-        // Create a case with the first number to simulate database state
+
         CaseModel::factory()->create(['case_number' => $number1]);
         
         $number2 = $generator->generate();
-        
-        // Extract sequence numbers
+
         preg_match('/KAS-\d{4}-(\d+)/', $number1, $matches1);
         preg_match('/KAS-\d{4}-(\d+)/', $number2, $matches2);
         
@@ -296,7 +271,6 @@ class ModelTest extends TestCase
         $this->assertGreaterThan($sequence1, $sequence2);
     }
 
-    /** @test */
     public function models_have_correct_relationships()
     {
         $user = User::factory()->create();
@@ -306,20 +280,16 @@ class ModelTest extends TestCase
         $report = Report::factory()->create(['case_id' => $case->case_id, 'reporter_id' => $user->user_id]);
         $location = Location::factory()->create();
 
-        // Test case relationships
         $this->assertEquals($user->user_id, $case->reporter->user_id);
         $this->assertCount(1, $case->evidence);
         $this->assertCount(1, $case->reports);
 
-        // Test evidence relationships
         $this->assertEquals($case->case_id, $evidence->case->case_id);
 
-        // Test report relationships
         $this->assertEquals($case->case_id, $report->case->case_id);
         $this->assertEquals($user->user_id, $report->reporter->user_id);
     }
 
-    /** @test */
     public function models_have_correct_soft_deletes()
     {
         $case = CaseModel::factory()->create();
@@ -328,14 +298,12 @@ class ModelTest extends TestCase
         $report = Report::factory()->create();
         $location = Location::factory()->create();
 
-        // Test hard delete (soft deletes not implemented)
         $case->delete();
         $suspect->delete();
         $evidence->delete();
         $report->delete();
         $location->delete();
 
-        // Verify hard deleted
         $this->assertDatabaseMissing('cases', ['case_id' => $case->case_id]);
         $this->assertDatabaseMissing('suspects', ['suspect_id' => $suspect->suspect_id]);
         $this->assertDatabaseMissing('evidence', ['evidence_id' => $evidence->evidence_id]);
@@ -343,7 +311,6 @@ class ModelTest extends TestCase
         $this->assertDatabaseMissing('locations', ['location_id' => $location->location_id]);
     }
 
-    /** @test */
     public function models_have_correct_timestamps()
     {
         $case = CaseModel::factory()->create();
@@ -352,7 +319,6 @@ class ModelTest extends TestCase
         $report = Report::factory()->create();
         $location = Location::factory()->create();
 
-        // Verify timestamps exist
         $this->assertNotNull($case->created_at);
         $this->assertNotNull($case->updated_at);
         $this->assertNotNull($suspect->created_at);

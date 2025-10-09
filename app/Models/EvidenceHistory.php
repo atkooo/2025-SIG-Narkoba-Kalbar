@@ -29,7 +29,6 @@ class EvidenceHistory extends Model
         'updated_at' => 'datetime',
     ];
 
-    
     public function evidence(): BelongsTo
     {
         return $this->belongsTo(Evidence::class, 'evidence_id', 'evidence_id');
@@ -40,7 +39,6 @@ class EvidenceHistory extends Model
         return $this->belongsTo(User::class, 'user_id', 'user_id');
     }
 
-    
     public static function logAction($evidenceId, $action, $fieldName = null, $oldValue = null, $newValue = null, $description = null, $metadata = null)
     {
         return self::create([

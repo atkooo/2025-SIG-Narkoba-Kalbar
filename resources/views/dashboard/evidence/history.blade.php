@@ -34,7 +34,7 @@
     </x-page-header>
 
     <div class="row">
-        <!-- Evidence Info -->
+        
         <div class="col-lg-4">
             <div class="card border-0 shadow-sm mb-4">
                 <div class="card-header bg-gradient-primary text-white">
@@ -93,8 +93,7 @@
                 </div>
             </div>
         </div>
-        
-        <!-- History Timeline -->
+
         <div class="col-lg-8">
             <div class="card border-0 shadow-sm">
                 <div class="card-header bg-gradient-info text-white">
@@ -289,3 +288,4 @@
     }
 </style>
 @endpush
+

@@ -11,7 +11,7 @@
     </li>
 @endsection
 @section('content')
-    <!-- Page Header -->
+    
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div class="flex-grow-1 me-3">
             <h1 class="mb-1"><i class="fas fa-eye text-primary"></i> Detail Kasus</h1>
@@ -32,7 +32,6 @@
         </div>
     </div>
 
-    <!-- Case Status -->
     <div class="row mb-4">
         <div class="col-12">
             <div class="card">
@@ -75,7 +74,6 @@
         </div>
     </div>
 
-    <!-- Report Summary -->
     @if(isset($reportSummary) && $reportSummary['total'] > 0)
     <div class="row mb-4">
         <div class="col-12">
@@ -118,7 +116,6 @@
     </div>
     @endif
 
-    <!-- Case Details -->
     <div class="card mb-4">
         <div class="card-header">
             <h5 class="mb-0"><i class="fas fa-info-circle text-primary"></i> Informasi Dasar</h5>
@@ -133,7 +130,7 @@
                 </div>
                 <div class="col-md-6">
                     @php
-                        // Prioritize locations from case_locations over reports
+
                         $primaryLocation = $case->getPrimaryLocation();
                         $primaryCaseLocation = $case->getPrimaryCaseLocation();
                         $allLocations = $case->getAllLocationsFromReports();
@@ -159,7 +156,6 @@
         </div>
     </div>
 
-    <!-- Case Locations Section -->
     @if($case->caseLocations && $case->caseLocations->count() > 0)
     <div class="card mb-4">
         <div class="card-header">
@@ -234,7 +230,6 @@
     </div>
     @endif
 
-    <!-- Suspects Section -->
     @if(!$case->caseSuspects || $case->caseSuspects->count() == 0)
     <div class="card mb-4">
         <div class="card-header d-flex justify-content-between align-items-center">
@@ -324,7 +319,6 @@
     </div>
     @endif
 
-    <!-- Evidence Section -->
     @if(!$case->evidence || $case->evidence->count() == 0)
     <div class="card mb-4">
         <div class="card-header d-flex justify-content-between align-items-center">
@@ -360,8 +354,7 @@
                 $evidenceByType = $case->evidence->groupBy('drugType.drug_name');
                 $totalQuantity = $case->evidence->sum('quantity');
             @endphp
-            
-            <!-- Evidence Summary -->
+
             <div class="alert alert-info">
                 <div class="row text-center">
                     <div class="col-md-3">
@@ -383,7 +376,6 @@
                 </div>
             </div>
 
-            <!-- Evidence Details -->
             <div class="row">
                 @foreach($evidenceByType as $drugName => $evidenceItems)
                     <div class="col-md-6 col-lg-4 mb-3">
@@ -441,11 +433,6 @@
     </div>
     @endif
 
-
-
- 
-
-    <!-- Reports Section -->
     <div class="card mb-4">
         <div class="card-header">
             <h5 class="mb-0">
@@ -550,7 +537,6 @@
         </div>
     </div>
 
-    <!-- Case Map -->
     @if($case->hasLocationsFromReports() || $case->caseLocations->count() > 0)
     <div class="card mb-4">
         <div class="card-header">
@@ -582,7 +568,6 @@
     </div>
     @endif
 
-    <!-- Case Timeline -->
     @if(isset($caseTimeline) && count($caseTimeline) > 0)
     <div class="card mb-4">
         <div class="card-header">
@@ -692,7 +677,6 @@
     color: white;
 }
 
-/* Map styles */
 .case-map-popup {
     min-width: 200px;
 }
@@ -722,7 +706,6 @@
         border-radius: 3px;
     }
 
-    /* Suspects Section Styling */
     .suspect-details p {
         margin-bottom: 0.5rem;
     }
@@ -731,7 +714,6 @@
         font-size: 0.75rem;
     }
 
-    /* Location Details Styling */
     .location-details p {
         margin-bottom: 0.5rem;
     }
@@ -752,7 +734,6 @@
         background: linear-gradient(135deg, #f0f8ff 0%, #ffffff 100%);
     }
 
-    /* Map Legend Styling */
     .map-legend {
         text-align: right;
     }
@@ -761,7 +742,6 @@
         background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
     }
 
-    /* Evidence Section Styling */
     .evidence-item {
         transition: all 0.3s ease;
         cursor: pointer;
@@ -781,14 +761,12 @@
         background: linear-gradient(135deg, #28a745 0%, #20c997 100%) !important;
     }
 
-    /* Alert improvements */
     .alert-info {
         background: linear-gradient(135deg, #d1ecf1 0%, #ffffff 100%);
         border: 1px solid #bee5eb;
         border-radius: 0.75rem;
     }
 
-    /* Responsive adjustments */
     @media (max-width: 768px) {
         .suspect-details small {
             font-size: 0.8rem;
@@ -810,12 +788,10 @@ $(document).ready(function() {
         
         const map = L.map('caseMap').setView([-0.7893, 113.9213], 8);
 
-        
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             attribution: '© OpenStreetMap contributors'
         }).addTo(map);
 
-        
         $.ajax({
             url: '{{ route("dashboard.cases.map-data", $case->case_id) }}',
             method: 'GET',
@@ -825,7 +801,6 @@ $(document).ready(function() {
                     const geojson = data.geojson;
                     const locations = data.locations;
 
-                    
                     L.geoJSON(geojson, {
                         style: function(feature) {
                             if (feature.geometry.type === 'LineString') {
@@ -838,7 +813,6 @@ $(document).ready(function() {
                         }
                     }).addTo(map);
 
-                    
                     locations.forEach(function(location) {
                         let markerColor = '#6c757d'; 
                         let iconText = 'L';
@@ -877,7 +851,6 @@ $(document).ready(function() {
                             icon: customIcon
                         });
 
-                        
                         let popupContent = `
                             <div class="case-map-popup">
                                 <div class="popup-title">${location.name}</div>
@@ -885,8 +858,7 @@ $(document).ready(function() {
                                 <div class="popup-info"><strong>Daerah:</strong> ${location.district}, ${location.regency}</div>
                                 <div class="popup-info"><strong>Provinsi:</strong> ${location.province}</div>
                         `;
-                        
-                        // Add location role info for case locations
+
                         if (location.type === 'case_location' && location.location_role) {
                             let roleText = location.location_role;
                             switch(location.location_role) {
@@ -939,7 +911,6 @@ $(document).ready(function() {
                         marker.addTo(map);
                     });
 
-                    
                     if (locations.length > 0) {
                         const group = new L.featureGroup();
                         locations.forEach(function(location) {
@@ -948,20 +919,18 @@ $(document).ready(function() {
                         map.fitBounds(group.getBounds().pad(0.1));
                     }
                 } else {
-                    console.error('Failed to load case map data:', response.message);
+                    
                 }
             },
             error: function(xhr) {
-                console.error('Error loading case map data:', xhr);
+                
             }
         });
     }
 
-    
     initCaseMap();
     @endif
-    
-    
+
     $('.delete-case-btn').on('click', function() {
         const caseId = $(this).data('case-id');
         const caseNumber = $(this).data('case-number');
@@ -1004,8 +973,7 @@ $(document).ready(function() {
                         Swal.showLoading();
                     }
                 });
-                
-                
+
                 const form = $('<form>', {
                     'method': 'POST',
                     'action': '{{ route("dashboard.cases.destroy", ":caseId") }}'.replace(':caseId', caseId)
@@ -1031,3 +999,4 @@ $(document).ready(function() {
 });
 </script>
 @endpush
+

@@ -6,8 +6,6 @@
 
 @section('title', 'Profile - SIG Narkoba Kalbar')
 
-
-
 @section('content')
 <div class="profile-page-container">
     <div class="container">
@@ -41,8 +39,7 @@
                         <form id="profileUpdateForm" action="{{ route('public.profile.update') }}" method="POST" enctype="multipart/form-data">
                             @csrf
                             @method('PUT')
-                            
-                            <!-- Profile Image Upload Section -->
+
                             <div class="mb-4">
                                 <label class="form-label fw-semibold">
                                     <i class="fas fa-camera me-1 text-primary"></i>Profile Image
@@ -190,14 +187,13 @@ function togglePassword(fieldId) {
     if (field.type === 'password') {
         field.type = 'text';
         button.classList.remove('fa-eye');
-        button.classList.add('fa-eye-slash');
+        button.classList.a
     } else {
         field.type = 'password';
         button.classList.remove('fa-eye-slash');
-        button.classList.add('fa-eye');
+        button.classList.a
     }
 }
-
 
 document.getElementById('profileUpdateForm').addEventListener('submit', async function(e) {
     e.preventDefault();
@@ -205,11 +201,9 @@ document.getElementById('profileUpdateForm').addEventListener('submit', async fu
     const formData = new FormData(this);
     const submitButton = this.querySelector('button[type="submit"]');
     const originalText = submitButton.innerHTML;
-    
-    
+
     const loadingAlert = showLoading('Memperbarui Profile...', 'Mohon tunggu sebentar');
-    
-    
+
     submitButton.disabled = true;
     submitButton.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Memproses...';
     
@@ -228,50 +222,41 @@ document.getElementById('profileUpdateForm').addEventListener('submit', async fu
         if (response.ok) {
             
             loadingAlert.close();
-            
-            
+
             showSuccess('Berhasil!', 'Profile berhasil diperbarui');
-            
-            
+
             submitButton.disabled = false;
             submitButton.innerHTML = originalText;
-            
-            
+
             const imagePreviewContainer = document.getElementById('imagePreviewContainer');
             imagePreviewContainer.removeAttribute('data-has-preview');
-            
-            
+
             setTimeout(() => {
                 window.location.reload();
             }, 1500);
         } else {
             
             loadingAlert.close();
-            
-            
+
             if (result.errors) {
                 showValidationError(result.errors);
             } else {
                 showError('Gagal!', result.message || 'Terjadi kesalahan saat memperbarui profile');
             }
-            
-            
+
             submitButton.disabled = false;
             submitButton.innerHTML = originalText;
         }
     } catch (error) {
         
         loadingAlert.close();
-        
-        
+
         showError('Gagal!', 'Terjadi kesalahan jaringan. Silakan coba lagi.');
-        
-        
+
         submitButton.disabled = false;
         submitButton.innerHTML = originalText;
     }
 });
-
 
 document.getElementById('passwordChangeForm').addEventListener('submit', async function(e) {
     e.preventDefault();
@@ -279,11 +264,9 @@ document.getElementById('passwordChangeForm').addEventListener('submit', async f
     const formData = new FormData(this);
     const submitButton = this.querySelector('button[type="submit"]');
     const originalText = submitButton.innerHTML;
-    
-    
+
     const loadingAlert = showLoading('Mengubah Password...', 'Mohon tunggu sebentar');
-    
-    
+
     submitButton.disabled = true;
     submitButton.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Memproses...';
     
@@ -302,44 +285,36 @@ document.getElementById('passwordChangeForm').addEventListener('submit', async f
         if (response.ok) {
             
             loadingAlert.close();
-            
-            
+
             showSuccess('Berhasil!', 'Password berhasil diubah');
-            
-            
+
             this.reset();
-            
-            
+
             submitButton.disabled = false;
             submitButton.innerHTML = originalText;
         } else {
             
             loadingAlert.close();
-            
-            
+
             if (result.errors) {
                 showValidationError(result.errors);
             } else {
                 showError('Gagal!', result.message || 'Terjadi kesalahan saat mengubah password');
             }
-            
-            
+
             submitButton.disabled = false;
             submitButton.innerHTML = originalText;
         }
     } catch (error) {
         
         loadingAlert.close();
-        
-        
+
         showError('Gagal!', 'Terjadi kesalahan jaringan. Silakan coba lagi.');
-        
-        
+
         submitButton.disabled = false;
         submitButton.innerHTML = originalText;
     }
 });
-
 
 @if(session('success'))
     document.addEventListener('DOMContentLoaded', function() {
@@ -347,18 +322,15 @@ document.getElementById('passwordChangeForm').addEventListener('submit', async f
     });
 @endif
 
-
 document.addEventListener('DOMContentLoaded', function() {
     const imageUploadArea = document.getElementById('imageUploadArea');
     const profileImageInput = document.getElementById('profileImageInput');
     const imagePreviewContainer = document.getElementById('imagePreviewContainer');
 
-    
     imageUploadArea.addEventListener('click', function() {
         profileImageInput.click();
     });
 
-    
     profileImageInput.addEventListener('change', function(e) {
         const file = e.target.files[0];
         if (file) {
@@ -366,10 +338,9 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 
-    
     imageUploadArea.addEventListener('dragover', function(e) {
         e.preventDefault();
-        imageUploadArea.classList.add('dragover');
+        imageUploadArea.classList.a
     });
 
     imageUploadArea.addEventListener('dragleave', function(e) {
@@ -420,8 +391,7 @@ function removeImagePreview(event) {
     
     const imagePreviewContainer = document.getElementById('imagePreviewContainer');
     const profileImageInput = document.getElementById('profileImageInput');
-    
-    
+
     const hasPreview = imagePreviewContainer.getAttribute('data-has-preview') === 'true';
     
     if (hasPreview) {
@@ -445,8 +415,7 @@ function removeImagePreview(event) {
         
         imagePreviewContainer.removeAttribute('data-has-preview');
     }
-    
-    
+
     profileImageInput.value = '';
 }
 
@@ -456,8 +425,7 @@ function deleteProfileImage(event) {
         event.stopPropagation();
         event.preventDefault();
     }
-    
-    
+
     Swal.fire({
         title: 'Hapus Gambar Profil?',
         text: 'Apakah Anda yakin ingin menghapus gambar profil? Tindakan ini tidak dapat dibatalkan.',
@@ -474,8 +442,7 @@ function deleteProfileImage(event) {
         if (result.isConfirmed) {
             
             const loadingAlert = showLoading('Menghapus Gambar...', 'Mohon tunggu sebentar');
-            
-            
+
             fetch('{{ route('public.profile.image.delete') }}', {
                 method: 'DELETE',
                 headers: {
@@ -499,8 +466,7 @@ function deleteProfileImage(event) {
                         toast: true,
                         position: 'top-end'
                     });
-                    
-                    
+
                     setTimeout(() => {
                         window.location.reload();
                     }, 2000);
@@ -523,3 +489,4 @@ function deleteProfileImage(event) {
 </script>
 @endpush
 @endsection
+

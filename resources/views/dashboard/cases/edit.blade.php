@@ -46,7 +46,7 @@
                 <input type="hidden" name="has_locations" id="has-locations" value="{{ $case->caseLocations && $case->caseLocations->count() > 0 ? '1' : '0' }}">
                 
                 <div class="row">
-                    <!-- Left Column -->
+                    
                     <div class="col-md-6">
                         <div class="mb-3">
                             <label for="incident_date" class="form-label">
@@ -72,8 +72,6 @@
                             @enderror
                         </div>
 
-                        <!-- Removed single location field - now using case_locations section below -->
-
                         <div class="mb-3">
                             <label for="source" class="form-label">
                                 <i class="fas fa-source text-primary"></i> Sumber Laporan <span class="text-danger">*</span>
@@ -90,7 +88,6 @@
                         </div>
                     </div>
 
-                    <!-- Right Column -->
                     <div class="col-md-6">
                         <div class="mb-3">
                             <label for="reported_by" class="form-label">
@@ -156,7 +153,6 @@
                     </div>
                 </div>
 
-                <!-- Locations Section -->
                 <div class="row mt-4">
                     <div class="col-12">
                         <div class="card">
@@ -254,7 +250,7 @@ function updateLocationCount() {
 }
 
 document.addEventListener('DOMContentLoaded', function() {
-    // Initialize existing remove buttons
+
     document.querySelectorAll('.remove-location').forEach(function(button) {
         button.addEventListener('click', function() {
             const locationGroup = this.closest('.location-group');
@@ -266,11 +262,9 @@ document.addEventListener('DOMContentLoaded', function() {
 
 document.getElementById('add-location').addEventListener('click', function() {
     const container = document.getElementById('locations-container');
-    
-    
+
     updateLocationCount();
-    
-    
+
     const locationGroup = document.createElement('div');
     locationGroup.className = 'location-group border rounded p-3 mb-3';
     locationGroup.innerHTML = `
@@ -311,14 +305,12 @@ document.getElementById('add-location').addEventListener('click', function() {
     
     container.appendChild(locationGroup);
     locationCount++;
-    
-    
+
     locationGroup.querySelector('.remove-location').addEventListener('click', function() {
         locationGroup.remove();
         updateLocationCount();
     });
 });
-
 
 document.getElementById('status').addEventListener('change', function() {
     const originalStatus = '{{ $case->status }}';
@@ -335,3 +327,4 @@ document.getElementById('status').addEventListener('change', function() {
 });
 </script>
 @endpush
+

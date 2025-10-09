@@ -12,7 +12,6 @@ class PublicControllerTest extends TestCase
 {
     use RefreshDatabase;
 
-    /** @test */
     public function it_can_display_home_page()
     {
         $response = $this->get(route('home'));
@@ -22,7 +21,6 @@ class PublicControllerTest extends TestCase
         $response->assertSee('NarcWatch');
     }
 
-    /** @test */
     public function it_can_display_map_page()
     {
         $response = $this->get(route('public.map'));
@@ -32,7 +30,6 @@ class PublicControllerTest extends TestCase
         $response->assertSee('Peta Interaktif');
     }
 
-    /** @test */
     public function it_can_display_statistics_page()
     {
         $response = $this->get(route('public.statistics'));
@@ -42,7 +39,6 @@ class PublicControllerTest extends TestCase
         $response->assertSee('Statistik');
     }
 
-    /** @test */
     public function it_can_display_about_page()
     {
         $response = $this->get(route('public.about'));
@@ -52,7 +48,6 @@ class PublicControllerTest extends TestCase
         $response->assertSee('Tentang');
     }
 
-    /** @test */
     public function it_can_display_contact_page()
     {
         $response = $this->get(route('public.contact'));
@@ -62,10 +57,9 @@ class PublicControllerTest extends TestCase
         $response->assertSee('Kontak');
     }
 
-    /** @test */
     public function it_can_get_map_data_for_public_map()
     {
-        // Create test locations with coordinates
+
         Location::factory()->create([
             'location_name' => 'Test Location 1',
             'latitude' => -0.0263,
@@ -105,10 +99,9 @@ class PublicControllerTest extends TestCase
         $this->assertCount(2, $responseData['data']['locations']);
     }
 
-    /** @test */
     public function it_can_get_statistics_data()
     {
-        // Create test data
+
         CaseModel::factory()->count(5)->create(['status' => 'investigasi']);
         CaseModel::factory()->count(3)->create(['status' => 'ditutup']);
         
@@ -138,7 +131,6 @@ class PublicControllerTest extends TestCase
         $this->assertGreaterThanOrEqual(8, $responseData['data']['total_locations']);
     }
 
-    /** @test */
     public function it_displays_correct_statistics_on_statistics_page()
     {
         CaseModel::factory()->count(10)->create();
@@ -151,7 +143,6 @@ class PublicControllerTest extends TestCase
         $response->assertSee('25'); // Total locations (includes seeded data)
     }
 
-    /** @test */
     public function it_displays_monthly_statistics_chart()
     {
         $response = $this->get(route('public.statistics'));
@@ -160,7 +151,6 @@ class PublicControllerTest extends TestCase
         $response->assertSee('monthlyStats'); // Chart data should be available
     }
 
-    /** @test */
     public function it_displays_case_status_distribution_chart()
     {
         $response = $this->get(route('public.statistics'));
@@ -169,7 +159,6 @@ class PublicControllerTest extends TestCase
         $response->assertSee('caseStatusDistribution'); // Chart data should be available
     }
 
-    /** @test */
     public function it_displays_evidence_by_drug_type_chart()
     {
         $response = $this->get(route('public.statistics'));
@@ -178,7 +167,6 @@ class PublicControllerTest extends TestCase
         $response->assertSee('evidenceByDrugType'); // Chart data should be available
     }
 
-    /** @test */
     public function it_handles_empty_database_for_public_statistics()
     {
         $response = $this->get(route('public.statistics-data'));
@@ -190,7 +178,6 @@ class PublicControllerTest extends TestCase
         $this->assertEquals(0, $responseData['data']['total_locations']);
     }
 
-    /** @test */
     public function it_displays_navigation_menu_on_all_public_pages()
     {
         $pages = [
@@ -212,7 +199,6 @@ class PublicControllerTest extends TestCase
         }
     }
 
-    /** @test */
     public function it_displays_footer_on_all_public_pages()
     {
         $pages = [
@@ -231,7 +217,6 @@ class PublicControllerTest extends TestCase
         }
     }
 
-    /** @test */
     public function it_displays_login_and_register_links_for_guests()
     {
         $response = $this->get(route('home'));
@@ -241,7 +226,6 @@ class PublicControllerTest extends TestCase
         $response->assertSee('Register');
     }
 
-    /** @test */
     public function it_displays_dashboard_link_for_authenticated_users()
     {
         $user = User::factory()->create();
@@ -251,7 +235,6 @@ class PublicControllerTest extends TestCase
         $response->assertSee('Dashboard');
     }
 
-    /** @test */
     public function it_can_handle_ajax_requests_for_map_data()
     {
         Location::factory()->create([
@@ -270,7 +253,6 @@ class PublicControllerTest extends TestCase
         ]);
     }
 
-    /** @test */
     public function it_can_handle_ajax_requests_for_statistics_data()
     {
         $response = $this->get(route('public.statistics-data'), [
@@ -283,7 +265,6 @@ class PublicControllerTest extends TestCase
         ]);
     }
 
-    /** @test */
     public function it_displays_contact_information_on_contact_page()
     {
         $response = $this->get(route('public.contact'));
@@ -293,7 +274,6 @@ class PublicControllerTest extends TestCase
         $response->assertSee('Kontak');
     }
 
-    /** @test */
     public function it_displays_about_information_on_about_page()
     {
         $response = $this->get(route('public.about'));

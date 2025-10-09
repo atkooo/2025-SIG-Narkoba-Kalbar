@@ -46,7 +46,6 @@ class Report extends Model
         'updated_at' => 'datetime',
     ];
 
-    
     public function case(): BelongsTo
     {
         return $this->belongsTo(CaseModel::class, 'case_id', 'case_id');
@@ -72,7 +71,6 @@ class Report extends Model
         return $this->belongsTo(Location::class, 'location_id', 'location_id');
     }
 
-    
     public function hasCase(): bool
     {
         return !is_null($this->case_id);
@@ -125,7 +123,6 @@ class Report extends Model
         };
     }
 
-    
     public function isConfidential(): bool
     {
         return $this->is_confidential;
@@ -192,7 +189,6 @@ class Report extends Model
         }
     }
 
-    
     public function hasFollowups(): bool
     {
         return $this->followups()->exists();
@@ -203,14 +199,12 @@ class Report extends Model
         return $this->followups()->latest('submitted_at')->first();
     }
 
-    
     public function getFormattedReportNumber(): string
     {
         if (!$this->report_number) {
             return 'Nomor tidak tersedia';
         }
 
-        
         if (preg_match('/^LAP-KALBAR-(\d{4})-(\d{2})-(\d{2})-(\d{4})$/', $this->report_number, $matches)) {
             $year = $matches[1];
             $month = $matches[2];
@@ -221,7 +215,6 @@ class Report extends Model
             return "LAP-KALBAR-{$day} {$monthName} {$year}-{$sequence}";
         }
 
-        
         return $this->report_number;
     }
 
@@ -237,7 +230,6 @@ class Report extends Model
             ];
         }
 
-        
         if (preg_match('/^LAP-KALBAR-(\d{4})-(\d{2})-(\d{2})-(\d{4})$/', $this->report_number, $matches)) {
             $year = $matches[1];
             $month = $matches[2];
@@ -256,7 +248,6 @@ class Report extends Model
             ];
         }
 
-        
         return [
             'full' => $this->report_number,
             'short' => $this->report_number,

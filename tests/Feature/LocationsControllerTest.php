@@ -19,8 +19,7 @@ class LocationsControllerTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        
-        // Create test user
+
         $this->user = User::factory()->create([
             'email' => 'test@example.com',
             'password' => bcrypt('password'),
@@ -28,7 +27,6 @@ class LocationsControllerTest extends TestCase
         ]);
     }
 
-    /** @test */
     public function it_can_display_locations_index_page()
     {
         $response = $this->actingAs($this->user)
@@ -39,7 +37,6 @@ class LocationsControllerTest extends TestCase
         $response->assertSee('Lokasi');
     }
 
-    /** @test */
     public function it_can_display_create_location_page()
     {
         $response = $this->actingAs($this->user)
@@ -50,7 +47,6 @@ class LocationsControllerTest extends TestCase
         $response->assertSee('Tambah Lokasi Baru');
     }
 
-    /** @test */
     public function it_can_store_a_new_location()
     {
         $locationData = [
@@ -80,7 +76,6 @@ class LocationsControllerTest extends TestCase
         ]);
     }
 
-    /** @test */
     public function it_can_store_location_without_coordinates()
     {
         $locationData = [
@@ -107,7 +102,6 @@ class LocationsControllerTest extends TestCase
         ]);
     }
 
-    /** @test */
     public function it_validates_required_fields_when_storing_location()
     {
         $response = $this->actingAs($this->user)
@@ -122,7 +116,6 @@ class LocationsControllerTest extends TestCase
         ]);
     }
 
-    /** @test */
     public function it_validates_latitude_range()
     {
         $locationData = [
@@ -141,7 +134,6 @@ class LocationsControllerTest extends TestCase
         $response->assertSessionHasErrors(['latitude']);
     }
 
-    /** @test */
     public function it_validates_longitude_range()
     {
         $locationData = [
@@ -160,7 +152,6 @@ class LocationsControllerTest extends TestCase
         $response->assertSessionHasErrors(['longitude']);
     }
 
-    /** @test */
     public function it_can_display_location_show_page()
     {
         $location = Location::factory()->create([
@@ -176,7 +167,6 @@ class LocationsControllerTest extends TestCase
         $response->assertSee('Test Location for Show');
     }
 
-    /** @test */
     public function it_can_display_edit_location_page()
     {
         $location = Location::factory()->create([
@@ -191,7 +181,6 @@ class LocationsControllerTest extends TestCase
         $response->assertSee('Edit Lokasi');
     }
 
-    /** @test */
     public function it_can_update_location()
     {
         $location = Location::factory()->create([
@@ -224,7 +213,6 @@ class LocationsControllerTest extends TestCase
         ]);
     }
 
-    /** @test */
     public function it_can_delete_location()
     {
         $location = Location::factory()->create([
@@ -242,7 +230,6 @@ class LocationsControllerTest extends TestCase
         ]);
     }
 
-    /** @test */
     public function it_can_get_existing_locations_api()
     {
         Location::factory()->create([
@@ -283,7 +270,6 @@ class LocationsControllerTest extends TestCase
         $this->assertCount(1, $responseData['data']); // Only location with coordinates
     }
 
-    /** @test */
     public function it_can_get_existing_locations_api_with_exclude()
     {
         $location1 = Location::factory()->create([
@@ -310,7 +296,6 @@ class LocationsControllerTest extends TestCase
         $this->assertEquals($location2->location_id, $responseData['data'][0]['id']);
     }
 
-    /** @test */
     public function it_can_get_district_coordinates()
     {
         $response = $this->actingAs($this->user)
@@ -334,7 +319,6 @@ class LocationsControllerTest extends TestCase
         $this->assertEquals('6101', $responseData['data']['district_id']);
     }
 
-    /** @test */
     public function it_handles_invalid_district_id()
     {
         $response = $this->actingAs($this->user)
@@ -348,7 +332,6 @@ class LocationsControllerTest extends TestCase
         $this->assertEquals('Unknown', $responseData['data']['district_name']);
     }
 
-    /** @test */
     public function it_can_search_locations()
     {
         Location::factory()->create(['location_name' => 'Pontianak Location']);
@@ -361,7 +344,6 @@ class LocationsControllerTest extends TestCase
         $response->assertSee('Pontianak Location');
     }
 
-    /** @test */
     public function it_can_filter_locations_by_regency()
     {
         Location::factory()->create(['regency' => 'Kota Pontianak']);
@@ -374,7 +356,6 @@ class LocationsControllerTest extends TestCase
         $response->assertSee('Kota Pontianak');
     }
 
-    /** @test */
     public function it_shows_related_cases_on_location_show_page()
     {
         $location = Location::factory()->create();
@@ -395,12 +376,10 @@ class LocationsControllerTest extends TestCase
         $response->assertSee('Tempat kejadian');
     }
 
-    /** @test */
     public function it_shows_location_statistics()
     {
         $location = Location::factory()->create();
-        
-        // Create cases with different roles
+
         $case1 = CaseModel::factory()->create();
         $case2 = CaseModel::factory()->create();
 
@@ -424,7 +403,6 @@ class LocationsControllerTest extends TestCase
         $response->assertSee('1'); // As crime scene
     }
 
-    /** @test */
     public function it_requires_authentication_for_location_operations()
     {
         $location = Location::factory()->create();
@@ -438,11 +416,9 @@ class LocationsControllerTest extends TestCase
         $this->delete(route('dashboard.locations.destroy', $location->location_id))->assertRedirect('/login');
     }
 
-    /** @test */
     public function it_handles_database_transaction_rollback_on_error()
     {
-        // This test would require mocking a database error
-        // For now, we'll test that validation errors prevent creation
+
         $locationData = [
             'location_name' => '', // Empty name should cause validation error
             'address' => 'Jl. Test No. 123',
@@ -455,8 +431,7 @@ class LocationsControllerTest extends TestCase
             ->post(route('dashboard.locations.store'), $locationData);
 
         $response->assertSessionHasErrors(['location_name']);
-        
-        // Verify no location was created due to validation error
+
         $this->assertDatabaseMissing('locations', [
             'address' => 'Jl. Test No. 123'
         ]);

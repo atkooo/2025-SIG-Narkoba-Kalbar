@@ -12,27 +12,18 @@ use Illuminate\Support\Facades\DB;
 
 class RoleController extends Controller
 {
-    /**
-     * Display a listing of roles
-     */
     public function index(): View
     {
         $roles = Role::with('permissions')->paginate(10);
         return view('dashboard.roles.index', compact('roles'));
     }
 
-    /**
-     * Show the form for creating a new role
-     */
     public function create(): View
     {
         $permissions = Permission::active()->get()->groupBy('group');
         return view('dashboard.roles.create', compact('permissions'));
     }
 
-    /**
-     * Store a newly created role
-     */
     public function store(Request $request): RedirectResponse
     {
         $request->validate([
@@ -60,18 +51,12 @@ class RoleController extends Controller
             ->with('success', 'Role berhasil dibuat.');
     }
 
-    /**
-     * Display the specified role
-     */
     public function show(Role $role): View
     {
         $role->load('permissions', 'users');
         return view('dashboard.roles.show', compact('role'));
     }
 
-    /**
-     * Show the form for editing the specified role
-     */
     public function edit(Role $role): View
     {
         $permissions = Permission::active()->get()->groupBy('group');
@@ -80,9 +65,6 @@ class RoleController extends Controller
         return view('dashboard.roles.edit', compact('role', 'permissions', 'rolePermissions'));
     }
 
-    /**
-     * Update the specified role
-     */
     public function update(Request $request, Role $role): RedirectResponse
     {
         $request->validate([
@@ -109,12 +91,8 @@ class RoleController extends Controller
             ->with('success', 'Role berhasil diperbarui.');
     }
 
-    /**
-     * Remove the specified role
-     */
     public function destroy(Role $role): RedirectResponse
     {
-        // Check if role has users
         if ($role->users()->count() > 0) {
             return redirect()->route('dashboard.roles.index')
                 ->with('error', 'Tidak dapat menghapus role yang masih memiliki user.');
@@ -126,9 +104,6 @@ class RoleController extends Controller
             ->with('success', 'Role berhasil dihapus.');
     }
 
-    /**
-     * Toggle role active status
-     */
     public function toggleStatus(Role $role): RedirectResponse
     {
         $role->update(['is_active' => !$role->is_active]);

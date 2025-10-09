@@ -110,16 +110,8 @@ class CasesController extends Controller
                 'unit' => $request->unit ?? 'Bid Berantas',
             ]);
 
-            CaseStatusLog::create([
-                'case_id' => $case->case_id,
-                'old_status' => null,
-                'new_status' => $request->status,
-                'changed_by' => auth()->id(),
-                'changed_at' => now(),
-                'reason_for_change' => 'Kasus baru dibuat',
-            ]);
+            CaseStatus
 
-            // Create case_location relationships
             foreach ($request->locations as $locationData) {
                 CaseLocation::create([
                     'case_id' => $case->case_id,
@@ -162,8 +154,7 @@ class CasesController extends Controller
         $case->load(['reports.location', 'caseLocations.location']);
         
         $locations = collect();
-        
-        // Add case locations (from case_locations table)
+
         $primaryLocationId = null;
         if ($case->caseLocations->count() > 0) {
             $primaryCaseLocation = $case->getPrimaryCaseLocation();
@@ -311,14 +302,7 @@ class CasesController extends Controller
             $newStatus = $request->status;
 
             if ($oldStatus != $newStatus) {
-                CaseStatusLog::create([
-                    'case_id' => $case->case_id,
-                    'old_status' => $oldStatus,
-                    'new_status' => $newStatus,
-                    'changed_by' => auth()->id(),
-                    'changed_at' => now(),
-                    'reason_for_change' => $request->status_change_reason ?? 'Status diperbarui',
-                ]);
+                CaseStatus
             }
 
             $case->update([
@@ -329,10 +313,8 @@ class CasesController extends Controller
                 'status' => $newStatus,
             ]);
 
-            // Always delete existing case locations and recreate them
             CaseLocation::where('case_id', $case->case_id)->delete();
-            
-            // Only recreate locations if they exist in the request
+
             if ($request->has('locations') && is_array($request->locations)) {
                 foreach ($request->locations as $locationData) {
                     if (!empty($locationData['location_id'])) {
@@ -390,7 +372,6 @@ class CasesController extends Controller
         $query = CaseModel::with(['reporter', 'handler', 'location', 'caseSuspects.suspect', 'evidence.drugType'])
             ->orderBy('created_at', 'desc');
 
-        // Apply filters
         if ($request->filled('status')) {
             $query->where('status', $request->status);
         }
@@ -455,8 +436,7 @@ class CasesController extends Controller
             'suspects.*.arrest_date' => 'nullable|date',
             'suspects.*.location_id' => 'nullable|exists:locations,location_id',
             'suspects.*.notes' => 'nullable|string',
-            
-            // New suspect fields
+
             'suspects.*.suspect_type' => 'nullable|in:existing,new',
             'suspects.*.full_name' => 'required_if:suspects.*.suspect_type,new|string|max:255',
             'suspects.*.nik' => 'required_if:suspects.*.suspect_type,new|string|size:16|regex:/^[0-9]+$/',
@@ -477,11 +457,10 @@ class CasesController extends Controller
         try {
             DB::beginTransaction();
 
-            // Update existing evidence
             if ($request->has('evidence')) {
                 foreach ($request->evidence as $evidenceData) {
                     if (isset($evidenceData['evidence_id']) && $evidenceData['evidence_id']) {
-                        // Update existing evidence
+
                         $evidence = Evidence::find($evidenceData['evidence_id']);
                         if ($evidence) {
                             $oldData = $evidence->toArray();
@@ -494,7 +473,6 @@ class CasesController extends Controller
                                 'notes' => $evidenceData['notes'] ?? null,
                             ]);
 
-                            // Log changes
                             $newData = $evidence->fresh()->toArray();
                             foreach ($oldData as $field => $oldValue) {
                                 if ($field !== 'updated_at' && $oldValue != $newData[$field]) {
@@ -510,7 +488,7 @@ class CasesController extends Controller
                             }
                         }
                     } else {
-                        // Create new evidence
+
                         $evidence = Evidence::create([
                             'case_id' => $case->case_id,
                             'drug_type_id' => $evidenceData['drug_type_id'],
@@ -536,11 +514,10 @@ class CasesController extends Controller
                 }
             }
 
-            // Update existing suspects
             if ($request->has('suspects')) {
                 foreach ($request->suspects as $suspectData) {
                     if (isset($suspectData['case_suspect_id']) && $suspectData['case_suspect_id']) {
-                        // Update existing case suspect relationship
+
                         $caseSuspect = CaseSuspect::find($suspectData['case_suspect_id']);
                         if ($caseSuspect) {
                             $caseSuspect->update([
@@ -552,10 +529,9 @@ class CasesController extends Controller
                         }
                     } else {
                         $suspectId = null;
-                        
-                        // Check if this is a new suspect
+
                         if (isset($suspectData['suspect_type']) && $suspectData['suspect_type'] === 'new') {
-                            // Create new suspect
+
                             $suspect = Suspect::create([
                                 'full_name' => $suspectData['full_name'],
                                 'nik' => $suspectData['nik'],
@@ -572,11 +548,10 @@ class CasesController extends Controller
                             ]);
                             $suspectId = $suspect->suspect_id;
                         } else {
-                            // Use existing suspect
+
                             $suspectId = $suspectData['suspect_id'];
                         }
-                        
-                        // Create new case suspect relationship
+
                         CaseSuspect::create([
                             'case_id' => $case->case_id,
                             'suspect_id' => $suspectId,

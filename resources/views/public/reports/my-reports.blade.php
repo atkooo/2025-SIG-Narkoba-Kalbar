@@ -30,7 +30,6 @@
                         </div>
                     @endif
 
-                    <!-- Statistics Cards -->
                     <div class="row mb-4">
                         <div class="col-md-2 mb-3">
                             <div class="card bg-primary text-white">
@@ -80,7 +79,7 @@
                     </div>
 
                     @if($reports->count() > 0)
-                        <!-- Reports Table -->
+                        
                         <div class="table-responsive">
                             <table class="table table-hover">
                                 <thead class="table-light">
@@ -181,7 +180,7 @@
                             </table>
                         </div>
                     @else
-                        <!-- Empty State -->
+                        
                         <div class="text-center py-5">
                             <i class="fas fa-file-alt fa-4x text-muted mb-3"></i>
                             <h4 class="text-muted">Belum Ada Laporan</h4>
@@ -197,3 +196,4 @@
     </div>
 </div>
 @endsection
+

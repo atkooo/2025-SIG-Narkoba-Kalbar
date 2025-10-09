@@ -10,27 +10,19 @@ use Illuminate\View\View;
 
 class PermissionController extends Controller
 {
-    /**
-     * Display a listing of permissions
-     */
+    
     public function index(): View
     {
         $permissions = Permission::active()->get()->groupBy('group');
         return view('dashboard.permissions.index', compact('permissions'));
     }
 
-    /**
-     * Show the form for creating a new permission
-     */
     public function create(): View
     {
         $groups = Permission::getGroups();
         return view('dashboard.permissions.create', compact('groups'));
     }
 
-    /**
-     * Store a newly created permission
-     */
     public function store(Request $request): RedirectResponse
     {
         $request->validate([
@@ -52,27 +44,18 @@ class PermissionController extends Controller
             ->with('success', 'Permission berhasil dibuat.');
     }
 
-    /**
-     * Display the specified permission
-     */
     public function show(Permission $permission): View
     {
         $permission->load('roles');
         return view('dashboard.permissions.show', compact('permission'));
     }
 
-    /**
-     * Show the form for editing the specified permission
-     */
     public function edit(Permission $permission): View
     {
         $groups = Permission::getGroups();
         return view('dashboard.permissions.edit', compact('permission', 'groups'));
     }
 
-    /**
-     * Update the specified permission
-     */
     public function update(Request $request, Permission $permission): RedirectResponse
     {
         $request->validate([
@@ -95,12 +78,9 @@ class PermissionController extends Controller
             ->with('success', 'Permission berhasil diperbarui.');
     }
 
-    /**
-     * Remove the specified permission
-     */
     public function destroy(Permission $permission): RedirectResponse
     {
-        // Check if permission is assigned to any role
+
         if ($permission->roles()->count() > 0) {
             return redirect()->route('dashboard.permissions.index')
                 ->with('error', 'Tidak dapat menghapus permission yang masih digunakan oleh role.');
@@ -112,9 +92,6 @@ class PermissionController extends Controller
             ->with('success', 'Permission berhasil dihapus.');
     }
 
-    /**
-     * Toggle permission active status
-     */
     public function toggleStatus(Permission $permission): RedirectResponse
     {
         $permission->update(['is_active' => !$permission->is_active]);

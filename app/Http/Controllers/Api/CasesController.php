@@ -17,12 +17,10 @@ class CasesController extends Controller
         $query = CaseModel::with(['reporter', 'handler', 'caseLocations.location'])
             ->orderBy('created_at', 'desc');
 
-        // Filter by status
         if ($request->filled('status')) {
             $query->where('status', $request->status);
         }
 
-        // Search functionality
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function($q) use ($search) {
@@ -31,7 +29,6 @@ class CasesController extends Controller
             });
         }
 
-        // Pagination
         $perPage = $request->get('per_page', 15);
         $cases = $query->paginate($perPage);
 
@@ -71,7 +68,6 @@ class CasesController extends Controller
         $query = CaseModel::with(['reporter', 'handler', 'caseLocations.location', 'caseSuspects.suspect', 'evidence.drugType'])
             ->orderBy('created_at', 'desc');
 
-        // Apply filters
         if ($request->filled('status')) {
             $query->where('status', $request->status);
         }
@@ -117,8 +113,7 @@ class CasesController extends Controller
 
         $callback = function() use ($cases) {
             $file = fopen('php://output', 'w');
-            
-            // CSV Headers
+
             fputcsv($file, [
                 'Case Number',
                 'Incident Date',
@@ -136,7 +131,6 @@ class CasesController extends Controller
                 'Updated At'
             ]);
 
-            // CSV Data
             foreach ($cases as $case) {
                 fputcsv($file, [
                     $case->case_number,

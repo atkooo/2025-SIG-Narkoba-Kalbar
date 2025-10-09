@@ -1,38 +1,5 @@
-/**
- * Global SweetAlert2 Utility Functions
- * 
- * This file provides global functions that can be used without import statements.
- * All functions are attached to the window object for global access.
- * 
- * Usage Examples:
- * 
- * // Success notification (toast)
- * showSuccess('Berhasil!', 'Data berhasil disimpan');
- * 
- * // Error notification (popup)
- * showError('Terjadi Kesalahan', 'Gagal menyimpan data');
- * 
- * // Warning notification (toast)
- * showWarning('Peringatan', 'Data akan dihapus');
- * 
- * // Confirmation dialog
- * showConfirm('Konfirmasi', 'Apakah Anda yakin?').then((result) => {
- *     if (result.isConfirmed) {
- *         // User clicked "Ya"
- *     }
- * });
- * 
- * // Loading notification
- * showLoading('Memproses...', 'Mohon tunggu');
- * 
- * // Validation errors
- * showValidationError(['Username sudah digunakan', 'Email tidak valid']);
- * 
- * // Close any open alert
- * closeAlert();
- */
 
-// Success notification
+
 window.showSuccess = function(title, text = '', timer = 3000) {
     return Swal.fire({
         icon: 'success',
@@ -49,7 +16,6 @@ window.showSuccess = function(title, text = '', timer = 3000) {
     });
 };
 
-// Error notification
 window.showError = function(title, text = '', timer = 5000) {
     return Swal.fire({
         icon: 'error',
@@ -65,7 +31,6 @@ window.showError = function(title, text = '', timer = 5000) {
     });
 };
 
-// Warning notification
 window.showWarning = function(title, text = '', timer = 4000) {
     return Swal.fire({
         icon: 'warning',
@@ -82,7 +47,6 @@ window.showWarning = function(title, text = '', timer = 4000) {
     });
 };
 
-// Info notification
 window.showInfo = function(title, text = '', timer = 3000) {
     return Swal.fire({
         icon: 'info',
@@ -99,7 +63,6 @@ window.showInfo = function(title, text = '', timer = 3000) {
     });
 };
 
-// Confirmation dialog
 window.showConfirm = function(title, text, confirmText = 'Ya', cancelText = 'Tidak') {
     return Swal.fire({
         title: title,
@@ -116,7 +79,6 @@ window.showConfirm = function(title, text, confirmText = 'Ya', cancelText = 'Tid
     });
 };
 
-// Loading notification
 window.showLoading = function(title = 'Memproses...', text = 'Mohon tunggu sebentar') {
     return Swal.fire({
         title: title,
@@ -133,12 +95,11 @@ window.showLoading = function(title = 'Memproses...', text = 'Mohon tunggu seben
     });
 };
 
-// Form validation error handler
 window.showValidationError = function(errors) {
     let errorMessage = '';
     
     if (typeof errors === 'object') {
-        // Handle Laravel validation errors
+
         if (errors.errors) {
             errorMessage = Object.values(errors.errors).flat().join('<br>');
         } else if (Array.isArray(errors)) {
@@ -161,7 +122,6 @@ window.showValidationError = function(errors) {
     });
 };
 
-// Close any open SweetAlert
 window.closeAlert = function() {
     Swal.close();
 };

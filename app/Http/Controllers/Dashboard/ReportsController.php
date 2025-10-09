@@ -19,12 +19,10 @@ class ReportsController extends Controller
         $query = Report::with(['case', 'reporter', 'approver', 'location'])
             ->orderBy('report_id', 'desc');
 
-        // Filter by status
         if ($request->filled('status')) {
             $query->where('status', $request->status);
         }
 
-        // Search functionality
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function($q) use ($search) {
@@ -71,7 +69,6 @@ class ReportsController extends Controller
                 $attachmentPath = $request->file('attachment')->store('report_attachments', 'public');
             }
 
-            
             $report = Report::create([
                 'case_id' => $request->case_id,
                 'reporter_id' => auth()->id(),
@@ -107,8 +104,7 @@ class ReportsController extends Controller
     public function show(Report $report)
     {
         $report->load(['case.reporter', 'case.handler', 'reporter', 'approver', 'followups.submitter', 'location']);
-        
-        // Always provide cases for approved reports that don't have a case yet
+
         $cases = null;
         if ($report->isApproved() && !$report->hasCase()) {
             $cases = CaseModel::with('location')
@@ -128,7 +124,6 @@ class ReportsController extends Controller
                 ->withErrors(['error' => 'Laporan yang sudah disetujui tidak dapat diedit']);
         }
 
-        
         if ($report->reporter_id !== auth()->id()) {
             return redirect()->route('dashboard.reports.show', $report->report_id)
                 ->withErrors(['error' => 'Anda hanya dapat mengedit laporan yang Anda buat sendiri']);
@@ -147,7 +142,6 @@ class ReportsController extends Controller
                 ->withErrors(['error' => 'Laporan yang sudah disetujui tidak dapat diedit']);
         }
 
-        
         if ($report->reporter_id !== auth()->id()) {
             return redirect()->route('dashboard.reports.show', $report->report_id)
                 ->withErrors(['error' => 'Anda hanya dapat mengedit laporan yang Anda buat sendiri']);
@@ -164,18 +158,15 @@ class ReportsController extends Controller
 
             $attachmentPath = $report->attachment;
 
-            
             if ($request->hasFile('attachment')) {
                 
                 if ($attachmentPath) {
                     Storage::disk('public')->delete($attachmentPath);
                 }
-                
-                
+
                 $attachmentPath = $request->file('attachment')->store('report_attachments', 'public');
             }
 
-            
             $report->update([
                 'report_type' => $request->report_type,
                 'report_content' => $request->report_content,
@@ -249,30 +240,16 @@ class ReportsController extends Controller
 
     public function reject(Request $request, Report $report)
     {
-        \Log::info('Reject request received', [
-            'report_id' => $report->report_id,
-            'request_data' => $request->all(),
-            'user_id' => auth()->id(),
-            'user_role' => auth()->user()->role ?? 'not_logged_in',
-            'is_ajax' => $request->ajax(),
-            'headers' => $request->headers->all()
-        ]);
+        \
 
         $request->validate([
             'rejection_reason' => 'required|string|max:500',
         ]);
 
         try {
-            \Log::info('Starting validation', [
-                'rejection_reason' => $request->rejection_reason,
-                'rejection_reason_length' => strlen($request->rejection_reason ?? ''),
-                'rejection_reason_type' => gettype($request->rejection_reason)
-            ]);
+            \
 
-            \Log::info('Validation passed', [
-                'report_id' => $report->report_id,
-                'rejection_reason' => $request->rejection_reason
-            ]);
+            \
 
             $report->update([
                 'status' => 'rejected',
@@ -281,10 +258,7 @@ class ReportsController extends Controller
                 'admin_notes' => $request->rejection_reason,
             ]);
 
-            \Log::info('Report successfully rejected', [
-                'report_id' => $report->report_id,
-                'new_status' => $report->status
-            ]);
+            \
 
             if ($request->ajax()) {
                 return response()->json([
@@ -297,11 +271,7 @@ class ReportsController extends Controller
                 ->with('success', 'Laporan berhasil ditolak');
 
         } catch (\Exception $e) {
-            \Log::error('Error rejecting report', [
-                'report_id' => $report->report_id,
-                'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
-            ]);
+            \
 
             if ($request->ajax()) {
                 return response()->json([
@@ -365,7 +335,6 @@ class ReportsController extends Controller
         $query = Report::with(['case', 'reporter', 'approver', 'location'])
             ->orderBy('created_at', 'desc');
 
-        // Apply filters
         if ($request->filled('status')) {
             $query->where('status', $request->status);
         }
@@ -398,9 +367,6 @@ class ReportsController extends Controller
         return response()->json(['message' => 'Only PDF export is supported']);
     }
 
-    /**
-     * Associate report with existing case
-     */
     public function associateWithCase(Request $request, Report $report)
     {
         
@@ -426,9 +392,6 @@ class ReportsController extends Controller
         }
     }
 
-    /**
-     * Create new case from report
-     */
     public function createCaseFromReport(Request $request, Report $report)
     {
         
@@ -445,7 +408,6 @@ class ReportsController extends Controller
         try {
             DB::beginTransaction();
 
-            
             $case = CaseModel::create([
                 'incident_date' => $request->incident_date,
                 'description' => $request->description,
@@ -456,7 +418,6 @@ class ReportsController extends Controller
                 'unit' => 'Bid Berantas',
             ]);
 
-            // Create case_location relationship
             CaseLocation::create([
                 'case_id' => $case->case_id,
                 'location_id' => $request->location_id,
@@ -464,7 +425,6 @@ class ReportsController extends Controller
                 'description' => 'Lokasi utama kasus dari laporan',
             ]);
 
-            
             $report->update([
                 'case_id' => $case->case_id,
                 'admin_notes' => 'Kasus baru dibuat dari laporan ini',
@@ -481,31 +441,16 @@ class ReportsController extends Controller
         }
     }
 
-    /**
-     * Request additional information from reporter
-     */
     public function requestInfo(Request $request, Report $report)
     {
-        \Log::info('Request Info received', [
-            'report_id' => $report->report_id,
-            'request_data' => $request->all(),
-            'user_id' => auth()->id(),
-            'user_role' => auth()->user()->role ?? 'not_logged_in',
-            'is_ajax' => $request->ajax(),
-            'headers' => $request->headers->all()
-        ]);
+        \
 
         $request->validate([
             'requested_info' => 'required|string|min:10|max:1000',
         ]);
 
         try {
-            \Log::info('Starting request info update', [
-                'report_id' => $report->report_id,
-                'requested_info' => $request->requested_info,
-                'requested_info_length' => strlen($request->requested_info ?? ''),
-                'requested_info_type' => gettype($request->requested_info)
-            ]);
+            \
 
             $report->update([
                 'status' => 'need_info',
@@ -514,10 +459,7 @@ class ReportsController extends Controller
                 'approved_by' => auth()->id(),
             ]);
 
-            \Log::info('Request info update successful', [
-                'report_id' => $report->report_id,
-                'new_status' => $report->status
-            ]);
+            \
 
             if ($request->ajax()) {
                 return response()->json([
@@ -530,11 +472,7 @@ class ReportsController extends Controller
                 ->with('success', 'Permintaan informasi tambahan berhasil dikirim ke pelapor');
 
         } catch (\Exception $e) {
-            \Log::error('Error in request info', [
-                'report_id' => $report->report_id,
-                'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
-            ]);
+            \
 
             if ($request->ajax()) {
                 return response()->json([

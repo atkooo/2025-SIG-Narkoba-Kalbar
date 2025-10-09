@@ -23,21 +23,18 @@ class ReportsControllerTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        
-        // Create test user
+
         $this->user = User::factory()->create([
             'email' => 'test@example.com',
             'password' => bcrypt('password'),
             'role' => 'admin'
         ]);
 
-        // Create test case
         $this->case = CaseModel::factory()->create([
             'case_number' => 'KAS-2025-001',
             'status' => 'investigasi'
         ]);
 
-        // Create test location
         $this->location = Location::factory()->create([
             'location_name' => 'Test Report Location'
         ]);
@@ -45,7 +42,6 @@ class ReportsControllerTest extends TestCase
         Storage::fake('public');
     }
 
-    /** @test */
     public function it_can_display_reports_index_page()
     {
         $response = $this->actingAs($this->user)
@@ -56,7 +52,6 @@ class ReportsControllerTest extends TestCase
         $response->assertSee('Laporan');
     }
 
-    /** @test */
     public function it_can_display_create_report_page()
     {
         $response = $this->actingAs($this->user)
@@ -67,7 +62,6 @@ class ReportsControllerTest extends TestCase
         $response->assertSee('Buat Laporan Baru');
     }
 
-    /** @test */
     public function it_can_store_a_new_report()
     {
         $reportData = [
@@ -90,7 +84,6 @@ class ReportsControllerTest extends TestCase
         ]);
     }
 
-    /** @test */
     public function it_can_store_report_with_attachment()
     {
         $attachment = UploadedFile::fake()->create('report.pdf', 1000);
@@ -114,7 +107,6 @@ class ReportsControllerTest extends TestCase
         Storage::disk('public')->assertExists($report->attachment);
     }
 
-    /** @test */
     public function it_validates_required_fields_when_storing_report()
     {
         $response = $this->actingAs($this->user)
@@ -127,7 +119,6 @@ class ReportsControllerTest extends TestCase
         ]);
     }
 
-    /** @test */
     public function it_validates_report_content_minimum_length()
     {
         $reportData = [
@@ -142,7 +133,6 @@ class ReportsControllerTest extends TestCase
         $response->assertSessionHasErrors(['report_content']);
     }
 
-    /** @test */
     public function it_validates_attachment_file_types()
     {
         $invalidFile = UploadedFile::fake()->create('document.exe', 1000);
@@ -160,7 +150,6 @@ class ReportsControllerTest extends TestCase
         $response->assertSessionHasErrors(['attachment']);
     }
 
-    /** @test */
     public function it_can_display_report_show_page()
     {
         $report = Report::factory()->create([
@@ -177,7 +166,6 @@ class ReportsControllerTest extends TestCase
         $response->assertViewIs('dashboard.reports.show');
     }
 
-    /** @test */
     public function it_can_display_edit_report_page()
     {
         $report = Report::factory()->create([
@@ -194,7 +182,6 @@ class ReportsControllerTest extends TestCase
         $response->assertSee('Edit Laporan');
     }
 
-    /** @test */
     public function it_can_update_report()
     {
         $report = Report::factory()->create([
@@ -222,7 +209,6 @@ class ReportsControllerTest extends TestCase
         ]);
     }
 
-    /** @test */
     public function it_can_approve_report()
     {
         $report = Report::factory()->create([
@@ -248,7 +234,6 @@ class ReportsControllerTest extends TestCase
         ]);
     }
 
-    /** @test */
     public function it_can_reject_report()
     {
         $report = Report::factory()->create([
@@ -273,7 +258,6 @@ class ReportsControllerTest extends TestCase
         ]);
     }
 
-    /** @test */
     public function it_can_request_additional_info()
     {
         $report = Report::factory()->create([
@@ -299,7 +283,6 @@ class ReportsControllerTest extends TestCase
         ]);
     }
 
-    /** @test */
     public function it_can_link_report_to_case()
     {
         $report = Report::factory()->create([
@@ -324,7 +307,6 @@ class ReportsControllerTest extends TestCase
         ]);
     }
 
-    /** @test */
     public function it_can_create_case_from_report()
     {
         $report = Report::factory()->create([
@@ -354,7 +336,6 @@ class ReportsControllerTest extends TestCase
         ]);
     }
 
-    /** @test */
     public function it_can_delete_report()
     {
         $report = Report::factory()->create([
@@ -374,7 +355,6 @@ class ReportsControllerTest extends TestCase
         ]);
     }
 
-    /** @test */
     public function it_can_export_reports()
     {
         Report::factory()->count(3)->create();
@@ -386,7 +366,6 @@ class ReportsControllerTest extends TestCase
         $response->assertHeader('content-type', 'application/pdf');
     }
 
-    /** @test */
     public function it_can_filter_reports_by_status()
     {
         Report::factory()->create(['status' => 'pending']);
@@ -400,26 +379,23 @@ class ReportsControllerTest extends TestCase
         $response->assertSee('Approved');
     }
 
-    /** @test */
     public function it_can_search_reports()
     {
-        // Create a report with specific content
+
         $report = Report::factory()->create([
             'report_content' => 'This is a test report about drug investigation',
             'case_id' => $this->case->case_id,
             'reporter_id' => $this->user->user_id
         ]);
 
-        // Search for reports containing 'drug'
         $response = $this->actingAs($this->user)
             ->get(route('dashboard.reports.index', ['search' => 'drug']));
 
         $response->assertStatus(200);
-        // The search should return results (not empty)
+
         $this->assertNotEmpty($response->viewData('reports'));
     }
 
-    /** @test */
     public function it_prevents_editing_approved_reports()
     {
         $report = Report::factory()->create([
@@ -435,7 +411,6 @@ class ReportsControllerTest extends TestCase
         $response->assertSessionHasErrors(['error' => 'Laporan yang sudah disetujui tidak dapat diedit']);
     }
 
-    /** @test */
     public function it_prevents_editing_reports_by_other_users()
     {
         $otherUser = User::factory()->create();
@@ -452,7 +427,6 @@ class ReportsControllerTest extends TestCase
         $response->assertSessionHasErrors(['error' => 'Anda hanya dapat mengedit laporan yang Anda buat sendiri']);
     }
 
-    /** @test */
     public function it_requires_authentication_for_report_operations()
     {
         $report = Report::factory()->create();
@@ -466,7 +440,6 @@ class ReportsControllerTest extends TestCase
         $this->delete(route('dashboard.reports.destroy', $report->report_id))->assertRedirect('/login');
     }
 
-    /** @test */
     public function it_handles_database_transaction_rollback_on_error()
     {
         $reportData = [
@@ -479,8 +452,7 @@ class ReportsControllerTest extends TestCase
             ->post(route('dashboard.reports.store'), $reportData);
 
         $response->assertSessionHasErrors();
-        
-        // Verify no report was created due to rollback
+
         $this->assertDatabaseMissing('reports', [
             'report_content' => 'This is a detailed report content that meets the minimum requirement of 50 characters for testing purposes.'
         ]);

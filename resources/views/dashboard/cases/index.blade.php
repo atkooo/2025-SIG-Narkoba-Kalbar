@@ -22,7 +22,6 @@
         </x-slot>
     </x-page-header>
 
-    <!-- Statistics Cards -->
     <div class="row mb-5">
         <div class="col-lg-3 col-md-6 mb-4">
             <div class="stats-card">
@@ -77,11 +76,8 @@
         </div>
     </div>
 
-    <!-- Content Section -->
     <div class="modern-table">
-        <!-- Unified Card for Filter and Table -->
         <div class="card border-0 shadow-sm bg-gradient-light">
-                    <!-- Filter Section -->
                         <div class="card-header bg-transparent border-0 py-3">
                             <div class="d-flex align-items-center">
                                 <div class="flex-shrink-0">
@@ -98,10 +94,8 @@
                     
                         <div class="card-body pt-0">
                         <div class="search-filters">
-                                <!-- Compact Filter Row -->
                                 <div class="compact-filter-row">
                                     <div class="d-flex align-items-center gap-3 flex-wrap">
-                                    <!-- Search Input -->
                                         <div class="filter-item search-item">
                                         <div class="form-floating">
                                                 <input type="text" id="liveSearch" class="form-control compact-input" 
@@ -112,7 +106,6 @@
                                         </div>
                                     </div>
                                     
-                                    <!-- Status Filter -->
                                         <div class="filter-item status-item">
                                         <div class="form-floating">
                                                 <select id="statusFilter" class="form-select compact-input">
@@ -129,7 +122,6 @@
                                         </div>
                                     </div>
 
-                                    <!-- Report Status Filter -->
                                         <div class="filter-item report-status-item">
                                         <div class="form-floating">
                                                 <select id="reportStatusFilter" class="form-select compact-input">
@@ -145,7 +137,6 @@
                                         </div>
                                     </div>
 
-                                    <!-- Has Reports Filter -->
                                         <div class="filter-item has-reports-item">
                                         <div class="form-floating">
                                                 <select id="hasReportsFilter" class="form-select compact-input">
@@ -159,7 +150,6 @@
                                         </div>
                                     </div>
                                     
-                                        <!-- Date Range Filter -->
                                         <div class="filter-item date-range-item">
                                             <button type="button" class="btn btn-outline-primary compact-date-btn" id="dateRangeToggle">
                                                 <i class="fas fa-calendar-alt me-2"></i>
@@ -168,7 +158,6 @@
                                             </button>
                                         </div>
                                         
-                                        <!-- Clear All Button -->
                                         <div class="filter-item clear-item">
                                             <button type="button" class="btn btn-outline-secondary compact-clear-btn" id="clearAllFilters">
                                                 <i class="fas fa-times me-1"></i>Clear All
@@ -177,7 +166,6 @@
                                     </div>
                                 </div>
                                 
-                                <!-- Expandable Date Range Panel -->
                                 <div class="expandable-panel" id="dateRangePanel">
                                     <div class="date-range-container">
                                         <div class="d-flex align-items-center mb-3">
@@ -234,7 +222,6 @@
                                     </div>
                                 </div>
                                 
-                                <!-- Active Filters Display -->
                             <div id="activeFilters" class="mt-4 pt-3 border-top" style="display: none;">
                                     <div class="d-flex align-items-center flex-wrap gap-2">
                                     <span class="text-muted fw-semibold me-2 align-self-center">Active Filters:</span>
@@ -247,7 +234,6 @@
                     </div>
                 </div>
                 
-                    <!-- Table Section -->
                     <div class="card-body pt-3">
                         @if($cases->count() > 0)
                 <div class="table-responsive">
@@ -356,7 +342,6 @@
                     </table>
                         </div>
                         @else
-                        <!-- Empty State Display -->
                         <div class="empty-state-container text-center py-5">
                             <div class="empty-state-icon mb-3">
                                 <i class="fas fa-clipboard-list text-muted" style="font-size: 4rem; opacity: 0.3;"></i>
@@ -377,7 +362,7 @@
 
 @push('styles')
 <style>
-/* Custom Unified Card Styles */
+
 .modern-table .card {
     border-radius: 1rem;
     background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
@@ -388,7 +373,6 @@
     box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1) !important;
 }
 
-/* Compact Filter Row Styles */
 .compact-filter-row {
     background: linear-gradient(135deg, #ffffff 0%, #f8f9fc 100%);
     border: 2px solid #e9ecef;
@@ -478,7 +462,6 @@
     transform: rotate(180deg);
 }
 
-/* Expandable Panel Styles */
 .expandable-panel {
     max-height: 0;
     overflow: hidden;
@@ -526,8 +509,6 @@
     transition: all 0.3s ease;
 }
 
-/* Active Filters Badge Styles */
-#filterBadges .badge {
     border-radius: 1rem;
     font-size: 0.85rem;
     font-weight: 500;
@@ -539,14 +520,10 @@
     line-height: 1;
 }
 
-
-#filterBadges .badge .btn-close {
     line-height: 1;
     vertical-align: middle;
 }
 
-
-/* Header Icon Animation */
 .modern-table .bg-primary {
     transition: all 0.3s ease;
 }
@@ -556,7 +533,6 @@
     transform: rotate(5deg);
 }
 
-/* Button Layout Improvements */
 .search-form .btn {
     height: 3.5rem;
     font-weight: 600;
@@ -567,7 +543,6 @@
     padding: 0.75rem 1rem;
 }
 
-/* Button Container Improvements */
 .search-form .col-xl-2 {
     padding-bottom: 0;
 }
@@ -602,7 +577,6 @@
     transform: translateY(-1px);
 }
 
-/* Button refresh icon animation */
 .search-form .btn .fa-refresh {
     transition: transform 0.3s ease;
 }
@@ -611,8 +585,6 @@
     transform: rotate(180deg);
 }
 
-/* Clear All Filters Button Styling */
-#clearAllFilters {
     border-radius: 1rem;
     font-weight: 500;
     height: auto;
@@ -621,9 +593,6 @@
     border: 1px solid #6c757d;
 }
 
-
-
-/* Responsive Improvements */
 @media (max-width: 768px) {
     .search-form .card-body {
         padding: 1rem;
@@ -669,7 +638,6 @@
     }
 }
 
-/* Loading State */
 .search-form .btn.loading {
     position: relative;
     color: transparent;
@@ -695,7 +663,6 @@
     100% { transform: rotate(360deg); }
 }
 
-/* Modern DataTables Pagination Styles */
 .dataTables_wrapper .dataTables_paginate {
     margin-top: 1.5rem;
 }
@@ -742,7 +709,6 @@
     box-shadow: 0 2px 4px rgba(0,0,0,0.05);
 }
 
-/* Pagination Info Styling */
 .dataTables_wrapper .dataTables_info {
     color: #5a5c69;
     font-size: 0.875rem;
@@ -754,7 +720,6 @@
     border: 1px solid #e3e6f0;
 }
 
-/* Length Menu Styling */
 .dataTables_wrapper .dataTables_length {
     margin-bottom: 1rem;
 }
@@ -773,7 +738,6 @@
     box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
 }
 
-/* Responsive adjustments */
 @media (max-width: 768px) {
     .dataTables_wrapper .dataTables_paginate .paginate_button {
         padding: 0.375rem 0.5rem;
@@ -787,7 +751,6 @@
     }
 }
 
-/* Date Range Filter Styling */
 .date-range-container {
     background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
     border: 2px solid #e9ecef;
@@ -854,7 +817,6 @@
     transform: scale(0.85) translateY(-0.5rem) translateX(0.15rem);
 }
 
-/* Icon animations */
 .date-range-container .bg-primary {
     transition: all 0.3s ease;
 }
@@ -864,7 +826,6 @@
     transform: rotate(5deg) scale(1.05);
 }
 
-/* Quick Date Buttons Styling */
 .quick-date-btn {
     border-radius: 0.5rem;
     font-size: 0.8rem;
@@ -891,7 +852,6 @@
     color: white;
 }
 
-/* Responsive adjustments for compact filter */
 @media (max-width: 1200px) {
     .compact-filter-row .d-flex {
         flex-wrap: wrap;
@@ -1020,14 +980,12 @@ $(document).ready(function() {
                 }
             });
         } catch (error) {
-            console.log('DataTables initialization error:', error);
+            
         }
     }
 
-    
     let searchTimeout;
-    
-    
+
     $('#liveSearch').on('input', function() {
         clearTimeout(searchTimeout);
         const searchTerm = $(this).val();
@@ -1040,8 +998,7 @@ $(document).ready(function() {
             }
         }, 300); 
     });
-    
-    
+
     $('#statusFilter').on('change', function() {
         const statusValue = $(this).val();
         if (table) {
@@ -1054,8 +1011,7 @@ $(document).ready(function() {
             updateActiveFilters();
         }
     });
-    
-    
+
     $('#reportStatusFilter').on('change', function() {
         const reportStatusValue = $(this).val();
         if (table) {
@@ -1069,8 +1025,7 @@ $(document).ready(function() {
             updateActiveFilters();
         }
     });
-    
-    
+
     $('#hasReportsFilter').on('change', function() {
         const hasReportsValue = $(this).val();
         if (table) {
@@ -1087,18 +1042,15 @@ $(document).ready(function() {
             updateActiveFilters();
         }
     });
-    
-    
+
     $('#dateFromFilter').on('change', function() {
         applyDateRangeFilter();
     });
-    
-    
+
     $('#dateToFilter').on('change', function() {
         applyDateRangeFilter();
     });
-    
-    
+
     $('#dateRangeToggle').on('click', function() {
         const panel = $('#dateRangePanel');
         const button = $(this);
@@ -1112,8 +1064,7 @@ $(document).ready(function() {
             
             panel.addClass('expanded');
             button.addClass('active');
-            
-            
+
             const dateFrom = $('#dateFromFilter').val();
             const dateTo = $('#dateToFilter').val();
             
@@ -1146,8 +1097,7 @@ $(document).ready(function() {
             }
         }
     });
-    
-    
+
     $('.quick-date-btn').on('click', function() {
         const range = $(this).data('range');
         const today = new Date();
@@ -1182,8 +1132,7 @@ $(document).ready(function() {
         
         applyDateRangeFilter();
     });
-    
-    
+
     function applyDateRangeFilter() {
         const dateFrom = $('#dateFromFilter').val();
         const dateTo = $('#dateToFilter').val();
@@ -1203,16 +1152,14 @@ $(document).ready(function() {
                     
                     const dateColumn = data[1]; 
                     if (!dateColumn) return true;
-                    
-                    
+
                     const dateMatch = dateColumn.match(/(\d{1,2})\s+(\w{3})\s+(\d{4})/);
                     if (!dateMatch) return true;
                     
                     const day = parseInt(dateMatch[1]);
                     const monthName = dateMatch[2];
                     const year = parseInt(dateMatch[3]);
-                    
-                    
+
                     const monthMap = {
                         'Jan': 0, 'Feb': 1, 'Mar': 2, 'Apr': 3, 'May': 4, 'Jun': 5,
                         'Jul': 6, 'Aug': 7, 'Sep': 8, 'Oct': 9, 'Nov': 10, 'Dec': 11
@@ -1242,8 +1189,7 @@ $(document).ready(function() {
             updateDateRangeButtonText();
         }
     }
-    
-    
+
     function updateDateRangeButtonText() {
         const button = $('#dateRangeToggle');
         const dateFrom = $('#dateFromFilter').val();
@@ -1277,8 +1223,7 @@ $(document).ready(function() {
             button.find('.date-range-text').text('Date Range');
         }
     }
-    
-    
+
     function updateActiveFilters() {
         const badges = [];
         const searchTerm = $('#liveSearch').val();
@@ -1365,8 +1310,7 @@ $(document).ready(function() {
             activeFiltersDiv.hide();
         }
     }
-    
-    
+
     $(document).on('click', '[data-filter]', function() {
         const filterType = $(this).data('filter');
         
@@ -1399,8 +1343,7 @@ $(document).ready(function() {
         }
         updateActiveFilters();
     });
-    
-    
+
     $('#clearAllFilters').on('click', function() {
         $('#liveSearch').val('');
         $('#statusFilter').val('');
@@ -1419,22 +1362,16 @@ $(document).ready(function() {
         }
         updateActiveFilters();
     });
-    
-    
+
     function debugTableState() {
         if (table) {
-            console.log('Table info:', table.info());
-            console.log('Current search:', table.search());
-            console.log('Column searches:', table.columns().search());
         }
     }
-    
-    
+
     if (typeof console !== 'undefined') {
         window.debugTable = debugTableState;
     }
-    
-    
+
     $(document).on('click', '.delete-case-btn', function() {
         const caseId = $(this).data('case-id');
         const caseNumber = $(this).data('case-number');
@@ -1477,8 +1414,7 @@ $(document).ready(function() {
                         Swal.showLoading();
                     }
                 });
-                
-                
+
                 const form = $('<form>', {
                     'method': 'POST',
                     'action': '{{ route("dashboard.cases.destroy", ":caseId") }}'.replace(':caseId', caseId)
@@ -1501,30 +1437,26 @@ $(document).ready(function() {
             }
         });
     });
-    
-    
+
     $('.search-form .form-control, .search-form .form-select').on('focus', function() {
         $(this).closest('.form-floating').addClass('focused');
     }).on('blur', function() {
         $(this).closest('.form-floating').removeClass('focused');
     });
-    
-    
+
     $(document).on('keydown', function(e) {
         
         if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
             e.preventDefault();
             $('#liveSearch').focus();
         }
-        
-        
+
         if (e.key === 'Escape' && $('#liveSearch').is(':focus')) {
             $('#liveSearch').val('');
             if (table) table.search('').draw();
             updateActiveFilters();
         }
-        
-        
+
         if (e.key === 'Escape' && ($('#dateFromFilter').is(':focus') || $('#dateToFilter').is(':focus'))) {
             $('#dateFromFilter').val('');
             $('#dateToFilter').val('');

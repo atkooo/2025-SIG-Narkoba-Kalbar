@@ -26,7 +26,6 @@
         <form method="POST" action="{{ route('register') }}" id="registerForm">
             @csrf
 
-            <!-- Step 1: Akun -->
             <div class="form-step active" id="step1-content">
                 <div class="mb-3">
                 <label for="username" class="form-label">Username</label>
@@ -53,7 +52,6 @@
             </div>
         </div>
 
-        <!-- Step 2: Data Diri -->
         <div class="form-step" id="step2-content">
             <div class="mb-3">
                 <label for="full_name" class="form-label">Nama Lengkap</label>
@@ -83,7 +81,6 @@
             </div>
         </div>
 
-        <!-- Step 3: Keamanan -->
         <div class="form-step" id="step3-content">
             <div class="mb-3">
                 <label for="password" class="form-label">Password</label>
@@ -130,12 +127,10 @@ function nextStep(currentStep) {
         if (!validateStep2()) return;
     }
 
-    
     document.getElementById(`step${currentStep}-content`).classList.remove('active');
     
-    document.getElementById(`step${currentStep + 1}-content`).classList.add('active');
-    
-    
+    document.getElementById(`step${currentStep + 1}-content`).classList.a
+
     updateStepProgress(currentStep + 1);
 }
 
@@ -143,9 +138,8 @@ function prevStep(currentStep) {
     
     document.getElementById(`step${currentStep}-content`).classList.remove('active');
     
-    document.getElementById(`step${currentStep - 1}-content`).classList.add('active');
-    
-    
+    document.getElementById(`step${currentStep - 1}-content`).classList.a
+
     updateStepProgress(currentStep - 1);
 }
 
@@ -153,28 +147,25 @@ function updateStepProgress(step) {
     
     const stepContainer = document.querySelector('.step-progress-container');
     if (!stepContainer) return;
-    
-    
+
     stepContainer.setAttribute('data-current-step', step);
-    
-    
+
     const stepProgress = stepContainer.querySelector('.step-progress');
     if (stepProgress) {
         
         stepProgress.classList.remove('step-1', 'step-2', 'step-3');
         
-        stepProgress.classList.add(`step-${step}`);
-        
-        
+        stepProgress.classList.a
+
         for (let i = 1; i <= 3; i++) {
             const stepElement = document.getElementById(`step${i}`);
             if (stepElement) {
                 stepElement.classList.remove('active', 'completed');
                 
                 if (i < step) {
-                    stepElement.classList.add('completed');
+                    stepElement.classList.a
                 } else if (i === step) {
-                    stepElement.classList.add('active');
+                    stepElement.classList.a
                 }
             }
         }
@@ -243,11 +234,9 @@ function isValidPhoneNumber(phone) {
     return /^[0-9]{10,13}$/.test(phone.replace(/[-\s]/g, ''));
 }
 
-
 document.getElementById('registerForm').addEventListener('submit', function(e) {
     e.preventDefault();
-    
-    
+
     Swal.fire({
         title: 'Mendaftarkan Akun...',
         text: 'Mohon tunggu sebentar',
@@ -258,18 +247,15 @@ document.getElementById('registerForm').addEventListener('submit', function(e) {
             Swal.showLoading();
         }
     });
-    
-    
+
     this.submit();
 });
-
 
 document.getElementById('registerForm').addEventListener('keypress', function(e) {
     if (e.key === 'Enter') {
         e.preventDefault();
     }
 });
-
 
 @if ($errors->any())
     document.addEventListener('DOMContentLoaded', function() {
@@ -282,7 +268,6 @@ document.getElementById('registerForm').addEventListener('keypress', function(e)
         });
     });
 @endif
-
 
 @if (session('success'))
     document.addEventListener('DOMContentLoaded', function() {
@@ -299,7 +284,6 @@ document.getElementById('registerForm').addEventListener('keypress', function(e)
     });
 @endif
 
-
 @if (session('error'))
     document.addEventListener('DOMContentLoaded', function() {
         Swal.fire({
@@ -312,3 +296,4 @@ document.getElementById('registerForm').addEventListener('keypress', function(e)
 @endif
 </script>
 @endsection
+

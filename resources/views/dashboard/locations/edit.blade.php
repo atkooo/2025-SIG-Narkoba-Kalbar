@@ -88,7 +88,6 @@
                             </div>
                         </div>
 
-                        <!-- Map Coordinate Picker -->
                         <div class="mb-4">
                             <x-map-coordinate-picker 
                                 map-id="locationEditMap"
@@ -119,21 +118,17 @@
 
 const API_BASE_URL = 'https://atkooo.github.io/api-wilayah-indonesia/api';
 
-
 document.addEventListener('DOMContentLoaded', function() {
     
     document.getElementById('province').value = 'KALIMANTAN BARAT';
     document.getElementById('province_id').value = '61';
-    
-    
+
     loadRegencies('61');
-    
-    
+
     document.getElementById('regency_id').addEventListener('change', function() {
         const regencyId = this.value;
         const regencyName = this.options[this.selectedIndex].text;
-        
-        
+
         document.getElementById('regency').value = regencyName;
         
         if (regencyId) {
@@ -142,14 +137,12 @@ document.addEventListener('DOMContentLoaded', function() {
             resetDistricts();
         }
     });
-    
-    
+
     document.getElementById('district_id').addEventListener('change', function() {
         const districtId = this.value;
         const districtName = this.options[this.selectedIndex].text;
         document.getElementById('district').value = districtName;
-        
-        
+
         if (districtId && districtName !== 'Pilih Kecamatan...') {
             
             Swal.fire({
@@ -170,29 +163,24 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 });
 
-
 async function loadRegencies(provinceId) {
     try {
         const response = await fetch(`${API_BASE_URL}/regencies/${provinceId}.json`);
         const regencies = await response.json();
         
         const regencySelect = document.getElementById('regency_id');
-        
-        
+
         regencySelect.innerHTML = '<option value="">Pilih Kabupaten/Kota...</option>';
-        
-        
+
         regencies.forEach(regency => {
             const option = document.createElement('option');
             option.value = regency.id;
             option.textContent = regency.name;
             regencySelect.appendChild(option);
         });
-        
-        
+
         regencySelect.disabled = false;
-        
-        
+
         const currentRegency = document.getElementById('regency').value;
         if (currentRegency) {
             const regencyOption = Array.from(regencySelect.options).find(option => 
@@ -205,7 +193,7 @@ async function loadRegencies(provinceId) {
         }
         
     } catch (error) {
-        console.error('Error loading regencies:', error);
+        
         Swal.fire({
             icon: 'error',
             title: 'Error',
@@ -215,29 +203,24 @@ async function loadRegencies(provinceId) {
     }
 }
 
-
 async function loadDistricts(regencyId) {
     try {
         const response = await fetch(`${API_BASE_URL}/districts/${regencyId}.json`);
         const districts = await response.json();
         
         const districtSelect = document.getElementById('district_id');
-        
-        
+
         districtSelect.innerHTML = '<option value="">Pilih Kecamatan...</option>';
-        
-        
+
         districts.forEach(district => {
             const option = document.createElement('option');
             option.value = district.id;
             option.textContent = district.name;
             districtSelect.appendChild(option);
         });
-        
-        
+
         districtSelect.disabled = false;
-        
-        
+
         const currentDistrict = document.getElementById('district').value;
         if (currentDistrict) {
             const districtOption = Array.from(districtSelect.options).find(option => 
@@ -249,7 +232,7 @@ async function loadDistricts(regencyId) {
         }
         
     } catch (error) {
-        console.error('Error loading districts:', error);
+        
         Swal.fire({
             icon: 'error',
             title: 'Error',
@@ -259,7 +242,6 @@ async function loadDistricts(regencyId) {
     }
 }
 
-
 function resetRegencies() {
     const regencySelect = document.getElementById('regency_id');
     regencySelect.innerHTML = '<option value="">Pilih Kabupaten/Kota...</option>';
@@ -268,14 +250,12 @@ function resetRegencies() {
     resetDistricts();
 }
 
-
 function resetDistricts() {
     const districtSelect = document.getElementById('district_id');
     districtSelect.innerHTML = '<option value="">Pilih Kecamatan...</option>';
     districtSelect.disabled = true;
     document.getElementById('district').value = '';
 }
-
 
 async function zoomToDistrict(districtId) {
     try {
@@ -295,8 +275,7 @@ async function zoomToDistrict(districtId) {
         if (data.success) {
             
             Swal.close();
-            
-            
+
             Swal.fire({
                 icon: 'success',
                 title: 'Lokasi Ditemukan!',
@@ -304,8 +283,7 @@ async function zoomToDistrict(districtId) {
                 timer: 2000,
                 showConfirmButton: false
             });
-            
-            
+
             setTimeout(() => {
                 if (window.zoomToCoordinates) {
                     window.zoomToCoordinates('locationEditMap', data.data.latitude, data.data.longitude, 13);
@@ -333,13 +311,13 @@ async function zoomToDistrict(districtId) {
     }
 }
 
-// Form submission with SweetAlert
 document.addEventListener('DOMContentLoaded', function() {
     const form = document.querySelector('form');
     form.addEventListener('submit', function(e) {
-        // Show loading alert
+
         showLoading('Memperbarui Lokasi...', 'Mohon tunggu sebentar');
     });
 });
 </script>
 @endpush
+

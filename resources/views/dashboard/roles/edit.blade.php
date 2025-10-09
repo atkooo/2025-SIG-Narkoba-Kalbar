@@ -237,7 +237,6 @@ function toggleGroupPermissions(groupIndex) {
     });
 }
 
-// Initialize group checkboxes based on individual permissions
 document.addEventListener('DOMContentLoaded', function() {
     const groupCheckboxes = document.querySelectorAll('.group-checkbox');
     
@@ -257,7 +256,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
 @push('styles')
 <style>
-/* Permission Groups Styling */
+
 .permission-group {
     border: 2px solid #e9ecef;
     border-radius: 12px;
@@ -295,7 +294,6 @@ document.addEventListener('DOMContentLoaded', function() {
     font-size: 1.2rem;
 }
 
-/* Permission Grid Layout */
 .permission-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
@@ -369,7 +367,6 @@ document.addEventListener('DOMContentLoaded', function() {
     border: 1px solid #e2e8f0;
 }
 
-/* Form Enhancements */
 .form-group {
     margin-bottom: 2rem;
 }
@@ -408,7 +405,6 @@ document.addEventListener('DOMContentLoaded', function() {
     box-shadow: 0 0 0 0.2rem rgba(229, 62, 62, 0.25);
 }
 
-/* Checkbox Styling */
 .form-check-input {
     border: 2px solid #cbd5e0;
     border-radius: 4px;
@@ -425,7 +421,6 @@ document.addEventListener('DOMContentLoaded', function() {
     box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
 }
 
-/* Group Checkbox */
 .group-checkbox {
     transform: scale(1.3);
 }
@@ -436,7 +431,6 @@ document.addEventListener('DOMContentLoaded', function() {
     cursor: pointer;
 }
 
-/* Role Info Sidebar */
 .role-info {
     padding: 1.5rem;
     background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
@@ -480,7 +474,6 @@ document.addEventListener('DOMContentLoaded', function() {
     font-weight: 600;
 }
 
-/* Form Actions */
 .form-actions {
     display: flex;
     gap: 1rem;
@@ -518,7 +511,6 @@ document.addEventListener('DOMContentLoaded', function() {
     box-shadow: 0 4px 12px rgba(160, 174, 192, 0.3);
 }
 
-/* Badge Styling */
 .badge {
     font-size: 0.75rem;
     font-weight: 500;
@@ -534,7 +526,6 @@ document.addEventListener('DOMContentLoaded', function() {
     background: linear-gradient(135deg, #a0aec0 0%, #718096 100%) !important;
 }
 
-/* Responsive Design */
 @media (max-width: 768px) {
     .permission-grid {
         grid-template-columns: 1fr;
@@ -555,7 +546,6 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 }
 
-/* Animation */
 @keyframes slideInUp {
     from {
         opacity: 0;

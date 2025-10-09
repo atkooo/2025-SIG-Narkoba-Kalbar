@@ -10,38 +10,24 @@ use Illuminate\Support\Facades\Validator;
 
 class CreateSuperAdmin extends Command
 {
-    /**
-     * The name and signature of the console command.
-     *
-     * @var string
-     */
+    
     protected $signature = 'make:super-admin 
                             {--email= : Email address for super admin}
                             {--username= : Username for super admin}
                             {--name= : Full name for super admin}
                             {--password= : Password for super admin}';
 
-    /**
-     * The console command description.
-     *
-     * @var string
-     */
     protected $description = 'Create a new super admin user';
 
-    /**
-     * Execute the console command.
-     */
     public function handle()
     {
         $this->info('Creating Super Admin User...');
-        
-        // Get inputs
+
         $email = $this->option('email') ?: $this->ask('Email address');
         $username = $this->option('username') ?: $this->ask('Username');
         $name = $this->option('name') ?: $this->ask('Full name');
         $password = $this->option('password') ?: $this->secret('Password');
 
-        // Validate inputs
         $validator = Validator::make([
             'email' => $email,
             'username' => $username,
@@ -62,7 +48,6 @@ class CreateSuperAdmin extends Command
             return 1;
         }
 
-        // Get super admin role
         $superAdminRole = Role::where('name', 'super_admin')->first();
         
         if (!$superAdminRole) {
@@ -70,7 +55,6 @@ class CreateSuperAdmin extends Command
             return 1;
         }
 
-        // Create user
         $user = User::create([
             'email' => $email,
             'username' => $username,
@@ -80,7 +64,6 @@ class CreateSuperAdmin extends Command
             'is_active' => true,
         ]);
 
-        // Assign super admin role
         $user->roles()->sync([$superAdminRole->id]);
 
         $this->info('Super Admin created successfully!');

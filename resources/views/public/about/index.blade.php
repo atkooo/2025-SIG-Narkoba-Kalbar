@@ -7,7 +7,7 @@
 @section('title', 'Tentang Kami - SIG Narkoba Kalbar')
 
 @section('content')
-    <!-- Hero Section -->
+    
     <section class="about-hero">
         <div class="container">
             <div class="row justify-content-center text-center">
@@ -46,7 +46,6 @@
         </div>
     </section>
 
-    <!-- Mission & Vision Section -->
     <section class="mission-vision-section">
         <div class="container">
             <div class="row g-4">
@@ -84,7 +83,6 @@
         </div>
     </section>
 
-    <!-- Values Section -->
     <section class="values-section">
         <div class="container">
             <div class="section-header text-center mb-5">
@@ -142,9 +140,6 @@
         </div>
     </section>
 
-
-
-    <!-- Contact Section -->
     <section class="contact-section">
         <div class="container">
             <div class="section-header text-center mb-5">
@@ -225,7 +220,6 @@
         </div>
     </section>
 
-    <!-- CTA Section -->
     <section class="cta-section">
         <div class="container">
             <div class="cta-content">
@@ -274,4 +268,5 @@
    </div>
     </section>
 @endsection
+
 

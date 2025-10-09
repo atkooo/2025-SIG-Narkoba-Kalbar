@@ -7,9 +7,7 @@ use Illuminate\Support\Facades\DB;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
+    
     public function up(): void
     {
         Schema::create('drug_types', function (Blueprint $table) {
@@ -22,7 +20,6 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        
         DB::table('drug_types')->insert([
             [
                 'drug_name' => 'Ganja',
@@ -99,9 +96,6 @@ return new class extends Migration
         ]);
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('drug_types');

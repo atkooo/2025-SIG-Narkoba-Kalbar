@@ -3,7 +3,7 @@
 @if($paginator && $paginator->hasPages())
 <div class="modern-pagination-wrapper">
     <div class="row align-items-center">
-        <!-- Pagination Info -->
+        
         <div class="col-md-6">
             <div class="pagination-info">
                 <div class="d-flex align-items-center">
@@ -24,8 +24,7 @@
                 </div>
             </div>
         </div>
-        
-        <!-- Pagination Controls -->
+
         <div class="col-md-6">
             <nav aria-label="Modern pagination" class="d-flex justify-content-end">
                 <ul class="modern-pagination">
@@ -96,7 +95,7 @@
 
 @if($tableId)
 <style>
-/* Modern DataTables Pagination Styles */
+
 .dataTables_wrapper .dataTables_paginate {
     margin-top: 1.5rem;
 }
@@ -143,7 +142,6 @@
     box-shadow: 0 2px 4px rgba(0,0,0,0.05);
 }
 
-/* Pagination Info Styling */
 .dataTables_wrapper .dataTables_info {
     color: #5a5c69;
     font-size: 0.875rem;
@@ -155,7 +153,6 @@
     border: 1px solid #e3e6f0;
 }
 
-/* Length Menu Styling */
 .dataTables_wrapper .dataTables_length {
     margin-bottom: 1rem;
 }
@@ -174,7 +171,6 @@
     box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
 }
 
-/* Responsive adjustments */
 @media (max-width: 768px) {
     .dataTables_wrapper .dataTables_paginate .paginate_button {
         padding: 0.375rem 0.5rem;
@@ -189,3 +185,4 @@
 }
 </style>
 @endif
+

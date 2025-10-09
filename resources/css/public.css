@@ -1,16 +1,10 @@
-/* ========================================
-   PUBLIC PAGE STYLES
-   ======================================== */
 
-/* Base Public Styles */
+
 body.public-page {
     background: var(--white);
     color: var(--primary-blue);
 }
 
-/* ========================================
-   HERO SECTION
-   ======================================== */
 .hero-section {
     background: #ffffff;
     color: #1e3a8a;
@@ -125,9 +119,6 @@ body.public-page {
     filter: drop-shadow(0 20px 40px rgba(0,0,0,0.3));
 }
 
-/* ========================================
-   FEATURES SECTION
-   ======================================== */
 .features-section {
     padding: 6rem 0;
     background: #f8f9fa;
@@ -235,9 +226,6 @@ body.public-page {
     font-weight: 500;
 }
 
-/* ========================================
-   STATISTICS SECTION
-   ======================================== */
 .stats-section {
     padding: 6rem 0;
     background: white;
@@ -313,9 +301,6 @@ body.public-page {
     font-weight: 500;
 }
 
-/* ========================================
-   CTA SECTION
-   ======================================== */
 .cta-section {
     background: #f8fafc;
     color: #1e3a8a;
@@ -323,8 +308,6 @@ body.public-page {
     position: relative;
     border-top: 1px solid #e5e7eb;
 }
-
-/* Removed decorative pattern for minimalist design */
 
 .cta-content {
     position: relative;
@@ -360,7 +343,6 @@ body.public-page {
     color: #6b7280;
 }
 
-/* CTA button layout styles - keeping only layout-specific styles */
 .cta-actions .btn {
     padding: 1rem 2rem;
     font-size: 1.1rem;
@@ -373,7 +355,6 @@ body.public-page {
     margin-top: 1rem;
 }
 
-/* Animations - Enhanced */
 .pulse-btn {
     animation: pulseButton 2s ease-in-out infinite;
 }
@@ -387,7 +368,6 @@ body.public-page {
     }
 }
 
-/* Responsive Design */
 @media (max-width: 768px) {
     .hero-title {
         font-size: 2.25rem;
@@ -423,8 +403,7 @@ body.public-page {
         flex-direction: column;
         align-items: center;
     }
-    
-    /* Hero button layout styles - keeping only layout-specific styles */
+
     .hero-actions .btn {
         width: 100%;
         max-width: 300px;
@@ -457,9 +436,6 @@ body.public-page {
     }
 }
 
-/* ========================================
-   NAVIGATION & LAYOUT
-   ======================================== */
 body::before {
     content: '';
     position: fixed;
@@ -470,7 +446,6 @@ body::before {
     z-index: 0;
 }
 
-/* Navigation */
 .navbar {
     background: rgba(30, 58, 138, 0.9) !important;
     backdrop-filter: blur(15px);
@@ -525,7 +500,7 @@ body::before {
 .navbar-nav .nav-link.active {
     background: rgba(255, 255, 255, 0.2);
     color: white !important;
-    /* Removed transform: translateY(-2px) to prevent jumping effect */
+    
 }
 
 .navbar-toggler {
@@ -536,7 +511,6 @@ body::before {
     color: white;
 }
 
-/* Dropdown Auth Menu */
 .auth-dropdown {
     background: rgba(30, 58, 138, 0.9);
     backdrop-filter: blur(15px);
@@ -565,7 +539,6 @@ body::before {
     margin: 0.5rem 0;
 }
 
-/* Main Navigation Dropdown */
 .navbar-nav .dropdown-menu {
     background: rgba(30, 58, 138, 0.95);
     backdrop-filter: blur(15px);
@@ -614,31 +587,22 @@ body::before {
     vertical-align: middle;
 }
 
-/* Main Content - Dynamic spacing system */
 .main-content {
     position: relative;
     z-index: 1;
     min-height: calc(100vh - 200px);
     padding: 0;
-    padding-top: 100px; /* Default spacing for fixed navbar */
+    padding-top: 100px; 
 }
 
-/* Pages with hero sections (full height) don't need top padding */
 body.hero-page .main-content {
     padding-top: 0;
 }
 
-/* Pages with custom spacing can override with specific classes */
 body.custom-spacing .main-content {
     padding-top: var(--custom-spacing, 100px);
 }
 
-
-
-
-/* ========================================
-   FOOTER
-   ======================================== */
 .footer-info {
     position: relative;
     background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%);
@@ -696,16 +660,13 @@ body.custom-spacing .main-content {
     box-shadow: 0 4px 12px rgba(96, 165, 250, 0.3);
 }
 
-/* Removed unused blue-decoration classes - they are commented out in templates */
-
-/* Responsive - Mobile */
 @media (max-width: 768px) {
     .main-content {
-        padding-top: 90px; /* Less padding on mobile */
+        padding-top: 90px; 
     }
     
     body.hero-page .main-content {
-        padding-top: 0; /* Keep hero pages at 0 */
+        padding-top: 0; 
     }
 
     .footer-info {
@@ -744,11 +705,11 @@ body.custom-spacing .main-content {
     }
 
     .main-content {
-        padding-top: 85px; /* Even less padding on small mobile */
+        padding-top: 85px; 
     }
     
     body.hero-page .main-content {
-        padding-top: 0; /* Keep hero pages at 0 */
+        padding-top: 0; 
     }
 
     .footer-info {
@@ -768,16 +729,10 @@ body.custom-spacing .main-content {
     }
 }
 
-/* ========================================
-   PAGE-SPECIFIC STYLES
-   ======================================== */
-
-/* About Page */
 .about-page {
     background: #f8f9fa;
 }
 
-/* Profile Page */
 .profile-page-container {
     background: #f8f9fa;
     min-height: 100vh;
@@ -853,13 +808,11 @@ body.custom-spacing .main-content {
     border: 3px solid #e5e7eb;
 }
 
-/* Map Page */
 .map-page {
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
     min-height: 100vh;
 }
 
-/* About Hero Section */
 .about-hero {
     background: #ffffff;
     color: #1e3a8a;
@@ -968,9 +921,6 @@ body.custom-spacing .main-content {
     color: #374151;
 }
 
-/* Hero Decorations - Removed for minimalist design */
-
-/* Mission & Vision Section */
 .mission-vision-section {
     padding: 6rem 0;
     background: white;
@@ -1052,7 +1002,6 @@ body.custom-spacing .main-content {
     font-size: 0.9rem;
 }
 
-/* Values Section */
 .values-section {
     padding: 6rem 0;
     background: #f8f9fa;
@@ -1101,7 +1050,6 @@ body.custom-spacing .main-content {
     margin-bottom: 0;
 }
 
-/* Team Section */
 .team-section {
     padding: 6rem 0;
     background: white;
@@ -1209,7 +1157,6 @@ body.custom-spacing .main-content {
     font-size: 0.95rem;
 }
 
-/* Contact Section */
 .contact-section {
     padding: 6rem 0;
     background: #f8f9fa;
@@ -1290,7 +1237,6 @@ body.custom-spacing .main-content {
     font-weight: 500;
 }
 
-/* Responsive Design for About Page */
 @media (max-width: 768px) {
     .about-hero {
         padding: 0;
@@ -1378,18 +1324,6 @@ body.custom-spacing .main-content {
     }
 }
 
-/* ========================================
-   PUBLIC STEP PROGRESS STYLES - Now handled by component
-   ======================================== */
-
-/* ========================================
-   ANIMATIONS
-   ======================================== */
-/* Animation classes now handled by app.css */
-
-/* ========================================
-   FORM STEP STYLES
-   ======================================== */
 .public-form-step {
     display: none;
     animation: fadeOut 0.3s ease-out;
@@ -1409,9 +1343,6 @@ body.custom-spacing .main-content {
     border-top: 1px solid #e5e7eb;
 }
 
-/* ========================================
-   PULSE BUTTON ANIMATION
-   ======================================== */
 .pulse-btn {
     animation: pulse-glow 2s infinite;
     position: relative;
@@ -1456,7 +1387,6 @@ body.custom-spacing .main-content {
     }
 }
 
-/* Success variant pulse */
 .modern-btn-success.pulse-btn {
     animation: pulse-glow-success 2s infinite;
 }
@@ -1473,7 +1403,6 @@ body.custom-spacing .main-content {
     }
 }
 
-/* Warning variant pulse */
 .modern-btn-warning.pulse-btn {
     animation: pulse-glow-warning 2s infinite;
 }
@@ -1490,7 +1419,6 @@ body.custom-spacing .main-content {
     }
 }
 
-/* Hero decorations - static elements */
 .hero-decorations {
     position: absolute;
     top: 0;
@@ -1529,7 +1457,6 @@ body.custom-spacing .main-content {
     right: 30%;
 }
 
-/* Hero logo container */
 .hero-logo-container {
     position: relative;
     z-index: 2;
@@ -1544,7 +1471,6 @@ body.custom-spacing .main-content {
     transform: scale(1.02);
 }
 
-/* Static feature icons */
 .floating-elements {
     position: absolute;
     top: 0;
@@ -1592,7 +1518,6 @@ body.custom-spacing .main-content {
     left: 30%;
 }
 
-/* Trust indicators */
 .hero-trust-indicators {
     display: flex;
     justify-content: center;
@@ -1619,7 +1544,6 @@ body.custom-spacing .main-content {
     font-size: 1rem;
 }
 
-/* Responsive adjustments */
 @media (max-width: 768px) {
     .hero-trust-indicators {
         gap: 1rem;
@@ -1659,6 +1583,3 @@ body.custom-spacing .main-content {
     }
 }
 
-/* ========================================
-   RESPONSIVE DESIGN FOR STEP PROGRESS - Now handled by component
-   ======================================== */

@@ -21,7 +21,6 @@
         </x-slot>
     </x-page-header>
 
-    <!-- Statistics Cards -->
     <div class="row mb-5">
         <div class="col-lg-3 col-md-6 mb-4">
             <div class="stats-card clickable-stats-card" data-route="{{ route('dashboard.cases.index') }}">
@@ -76,7 +75,6 @@
         </div>
     </div>
 
-    <!-- Quick Actions Section -->
     <div class="row mb-5">
         <div class="col-12">
             <div class="card">
@@ -102,9 +100,8 @@
         </div>
     </div>
 
-    <!-- Status Distributions Section -->
     <div class="row mb-5">
-        <!-- Case Status Distribution -->
+        
         <div class="col-lg-4 col-md-6 mb-4">
             <div class="card">
                 <div class="card-header">
@@ -124,7 +121,6 @@
             </div>
         </div>
 
-        <!-- Evidence Status Distribution -->
         <div class="col-lg-4 col-md-6 mb-4">
             <div class="card">
                 <div class="card-header">
@@ -144,7 +140,6 @@
             </div>
         </div>
 
-        <!-- Report Status Distribution -->
         <div class="col-lg-4 col-md-6 mb-4">
             <div class="card">
                 <div class="card-header">
@@ -165,7 +160,6 @@
         </div>
     </div>
 
-    <!-- Pending Reports Section -->
     @if($pendingReports->count() > 0)
     <div class="row mb-5">
         <div class="col-12">
@@ -211,7 +205,6 @@
     </div>
     @endif
 
-    <!-- Main Dashboard Tabs -->
     <div class="dashboard-tabs">
         <div class="card-header">
             <ul class="nav nav-tabs card-header-tabs" id="dashboardTabs" role="tablist">
@@ -249,7 +242,7 @@
         </div>
         
         <div class="card-body">
-            <!-- Dynamic Title Section -->
+            
             <div class="tab-title-section mb-4">
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
@@ -271,7 +264,7 @@
             </div>
             
             <div class="tab-content" id="dashboardTabsContent">
-                <!-- Cases Tab -->
+                
                 <div class="tab-pane fade show active" id="cases" role="tabpanel">
                     <div class="modern-table">
                         <div class="table-responsive">
@@ -381,7 +374,6 @@
                     </div>
                 </div>
 
-                <!-- Suspects Tab -->
                 <div class="tab-pane fade" id="suspects" role="tabpanel">
                     <div class="modern-table">
                         <div class="table-responsive">
@@ -437,7 +429,6 @@
                     </div>
                 </div>
 
-                <!-- Reporting Tab -->
                 <div class="tab-pane fade" id="reporting" role="tabpanel">
                     <div class="modern-table">
                         <div class="table-responsive">
@@ -530,7 +521,6 @@
                     </div>
                 </div>
 
-                <!-- Evidence Tab -->
                 <div class="tab-pane fade" id="evidence" role="tabpanel">
                     <div class="modern-table">
                         <div class="table-responsive">
@@ -704,7 +694,7 @@
 
 @push('styles')
 <style>
-/* Modern DataTables Pagination Styles */
+
 .dataTables_wrapper .dataTables_paginate {
     margin-top: 1.5rem;
 }
@@ -751,7 +741,6 @@
     box-shadow: 0 2px 4px rgba(0,0,0,0.05);
 }
 
-/* Pagination Info Styling */
 .dataTables_wrapper .dataTables_info {
     color: #5a5c69;
     font-size: 0.875rem;
@@ -763,7 +752,6 @@
     border: 1px solid #e3e6f0;
 }
 
-/* Length Menu Styling */
 .dataTables_wrapper .dataTables_length {
     margin-bottom: 1rem;
 }
@@ -782,7 +770,6 @@
     box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
 }
 
-/* Responsive adjustments */
 @media (max-width: 768px) {
     .dataTables_wrapper .dataTables_paginate .paginate_button {
         padding: 0.375rem 0.5rem;
@@ -945,7 +932,6 @@ $(document).ready(function() {
         }
     };
 
-    
     Object.keys(tables).forEach(tableId => {
         if ($('#' + tableId).length) {
             try {
@@ -967,8 +953,7 @@ $(document).ready(function() {
                     });
                 }
             } catch (error) {
-                console.warn('Error initializing DataTable for ' + tableId + ':', error);
-                
+
                 try {
                     $('#' + tableId).DataTable({
                         pageLength: 5,
@@ -978,13 +963,12 @@ $(document).ready(function() {
                         }
                     });
                 } catch (fallbackError) {
-                    console.error('Failed to initialize fallback DataTable for ' + tableId + ':', fallbackError);
+                    
                 }
             }
         }
     });
 
-    
     const tabConfig = {
         'cases': {
             title: 'Daftar Kasus Terbaru',
@@ -1043,7 +1027,6 @@ $(document).ready(function() {
         }
     };
 
-    
     function updateTabInfo(tabId) {
         const config = tabConfig[tabId];
         if (!config) return;
@@ -1052,16 +1035,13 @@ $(document).ready(function() {
         const descriptionElement = $('#tabDescription');
         const actionsElement = $('#tabActions');
 
-        
         titleElement.html(`
             <i class="${config.icon} ${config.iconColor} me-2"></i>
             ${config.title}
         `);
 
-        
         descriptionElement.text(config.description);
 
-        
         if (config.actionDisabled) {
             actionsElement.html(`
                 <button class="btn btn-outline-secondary btn-sm" disabled>
@@ -1079,31 +1059,26 @@ $(document).ready(function() {
         }
     }
 
-    
     $('#dashboardTabs button[data-bs-toggle="tab"]').on('shown.bs.tab', function(event) {
         const targetTab = $(event.target).attr('data-bs-target').substring(1); 
         updateTabInfo(targetTab);
     });
 
-    
     updateTabInfo('cases');
 
-    
     $('.clickable-stats-card').on('click', function() {
         const targetRoute = $(this).data('route');
         
         if (targetRoute) {
             
             $(this).addClass('clicked');
-            
-            
+
             setTimeout(() => {
                 window.location.href = targetRoute;
             }, 150);
         }
     });
-    
-    
+
     $(document).on('click', '.delete-case-btn', function() {
         const caseId = $(this).data('case-id');
         const caseNumber = $(this).data('case-number');
@@ -1146,8 +1121,7 @@ $(document).ready(function() {
                         Swal.showLoading();
                     }
                 });
-                
-                
+
                 const form = $('<form>', {
                     'method': 'POST',
                     'action': '{{ route("dashboard.cases.destroy", ":caseId") }}'.replace(':caseId', caseId)
@@ -1173,3 +1147,4 @@ $(document).ready(function() {
 });
 </script>
 @endpush
+

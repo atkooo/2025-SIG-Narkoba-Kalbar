@@ -33,9 +33,6 @@ class CaseModel extends Model
         'updated_at' => 'datetime',
     ];
 
-    /**
-     * Boot method to handle automatic case number generation
-     */
     protected static function boot()
     {
         parent::boot();
@@ -50,7 +47,6 @@ class CaseModel extends Model
         });
     }
 
-    
     public function reporter(): BelongsTo
     {
         return $this->belongsTo(User::class, 'reported_by', 'user_id');
@@ -83,11 +79,9 @@ class CaseModel extends Model
 
     public function statusLogs(): HasMany
     {
-        return $this->hasMany(CaseStatusLog::class, 'case_id', 'case_id');
+        return $this->hasMany(CaseStatus
     }
 
-
-    
     public function suspects(): BelongsToMany
     {
         return $this->belongsToMany(Suspect::class, 'case_suspects', 'case_id', 'suspect_id')
@@ -102,7 +96,6 @@ class CaseModel extends Model
                     ->withTimestamps();
     }
 
-    
     public function getReportLocations()
     {
         return $this->reports()
@@ -114,7 +107,6 @@ class CaseModel extends Model
             ->unique('location_id');
     }
 
-    
     public function getPrimaryLocationFromReports()
     {
         $locations = $this->getReportLocations();
@@ -123,11 +115,9 @@ class CaseModel extends Model
             return null;
         }
 
-        
         return $locations->first();
     }
 
-    
     public function getAllLocationsFromReports()
     {
         return $this->reports()
@@ -164,17 +154,12 @@ class CaseModel extends Model
             });
     }
 
-    /**
-     * Get primary location based on location role priority
-     * Priority: tempat_kejadian > tempat_penangkapan > tempat_penyimpanan > tempat_lainnya
-     */
     public function getPrimaryLocation()
     {
         if ($this->caseLocations->isEmpty()) {
             return null;
         }
 
-        // Define role priority
         $rolePriority = [
             'tempat_kejadian' => 1,
             'tempat_penangkapan' => 2,
@@ -182,7 +167,6 @@ class CaseModel extends Model
             'tempat_lainnya' => 4,
         ];
 
-        // Sort by role priority, then by created_at
         $sortedLocations = $this->caseLocations->sortBy(function ($caseLocation) use ($rolePriority) {
             return [$rolePriority[$caseLocation->location_role] ?? 999, $caseLocation->created_at];
         });
@@ -190,16 +174,12 @@ class CaseModel extends Model
         return $sortedLocations->first()->location;
     }
 
-    /**
-     * Get primary case location (with role info)
-     */
     public function getPrimaryCaseLocation()
     {
         if ($this->caseLocations->isEmpty()) {
             return null;
         }
 
-        // Define role priority
         $rolePriority = [
             'tempat_kejadian' => 1,
             'tempat_penangkapan' => 2,
@@ -207,7 +187,6 @@ class CaseModel extends Model
             'tempat_lainnya' => 4,
         ];
 
-        // Sort by role priority, then by created_at
         $sortedLocations = $this->caseLocations->sortBy(function ($caseLocation) use ($rolePriority) {
             return [$rolePriority[$caseLocation->location_role] ?? 999, $caseLocation->created_at];
         });
@@ -215,13 +194,11 @@ class CaseModel extends Model
         return $sortedLocations->first();
     }
 
-    
     public function hasLocationsFromReports(): bool
     {
         return $this->reports()->whereNotNull('location_id')->exists();
     }
 
-    
     public function getReportCount(): int
     {
         return $this->reports()->count();
@@ -276,18 +253,15 @@ class CaseModel extends Model
         }
 
         $reports = $this->reports()->get();
-        
-        
+
         if ($reports->where('status', 'approved')->count() === $reports->count()) {
             return 'investigated';
         }
-        
-        
+
         if ($reports->where('status', 'pending')->isNotEmpty()) {
             return 'under_review';
         }
-        
-        
+
         if ($reports->where('status', 'need_info')->isNotEmpty()) {
             return 'needs_info';
         }
@@ -298,8 +272,7 @@ class CaseModel extends Model
     public function getCaseTimeline(): array
     {
         $timeline = [];
-        
-        
+
         $timeline[] = [
             'date' => $this->created_at,
             'type' => 'case_created',
@@ -307,8 +280,7 @@ class CaseModel extends Model
             'description' => "Kasus {$this->case_number} dibuat",
             'user' => $this->handler,
         ];
-        
-        
+
         foreach ($this->reports()->with('reporter')->orderBy('submitted_at')->get() as $report) {
             $timeline[] = [
                 'date' => $report->submitted_at,
@@ -330,8 +302,7 @@ class CaseModel extends Model
                 ];
             }
         }
-        
-        
+
         foreach ($this->statusLogs()->with('changedBy')->orderBy('changed_at')->get() as $log) {
             $timeline[] = [
                 'date' => $log->changed_at,
@@ -342,8 +313,7 @@ class CaseModel extends Model
                 'reason' => $log->reason_for_change,
             ];
         }
-        
-        
+
         usort($timeline, function($a, $b) {
             return $a['date'] <=> $b['date'];
         });
@@ -351,96 +321,49 @@ class CaseModel extends Model
         return $timeline;
     }
 
-    /**
-     * Get case number components for display and filtering
-     * 
-     * @return array
-     */
     public function getCaseNumberComponents()
     {
         return CaseNumberGenerator::parse($this->case_number) ?? [];
     }
 
-    /**
-     * Get the sequence number from case number
-     * 
-     * @return int|null
-     */
     public function getSequenceNumber()
     {
         $components = $this->getCaseNumberComponents();
         return $components['sequence'] ?? null;
     }
 
-    /**
-     * Get the Roman month from case number
-     * 
-     * @return string|null
-     */
     public function getRomanMonth()
     {
         $components = $this->getCaseNumberComponents();
         return $components['month_roman'] ?? null;
     }
 
-    /**
-     * Get the year from case number
-     * 
-     * @return int|null
-     */
     public function getCaseYear()
     {
         $components = $this->getCaseNumberComponents();
         return $components['year'] ?? null;
     }
 
-    /**
-     * Check if case number is valid format
-     * 
-     * @return bool
-     */
     public function hasValidCaseNumber()
     {
         return CaseNumberGenerator::isValid($this->case_number);
     }
 
-    /**
-     * Scope to filter by year
-     * 
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param int $year
-     * @return \Illuminate\Database\Eloquent\Builder
-     */
     public function scopeByYear($query, $year)
     {
         return $query->whereYear('incident_date', $year);
     }
 
-    /**
-     * Scope to filter by month
-     * 
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param int $month
-     * @return \Illuminate\Database\Eloquent\Builder
-     */
     public function scopeByMonth($query, $month)
     {
         return $query->whereMonth('incident_date', $month);
     }
 
-    /**
-     * Scope to filter by unit
-     * 
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param string $unit
-     * @return \Illuminate\Database\Eloquent\Builder
-     */
     public function scopeByUnit($query, $unit)
     {
         return $query->where('case_number', 'like', "%{$unit}%");
     }
 
-    
     public function scopeActive($query)
     {
         return $query->whereIn('status', ['dilaporkan', 'investigasi', 'pengembangan']);

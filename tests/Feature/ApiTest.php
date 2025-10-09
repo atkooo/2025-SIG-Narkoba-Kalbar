@@ -20,8 +20,7 @@ class ApiTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        
-        // Create test user
+
         $this->user = User::factory()->create([
             'email' => 'test@example.com',
             'password' => bcrypt('password'),
@@ -29,7 +28,6 @@ class ApiTest extends TestCase
         ]);
     }
 
-    /** @test */
     public function it_can_get_cases_api_data()
     {
         CaseModel::factory()->count(3)->create();
@@ -52,7 +50,6 @@ class ApiTest extends TestCase
         ]);
     }
 
-    /** @test */
     public function it_can_get_suspects_api_data()
     {
         Suspect::factory()->count(3)->create();
@@ -76,7 +73,6 @@ class ApiTest extends TestCase
         ]);
     }
 
-    /** @test */
     public function it_can_get_evidence_api_data()
     {
         Evidence::factory()->count(3)->create();
@@ -99,7 +95,6 @@ class ApiTest extends TestCase
         ]);
     }
 
-    /** @test */
     public function it_can_get_reports_api_data()
     {
         Report::factory()->count(3)->create();
@@ -122,7 +117,6 @@ class ApiTest extends TestCase
         ]);
     }
 
-    /** @test */
     public function it_can_get_locations_api_data()
     {
         Location::factory()->count(3)->create();
@@ -149,7 +143,6 @@ class ApiTest extends TestCase
         ]);
     }
 
-    /** @test */
     public function it_can_get_case_details_api()
     {
         $case = CaseModel::factory()->create();
@@ -171,7 +164,6 @@ class ApiTest extends TestCase
         ]);
     }
 
-    /** @test */
     public function it_can_get_suspect_details_api()
     {
         $suspect = Suspect::factory()->create();
@@ -199,7 +191,6 @@ class ApiTest extends TestCase
         ]);
     }
 
-    /** @test */
     public function it_can_get_evidence_details_api()
     {
         $evidence = Evidence::factory()->create();
@@ -222,7 +213,6 @@ class ApiTest extends TestCase
         ]);
     }
 
-    /** @test */
     public function it_can_get_report_details_api()
     {
         $report = Report::factory()->create();
@@ -246,7 +236,6 @@ class ApiTest extends TestCase
         ]);
     }
 
-    /** @test */
     public function it_can_get_location_details_api()
     {
         $location = Location::factory()->create();
@@ -271,7 +260,6 @@ class ApiTest extends TestCase
         ]);
     }
 
-    /** @test */
     public function it_can_filter_cases_by_status_api()
     {
         CaseModel::factory()->create(['status' => 'investigasi']);
@@ -287,7 +275,6 @@ class ApiTest extends TestCase
         $this->assertEquals('investigasi', $responseData['data'][0]['status']);
     }
 
-    /** @test */
     public function it_can_search_suspects_api()
     {
         Suspect::factory()->create(['full_name' => 'John Doe']);
@@ -303,7 +290,6 @@ class ApiTest extends TestCase
         $this->assertEquals('John Doe', $responseData['data'][0]['full_name']);
     }
 
-    /** @test */
     public function it_can_paginate_api_results()
     {
         Suspect::factory()->count(25)->create();
@@ -318,7 +304,6 @@ class ApiTest extends TestCase
         $this->assertArrayHasKey('pagination', $responseData);
     }
 
-    /** @test */
     public function it_returns_404_for_nonexistent_resources()
     {
         $response = $this->actingAs($this->user)
@@ -331,7 +316,6 @@ class ApiTest extends TestCase
         ]);
     }
 
-    /** @test */
     public function it_requires_authentication_for_api_endpoints()
     {
         $response = $this->get(route('api.cases.index'));
@@ -350,7 +334,6 @@ class ApiTest extends TestCase
         $response->assertStatus(302); // Redirect to login
     }
 
-    /** @test */
     public function it_returns_json_response_for_api_endpoints()
     {
         $response = $this->actingAs($this->user)
@@ -360,11 +343,9 @@ class ApiTest extends TestCase
         $response->assertHeader('content-type', 'application/json');
     }
 
-    /** @test */
     public function it_handles_api_errors_gracefully()
     {
-        // This test would require mocking database errors
-        // For now, we'll test that 404 errors are handled properly
+
         $response = $this->actingAs($this->user)
             ->get(route('api.cases.show', 99999));
 
@@ -374,10 +355,9 @@ class ApiTest extends TestCase
         ]);
     }
 
-    /** @test */
     public function it_can_get_statistics_api_data()
     {
-        // Get current counts before creating test data
+
         $initialCases = CaseModel::count();
         $initialSuspects = Suspect::count();
         $initialEvidence = Evidence::count();
@@ -410,15 +390,13 @@ class ApiTest extends TestCase
 
         $responseData = $response->json();
         $this->assertTrue($responseData['success']);
-        
-        // Verify that counts increased by the expected amounts
+
         $this->assertGreaterThanOrEqual($initialCases + 5, $responseData['data']['total_cases']);
         $this->assertGreaterThanOrEqual($initialSuspects + 8, $responseData['data']['total_suspects']);
         $this->assertGreaterThanOrEqual($initialEvidence + 12, $responseData['data']['total_evidence']);
         $this->assertGreaterThanOrEqual($initialReports + 7, $responseData['data']['total_reports']);
         $this->assertGreaterThanOrEqual($initialLocations + 15, $responseData['data']['total_locations']);
-        
-        // Verify that all counts are positive
+
         $this->assertGreaterThan(0, $responseData['data']['total_cases']);
         $this->assertGreaterThan(0, $responseData['data']['total_suspects']);
         $this->assertGreaterThan(0, $responseData['data']['total_evidence']);

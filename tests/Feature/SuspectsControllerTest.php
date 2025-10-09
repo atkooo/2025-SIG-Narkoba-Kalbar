@@ -20,18 +20,15 @@ class SuspectsControllerTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        
-        // Disable CSRF middleware for testing
+
         $this->withoutMiddleware(\App\Http\Middleware\VerifyCsrfToken::class);
-        
-        // Create test user
+
         $this->user = User::factory()->create([
             'email' => 'test@example.com',
             'password' => bcrypt('password'),
             'role' => 'admin'
         ]);
 
-        // Create test case
         $this->case = CaseModel::factory()->create([
             'case_number' => 'KAS-2025-001',
             'status' => 'investigasi',
@@ -39,7 +36,6 @@ class SuspectsControllerTest extends TestCase
         ]);
     }
 
-    /** @test */
     public function it_can_display_suspects_index_page()
     {
         $response = $this->actingAs($this->user)
@@ -50,7 +46,6 @@ class SuspectsControllerTest extends TestCase
         $response->assertSee('Tersangka');
     }
 
-    /** @test */
     public function it_can_display_create_suspect_page()
     {
         $response = $this->actingAs($this->user)
@@ -61,7 +56,6 @@ class SuspectsControllerTest extends TestCase
         $response->assertSee('Tambah Tersangka');
     }
 
-    /** @test */
     public function it_can_store_a_new_suspect()
     {
         $suspectData = [
@@ -98,7 +92,6 @@ class SuspectsControllerTest extends TestCase
         ]);
     }
 
-    /** @test */
     public function it_validates_required_fields_when_storing_suspect()
     {
         $response = $this->actingAs($this->user)
@@ -118,7 +111,6 @@ class SuspectsControllerTest extends TestCase
         ]);
     }
 
-    /** @test */
     public function it_validates_nik_length_when_storing_suspect()
     {
         $suspectData = [
@@ -140,7 +132,6 @@ class SuspectsControllerTest extends TestCase
         $response->assertSessionHasErrors(['nik']);
     }
 
-    /** @test */
     public function it_can_display_suspect_show_page()
     {
         $suspect = Suspect::factory()->create([
@@ -160,14 +151,12 @@ class SuspectsControllerTest extends TestCase
         $response->assertStatus(200);
         $response->assertViewIs('dashboard.suspects.show');
         $response->assertSee('Test Suspect');
-        
-        // Clean up any output buffers
+
         if (ob_get_level()) {
             ob_end_clean();
         }
     }
 
-    /** @test */
     public function it_can_display_edit_suspect_page()
     {
         $suspect = Suspect::factory()->create([
@@ -183,7 +172,6 @@ class SuspectsControllerTest extends TestCase
         $response->assertSee('Edit Tersangka');
     }
 
-    /** @test */
     public function it_can_update_suspect()
     {
         $suspect = Suspect::factory()->create([
@@ -219,7 +207,6 @@ class SuspectsControllerTest extends TestCase
         ]);
     }
 
-    /** @test */
     public function it_can_delete_suspect()
     {
         $suspect = Suspect::factory()->create([
@@ -238,7 +225,6 @@ class SuspectsControllerTest extends TestCase
         ]);
     }
 
-    /** @test */
     public function it_can_export_suspects()
     {
         Suspect::factory()->count(3)->create();
@@ -250,7 +236,6 @@ class SuspectsControllerTest extends TestCase
         $response->assertHeader('content-type', 'application/pdf');
     }
 
-    /** @test */
     public function it_can_perform_bulk_delete_action()
     {
         $suspects = Suspect::factory()->count(3)->create();
@@ -270,7 +255,6 @@ class SuspectsControllerTest extends TestCase
         }
     }
 
-    /** @test */
     public function it_can_perform_bulk_export_action()
     {
         $suspects = Suspect::factory()->count(2)->create();
@@ -286,7 +270,6 @@ class SuspectsControllerTest extends TestCase
         $response->assertHeader('content-type', 'application/pdf');
     }
 
-    /** @test */
     public function it_requires_authentication_for_suspect_operations()
     {
         $suspect = Suspect::factory()->create();

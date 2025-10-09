@@ -20,18 +20,15 @@ class CasesControllerTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        
-        // Disable CSRF middleware for testing
+
         $this->withoutMiddleware(\App\Http\Middleware\VerifyCsrfToken::class);
-        
-        // Create test user
+
         $this->user = User::factory()->create([
             'email' => 'test@example.com',
             'password' => bcrypt('password'),
             'role' => 'admin'
         ]);
 
-        // Create test location
         $this->location = Location::factory()->create([
             'location_name' => 'Test Location',
             'address' => 'Jl. Test No. 123',
@@ -43,7 +40,6 @@ class CasesControllerTest extends TestCase
         ]);
     }
 
-    /** @test */
     public function it_can_display_cases_index_page()
     {
         $response = $this->actingAs($this->user)
@@ -54,7 +50,6 @@ class CasesControllerTest extends TestCase
         $response->assertSee('Kasus');
     }
 
-    /** @test */
     public function it_can_display_create_case_page()
     {
         $response = $this->actingAs($this->user)
@@ -65,7 +60,6 @@ class CasesControllerTest extends TestCase
         $response->assertSee('Tambah Kasus Baru');
     }
 
-    /** @test */
     public function it_can_store_a_new_case_with_existing_location()
     {
         $caseData = [
@@ -92,7 +86,6 @@ class CasesControllerTest extends TestCase
         ]);
     }
 
-    /** @test */
     public function it_can_store_a_new_case_with_new_location()
     {
         $caseData = [
@@ -129,7 +122,6 @@ class CasesControllerTest extends TestCase
         ]);
     }
 
-    /** @test */
     public function it_can_store_case_with_additional_locations()
     {
         $additionalLocation = Location::factory()->create([
@@ -166,7 +158,6 @@ class CasesControllerTest extends TestCase
         ]);
     }
 
-    /** @test */
     public function it_validates_required_fields_when_storing_case()
     {
         $response = $this->actingAs($this->user)
@@ -182,7 +173,6 @@ class CasesControllerTest extends TestCase
         ]);
     }
 
-    /** @test */
     public function it_validates_location_id_when_using_existing_location()
     {
         $caseData = [
@@ -201,7 +191,6 @@ class CasesControllerTest extends TestCase
         $response->assertSessionHasErrors(['location_id']);
     }
 
-    /** @test */
     public function it_validates_new_location_fields_when_creating_new_location()
     {
         $caseData = [
@@ -226,7 +215,6 @@ class CasesControllerTest extends TestCase
         $response->assertSessionHasErrors(['new_location_name']);
     }
 
-    /** @test */
     public function it_can_display_case_show_page()
     {
         $case = CaseModel::factory()->create([
@@ -243,7 +231,6 @@ class CasesControllerTest extends TestCase
         $response->assertSee('KAS-2025-001');
     }
 
-    /** @test */
     public function it_can_get_case_map_data()
     {
         $case = CaseModel::factory()->create([
@@ -263,7 +250,6 @@ class CasesControllerTest extends TestCase
         ]);
     }
 
-    /** @test */
     public function it_can_delete_case()
     {
         $case = CaseModel::factory()->create([
@@ -282,7 +268,6 @@ class CasesControllerTest extends TestCase
         ]);
     }
 
-    /** @test */
     public function it_can_export_cases()
     {
         CaseModel::factory()->count(3)->create();
@@ -294,7 +279,6 @@ class CasesControllerTest extends TestCase
         $response->assertHeader('content-type', 'application/pdf');
     }
 
-    /** @test */
     public function it_can_filter_cases_by_status()
     {
         CaseModel::factory()->create(['status' => 'dilaporkan']);
@@ -308,7 +292,6 @@ class CasesControllerTest extends TestCase
         $response->assertSee('investigasi');
     }
 
-    /** @test */
     public function it_can_search_cases()
     {
         CaseModel::factory()->create(['case_number' => 'KAS-2025-001']);
@@ -321,7 +304,6 @@ class CasesControllerTest extends TestCase
         $response->assertSee('KAS-2025-001');
     }
 
-    /** @test */
     public function it_requires_authentication_for_case_operations()
     {
         $case = CaseModel::factory()->create();
@@ -333,10 +315,9 @@ class CasesControllerTest extends TestCase
         $this->delete(route('dashboard.cases.destroy', $case->case_id))->assertRedirect('/login');
     }
 
-    /** @test */
     public function it_handles_database_transaction_rollback_on_error()
     {
-        // Mock a database error by using invalid data that would cause a constraint violation
+
         $caseData = [
             'incident_date' => '2025-01-15',
             'incident_time' => '14:30',
@@ -352,8 +333,7 @@ class CasesControllerTest extends TestCase
             ->post(route('dashboard.cases.store'), $caseData);
 
         $response->assertSessionHasErrors();
-        
-        // Verify no case was created due to rollback
+
         $this->assertDatabaseMissing('cases', [
             'description' => 'Test case'
         ]);

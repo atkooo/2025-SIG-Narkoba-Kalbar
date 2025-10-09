@@ -20,7 +20,7 @@
 
 @push('styles')
 <style>
-/* Override Bootstrap form controls for formal government design */
+
 .reports-page .form-control,
 .reports-page .form-control-lg {
     border-radius: 0 !important;
@@ -169,7 +169,6 @@ document.getElementById('report_content').addEventListener('input', function() {
     this.style.height = this.scrollHeight + 'px';
 });
 
-
 document.querySelector('form').addEventListener('submit', function(e) {
     const caseId = document.getElementById('case_id').value;
     const reportType = document.getElementById('report_type').value;
@@ -186,8 +185,7 @@ document.querySelector('form').addEventListener('submit', function(e) {
         showError('Validasi Gagal', 'Isi laporan minimal 50 karakter.');
         return false;
     }
-    
-    // Show loading alert
+
     showLoading('Menyimpan Laporan...', 'Mohon tunggu sebentar');
 });
 </script>

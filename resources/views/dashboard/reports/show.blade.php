@@ -25,7 +25,7 @@
 
 @push('styles')
 <style>
-/* Override Bootstrap form controls for formal government design */
+
 .reports-page .form-control,
 .reports-page .form-control-lg {
     border-radius: 0 !important;
@@ -63,7 +63,7 @@
 
 @section('content')
 <div class="container py-4 reports-page">
-    <!-- Header Actions -->
+    
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h1>
             <i class="fas fa-file-alt text-info"></i> 
@@ -90,7 +90,7 @@
     </div>
 
     <div class="row">
-        <!-- Report Information -->
+        
         <div class="col-lg-8">
             <div class="card mb-4">
                 <div class="card-header bg-primary text-white">
@@ -229,7 +229,6 @@
                 </div>
             </div>
 
-            <!-- Report Content -->
             <div class="card mb-4">
                 <div class="card-header bg-secondary text-white">
                     <h5 class="card-title mb-0 d-flex align-items-center">
@@ -243,7 +242,6 @@
                 </div>
             </div>
 
-            <!-- Location Information -->
             @if($report->hasLocation())
             <div class="card mb-4">
                 <div class="card-header bg-info text-white">
@@ -281,8 +279,7 @@
                             </div>
                         </div>
                     </div>
-                    
-                    <!-- Map Display -->
+
                     <div class="mt-3">
                         <label class="form-label fw-bold">Peta Lokasi:</label>
                         <div id="map" style="height: 300px; width: 100%; border-radius: 8px; border: 1px solid #ddd;"></div>
@@ -291,7 +288,6 @@
             </div>
             @endif
 
-            <!-- Attachment -->
             @if($report->attachment)
             <div class="card mb-4">
                 <div class="card-header bg-info text-white">
@@ -316,7 +312,6 @@
             </div>
             @endif
 
-            <!-- Report Follow-ups -->
             @if($report->hasFollowups())
             <div class="card mb-4">
                 <div class="card-header bg-success text-white">
@@ -351,7 +346,7 @@
                                     <label class="form-label fw-bold">Lampiran:</label>
                                     <div class="border p-3 rounded bg-light">
                                         @if($followup->isImage())
-                                            <!-- Image Preview -->
+                                            
                                             <div class="mb-3">
                                                 <img src="{{ $followup->getAttachmentUrl() }}" 
                                                      alt="{{ $followup->getAttachmentName() }}"
@@ -360,8 +355,7 @@
                                                      onclick="openImageModal('{{ $followup->getAttachmentUrl() }}', '{{ $followup->getAttachmentName() }}')">
                                             </div>
                                         @endif
-                                        
-                                        <!-- File Info -->
+
                                         <div class="d-flex align-items-center">
                                             <i class="fas fa-file fa-2x text-muted me-3"></i>
                                             <div class="flex-grow-1">
@@ -416,9 +410,8 @@
             @endif
         </div>
 
-        <!-- Sidebar -->
         <div class="col-lg-4">
-            <!-- Case Information -->
+            
             <div class="card mb-4">
                 <div class="card-header bg-success text-white">
                     <h5 class="card-title mb-0 d-flex align-items-center">
@@ -469,7 +462,7 @@
                             </div>
                             
                             @if(auth()->user()->role === 'admin' && $report->isApproved())
-                            <!-- Case Association Actions -->
+                            
                             <div class="mt-3">
                                 <div class="d-grid gap-2">
                                     <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#associateCaseModal">
@@ -486,7 +479,6 @@
                 </div>
             </div>
 
-            <!-- Admin Actions -->
             @if(in_array($report->status, ['pending', 'need_info']) && auth()->user()->role === 'admin')
             <div class="card mb-4">
                 <div class="card-header bg-warning text-dark">
@@ -495,7 +487,7 @@
                     </h5>
                 </div>
                 <div class="card-body">
-                    <!-- Action Selection -->
+                    
                     <div class="mb-4">
                         <label class="form-label fw-bold">Pilih Aksi:</label>
                         <div class="btn-group w-100" role="group" aria-label="Admin Actions">
@@ -516,7 +508,6 @@
                         </div>
                     </div>
 
-                    <!-- Approval Form -->
                     <div id="approveForm" class="action-form" style="display: none;">
                         <div class="alert alert-success">
                             <i class="fas fa-check-circle me-2"></i>
@@ -541,7 +532,6 @@
                         </form>
                     </div>
 
-                    <!-- Need More Info Form -->
                     <div id="needInfoForm" class="action-form" style="display: none;">
                         <div class="alert alert-info">
                             <i class="fas fa-question-circle me-2"></i>
@@ -571,7 +561,6 @@
                         </form>
                     </div>
 
-                    <!-- Rejection Form -->
                     <div id="rejectForm" class="action-form" style="display: none;">
                         <div class="alert alert-danger">
                             <i class="fas fa-exclamation-triangle me-2"></i>
@@ -603,7 +592,6 @@
                 </div>
             </div>
 
-            <!-- JavaScript for form switching -->
             <script>
             document.addEventListener('DOMContentLoaded', function() {
                 const actionRadios = document.querySelectorAll('input[name="adminAction"]');
@@ -615,8 +603,7 @@
                         actionForms.forEach(form => {
                             form.style.display = 'none';
                         });
-                        
-                        
+
                         let formId = this.value;
                         if (formId === 'need_info') {
                             formId = 'needInfo';
@@ -634,8 +621,7 @@
                 document.querySelectorAll('input[name="adminAction"]').forEach(radio => {
                     radio.checked = false;
                 });
-                
-                
+
                 document.querySelectorAll('.action-form').forEach(form => {
                     form.style.display = 'none';
                 });
@@ -643,7 +629,6 @@
             </script>
             @endif
 
-            <!-- Admin Notes -->
             @if($report->admin_notes)
             <div class="card">
                 <div class="card-header bg-info text-white">
@@ -685,7 +670,6 @@
     border-radius: 4px;
 }
 
-/* Admin Action Forms Styling */
 .action-form {
     animation: fadeIn 0.3s ease-in-out;
     border: 1px solid #e9ecef;
@@ -754,18 +738,15 @@ document.addEventListener('DOMContentLoaded', function() {
     
     const latitude = {{ $report->location->latitude ?? 'null' }};
     const longitude = {{ $report->location->longitude ?? 'null' }};
-    
-    
+
     if (latitude && longitude) {
         
         const map = L.map('map').setView([latitude, longitude], 15);
-        
-        
+
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             attribution: '© OpenStreetMap contributors'
         }).addTo(map);
-        
-        
+
         const marker = L.marker([latitude, longitude]).addTo(map);
         marker.bindPopup(`
             <strong>Lokasi Kejadian</strong><br>
@@ -782,7 +763,6 @@ document.addEventListener('DOMContentLoaded', function() {
 @endif
 @endsection
 
-<!-- Associate Case Modal -->
 <div class="modal fade" id="associateCaseModal" tabindex="-1" aria-labelledby="associateCaseModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
@@ -833,7 +813,6 @@ document.addEventListener('DOMContentLoaded', function() {
     </div>
 </div>
 
-<!-- Create Case Modal -->
 <div class="modal fade" id="createCaseModal" tabindex="-1" aria-labelledby="createCaseModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content">
@@ -905,7 +884,6 @@ document.addEventListener('DOMContentLoaded', function() {
     </div>
 </div>
 
-<!-- Image Modal -->
 <div class="modal fade" id="imageModal" tabindex="-1" aria-labelledby="imageModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content">
@@ -939,9 +917,8 @@ function openImageModal(imageUrl, imageName) {
     modal.show();
 }
 
-// Handle report action confirmations
 document.addEventListener('DOMContentLoaded', function() {
-    // Approve report
+
     const approveBtn = document.querySelector('.approve-report-btn');
     if (approveBtn) {
         approveBtn.addEventListener('click', function(e) {
@@ -952,8 +929,7 @@ document.addEventListener('DOMContentLoaded', function() {
             showConfirm('Konfirmasi Persetujuan', 'Setujui laporan ini?', 'Ya, Setujui', 'Batal').then((result) => {
                 if (result.isConfirmed) {
                     showLoading('Memproses Persetujuan...', 'Mohon tunggu sebentar');
-                    
-                    // Submit form via fetch
+
                     fetch(form.action, {
                         method: 'POST',
                         body: formData,
@@ -982,14 +958,13 @@ document.addEventListener('DOMContentLoaded', function() {
                     .catch(error => {
                         closeAlert(); // Close loading
                         showError('Terjadi Kesalahan', 'Gagal menyetujui laporan. Silakan coba lagi.');
-                        console.error('Error:', error);
+                        
                     });
                 }
             });
         });
     }
-    
-    // Need more info button
+
     const needInfoBtn = document.querySelector('.need-info-btn');
     if (needInfoBtn) {
         needInfoBtn.addEventListener('click', function(e) {
@@ -1000,15 +975,11 @@ document.addEventListener('DOMContentLoaded', function() {
             showConfirm('Konfirmasi Permintaan', 'Kirim permintaan informasi tambahan?', 'Ya, Kirim', 'Batal').then((result) => {
                 if (result.isConfirmed) {
                     showLoading('Mengirim Permintaan...', 'Mohon tunggu sebentar');
-                    
-                    // Debug form data
-                    console.log('Need Info Form action:', form.action);
-                    console.log('Need Info Form data entries:');
+
                     for (let [key, value] of formData.entries()) {
-                        console.log(key, value);
+                        
                     }
-                    
-                    // Submit form via fetch
+
                     fetch(form.action, {
                         method: 'POST',
                         body: formData,
@@ -1019,20 +990,18 @@ document.addEventListener('DOMContentLoaded', function() {
                     })
                     .then(response => {
                         closeAlert(); // Close loading
-                        console.log('Need Info Response status:', response.status);
-                        console.log('Need Info Response ok:', response.ok);
-                        
+
                         if (response.ok) {
                             return response.json();
                         } else {
                             return response.text().then(text => {
-                                console.error('Need Info Error response text:', text);
+                                
                                 throw new Error(`HTTP ${response.status}: ${text}`);
                             });
                         }
                     })
                     .then(data => {
-                        console.log('Need Info Response data:', data);
+                        
                         if (data.success) {
                             showSuccess('Berhasil!', data.message);
                             setTimeout(() => {
@@ -1044,16 +1013,14 @@ document.addEventListener('DOMContentLoaded', function() {
                     })
                     .catch(error => {
                         closeAlert(); // Close loading
-                        console.error('Need Info Error Details:', error);
-                        console.error('Need Info Error Response:', error.response);
+
                         showError('Terjadi Kesalahan', 'Gagal mengirim permintaan. Silakan coba lagi. Error: ' + error.message);
                     });
                 }
             });
         });
     }
-    
-    // Reject button
+
     const rejectBtn = document.querySelector('.reject-btn');
     if (rejectBtn) {
         rejectBtn.addEventListener('click', function(e) {
@@ -1064,15 +1031,11 @@ document.addEventListener('DOMContentLoaded', function() {
             showConfirm('Konfirmasi Penolakan', 'Tolak laporan ini?', 'Ya, Tolak', 'Batal').then((result) => {
                 if (result.isConfirmed) {
                     showLoading('Memproses Penolakan...', 'Mohon tunggu sebentar');
-                    
-                    // Debug form data
-                    console.log('Form action:', form.action);
-                    console.log('Form data entries:');
+
                     for (let [key, value] of formData.entries()) {
-                        console.log(key, value);
+                        
                     }
-                    
-                    // Submit form via fetch
+
                     fetch(form.action, {
                         method: 'POST',
                         body: formData,
@@ -1083,20 +1046,18 @@ document.addEventListener('DOMContentLoaded', function() {
                     })
                     .then(response => {
                         closeAlert(); // Close loading
-                        console.log('Response status:', response.status);
-                        console.log('Response ok:', response.ok);
-                        
+
                         if (response.ok) {
                             return response.json();
                         } else {
                             return response.text().then(text => {
-                                console.error('Error response text:', text);
+                                
                                 throw new Error(`HTTP ${response.status}: ${text}`);
                             });
                         }
                     })
                     .then(data => {
-                        console.log('Response data:', data);
+                        
                         if (data.success) {
                             showSuccess('Berhasil!', data.message);
                             setTimeout(() => {
@@ -1108,16 +1069,14 @@ document.addEventListener('DOMContentLoaded', function() {
                     })
                     .catch(error => {
                         closeAlert(); // Close loading
-                        console.error('Reject Error Details:', error);
-                        console.error('Error Response:', error.response);
+
                         showError('Terjadi Kesalahan', 'Gagal menolak laporan. Silakan coba lagi. Error: ' + error.message);
                     });
                 }
             });
         });
     }
-    
-    // Link case button
+
     const linkCaseBtn = document.querySelector('.link-case-btn');
     if (linkCaseBtn) {
         linkCaseBtn.addEventListener('click', function(e) {
@@ -1130,8 +1089,7 @@ document.addEventListener('DOMContentLoaded', function() {
             });
         });
     }
-    
-    // Create case button
+
     const createCaseBtn = document.querySelector('.create-case-btn');
     if (createCaseBtn) {
         createCaseBtn.addEventListener('click', function(e) {
@@ -1144,9 +1102,9 @@ document.addEventListener('DOMContentLoaded', function() {
             });
         });
     }
-    
-    // Other action buttons can be added here
+
 });
 </script>
 @endpush
+
 

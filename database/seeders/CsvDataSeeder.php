@@ -18,9 +18,7 @@ use Carbon\Carbon;
 
 class CsvDataSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
+    
     public function run(): void
     {
         $csvFile = public_path('data/Data-2020-2025-cleaned.csv');
@@ -51,10 +49,7 @@ class CsvDataSeeder extends Seeder
             $this->command->error('Import failed: ' . $e->getMessage());
         }
     }
-    
-    /**
-     * Import complete data from CSV file
-     */
+
     private function importCompleteDataFromCsv(string $csvFile): array
     {
         $result = [
@@ -73,26 +68,24 @@ class CsvDataSeeder extends Seeder
         if (!$handle) {
             throw new \Exception('Cannot open CSV file');
         }
-        
-        // Skip header rows
-        fgetcsv($handle); // Skip first header
-        fgetcsv($handle); // Skip second header  
-        fgetcsv($handle); // Skip year header
+
+        fgetcsv($handle);
+        fgetcsv($handle);
+        fgetcsv($handle);
         
         $currentCase = null;
         $processedCases = [];
         
         while (($row = fgetcsv($handle)) !== false) {
-            // Skip empty rows
+
             if (empty($row[0]) && empty($row[1])) {
                 continue;
             }
-            
-            // Check if this is a new case (has case number)
+
             if (!empty($row[1])) {
                 $currentCase = $this->processCaseRow($row, $result, $processedCases);
             } elseif ($currentCase && !empty($row[3])) {
-                // This is additional data for the current case (suspects, locations, evidence)
+
                 $this->processAdditionalDataRow($row, $currentCase, $result);
             }
         }
@@ -101,70 +94,52 @@ class CsvDataSeeder extends Seeder
         
         return $result;
     }
-    
-    /**
-     * Process a case row (main case data)
-     */
+
     private function processCaseRow(array $row, array &$result, array &$processedCases): ?CaseModel
     {
         $caseNumber = trim($row[1]);
-        
-        // Check if case already exists
+
         if (isset($processedCases[$caseNumber])) {
             $result['cases_skipped']++;
             return $processedCases[$caseNumber];
         }
-        
-        // Check if case exists in database
+
         $existingCase = CaseModel::where('case_number', $caseNumber)->first();
         if ($existingCase) {
             $processedCases[$caseNumber] = $existingCase;
             $result['cases_skipped']++;
             return $existingCase;
         }
-        
-        // Parse case data
+
         $caseData = $this->parseCaseData($row);
         
         if (!$caseData) {
             return null;
         }
-        
-        // Create case
+
         $case = CaseModel::create($caseData);
         $processedCases[$caseNumber] = $case;
         $result['cases_imported']++;
-        
-        // Process location for this case
+
         $this->processCaseLocation($row, $case, $result);
-        
-        // Process suspects for this case
+
         $this->processCaseSuspects($row, $case, $result);
-        
-        // Process evidence for this case
+
         $this->processCaseEvidence($row, $case, $result);
         
         return $case;
     }
-    
-    /**
-     * Process additional data row (suspects, locations, evidence)
-     */
+
     private function processAdditionalDataRow(array $row, CaseModel $case, array &$result): void
     {
-        // Process additional location
+
         $this->processCaseLocation($row, $case, $result);
-        
-        // Process additional suspects
+
         $this->processCaseSuspects($row, $case, $result);
-        
-        // Process additional evidence
+
         $this->processCaseEvidence($row, $case, $result);
     }
-    
-    /**
-     * Parse case data from CSV row
-     */
+
     private function parseCaseData(array $row): ?array
     {
         $caseNumber = trim($row[1]);
@@ -173,11 +148,9 @@ class CsvDataSeeder extends Seeder
         if (empty($caseNumber) || empty($dateStr)) {
             return null;
         }
-        
-        // Parse date
+
         $incidentDate = $this->parseDate($dateStr);
-        
-        // Get first available user ID
+
         $firstUser = User::first();
         $handledBy = $firstUser ? $firstUser->user_id : null;
         
@@ -191,10 +164,7 @@ class CsvDataSeeder extends Seeder
             'handled_by' => $handledBy,
         ];
     }
-    
-    /**
-     * Process case location
-     */
+
     private function processCaseLocation(array $row, CaseModel $case, array &$result): void
     {
         if (empty($row[3]) || empty($row[4]) || empty($row[5])) {
@@ -208,12 +178,10 @@ class CsvDataSeeder extends Seeder
         $detail = trim($row[7] ?? '');
         $latitude = $this->parseCoordinate($row[14] ?? '');
         $longitude = $this->parseCoordinate($row[15] ?? '');
-        
-        // Create location name and address
+
         $locationName = !empty($tkp) ? $tkp : $village;
         $address = $this->buildAddress($tkp, $detail, $village);
-        
-        // Check if location exists
+
         $location = Location::where('location_name', $locationName)
             ->where('address', $address)
             ->where('district', $district)
@@ -234,8 +202,7 @@ class CsvDataSeeder extends Seeder
         } else {
             $result['locations_skipped']++;
         }
-        
-        // Check if case_location relationship exists
+
         $existingCaseLocation = CaseLocation::where('case_id', $case->case_id)
             ->where('location_id', $location->location_id)
             ->first();
@@ -250,10 +217,7 @@ class CsvDataSeeder extends Seeder
             $result['case_locations_created']++;
         }
     }
-    
-    /**
-     * Process case suspects
-     */
+
     private function processCaseSuspects(array $row, CaseModel $case, array &$result): void
     {
         $suspectName = trim($row[8] ?? '');
@@ -261,11 +225,9 @@ class CsvDataSeeder extends Seeder
         if (empty($suspectName)) {
             return;
         }
-        
-        // Clean suspect name from encoding issues
+
         $suspectName = $this->cleanString($suspectName);
-        
-        // Check if suspect exists
+
         $suspect = Suspect::where('full_name', $suspectName)->first();
         
         if (!$suspect) {
@@ -277,8 +239,7 @@ class CsvDataSeeder extends Seeder
         } else {
             $result['suspects_skipped']++;
         }
-        
-        // Check if case_suspect relationship exists
+
         $existingCaseSuspect = CaseSuspect::where('case_id', $case->case_id)
             ->where('suspect_id', $suspect->suspect_id)
             ->first();
@@ -292,10 +253,7 @@ class CsvDataSeeder extends Seeder
             ]);
         }
     }
-    
-    /**
-     * Process case evidence
-     */
+
     private function processCaseEvidence(array $row, CaseModel $case, array &$result): void
     {
         $evidenceData = $this->parseEvidenceData($row);
@@ -303,8 +261,7 @@ class CsvDataSeeder extends Seeder
         if (!$evidenceData) {
             return;
         }
-        
-        // Get first available user ID for evidence collection
+
         $firstUser = User::first();
         $collectedBy = $firstUser ? $firstUser->user_id : null;
         
@@ -321,15 +278,11 @@ class CsvDataSeeder extends Seeder
             $result['evidence_created']++;
         }
     }
-    
-    /**
-     * Parse evidence data from CSV row
-     */
+
     private function parseEvidenceData(array $row): ?array
     {
         $evidence = [];
-        
-        // Shabu (gram) - column 10
+
         if (!empty($row[10]) && is_numeric($row[10])) {
             $drugType = $this->getOrCreateDrugType('Shabu');
             $evidence[] = [
@@ -338,8 +291,7 @@ class CsvDataSeeder extends Seeder
                 'description' => 'Shabu (' . (float) $row[10] . ' gram)',
             ];
         }
-        
-        // Ekstasi (Butir) - column 11
+
         if (!empty($row[11]) && is_numeric($row[11])) {
             $drugType = $this->getOrCreateDrugType('Ekstasi');
             $evidence[] = [
@@ -348,8 +300,7 @@ class CsvDataSeeder extends Seeder
                 'description' => 'Ekstasi (' . (float) $row[11] . ' butir)',
             ];
         }
-        
-        // Ganja - column 12
+
         if (!empty($row[12]) && is_numeric($row[12])) {
             $drugType = $this->getOrCreateDrugType('Ganja');
             $evidence[] = [
@@ -358,8 +309,7 @@ class CsvDataSeeder extends Seeder
                 'description' => 'Ganja (' . (float) $row[12] . ' gram)',
             ];
         }
-        
-        // H5 (butir) - column 13
+
         if (!empty($row[13]) && is_numeric($row[13])) {
             $drugType = $this->getOrCreateDrugType('H5');
             $evidence[] = [
@@ -371,10 +321,7 @@ class CsvDataSeeder extends Seeder
         
         return empty($evidence) ? null : $evidence;
     }
-    
-    /**
-     * Get or create drug type
-     */
+
     private function getOrCreateDrugType(string $name): DrugType
     {
         $drugType = DrugType::where('drug_name', $name)->first();
@@ -389,14 +336,11 @@ class CsvDataSeeder extends Seeder
         
         return $drugType;
     }
-    
-    /**
-     * Parse date from Indonesian format
-     */
+
     private function parseDate(string $dateStr): ?Carbon
     {
         try {
-            // Handle Indonesian month names
+
             $months = [
                 'Januari' => 'January',
                 'Februari' => 'February',
@@ -421,10 +365,7 @@ class CsvDataSeeder extends Seeder
             return null;
         }
     }
-    
-    /**
-     * Parse coordinate value from CSV
-     */
+
     private function parseCoordinate(?string $value): ?float
     {
         if (empty($value)) {
@@ -442,10 +383,7 @@ class CsvDataSeeder extends Seeder
         
         return $coordinate;
     }
-    
-    /**
-     * Build address from TKP, detail, and village
-     */
+
     private function buildAddress(string $tkp, string $detail, string $village): string
     {
         $addressParts = [];
@@ -464,19 +402,14 @@ class CsvDataSeeder extends Seeder
         
         return implode(', ', $addressParts);
     }
-    
-    /**
-     * Clean string from encoding issues
-     */
+
     private function cleanString(string $string): string
     {
-        // Remove or replace problematic characters
+
         $string = str_replace(['�', '`', "'", '"'], '', $string);
-        
-        // Convert to UTF-8 and clean
+
         $string = mb_convert_encoding($string, 'UTF-8', 'UTF-8');
-        
-        // Remove any remaining non-printable characters
+
         $string = preg_replace('/[\x00-\x1F\x7F-\x9F]/', '', $string);
         
         return trim($string);

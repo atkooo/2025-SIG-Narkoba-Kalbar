@@ -27,7 +27,6 @@
 </head>
 <body class="public-page {{ $pageClass ?? '' }}">
 
-    <!-- Header -->
     <nav class="navbar navbar-expand-lg fixed-top">
         <div class="container">
             <a class="navbar-brand d-flex align-items-center" href="{{ url('/') }}">
@@ -134,12 +133,10 @@
         </div>
     </nav>
 
-    <!-- Main Content -->
     <div class="main-content">
         @yield('content')
     </div>
 
-    <!-- Footer -->
     <footer class="footer-info">
         <div class="container">
             <div class="row align-items-center">
@@ -237,3 +234,4 @@
     @stack('scripts')
 </body>
 </html>
+

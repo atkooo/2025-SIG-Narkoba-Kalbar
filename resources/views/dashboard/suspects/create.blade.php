@@ -27,7 +27,6 @@
         </x-slot>
     </x-page-header>
 
-    <!-- Form Section -->
     <div class="row">
         <div class="col-12">
             <div class="card border-0 shadow-sm bg-gradient-light">
@@ -49,7 +48,7 @@
                             @csrf
                             
                             <div class="row">
-                                <!-- Informasi Pribadi -->
+                                
                                 <div class="col-md-6">
                                     <h6 class="text-primary mb-3">
                                         <i class="fas fa-user me-2"></i>Informasi Pribadi
@@ -126,7 +125,6 @@
                                     </div>
                                 </div>
 
-                                <!-- Informasi Kelahiran & Demografi -->
                                 <div class="col-md-6">
                                     <h6 class="text-primary mb-3">
                                         <i class="fas fa-calendar-alt me-2"></i>Informasi Kelahiran & Demografi
@@ -201,7 +199,7 @@
                             <hr class="my-4">
 
                             <div class="row">
-                                <!-- Informasi Kontak & Pekerjaan -->
+                                
                                 <div class="col-md-6">
                                     <h6 class="text-primary mb-3">
                                         <i class="fas fa-address-card me-2"></i>Informasi Kontak & Pekerjaan
@@ -250,7 +248,6 @@
                                     </div>
                                 </div>
 
-                                <!-- Informasi Kasus -->
                                 <div class="col-md-6">
                                     <h6 class="text-primary mb-3">
                                         <i class="fas fa-gavel me-2"></i>Informasi Kasus
@@ -339,19 +336,16 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 
-    
     const nikInput = document.getElementById('nik');
     nikInput.addEventListener('input', function() {
         this.value = this.value.replace(/[^0-9]/g, '');
     });
 
-    
     const phoneInput = document.getElementById('phone_number');
     phoneInput.addEventListener('input', function() {
         this.value = this.value.replace(/[^0-9+\-\s]/g, '');
     });
 
-    
     const form = document.getElementById('suspectForm');
     form.addEventListener('submit', function(e) {
         const nik = nikInput.value;
@@ -361,10 +355,10 @@ document.addEventListener('DOMContentLoaded', function() {
             nikInput.focus();
             return false;
         }
-        
-        // Show loading alert
+
         showLoading('Menyimpan Data Tersangka...', 'Mohon tunggu sebentar');
     });
 });
 </script>
 @endpush
+

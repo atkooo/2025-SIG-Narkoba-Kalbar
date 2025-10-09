@@ -29,7 +29,7 @@
 
     <div class="row">
         <div class="col-lg-8">
-            <!-- Role Information -->
+            
             <div class="modern-card mb-4">
                 <div class="modern-card-header">
                     <h5 class="modern-card-title">
@@ -84,7 +84,6 @@
                 </div>
             </div>
 
-            <!-- Permissions -->
             <div class="modern-card mb-4">
                 <div class="modern-card-header">
                     <h5 class="modern-card-title">
@@ -131,7 +130,7 @@
         </div>
         
         <div class="col-lg-4">
-            <!-- Statistics -->
+            
             <div class="modern-card mb-4">
                 <div class="modern-card-header">
                     <h5 class="modern-card-title">
@@ -161,7 +160,6 @@
                 </div>
             </div>
 
-            <!-- Users with this Role -->
             <div class="modern-card">
                 <div class="modern-card-header">
                     <h5 class="modern-card-title">
@@ -303,3 +301,4 @@
 }
 </style>
 @endpush
+

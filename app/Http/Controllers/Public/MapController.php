@@ -10,9 +10,7 @@ use Illuminate\Http\Request;
 
 class MapController extends Controller
 {
-    /**
-     * Display the public map page
-     */
+    
     public function index(Request $request)
     {
         
@@ -34,7 +32,6 @@ class MapController extends Controller
                 ->count(),
         ];
 
-        
         $statusOptions = [
             'all' => 'Semua Status',
             'dilaporkan' => 'Dilaporkan',

@@ -43,7 +43,7 @@
     </x-page-header>
 
     <div class="row">
-        <!-- Main Information -->
+        
         <div class="col-lg-8">
             <div class="card border-0 shadow-sm mb-4">
                 <div class="card-header bg-gradient-primary text-white">
@@ -175,10 +175,9 @@
                 </div>
             </div>
         </div>
-        
-        <!-- Photos and Actions -->
+
         <div class="col-lg-4">
-            <!-- Photos Section -->
+            
             @if($evidence->photos && count(json_decode($evidence->photos, true)) > 0)
             <div class="card border-0 shadow-sm mb-4">
                 <div class="card-header bg-gradient-success text-white">
@@ -206,8 +205,7 @@
                                 </div>
                             </div>
                         </div>
-                        
-                        <!-- Photo Modal -->
+
                         <div class="modal fade" id="photoModal{{ $loop->index }}" tabindex="-1">
                             <div class="modal-dialog modal-lg">
                                 <div class="modal-content">
@@ -227,8 +225,7 @@
                 </div>
             </div>
             @endif
-            
-            <!-- Case Information -->
+
             <div class="card border-0 shadow-sm mb-4">
                 <div class="card-header bg-gradient-info text-white">
                     <h5 class="mb-0">
@@ -276,8 +273,7 @@
                     </div>
                 </div>
             </div>
-            
-            <!-- Quick Actions -->
+
             <div class="card border-0 shadow-sm">
                 <div class="card-header bg-gradient-warning text-white">
                     <h5 class="mb-0">
@@ -349,7 +345,7 @@
 
 @push('scripts')
 <script>
-// Handle delete evidence confirmation
+
 document.addEventListener('DOMContentLoaded', function() {
     const deleteForm = document.querySelector('.delete-evidence-form');
     if (deleteForm) {
@@ -366,3 +362,4 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 </script>
 @endpush
+

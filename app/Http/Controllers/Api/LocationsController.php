@@ -14,17 +14,14 @@ class LocationsController extends Controller
         $query = Location::with(['caseLocations.case'])
             ->orderBy('location_name', 'asc');
 
-        // Filter by regency
         if ($request->filled('regency')) {
             $query->where('regency', $request->regency);
         }
 
-        // Filter by district
         if ($request->filled('district')) {
             $query->where('district', $request->district);
         }
 
-        // Search functionality
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function($q) use ($search) {
@@ -35,7 +32,6 @@ class LocationsController extends Controller
             });
         }
 
-        // Pagination
         $perPage = $request->get('per_page', 15);
         $locations = $query->paginate($perPage);
 

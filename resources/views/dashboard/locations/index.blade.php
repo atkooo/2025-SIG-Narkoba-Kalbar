@@ -22,7 +22,6 @@
         </x-slot>
     </x-page-header>
 
-    <!-- Statistics Cards -->
     <div class="row mb-5">
         <div class="col-lg-2 col-md-4 mb-3">
             <x-stats-card 
@@ -42,11 +41,8 @@
         </div>
     </div>
 
-    <!-- Locations Table with Filters -->
     <div class="modern-table">
-        <!-- Unified Card for Filter and Table -->
         <div class="card border-0 shadow-sm bg-gradient-light">
-            <!-- Filter Section -->
             <div class="card-header bg-transparent border-0 py-3">
                 <div class="d-flex align-items-center">
                     <div class="flex-shrink-0">
@@ -64,7 +60,6 @@
             <div class="card-body pt-0">
                 <div class="search-filters">
                     <div class="row g-4">
-                        <!-- Primary Search Input -->
                         <div class="col-xl-4 col-lg-6 col-md-12">
                             <div class="form-floating">
                                 <input type="text" id="liveSearch" class="form-control" 
@@ -75,9 +70,7 @@
                                 </label>
                             </div>
                         </div>
-                        
-                        
-                        <!-- Regency Filter -->
+
                         <div class="col-xl-4 col-lg-6 col-md-6">
                             <div class="form-floating">
                                 <select id="regencyFilter" class="form-select" style="height: 3.5rem;">
@@ -92,7 +85,6 @@
                             </div>
                         </div>
                         
-                        <!-- Coordinate Filter -->
                         <div class="col-xl-2 col-lg-6 col-md-6">
                             <div class="form-floating">
                                 <select id="coordinateFilter" class="form-select" style="height: 3.5rem;">
@@ -107,7 +99,6 @@
                         </div>
                     </div>
                     
-                    <!-- Active Filters Display -->
                     <div id="activeFilters" class="mt-4 pt-3 border-top" style="display: none;">
                         <div class="d-flex align-items-center flex-wrap gap-2">
                             <span class="text-muted fw-semibold me-2 align-self-center">Active Filters:</span>
@@ -120,7 +111,6 @@
                 </div>
             </div>
             
-            <!-- Table Section -->
             <div class="card-body pt-3">
                 @if($locations->count() > 0)
                     <div class="table-responsive">
@@ -182,7 +172,6 @@
                         </table>
                     </div>
                 @else
-                    <!-- Empty State Display -->
                     <div class="empty-state-container text-center py-5">
                         <div class="empty-state-icon mb-3">
                             <i class="fas fa-map-marker-alt text-muted" style="font-size: 4rem; opacity: 0.3;"></i>
@@ -239,8 +228,7 @@
     .bg-gradient-light {
         background: linear-gradient(135deg, #f8f9ff 0%, #fff 100%);
     }
-    
-    /* Modern DataTables Pagination Styles */
+
     .dataTables_wrapper .dataTables_paginate {
         margin-top: 1.5rem;
     }
@@ -287,7 +275,6 @@
         box-shadow: 0 2px 4px rgba(0,0,0,0.05);
     }
 
-    /* Pagination Info Styling */
     .dataTables_wrapper .dataTables_info {
         color: #5a5c69;
         font-size: 0.875rem;
@@ -299,7 +286,6 @@
         border: 1px solid #e3e6f0;
     }
 
-    /* Length Menu Styling */
     .dataTables_wrapper .dataTables_length {
         margin-bottom: 1rem;
     }
@@ -318,7 +304,6 @@
         box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
     }
 
-    /* Responsive adjustments */
     @media (max-width: 768px) {
         .dataTables_wrapper .dataTables_paginate .paginate_button {
             padding: 0.375rem 0.5rem;
@@ -343,8 +328,7 @@
 <script>
 $(document).ready(function() {
     let table = null;
-    
-    
+
     if ($('#locationsTable').length) {
         try {
             table = $('#locationsTable').DataTable({
@@ -384,29 +368,24 @@ $(document).ready(function() {
                 }
             }
         });
-        console.log('DataTables initialized successfully');
-        console.log('Table columns:', table.columns().count());
-        console.log('Table rows:', table.rows().count());
+        
         } catch (error) {
-            console.log('DataTables initialization error:', error);
+            
         }
     }
-    
-    
+
     $('#liveSearch').on('keyup', function() {
         if (table) {
             const searchValue = this.value.trim();
-            console.log('Search value:', searchValue);
+            
             table.search(searchValue).draw();
         }
         updateActiveFilters();
     });
-    
-    
-    
+
     $('#regencyFilter').on('change', function() {
         const value = this.value;
-        console.log('Regency filter changed to:', value);
+        
         if (table) {
             if (value === '') {
                 table.column(3).search('').draw();
@@ -416,11 +395,10 @@ $(document).ready(function() {
         }
         updateActiveFilters();
     });
-    
-    
+
     $('#coordinateFilter').on('change', function() {
         const value = this.value;
-        console.log('Coordinate filter changed to:', value);
+        
         if (table) {
             if (value === '') {
                 table.column(4).search('').draw();
@@ -434,14 +412,12 @@ $(document).ready(function() {
         }
         updateActiveFilters();
     });
-    
-    
+
     function updateActiveFilters() {
         const activeFiltersDiv = $('#activeFilters');
         const filterBadgesDiv = $('#filterBadges');
         const badges = [];
-        
-        
+
         const searchValue = $('#liveSearch').val();
         if (searchValue) {
             badges.push(`<span class="filter-badge">
@@ -449,9 +425,7 @@ $(document).ready(function() {
                 <button type="button" class="remove-filter" data-filter="search">&times;</button>
             </span>`);
         }
-        
-        
-        
+
         const regencyValue = $('#regencyFilter').val();
         if (regencyValue) {
             badges.push(`<span class="filter-badge">
@@ -459,8 +433,7 @@ $(document).ready(function() {
                 <button type="button" class="remove-filter" data-filter="regency">&times;</button>
             </span>`);
         }
-        
-        
+
         const coordinateValue = $('#coordinateFilter').val();
         if (coordinateValue) {
             const coordinateText = {
@@ -480,8 +453,7 @@ $(document).ready(function() {
             activeFiltersDiv.hide();
         }
     }
-    
-    
+
     $(document).on('click', '[data-filter]', function() {
         const filterType = $(this).data('filter');
         
@@ -501,8 +473,7 @@ $(document).ready(function() {
         }
         updateActiveFilters();
     });
-    
-    
+
     $('#clearAllFilters').on('click', function() {
         $('#liveSearch').val('');
         $('#regencyFilter').val('');
@@ -513,23 +484,20 @@ $(document).ready(function() {
         }
         updateActiveFilters();
     });
-    
-    
+
     $('.search-filters .form-control, .search-filters .form-select').on('focus', function() {
         $(this).closest('.form-floating').addClass('focused');
     }).on('blur', function() {
         $(this).closest('.form-floating').removeClass('focused');
     });
-    
-    
+
     $(document).on('keydown', function(e) {
         
         if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
             e.preventDefault();
             $('#liveSearch').focus();
         }
-        
-        
+
         if (e.key === 'Escape' && $('#liveSearch').is(':focus')) {
             $('#liveSearch').val('');
             if (table) table.search('').draw();

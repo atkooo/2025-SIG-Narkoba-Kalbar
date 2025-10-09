@@ -17,7 +17,6 @@
         </div>
     </div>
 
-    <!-- Filter Section -->
     <div class="row mb-4">
         <div class="col-12">
             <div class="card shadow-sm">
@@ -116,7 +115,6 @@
         </div>
     </div>
 
-    <!-- Statistics Cards -->
     <div class="row g-4 mb-5">
         <div class="col-lg-3 col-md-6">
             <div class="stat-card">
@@ -164,9 +162,7 @@
         </div>
     </div>
 
-    <!-- Charts Section -->
     <div class="row g-4">
-        <!-- Monthly Statistics Chart -->
         <div class="col-lg-6">
             <div class="chart-card">
                 <div class="chart-header">
@@ -191,7 +187,6 @@
             </div>
         </div>
 
-        <!-- Case Status Distribution Chart -->
         <div class="col-lg-6">
             <div class="chart-card">
                 <div class="chart-header">
@@ -208,7 +203,6 @@
             </div>
         </div>
 
-        <!-- Evidence by Drug Type Chart -->
         <div class="col-lg-12">
             <div class="chart-card">
                 <div class="chart-header">
@@ -230,7 +224,7 @@
 @push('scripts')
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
-    // Auto-submit filter form when filters change
+
     document.addEventListener('DOMContentLoaded', function() {
         const filterForm = document.getElementById('filterForm');
         const filterSelects = filterForm.querySelectorAll('select');
@@ -238,11 +232,10 @@
         
         filterSelects.forEach(select => {
             select.addEventListener('change', function() {
-                // Show loading state
+
                 filterBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
                 filterBtn.disabled = true;
-                
-                // Add a small delay to prevent multiple rapid submissions
+
                 setTimeout(() => {
                     filterForm.submit();
                 }, 100);
@@ -251,7 +244,7 @@
     });
 </script>
 <script>
-    // Monthly Statistics Chart
+
     const monthlyStatsData = @json($monthlyStats);
     const monthlyStatsCtx = document.getElementById('monthlyStatsChart').getContext('2d');
     new Chart(monthlyStatsCtx, {
@@ -277,7 +270,6 @@
         }
     });
 
-    // Case Status Distribution Chart
     const caseStatusData = @json($caseStatusDistribution);
     const caseStatusCtx = document.getElementById('caseStatusDistributionChart').getContext('2d');
     new Chart(caseStatusCtx, {
@@ -306,7 +298,6 @@
         }
     });
 
-    // Evidence by Drug Type Chart
     const evidenceData = @json($evidenceByDrugType);
     const evidenceCtx = document.getElementById('evidenceByDrugTypeChart').getContext('2d');
     new Chart(evidenceCtx, {

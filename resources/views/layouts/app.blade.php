@@ -30,7 +30,7 @@
     @stack('styles')
     
     <style>
-    /* Profile image styles for navbar */
+    
     .profile-nav-image {
         width: 40px;
         height: 40px;
@@ -52,8 +52,7 @@
         font-size: 16px;
         border: 2px solid rgba(255, 255, 255, 0.3);
     }
-    
-    /* Navigation Group Styles */
+
     .nav-group {
         margin: 8px 0;
     }
@@ -132,8 +131,7 @@
         text-align: center;
         font-size: 14px;
     }
-    
-    /* Auto-expand if any child is active */
+
     .nav-group:has(.nav-group-content a.active) .nav-group-content {
         max-height: 300px;
     }
@@ -203,8 +201,7 @@
             <a href="{{ route('dashboard.cases.index') }}" data-tooltip="Kasus" class="{{ request()->is('dashboard/cases*') ? 'active' : '' }}">
                 <i class="fas fa-clipboard-list"></i><span>Kasus</span>
             </a>
-        
-            
+
             <a href="{{ route('dashboard.reports.index') }}" data-tooltip="Laporan" class="{{ request()->is('dashboard/reports*') ? 'active' : '' }}">
                 <i class="fas fa-file-alt"></i><span>Laporan</span>
             </a>
@@ -354,7 +351,6 @@
         }
     }
 
-    
     function toggleNavGroup(groupId) {
         const content = document.getElementById(groupId + '-content');
         const arrow = document.getElementById(groupId + '-arrow');
@@ -363,23 +359,21 @@
             content.classList.remove('expanded');
             arrow.style.transform = 'rotate(0deg)';
         } else {
-            content.classList.add('expanded');
+            content.classList.a
             arrow.style.transform = 'rotate(180deg)';
         }
     }
 
-    
     document.addEventListener('DOMContentLoaded', function() {
         updateCurrentTime();
         setInterval(updateCurrentTime, 1000);
-        
-        
+
         const masterDataGroup = document.querySelector('.nav-group');
         const activeChild = masterDataGroup.querySelector('.nav-group-content a.active');
         if (activeChild) {
             const content = document.getElementById('master-data-content');
             const arrow = document.getElementById('master-data-arrow');
-            content.classList.add('expanded');
+            content.classList.a
             arrow.style.transform = 'rotate(180deg)';
         }
     });

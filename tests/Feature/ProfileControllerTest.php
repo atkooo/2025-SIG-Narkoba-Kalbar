@@ -19,8 +19,7 @@ class ProfileControllerTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        
-        // Create test user
+
         $this->user = User::factory()->create([
             'email' => 'test@example.com',
             'password' => bcrypt('password'),
@@ -32,7 +31,6 @@ class ProfileControllerTest extends TestCase
         Storage::fake('public');
     }
 
-    /** @test */
     public function it_can_display_profile_index_page()
     {
         $response = $this->actingAs($this->user)
@@ -43,7 +41,6 @@ class ProfileControllerTest extends TestCase
         $response->assertSee('Test User');
     }
 
-    /** @test */
     public function it_can_update_profile_information()
     {
         $updateData = [
@@ -66,10 +63,9 @@ class ProfileControllerTest extends TestCase
         ]);
     }
 
-    /** @test */
     public function it_can_update_profile_with_profile_image()
     {
-        // Skip test if GD extension is not available
+
         if (!function_exists('imagecreatetruecolor')) {
             $this->markTestSkipped('GD extension is not installed');
         }
@@ -95,21 +91,18 @@ class ProfileControllerTest extends TestCase
         Storage::disk('public')->assertExists('profile_images/' . $updatedUser->profile_image);
     }
 
-    /** @test */
     public function it_replaces_existing_profile_image_when_updating()
     {
-        // Skip test if GD extension is not available
+
         if (!function_exists('imagecreatetruecolor')) {
             $this->markTestSkipped('GD extension is not installed');
         }
 
-        // First, set an existing profile image
         $oldImage = UploadedFile::fake()->image('old-profile.jpg');
         $oldImagePath = $oldImage->store('profile_images', 'public');
         
         $this->user->update(['profile_image' => basename($oldImagePath)]);
 
-        // Now update with a new image
         $newImage = UploadedFile::fake()->image('new-profile.jpg');
 
         $updateData = [
@@ -127,15 +120,12 @@ class ProfileControllerTest extends TestCase
 
         $updatedUser = User::find($this->user->user_id);
         $this->assertNotEquals(basename($oldImagePath), $updatedUser->profile_image);
-        
-        // Old image should be deleted
+
         Storage::disk('public')->assertMissing($oldImagePath);
-        
-        // New image should exist
+
         Storage::disk('public')->assertExists('profile_images/' . $updatedUser->profile_image);
     }
 
-    /** @test */
     public function it_validates_required_fields_when_updating_profile()
     {
         $response = $this->actingAs($this->user)
@@ -148,7 +138,6 @@ class ProfileControllerTest extends TestCase
         ]);
     }
 
-    /** @test */
     public function it_validates_email_uniqueness_when_updating_profile()
     {
         $otherUser = User::factory()->create(['email' => 'other@example.com']);
@@ -165,7 +154,6 @@ class ProfileControllerTest extends TestCase
         $response->assertSessionHasErrors(['email']);
     }
 
-    /** @test */
     public function it_allows_same_email_when_updating_own_profile()
     {
         $updateData = [
@@ -181,7 +169,6 @@ class ProfileControllerTest extends TestCase
         $response->assertSessionHas('success', 'Profile updated successfully');
     }
 
-    /** @test */
     public function it_validates_profile_image_file_type()
     {
         $invalidFile = UploadedFile::fake()->create('document.pdf', 1000);
@@ -199,10 +186,9 @@ class ProfileControllerTest extends TestCase
         $response->assertSessionHasErrors(['profile_image']);
     }
 
-    /** @test */
     public function it_validates_profile_image_file_size()
     {
-        // Skip test if GD extension is not available
+
         if (!function_exists('imagecreatetruecolor')) {
             $this->markTestSkipped('GD extension is not installed');
         }
@@ -222,7 +208,6 @@ class ProfileControllerTest extends TestCase
         $response->assertSessionHasErrors(['profile_image']);
     }
 
-    /** @test */
     public function it_can_update_password()
     {
         $passwordData = [
@@ -241,7 +226,6 @@ class ProfileControllerTest extends TestCase
         $this->assertTrue(Hash::check('newpassword123', $updatedUser->password));
     }
 
-    /** @test */
     public function it_validates_current_password_when_updating_password()
     {
         $passwordData = [
@@ -256,7 +240,6 @@ class ProfileControllerTest extends TestCase
         $response->assertSessionHasErrors(['current_password']);
     }
 
-    /** @test */
     public function it_validates_password_confirmation_when_updating_password()
     {
         $passwordData = [
@@ -271,7 +254,6 @@ class ProfileControllerTest extends TestCase
         $response->assertSessionHasErrors(['password']);
     }
 
-    /** @test */
     public function it_validates_password_minimum_length()
     {
         $passwordData = [
@@ -286,15 +268,13 @@ class ProfileControllerTest extends TestCase
         $response->assertSessionHasErrors(['password']);
     }
 
-    /** @test */
     public function it_can_delete_profile_image()
     {
-        // Skip test if GD extension is not available
+
         if (!function_exists('imagecreatetruecolor')) {
             $this->markTestSkipped('GD extension is not installed');
         }
 
-        // First, set a profile image
         $profileImage = UploadedFile::fake()->image('profile.jpg');
         $imagePath = $profileImage->store('profile_images', 'public');
         
@@ -312,7 +292,6 @@ class ProfileControllerTest extends TestCase
         Storage::disk('public')->assertMissing($imagePath);
     }
 
-    /** @test */
     public function it_handles_delete_profile_image_when_no_image_exists()
     {
         $response = $this->actingAs($this->user)
@@ -322,7 +301,6 @@ class ProfileControllerTest extends TestCase
         $response->assertSessionHas('success', 'Gambar profil berhasil dihapus');
     }
 
-    /** @test */
     public function it_can_handle_ajax_profile_update_request()
     {
         $updateData = [
@@ -349,7 +327,6 @@ class ProfileControllerTest extends TestCase
         ]);
     }
 
-    /** @test */
     public function it_can_handle_ajax_password_update_request()
     {
         $passwordData = [
@@ -373,7 +350,6 @@ class ProfileControllerTest extends TestCase
         $this->assertTrue(Hash::check('ajaxpassword123', $updatedUser->password));
     }
 
-    /** @test */
     public function it_returns_validation_errors_for_ajax_requests()
     {
         $response = $this->actingAs($this->user)
@@ -392,7 +368,6 @@ class ProfileControllerTest extends TestCase
         ]);
     }
 
-    /** @test */
     public function it_requires_authentication_for_profile_operations()
     {
         $this->get(route('profile'))->assertRedirect('/login');
@@ -401,11 +376,9 @@ class ProfileControllerTest extends TestCase
         $this->delete(route('profile.delete-image'))->assertRedirect('/login');
     }
 
-    /** @test */
     public function it_handles_file_upload_errors_gracefully()
     {
-        // This test would require mocking file upload errors
-        // For now, we'll test that validation prevents invalid uploads
+
         $updateData = [
             'full_name' => 'Test User',
             'email' => 'test@example.com',
@@ -419,7 +392,6 @@ class ProfileControllerTest extends TestCase
         $response->assertSessionHasErrors(['profile_image']);
     }
 
-    /** @test */
     public function it_preserves_other_profile_data_when_updating_specific_fields()
     {
         $originalData = [

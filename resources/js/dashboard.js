@@ -6,22 +6,19 @@ document.addEventListener('DOMContentLoaded', function () {
     const content = document.querySelector('.content');
     const navbar = document.querySelector('.navbar');
 
-    
     if (!sidebar && !sidebarToggle) {
         return; 
     }
 
-    
     let sidebarState = localStorage.getItem('sidebarState') || 'expanded';
-    
-    
+
     if (window.innerWidth > 768) {
         if (sidebarState === 'collapsed' && sidebar) {
-            sidebar.classList.add('collapsed');
-            document.body.classList.add('sidebar-collapsed');
+            sidebar.classList.a
+            document.body.classList.a
         } else if (sidebarState === 'hidden' && sidebar) {
-            sidebar.classList.add('hidden');
-            document.body.classList.add('sidebar-hidden');
+            sidebar.classList.a
+            document.body.classList.a
         }
     }
 
@@ -32,8 +29,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (sidebar) sidebar.classList.toggle('show');
                 if (sidebarOverlay) sidebarOverlay.classList.toggle('show');
             } else {
-                
-                
+
                 document.body.classList.remove('sidebar-collapsed', 'sidebar-hidden');
                 
                 if (sidebar && sidebar.classList.contains('hidden')) {
@@ -44,24 +40,22 @@ document.addEventListener('DOMContentLoaded', function () {
                 } else if (sidebar && sidebar.classList.contains('collapsed')) {
                     
                     sidebar.classList.remove('collapsed');
-                    sidebar.classList.add('hidden');
-                    document.body.classList.add('sidebar-hidden');
+                    sidebar.classList.a
+                    document.body.classList.a
                     sidebarState = 'hidden';
                 } else if (sidebar) {
                     
-                    sidebar.classList.add('collapsed');
+                    sidebar.classList.a
                     sidebar.classList.remove('hidden');
-                    document.body.classList.add('sidebar-collapsed');
+                    document.body.classList.a
                     sidebarState = 'collapsed';
                 }
-                
-                
+
                 localStorage.setItem('sidebarState', sidebarState);
             }
         });
     }
 
-    
     window.addEventListener('resize', function() {
         if (window.innerWidth <= 768) {
             
@@ -78,16 +72,15 @@ document.addEventListener('DOMContentLoaded', function () {
             document.body.classList.remove('sidebar-collapsed', 'sidebar-hidden');
             
             if (savedState === 'collapsed') {
-                if (sidebar) sidebar.classList.add('collapsed');
-                document.body.classList.add('sidebar-collapsed');
+                if (sidebar) sidebar.classList.a
+                document.body.classList.a
             } else if (savedState === 'hidden') {
-                if (sidebar) sidebar.classList.add('hidden');
-                document.body.classList.add('sidebar-hidden');
+                if (sidebar) sidebar.classList.a
+                document.body.classList.a
             }
         }
     });
 
-    
     document.addEventListener('click', function(event) {
         if (window.innerWidth <= 768 && sidebar && sidebar.classList.contains('show')) {
             if (!sidebar.contains(event.target) && sidebarToggle && !sidebarToggle.contains(event.target)) {
@@ -97,7 +90,6 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
-    
     if (sidebarOverlay) {
         sidebarOverlay.addEventListener('click', function() {
             if (sidebar) sidebar.classList.remove('show');

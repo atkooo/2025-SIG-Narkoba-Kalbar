@@ -25,27 +25,23 @@ class EvidenceControllerTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        
-        // Create test user
+
         $this->user = User::factory()->create([
             'email' => 'test@example.com',
             'password' => bcrypt('password'),
             'role' => 'admin'
         ]);
 
-        // Create test case
         $this->case = CaseModel::factory()->create([
             'case_number' => 'KAS-2025-001',
             'status' => 'investigasi'
         ]);
 
-        // Create test drug type
         $this->drugType = DrugType::factory()->create([
             'drug_name' => 'Ganja',
             'category' => 'Narkotika'
         ]);
 
-        // Create test location
         $this->location = Location::factory()->create([
             'location_name' => 'Test Storage Location'
         ]);
@@ -53,7 +49,6 @@ class EvidenceControllerTest extends TestCase
         Storage::fake('public');
     }
 
-    /** @test */
     public function it_can_display_evidence_index_page()
     {
         $response = $this->actingAs($this->user)
@@ -64,7 +59,6 @@ class EvidenceControllerTest extends TestCase
         $response->assertSee('Barang Bukti');
     }
 
-    /** @test */
     public function it_can_display_create_evidence_page()
     {
         $response = $this->actingAs($this->user)
@@ -75,7 +69,6 @@ class EvidenceControllerTest extends TestCase
         $response->assertSee('Tambah Barang Bukti');
     }
 
-    /** @test */
     public function it_can_store_a_new_evidence()
     {
         $evidenceData = [
@@ -103,7 +96,6 @@ class EvidenceControllerTest extends TestCase
         ]);
     }
 
-    /** @test */
     public function it_can_store_evidence_with_photos()
     {
         $photo1 = UploadedFile::fake()->create('evidence1.jpg', 1000, 'image/jpeg');
@@ -131,14 +123,12 @@ class EvidenceControllerTest extends TestCase
         
         $photos = json_decode($evidence->photos, true);
         $this->assertCount(2, $photos);
-        
-        // Verify files were stored
+
         foreach ($photos as $photo) {
             Storage::disk('public')->assertExists($photo);
         }
     }
 
-    /** @test */
     public function it_validates_required_fields_when_storing_evidence()
     {
         $response = $this->actingAs($this->user)
@@ -155,7 +145,6 @@ class EvidenceControllerTest extends TestCase
         ]);
     }
 
-    /** @test */
     public function it_validates_quantity_is_numeric_and_positive()
     {
         $evidenceData = [
@@ -174,7 +163,6 @@ class EvidenceControllerTest extends TestCase
         $response->assertSessionHasErrors(['quantity']);
     }
 
-    /** @test */
     public function it_validates_photo_file_types()
     {
         $invalidFile = UploadedFile::fake()->create('document.pdf', 1000);
@@ -196,7 +184,6 @@ class EvidenceControllerTest extends TestCase
         $response->assertSessionHasErrors(['photos.0']);
     }
 
-    /** @test */
     public function it_can_display_evidence_show_page()
     {
         $evidence = Evidence::factory()->create([
@@ -213,7 +200,6 @@ class EvidenceControllerTest extends TestCase
         $response->assertSee('Test evidence for show page');
     }
 
-    /** @test */
     public function it_can_display_edit_evidence_page()
     {
         $evidence = Evidence::factory()->create([
@@ -229,7 +215,6 @@ class EvidenceControllerTest extends TestCase
         $response->assertSee('Edit Barang Bukti');
     }
 
-    /** @test */
     public function it_can_update_evidence()
     {
         $evidence = Evidence::factory()->create([
@@ -264,7 +249,6 @@ class EvidenceControllerTest extends TestCase
         ]);
     }
 
-    /** @test */
     public function it_can_delete_evidence()
     {
         $evidence = Evidence::factory()->create([
@@ -284,7 +268,6 @@ class EvidenceControllerTest extends TestCase
         ]);
     }
 
-    /** @test */
     public function it_can_perform_bulk_update_status()
     {
         $evidence1 = Evidence::factory()->create(['status' => 'tersimpan']);
@@ -311,7 +294,6 @@ class EvidenceControllerTest extends TestCase
         ]);
     }
 
-    /** @test */
     public function it_can_perform_bulk_delete()
     {
         $evidence1 = Evidence::factory()->create();
@@ -335,7 +317,6 @@ class EvidenceControllerTest extends TestCase
         ]);
     }
 
-    /** @test */
     public function it_can_export_evidence()
     {
         Evidence::factory()->count(3)->create();
@@ -347,7 +328,6 @@ class EvidenceControllerTest extends TestCase
         $response->assertHeader('content-type', 'application/pdf');
     }
 
-    /** @test */
     public function it_can_generate_evidence_label()
     {
         $evidence = Evidence::factory()->create([
@@ -362,7 +342,6 @@ class EvidenceControllerTest extends TestCase
         $response->assertHeader('content-type', 'application/pdf');
     }
 
-    /** @test */
     public function it_can_filter_evidence_by_status()
     {
         Evidence::factory()->create(['status' => 'tersimpan']);
@@ -376,7 +355,6 @@ class EvidenceControllerTest extends TestCase
         $response->assertSee('diproses');
     }
 
-    /** @test */
     public function it_can_search_evidence()
     {
         Evidence::factory()->create(['description' => 'Ganja kering']);
@@ -389,7 +367,6 @@ class EvidenceControllerTest extends TestCase
         $response->assertSee('Ganja kering');
     }
 
-    /** @test */
     public function it_requires_authentication_for_evidence_operations()
     {
         $evidence = Evidence::factory()->create();
@@ -403,7 +380,6 @@ class EvidenceControllerTest extends TestCase
         $this->delete(route('dashboard.evidence.destroy', $evidence->evidence_id))->assertRedirect('/login');
     }
 
-    /** @test */
     public function it_handles_database_transaction_rollback_on_error()
     {
         $evidenceData = [
@@ -420,8 +396,7 @@ class EvidenceControllerTest extends TestCase
             ->post(route('dashboard.evidence.store'), $evidenceData);
 
         $response->assertSessionHasErrors();
-        
-        // Verify no evidence was created due to rollback
+
         $this->assertDatabaseMissing('evidence', [
             'description' => 'Test evidence'
         ]);

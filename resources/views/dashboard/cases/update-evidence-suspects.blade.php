@@ -16,7 +16,7 @@
     </li>
 @endsection
 @section('content')
-    <!-- Page Header -->
+    
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div class="flex-grow-1 me-3">
             <h1 class="mb-1"><i class="fas fa-edit text-primary"></i> Update Barang Bukti & Tersangka</h1>
@@ -29,7 +29,6 @@
         </div>
     </div>
 
-    <!-- Case Info -->
     <div class="card mb-4">
         <div class="card-header">
             <h5 class="mb-0"><i class="fas fa-info-circle text-primary"></i> Informasi Kasus</h5>
@@ -51,8 +50,7 @@
 
     <form action="{{ route('dashboard.cases.store-evidence-suspects', $case->case_id) }}" method="POST" id="updateForm">
         @csrf
-        
-        <!-- Evidence Section -->
+
         <div class="card mb-4">
             <div class="card-header d-flex justify-content-between align-items-center">
                 <h5 class="mb-0"><i class="fas fa-pills text-success"></i> Barang Bukti</h5>
@@ -158,7 +156,6 @@
             </div>
         </div>
 
-        <!-- Suspects Section -->
         <div class="card mb-4">
             <div class="card-header d-flex justify-content-between align-items-center">
                 <h5 class="mb-0"><i class="fas fa-users text-warning"></i> Tersangka</h5>
@@ -325,7 +322,6 @@
             </div>
         </div>
 
-        <!-- Submit Buttons -->
         <div class="card">
             <div class="card-body">
                 <div class="d-flex justify-content-between">
@@ -394,7 +390,6 @@ $(document).ready(function() {
     let evidenceIndex = {{ $case->evidence ? $case->evidence->count() : 0 }};
     let suspectIndex = {{ $case->caseSuspects ? $case->caseSuspects->count() : 0 }};
 
-    // Add Evidence
     $('#addEvidenceBtn').on('click', function() {
         const evidenceHtml = `
             <div class="evidence-item border rounded p-3 mb-3" data-index="${evidenceIndex}">
@@ -470,7 +465,6 @@ $(document).ready(function() {
         evidenceIndex++;
     });
 
-    // Remove Evidence with confirmation
     $(document).on('click', '.removeEvidenceBtn', function() {
         const evidenceItem = $(this).closest('.evidence-item');
         const evidenceCount = $('#evidenceContainer .evidence-item').length;
@@ -501,7 +495,6 @@ $(document).ready(function() {
         });
     });
 
-    // Add Suspect
     $('#addSuspectBtn').on('click', function() {
         const suspectHtml = `
             <div class="suspect-item border rounded p-3 mb-3" data-index="${suspectIndex}">
@@ -639,7 +632,6 @@ $(document).ready(function() {
         suspectIndex++;
     });
 
-    // Remove Suspect with confirmation
     $(document).on('click', '.removeSuspectBtn', function() {
         const suspectItem = $(this).closest('.suspect-item');
         const suspectCount = $('#suspectsContainer .suspect-item').length;
@@ -670,7 +662,6 @@ $(document).ready(function() {
         });
     });
 
-    // Toggle between existing and new suspect forms
     $(document).on('change', 'input[name*="[suspect_type]"]', function() {
         const index = $(this).attr('name').match(/\[(\d+)\]/)[1];
         const isNew = $(this).val() === 'new';
@@ -695,12 +686,10 @@ $(document).ready(function() {
         }
     });
 
-    // Show suspect info when selected
     $(document).on('change', '.suspect-select', function() {
         const selectedOption = $(this).find('option:selected');
         const container = $(this).closest('.suspect-item');
-        
-        // Remove existing info
+
         container.find('.suspect-info').remove();
         
         if (selectedOption.val()) {
@@ -724,7 +713,6 @@ $(document).ready(function() {
         }
     });
 
-    // Form validation
     $('#updateForm').on('submit', function(e) {
         const evidenceCount = $('#evidenceContainer .evidence-item').length;
         const suspectCount = $('#suspectsContainer .suspect-item').length;
@@ -739,11 +727,9 @@ $(document).ready(function() {
             });
             return false;
         }
-        
-        // Validate required fields
+
         let hasErrors = false;
-        
-        // Validate evidence
+
         $('#evidenceContainer .evidence-item').each(function() {
             const requiredFields = $(this).find('[required]');
             requiredFields.each(function() {
@@ -755,14 +741,13 @@ $(document).ready(function() {
                 }
             });
         });
-        
-        // Validate suspects
+
         $('#suspectsContainer .suspect-item').each(function() {
             const suspectItem = $(this);
             const suspectType = suspectItem.find('input[name*="[suspect_type]"]:checked').val();
             
             if (suspectType === 'existing') {
-                // Validate existing suspect selection
+
                 const suspectSelect = suspectItem.find('select[name*="[suspect_id]"]');
                 if (!suspectSelect.val()) {
                     suspectSelect.addClass('is-invalid');
@@ -771,7 +756,7 @@ $(document).ready(function() {
                     suspectSelect.removeClass('is-invalid');
                 }
             } else if (suspectType === 'new') {
-                // Validate new suspect fields
+
                 const requiredNewFields = [
                     'full_name', 'nik', 'age', 'gender', 'birth_place', 'birth_date', 'address', 'occupation'
                 ];
@@ -786,8 +771,7 @@ $(document).ready(function() {
                     }
                 });
             }
-            
-            // Always validate role_in_case
+
             const roleSelect = suspectItem.find('select[name*="[role_in_case]"]');
             if (!roleSelect.val()) {
                 roleSelect.addClass('is-invalid');
@@ -811,3 +795,4 @@ $(document).ready(function() {
 });
 </script>
 @endpush
+

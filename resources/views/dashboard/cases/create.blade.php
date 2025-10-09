@@ -32,7 +32,7 @@
                 @csrf
                 
                 <div class="row">
-                    <!-- Left Column -->
+                    
                     <div class="col-md-6">
                         <div class="mb-3">
                             <label for="incident_date" class="form-label">
@@ -61,8 +61,7 @@
                                 <i class="fas fa-map-marker-alt text-primary"></i> Lokasi Utama <span class="text-danger">*</span>
                                 <small class="text-muted ms-2">Pilih lokasi utama terkait kasus</small>
                             </label>
-                            
-                            <!-- Location Type Selection -->
+
                             <div class="mb-3">
                                 <div class="form-check form-check-inline">
                                     <input class="form-check-input" type="radio" name="location_type" id="existing_location" value="existing" 
@@ -80,7 +79,6 @@
                                 </div>
                             </div>
 
-                            <!-- Existing Location Selection -->
                             <div id="existing-location-section">
                                 <select class="form-select @error('location_id') is-invalid @enderror" 
                                         id="location_id" name="location_id">
@@ -96,7 +94,6 @@
                                 @enderror
                             </div>
 
-                            <!-- New Location Form -->
                             <div id="new-location-section" style="display: {{ old('location_type') == 'new' ? 'block' : 'none' }};">
                                 <div class="row">
                                     <div class="col-md-4">
@@ -162,13 +159,11 @@
                                         </div>
                                     </div>
                                 </div>
-                                
-                                <!-- Hidden fields untuk menyimpan nama wilayah -->
+
                                 <input type="hidden" id="new_province" name="new_province" value="KALIMANTAN BARAT">
                                 <input type="hidden" id="new_regency" name="new_regency">
                                 <input type="hidden" id="new_district" name="new_district">
 
-                                <!-- Map Coordinate Picker -->
                                 <div class="mb-3">
                                     <x-map-coordinate-picker 
                                         latitude-field="new_latitude"
@@ -204,7 +199,6 @@
                         </div>
                     </div>
 
-                    <!-- Right Column -->
                     <div class="col-md-6">
                         <div class="mb-3">
                             <label for="reported_by" class="form-label">
@@ -254,7 +248,6 @@
                     </div>
                 </div>
 
-                <!-- Locations Section -->
                 <div class="row mt-4">
                     <div class="col-12">
                         <div class="card">
@@ -269,7 +262,7 @@
                             </div>
                             <div class="card-body">
                                 <div id="locations-container">
-                                    <!-- Location fields will be added here dynamically -->
+                                    
                                 </div>
                                 <div class="text-muted text-center" id="no-locations-message">
                                     <i class="fas fa-map-marker-alt fa-2x mb-2"></i>
@@ -297,11 +290,10 @@
 <script>
 let locationCount = 0;
 
-// API Configuration
 const API_BASE_URL = 'https://atkooo.github.io/api-wilayah-indonesia/api';
 
 document.addEventListener('DOMContentLoaded', function() {
-    // Initialize API integration for new location form
+
     initializeLocationAPI();
     const existingLocationRadio = document.getElementById('existing_location');
     const newLocationRadio = document.getElementById('new_location');
@@ -350,11 +342,9 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    
     existingLocationRadio.addEventListener('change', toggleLocationSections);
     newLocationRadio.addEventListener('change', toggleLocationSections);
 
-    
     const checkedRadio = document.querySelector('input[name="location_type"]:checked');
     if (checkedRadio && checkedRadio.value === 'new') {
         newLocationSection.style.display = 'block';
@@ -366,12 +356,10 @@ document.addEventListener('DOMContentLoaded', function() {
         toggleLocationSections();
     }
 
-    
     document.querySelector('form').addEventListener('submit', function(e) {
         if (newLocationRadio.checked) {
             setNewLocationValidation();
-            
-            
+
             const latitude = document.querySelector('[name="new_latitude"]').value;
             const longitude = document.querySelector('[name="new_longitude"]').value;
             
@@ -381,8 +369,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 return false;
             }
         }
-        
-        // Show loading alert for form submission
+
         showLoading('Menyimpan Kasus Baru...', 'Mohon tunggu sebentar');
     });
 });
@@ -390,11 +377,9 @@ document.addEventListener('DOMContentLoaded', function() {
 document.getElementById('add-location').addEventListener('click', function() {
     const container = document.getElementById('locations-container');
     const noMessage = document.getElementById('no-locations-message');
-    
-    
+
     noMessage.style.display = 'none';
-    
-    
+
     const locationGroup = document.createElement('div');
     locationGroup.className = 'location-group border rounded p-3 mb-3';
     locationGroup.innerHTML = `
@@ -435,25 +420,22 @@ document.getElementById('add-location').addEventListener('click', function() {
     
     container.appendChild(locationGroup);
     locationCount++;
-    
-    
+
     locationGroup.querySelector('.remove-location').addEventListener('click', function() {
         locationGroup.remove();
-        
-        
+
         if (container.children.length === 0) {
             noMessage.style.display = 'block';
         }
     });
 });
 
-// API Integration Functions
 async function initializeLocationAPI() {
     try {
-        // Load regencies for Kalimantan Barat (province ID: 61)
+
         await loadRegencies('61');
     } catch (error) {
-        console.error('Error initializing location API:', error);
+        
         showError('Error', 'Gagal memuat data wilayah. Silakan refresh halaman.');
     }
 }
@@ -464,26 +446,22 @@ async function loadRegencies(provinceId) {
         const regencies = await response.json();
         
         const regencySelect = document.getElementById('new_regency_id');
-        
-        // Clear existing options
+
         regencySelect.innerHTML = '<option value="">Pilih Kabupaten/Kota...</option>';
-        
-        // Add regency options
+
         regencies.forEach(regency => {
             const option = document.createElement('option');
             option.value = regency.id;
             option.textContent = regency.name;
             regencySelect.appendChild(option);
         });
-        
-        // Enable regency select
+
         regencySelect.disabled = false;
-        
-        // Set up event listener for regency change
+
         regencySelect.addEventListener('change', function() {
             if (this.value) {
                 loadDistricts(this.value);
-                // Update hidden field
+
                 document.getElementById('new_regency').value = this.options[this.selectedIndex].textContent;
             } else {
                 resetDistricts();
@@ -491,7 +469,7 @@ async function loadRegencies(provinceId) {
         });
         
     } catch (error) {
-        console.error('Error loading regencies:', error);
+        
         showError('Error', 'Gagal memuat data kabupaten/kota');
     }
 }
@@ -502,31 +480,27 @@ async function loadDistricts(regencyId) {
         const districts = await response.json();
         
         const districtSelect = document.getElementById('new_district_id');
-        
-        // Clear existing options
+
         districtSelect.innerHTML = '<option value="">Pilih Kecamatan...</option>';
-        
-        // Add district options
+
         districts.forEach(district => {
             const option = document.createElement('option');
             option.value = district.id;
             option.textContent = district.name;
             districtSelect.appendChild(option);
         });
-        
-        // Enable district select
+
         districtSelect.disabled = false;
-        
-        // Set up event listener for district change
+
         districtSelect.addEventListener('change', function() {
             if (this.value) {
-                // Update hidden field
+
                 document.getElementById('new_district').value = this.options[this.selectedIndex].textContent;
             }
         });
         
     } catch (error) {
-        console.error('Error loading districts:', error);
+        
         showError('Error', 'Gagal memuat data kecamatan');
     }
 }
@@ -538,7 +512,6 @@ function resetDistricts() {
     document.getElementById('new_district').value = '';
 }
 
-// Utility functions
 function showError(title, message) {
     if (typeof Swal !== 'undefined') {
         Swal.fire({
@@ -567,3 +540,4 @@ function showLoading(title, text) {
 }
 </script>
 @endpush
+

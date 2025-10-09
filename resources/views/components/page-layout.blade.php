@@ -11,7 +11,7 @@
 ])
 
 <div class="dashboard-page {{ $class }}">
-    <!-- Breadcrumb -->
+    
     @if($breadcrumb)
         <nav aria-label="breadcrumb" class="breadcrumb-nav">
             <div class="container-fluid">
@@ -22,7 +22,6 @@
         </nav>
     @endif
 
-    <!-- Page Header -->
     <x-page-header 
         :title="$title"
         :subtitle="$subtitle"
@@ -33,20 +32,18 @@
         </x-slot>
     </x-page-header>
 
-    <!-- Statistics Cards -->
     @if($stats)
         <x-stats-grid :stats="$stats" />
     @endif
 
-    <!-- Filters -->
     @if($filters)
         {{ $filters }}
     @endif
 
-    <!-- Main Content -->
     <div class="component-card">
         <div class="card-body">
             {{ $content ?? $slot }}
         </div>
     </div>
 </div>
+

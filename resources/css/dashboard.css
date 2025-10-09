@@ -1,6 +1,4 @@
-/* ========================================
-   DASHBOARD PAGE STYLES
-   ======================================== */
+
 
 body.dashboard-page {
     background: linear-gradient(135deg, var(--bg-light) 0%, var(--gray-200) 100%);
@@ -8,7 +6,6 @@ body.dashboard-page {
     font-family: var(--font-family-base);
 }
 
-/* Ensure map components don't interfere with layout */
 .map-coordinate-picker {
     position: relative;
     z-index: 1;
@@ -28,14 +25,12 @@ body.dashboard-page {
     z-index: 1000 !important;
 }
 
-/* Ensure main content doesn't interfere with sidebar/navbar */
 main.content {
     position: relative;
     z-index: 1;
     isolation: isolate;
 }
 
-/* Ensure form elements don't interfere with layout */
 .card {
     position: relative;
     z-index: 1;
@@ -47,49 +42,39 @@ main.content {
     z-index: 1;
 }
 
-/* Ensure form sections don't interfere with layout */
 .form-section {
     position: relative;
     z-index: 1;
     isolation: isolate;
 }
 
-/* Ensure location sections don't interfere with layout */
-#new-location-section,
-#existing-location-section {
     position: relative;
     z-index: 1;
     isolation: isolate;
 }
 
-/* Ensure locations container doesn't interfere with layout */
-#locations-container {
     position: relative;
     z-index: 1;
     isolation: isolate;
 }
 
-/* Ensure form validation doesn't interfere with layout */
 .invalid-feedback {
     position: relative;
     z-index: 1;
 }
 
-/* Ensure form groups don't interfere with layout */
 .form-group {
     position: relative;
     z-index: 1;
     isolation: isolate;
 }
 
-/* Ensure row elements don't interfere with layout */
 .row {
     position: relative;
     z-index: 1;
     isolation: isolate;
 }
 
-/* Ensure col elements don't interfere with layout */
 .col-md-6,
 .col-md-4,
 .col-md-3,
@@ -99,7 +84,6 @@ main.content {
     isolation: isolate;
 }
 
-/* Ensure form elements don't interfere with layout */
 .form-check {
     position: relative;
     z-index: 1;
@@ -116,19 +100,16 @@ main.content {
     z-index: 1;
 }
 
-/* Ensure form select elements don't interfere with layout */
 .form-select {
     position: relative;
     z-index: 1;
 }
 
-/* Ensure form textarea elements don't interfere with layout */
 textarea {
     position: relative;
     z-index: 1;
 }
 
-/* Ensure form input elements don't interfere with layout */
 input[type="text"],
 input[type="date"],
 input[type="time"],
@@ -138,45 +119,38 @@ input[type="password"] {
     z-index: 1;
 }
 
-/* Ensure form labels don't interfere with layout */
 .form-label {
     position: relative;
     z-index: 1;
 }
 
-/* Ensure form text elements don't interfere with layout */
 .form-text {
     position: relative;
     z-index: 1;
 }
 
-/* Ensure form small elements don't interfere with layout */
 small {
     position: relative;
     z-index: 1;
 }
 
-/* Ensure form alert elements don't interfere with layout */
 .alert {
     position: relative;
     z-index: 1;
     isolation: isolate;
 }
 
-/* Ensure form button elements don't interfere with layout */
 .btn {
     position: relative;
     z-index: 1;
 }
 
-/* Ensure form button group elements don't interfere with layout */
 .btn-group {
     position: relative;
     z-index: 1;
     isolation: isolate;
 }
 
-/* Ensure form mb elements don't interfere with layout */
 .mb-3,
 .mb-4,
 .mb-5 {
@@ -185,7 +159,6 @@ small {
     isolation: isolate;
 }
 
-/* Ensure form mt elements don't interfere with layout */
 .mt-3,
 .mt-4,
 .mt-5 {
@@ -194,14 +167,12 @@ small {
     isolation: isolate;
 }
 
-/* Ensure form d-flex elements don't interfere with layout */
 .d-flex {
     position: relative;
     z-index: 1;
     isolation: isolate;
 }
 
-/* Ensure form justify-content elements don't interfere with layout */
 .justify-content-between,
 .justify-content-center,
 .justify-content-end {
@@ -210,7 +181,6 @@ small {
     isolation: isolate;
 }
 
-/* Ensure form align-items elements don't interfere with layout */
 .align-items-center,
 .align-items-start,
 .align-items-end {
@@ -219,9 +189,6 @@ small {
     isolation: isolate;
 }
 
-/* ========================================
-   BREADCRUMB STYLES
-   ======================================== */
 .breadcrumb-nav {
     background: rgba(255, 255, 255, 0.95);
     border-bottom: 1px solid rgba(0, 0, 0, 0.1);
@@ -259,7 +226,6 @@ small {
     text-decoration: underline;
 }
 
-
 .breadcrumb-item.active {
     color: #6c757d;
     font-weight: 500;
@@ -283,9 +249,6 @@ small {
     color: var(--secondary-blue);
 }
 
-/* ========================================
-   STATISTICS CARDS
-   ======================================== */
 .stats-card {
     background: linear-gradient(135deg, var(--bg-white) 0%, var(--bg-light) 100%);
     border: 1px solid rgba(226, 232, 240, 0.8);
@@ -307,8 +270,6 @@ small {
     border-color: rgba(59, 130, 246, 0.5);
     box-shadow: 0 12px 30px rgba(59, 130, 246, 0.25);
 }
-
-
 
 .stats-card .card-body {
     padding: 2rem;
@@ -361,9 +322,6 @@ small {
     color: #dc2626;
 }
 
-/* ========================================
-   TAB NAVIGATION
-   ======================================== */
 .dashboard-tabs {
     background: white;
     border-radius: 16px;
@@ -395,8 +353,6 @@ small {
     gap: 0.5rem;
 }
 
-
-
 .dashboard-tabs .nav-tabs .nav-link:hover {
     background: rgba(59, 130, 246, 0.05);
     color: var(--primary-blue);
@@ -409,7 +365,6 @@ small {
     border-bottom: 3px solid var(--primary-blue);
 }
 
-
 .dashboard-tabs .nav-tabs .nav-link i {
     font-size: 1.1rem;
 }
@@ -418,9 +373,6 @@ small {
     color: var(--primary-blue);
 }
 
-/* ========================================
-   TABLE DESIGN
-   ======================================== */
 .modern-table {
     background: white;
     overflow: hidden;
@@ -465,7 +417,6 @@ small {
     border-bottom: 2px solid #d1d5db;
 }
 
-
 .modern-table .table tbody td {
     padding: 1.25rem 1rem;
     border-right: 2px solid #d1d5db;
@@ -495,21 +446,12 @@ small {
     border-bottom-right-radius: var(--radius-lg);
 }
 
-
-/* Badge styles now handled by app.css */
-
 .action-btn-group {
     display: flex;
     gap: 0.25rem;
     align-items: center;
 }
 
-/* Action button group styles - keeping only layout-specific styles */
-
-
-/* ========================================
-   EMPTY STATE STYLING
-   ======================================== */
 .empty-state {
     text-align: center;
     padding: 4rem 2rem;
@@ -534,9 +476,6 @@ small {
     margin: 0;
 }
 
-
-/* Focus states now handled by app.css */
-
 .modern-table .table tbody tr:focus-within {
     background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(59, 130, 246, 0.05) 100%);
     outline: 2px solid var(--secondary-blue);
@@ -555,10 +494,6 @@ small {
     border: 0;
 }
 
-
-/* ========================================
-   DARK MODE SUPPORT
-   ======================================== */
 @media (prefers-color-scheme: dark) {
     .dashboard-page {
         background: linear-gradient(135deg, #1f2937 0%, #111827 100%);
@@ -621,9 +556,6 @@ small {
     }
 }
 
-/* ========================================
-   PRINT STYLES
-   ======================================== */
 @media print {
     .dashboard-page {
         background: white !important;
@@ -642,12 +574,6 @@ small {
     
 }
 
-
-/* Badge sizes now handled by app.css */
-
-/* ========================================
-   PAGE HEADER STYLES
-   ======================================== */
 .page-header {
     margin-bottom: 2rem;
 }
@@ -670,7 +596,6 @@ small {
     gap: 0.75rem;
     align-items: center;
 }
-
 
 .stats-card .stats-description {
     margin-top: 0.5rem;
@@ -697,8 +622,7 @@ small {
         gap: 0.5rem;
         width: 100%;
     }
-    
-    
+
     .page-header .d-flex {
         flex-direction: column;
         align-items: flex-start !important;
@@ -747,9 +671,6 @@ small {
     }
 }
 
-/* ========================================
-   PAGINATION STYLES
-   ======================================== */
 .modern-pagination {
     margin: 0;
     border-radius: 8px;
@@ -767,7 +688,6 @@ small {
     color: #64748b;
     background: white;
 }
-
 
 .modern-pagination .page-item.active .page-link {
     background: linear-gradient(135deg, var(--secondary-blue), var(--primary-blue));
@@ -793,7 +713,6 @@ small {
         font-size: 0.875rem;
     }
 }
-
 
 @media (max-width: 768px) {
     .dashboard-page h1 {
@@ -875,9 +794,6 @@ small {
     }
 }
 
-/* ========================================
-   SIDEBAR STYLES
-   ======================================== */
    .sidebar {
        background: var(--primary-blue);
        min-height: 100vh;
@@ -1009,8 +925,6 @@ small {
     color: #fff;
     border-left-color: var(--light-blue);
 }
-
-
 
    .sidebar a i {
        margin-right: 10px;
@@ -1170,8 +1084,6 @@ small {
        padding: 0;
    }
 
-/* Card styles now handled by app.css */
-
   .profile-header .avatar-circle {
       width: 56px !important;
       height: 56px !important;
@@ -1253,8 +1165,6 @@ small {
       color: #495057;
       margin-bottom: 0.5rem;
   }
-
-/* Profile form button styles - keeping only form-specific styles */
 
    @media (max-width: 768px) {
        .sidebar {
@@ -1391,15 +1301,10 @@ small {
     line-height: 1;
 }
 
-
    .dashboard-page .dropdown-toggle::after {
        margin-left: 8px;
    }
 
-
-/* ========================================
-   TAB TITLE SECTION STYLES
-   ======================================== */
 .tab-title-section {
     background: linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(248, 250, 252, 0.9) 100%);
     border: 1px solid rgba(0, 0, 0, 0.08);
@@ -1409,7 +1314,6 @@ small {
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
     backdrop-filter: blur(10px);
 }
-
 
 .tab-title {
     font-size: 1.5rem;
@@ -1438,8 +1342,6 @@ small {
     gap: 0.75rem;
 }
 
-
-
 @media (max-width: 768px) {
     .tab-title-section {
         padding: 1rem;
@@ -1462,11 +1364,6 @@ small {
     }
 }
 
-
-
-/* ========================================
-   DATATABLES STYLING
-   ======================================== */
 div.dt-container {
     padding: 0 1rem;
     margin: 1rem 0;
@@ -1565,7 +1462,6 @@ div.dt-container .dt-paging .dt-paging-button {
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
     min-width: 2.5rem;
 }
-
 
 div.dt-container .dt-paging .dt-paging-button.current {
     background: linear-gradient(135deg, var(--primary-blue) 0%, var(--secondary-blue) 100%);

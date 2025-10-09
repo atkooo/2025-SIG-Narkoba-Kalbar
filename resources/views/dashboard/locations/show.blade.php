@@ -18,7 +18,7 @@
 @section('content')
     <div class="row">
         <div class="col-lg-8">
-            <!-- Location Details -->
+            
             <div class="card mb-4">
                 <div class="card-header d-flex justify-content-between align-items-center">
                     <h5 class="card-title mb-0">
@@ -93,7 +93,6 @@
                 </div>
             </div>
 
-            <!-- Related Cases -->
             <div class="card">
                 <div class="card-header">
                     <h5 class="card-title mb-0">
@@ -155,7 +154,7 @@
         </div>
 
         <div class="col-lg-4">
-            <!-- Quick Actions -->
+            
             <div class="card mb-4">
                 <div class="card-header">
                     <h5 class="card-title mb-0">
@@ -182,7 +181,6 @@
                 </div>
             </div>
 
-            <!-- Location Stats -->
             <div class="card">
                 <div class="card-header">
                     <h5 class="card-title mb-0">
@@ -210,7 +208,7 @@
 
 @push('scripts')
 <script>
-// Handle delete location confirmation
+
 document.addEventListener('DOMContentLoaded', function() {
     const deleteForm = document.querySelector('.delete-location-form');
     if (deleteForm) {
@@ -227,3 +225,4 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 </script>
 @endpush
+

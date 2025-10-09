@@ -25,7 +25,7 @@
 
 @push('styles')
 <style>
-/* Override Bootstrap form controls for formal government design */
+
 .reports-page .form-control,
 .reports-page .form-control-lg {
     border-radius: 0 !important;
@@ -72,7 +72,7 @@
                     </h5>
                 </div>
                 <div class="card-body">
-                    <!-- Report Info -->
+                    
                     <div class="alert alert-info">
                         <i class="fas fa-info-circle me-2"></i>
                         <strong>Informasi:</strong> Laporan untuk kasus <strong>{{ $report->case->case_number }}</strong> 
@@ -168,7 +168,6 @@
                 </div>
             </div>
 
-            <!-- Delete Report -->
             @if($report->status === 'pending')
             <div class="card mt-4">
                 <div class="card-header bg-danger text-white">
@@ -204,7 +203,6 @@ document.getElementById('report_content').addEventListener('input', function() {
     this.style.height = this.scrollHeight + 'px';
 });
 
-
 document.querySelector('form').addEventListener('submit', function(e) {
     const reportType = document.getElementById('report_type').value;
     const reportContent = document.getElementById('report_content').value.trim();
@@ -222,7 +220,6 @@ document.querySelector('form').addEventListener('submit', function(e) {
     }
 });
 
-
 document.getElementById('attachment').addEventListener('change', function() {
     const file = this.files[0];
     if (file) {
@@ -234,7 +231,6 @@ document.getElementById('attachment').addEventListener('change', function() {
     }
 });
 
-// Handle delete report confirmation
 document.addEventListener('DOMContentLoaded', function() {
     const deleteForm = document.querySelector('.delete-report-form');
     if (deleteForm) {
@@ -252,4 +248,5 @@ document.addEventListener('DOMContentLoaded', function() {
 </script>
 @endpush
 @endsection
+
 

@@ -22,8 +22,7 @@ class LoginController extends Controller
 
         if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
-            
-            
+
             $user = Auth::user();
             if (in_array($user->role, ['admin', 'investigator', 'reporter'])) {
                 return redirect()->intended('dashboard');

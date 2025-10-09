@@ -7,31 +7,18 @@ use Illuminate\Support\Facades\DB;
 
 class CleanCaseNumbers extends Command
 {
-    /**
-     * The name and signature of the console command.
-     *
-     * @var string
-     */
+    
     protected $signature = 'clean:case-numbers';
 
-    /**
-     * The console command description.
-     *
-     * @var string
-     */
     protected $description = 'Remove spaces from case numbers in the database';
 
-    /**
-     * Execute the console command.
-     */
     public function handle()
     {
         $this->info('Starting to clean case numbers...');
         
         try {
             DB::beginTransaction();
-            
-            // Get all cases with spaces in case_number
+
             $cases = DB::table('cases')
                 ->where('case_number', 'LIKE', '% %')
                 ->get();
@@ -44,7 +31,7 @@ class CleanCaseNumbers extends Command
                 $cleanedNumber = $this->cleanCaseNumber($originalNumber);
                 
                 if ($originalNumber !== $cleanedNumber) {
-                    // Check if cleaned number already exists
+
                     $existingCase = DB::table('cases')
                         ->where('case_number', $cleanedNumber)
                         ->where('case_id', '!=', $case->case_id)
@@ -54,8 +41,7 @@ class CleanCaseNumbers extends Command
                         $this->warn("Skipping case ID {$case->case_id}: cleaned number '{$cleanedNumber}' already exists");
                         continue;
                     }
-                    
-                    // Update the case number
+
                     DB::table('cases')
                         ->where('case_id', $case->case_id)
                         ->update(['case_number' => $cleanedNumber]);
@@ -79,7 +65,7 @@ class CleanCaseNumbers extends Command
 
     private function cleanCaseNumber($caseNumber)
     {
-        // Remove all spaces
+
         $cleaned = str_replace(' ', '', $caseNumber);
         
         return $cleaned;

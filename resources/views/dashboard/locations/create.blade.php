@@ -66,7 +66,6 @@
                             </div>
                         </div>
 
-                        <!-- Location Information -->
                         <div class="mb-4">
                             <label class="form-label fw-semibold">
                                 <i class="fas fa-map me-1 text-primary"></i>Informasi Lokasi
@@ -110,8 +109,7 @@
                                 </div>
                             </div>
                                 </div>
-                                
-                        <!-- Map Coordinate Picker -->
+
                         <div class="mb-4" id="map-section" style="display: none;">
                             <x-map-coordinate-picker 
                                 map-id="locationMap"
@@ -120,7 +118,6 @@
                             />
                         </div>
 
-                        <!-- Manual Address Input (Optional) -->
                         <div class="mb-4">
                             <label for="address" class="form-label fw-semibold">
                                 <i class="fas fa-map-marker-alt me-1 text-primary"></i>Alamat Lengkap
@@ -156,21 +153,17 @@
 
 const API_BASE_URL = 'https://atkooo.github.io/api-wilayah-indonesia/api';
 
-
 document.addEventListener('DOMContentLoaded', function() {
     
     document.getElementById('province').value = 'KALIMANTAN BARAT';
     document.getElementById('province_id').value = '61';
-    
-    
+
     loadRegencies('61');
-    
-    
+
     document.getElementById('regency_id').addEventListener('change', function() {
         const regencyId = this.value;
         const regencyName = this.options[this.selectedIndex].text;
-        
-        
+
         document.getElementById('regency').value = regencyName;
         
         if (regencyId) {
@@ -179,18 +172,15 @@ document.addEventListener('DOMContentLoaded', function() {
             resetDistricts();
         }
     });
-    
-    
+
     document.getElementById('district_id').addEventListener('change', function() {
         const districtId = this.value;
         const districtName = this.options[this.selectedIndex].text;
         document.getElementById('district').value = districtName;
-        
-        
+
         if (districtName && districtName !== 'Pilih Kecamatan...') {
             showMapSection();
-            
-            
+
             Swal.fire({
                 title: 'Memproses Lokasi...',
                 text: 'Sedang memuat peta dan mencari koordinat untuk ' + districtName,
@@ -201,8 +191,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     Swal.showLoading();
                 }
             });
-            
-            
+
             if (districtId) {
                 setTimeout(() => {
                     zoomToDistrict(districtId);
@@ -214,30 +203,26 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 });
 
-
 async function loadRegencies(provinceId) {
     try {
         const response = await fetch(`${API_BASE_URL}/regencies/${provinceId}.json`);
         const regencies = await response.json();
         
         const regencySelect = document.getElementById('regency_id');
-        
-        
+
         regencySelect.innerHTML = '<option value="">Pilih Kabupaten/Kota...</option>';
-        
-        
+
         regencies.forEach(regency => {
             const option = document.createElement('option');
             option.value = regency.id;
             option.textContent = regency.name;
             regencySelect.appendChild(option);
         });
-        
-        
+
         regencySelect.disabled = false;
         
     } catch (error) {
-        console.error('Error loading regencies:', error);
+        
         Swal.fire({
             icon: 'error',
             title: 'Error',
@@ -247,30 +232,26 @@ async function loadRegencies(provinceId) {
     }
 }
 
-
 async function loadDistricts(regencyId) {
     try {
         const response = await fetch(`${API_BASE_URL}/districts/${regencyId}.json`);
         const districts = await response.json();
         
         const districtSelect = document.getElementById('district_id');
-        
-        
+
         districtSelect.innerHTML = '<option value="">Pilih Kecamatan...</option>';
-        
-        
+
         districts.forEach(district => {
             const option = document.createElement('option');
             option.value = district.id;
             option.textContent = district.name;
             districtSelect.appendChild(option);
         });
-        
-        
+
         districtSelect.disabled = false;
         
     } catch (error) {
-        console.error('Error loading districts:', error);
+        
         Swal.fire({
             icon: 'error',
             title: 'Error',
@@ -280,7 +261,6 @@ async function loadDistricts(regencyId) {
     }
 }
 
-
 function resetRegencies() {
     const regencySelect = document.getElementById('regency_id');
     regencySelect.innerHTML = '<option value="">Pilih Kabupaten/Kota...</option>';
@@ -288,7 +268,6 @@ function resetRegencies() {
     document.getElementById('regency').value = '';
     resetDistricts();
 }
-
 
 function resetDistricts() {
     const districtSelect = document.getElementById('district_id');
@@ -298,26 +277,22 @@ function resetDistricts() {
     hideMapSection();
 }
 
-
 function showMapSection() {
     const mapSection = document.getElementById('map-section');
     mapSection.style.display = 'block';
-    
-    
+
     mapSection.scrollIntoView({ 
         behavior: 'smooth', 
         block: 'start' 
     });
-    
-    
+
     setTimeout(() => {
         const mapInstance = window.getMapInstance('locationMap');
         if (mapInstance) {
             mapInstance.invalidateSize();
         }
     }, 300);
-    
-    
+
     Swal.fire({
         icon: 'info',
         title: 'Pilih Koordinat',
@@ -329,22 +304,18 @@ function showMapSection() {
     });
 }
 
-
 function hideMapSection() {
     const mapSection = document.getElementById('map-section');
     mapSection.style.display = 'none';
-    
-    
+
     document.getElementById('locationMap-latitude').value = '';
     document.getElementById('locationMap-longitude').value = '';
-    
-    
+
     const coordinatesDisplay = document.getElementById('locationMap-coordinates-display');
     if (coordinatesDisplay) {
         coordinatesDisplay.style.display = 'none';
     }
 }
-
 
 async function zoomToDistrict(districtId) {
     try {
@@ -364,8 +335,7 @@ async function zoomToDistrict(districtId) {
         if (data.success) {
             
             Swal.close();
-            
-            
+
             Swal.fire({
                 icon: 'success',
                 title: 'Lokasi Ditemukan!',
@@ -373,8 +343,7 @@ async function zoomToDistrict(districtId) {
                 timer: 2000,
                 showConfirmButton: false
             });
-            
-            
+
             setTimeout(() => {
                 if (window.zoomToCoordinates) {
                     window.zoomToCoordinates('locationMap', data.data.latitude, data.data.longitude, 13);
@@ -402,7 +371,6 @@ async function zoomToDistrict(districtId) {
     }
 }
 
-
 @if ($errors->any())
     document.addEventListener('DOMContentLoaded', function() {
         const errors = @json($errors->all());
@@ -414,7 +382,6 @@ async function zoomToDistrict(districtId) {
         });
     });
 @endif
-
 
 @if (session('success'))
     document.addEventListener('DOMContentLoaded', function() {
@@ -432,3 +399,4 @@ async function zoomToDistrict(districtId) {
 @endif
 </script>
 @endpush
+

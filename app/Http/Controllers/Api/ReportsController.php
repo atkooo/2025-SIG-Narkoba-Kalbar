@@ -14,17 +14,14 @@ class ReportsController extends Controller
         $query = Report::with(['case', 'reporter', 'approver', 'location'])
             ->orderBy('report_id', 'desc');
 
-        // Filter by status
         if ($request->filled('status')) {
             $query->where('status', $request->status);
         }
 
-        // Filter by report type
         if ($request->filled('report_type')) {
             $query->where('report_type', $request->report_type);
         }
 
-        // Search functionality
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function($q) use ($search) {
@@ -33,7 +30,6 @@ class ReportsController extends Controller
             });
         }
 
-        // Pagination
         $perPage = $request->get('per_page', 15);
         $reports = $query->paginate($perPage);
 

@@ -7,7 +7,7 @@
 @section('title', 'Kontak - SIG Narkoba Kalbar')
 
 @section('content')
-<!-- Hero Section -->
+
 <section class="contact-hero">
     <div class="container">
         <div class="row align-items-center">
@@ -68,11 +68,10 @@
     </div>
 </section>
 
-<!-- Contact Information Section -->
 <section class="contact-info-section">
     <div class="container">
         <div class="row g-4">
-            <!-- Main Contact Info -->
+            
             <div class="col-lg-8">
                 <div class="contact-info-card">
                     <div class="card-header-custom">
@@ -156,8 +155,7 @@
                     </div>
                 </div>
             </div>
-            
-            <!-- Emergency Contact -->
+
             <div class="col-lg-4">
                 <div class="emergency-card">
                     <div class="emergency-header">
@@ -197,8 +195,7 @@
                         <span>Gratis dari semua operator</span>
                     </div>
                 </div>
-                
-                <!-- Quick Actions -->
+
                 <div class="quick-actions-card">
                     <h5>Layanan Cepat</h5>
                     <div class="quick-actions">
@@ -221,7 +218,6 @@
     </div>
 </section>
 
-<!-- Map Section -->
 <section class="map-section">
     <div class="container">
         <div class="row">
@@ -254,12 +250,11 @@
 
 @push('styles')
 <style>
-/* Contact Page Specific Styles */
+
 .contact-page {
     background: #f8f9fa;
 }
 
-/* Hero Section */
 .contact-hero {
     background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
     padding: 6rem 0 4rem;
@@ -324,7 +319,6 @@
     font-size: 1.1rem;
 }
 
-/* Contact Visual */
 .contact-visual {
     position: relative;
     text-align: center;
@@ -350,7 +344,6 @@
     50% { transform: translateY(-10px); }
 }
 
-/* Contact Info Section */
 .contact-info-section {
     padding: 4rem 0;
     background: white;
@@ -532,7 +525,6 @@
     font-weight: 600;
 }
 
-/* Emergency Card */
 .emergency-card {
     background: linear-gradient(135deg, #dc2626, #ef4444);
     border-radius: 20px;
@@ -638,7 +630,6 @@
     opacity: 0.9;
 }
 
-/* Quick Actions Card */
 .quick-actions-card {
     background: white;
     border-radius: 20px;
@@ -688,7 +679,6 @@
     text-align: center;
 }
 
-/* Map Section */
 .map-section {
     padding: 4rem 0;
     background: #f8f9fa;
@@ -747,7 +737,6 @@
     margin-bottom: 1.5rem;
 }
 
-/* Responsive Design */
 @media (max-width: 768px) {
     .contact-hero {
         padding: 4rem 0 3rem;
@@ -882,3 +871,4 @@
 }
 </style>
 @endpush
+

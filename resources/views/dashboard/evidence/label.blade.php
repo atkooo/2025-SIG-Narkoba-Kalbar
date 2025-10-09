@@ -33,10 +33,9 @@
         </div>
     </div>
 
-    <!-- Print Preview -->
     <div class="card" id="print-area">
         <div class="card-body">
-            <!-- Header -->
+            
             <div class="text-center mb-4">
                 <h2 class="mb-1">BADAN NARKOTIKA NASIONAL</h2>
                 <h3 class="mb-1">PROVINSI KALIMANTAN BARAT</h3>
@@ -44,7 +43,6 @@
                 <hr class="border-primary">
             </div>
 
-            <!-- Evidence Information -->
             <div class="row">
                 <div class="col-md-6">
                     <table class="table table-borderless">
@@ -97,7 +95,6 @@
                 </div>
             </div>
 
-            <!-- Description -->
             <div class="mb-4">
                 <h5 class="fw-bold">Deskripsi Barang Bukti:</h5>
                 <div class="border p-3 rounded">
@@ -105,7 +102,6 @@
                 </div>
             </div>
 
-            <!-- Notes -->
             @if($evidence->notes)
             <div class="mb-4">
                 <h5 class="fw-bold">Catatan:</h5>
@@ -115,7 +111,6 @@
             </div>
             @endif
 
-            <!-- Photos Section -->
             @if($evidence->photos && count(json_decode($evidence->photos, true)) > 0)
             <div class="mb-4">
                 <h5 class="fw-bold">Foto Barang Bukti:</h5>
@@ -131,7 +126,6 @@
             </div>
             @endif
 
-            <!-- Footer -->
             <div class="row mt-5">
                 <div class="col-md-6">
                     <div class="text-center">
@@ -153,7 +147,6 @@
                 </div>
             </div>
 
-            <!-- Print Date -->
             <div class="text-end mt-4">
                 <small class="text-muted">
                     Dicetak pada: {{ now()->format('d F Y, H:i') }}
@@ -162,7 +155,6 @@
         </div>
     </div>
 
-    <!-- QR Code Section -->
     <div class="card mt-4">
         <div class="card-header">
             <h5 class="mb-0"><i class="fas fa-qrcode"></i> QR Code Barang Bukti</h5>
@@ -183,10 +175,10 @@
         body * {
             visibility: hidden;
         }
-        #print-area, #print-area * {
+
             visibility: visible;
         }
-        #print-area {
+
             position: absolute;
             left: 0;
             top: 0;
@@ -237,10 +229,9 @@ document.addEventListener('DOMContentLoaded', function() {
             light: '#FFFFFF'
         }
     }, function (error) {
-        if (error) console.error(error);
+        if (error) 
     });
 });
-
 
 function downloadQRCode() {
     const canvas = document.querySelector('#qrcode canvas');
@@ -252,9 +243,9 @@ function downloadQRCode() {
     }
 }
 
-
 function printLabel() {
     window.print();
 }
 </script>
 @endpush
+

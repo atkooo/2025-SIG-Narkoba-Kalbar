@@ -210,14 +210,13 @@ function updateGroupSelect() {
     const groupSelect = document.getElementById('group');
     
     if (groupNew) {
-        // Add new option to select
+
         const option = document.createElement('option');
         option.value = groupNew;
         option.textContent = groupNew;
         option.selected = true;
         groupSelect.appendChild(option);
-        
-        // Clear the group_new input
+
         document.getElementById('group_new').value = '';
     }
 }

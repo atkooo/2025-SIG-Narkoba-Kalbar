@@ -11,8 +11,7 @@ class LocationsController extends Controller
     public function index(Request $request)
     {
         $query = Location::with('caseLocations.case')->orderBy('location_name', 'asc');
-        
-        // Search functionality
+
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function($q) use ($search) {
@@ -22,8 +21,7 @@ class LocationsController extends Controller
                   ->orWhere('regency', 'like', "%{$search}%");
             });
         }
-        
-        // Filter by regency
+
         if ($request->filled('regency')) {
             $query->where('regency', $request->regency);
         }
@@ -35,7 +33,6 @@ class LocationsController extends Controller
             'with_coordinates' => Location::whereNotNull('latitude')->whereNotNull('longitude')->count(),
         ];
 
-        
         $regencies = $this->getRegenciesFromAPI();
 
         return view('dashboard.locations.index', compact('locations', 'stats', 'regencies'));
@@ -106,10 +103,6 @@ class LocationsController extends Controller
         }
     }
 
-    /**
-     * Get existing locations for map visualization
-     * GET /dashboard/locations/api/existing-locations?exclude={location_id}
-     */
     public function getExistingLocations(Request $request)
     {
         try {
@@ -125,8 +118,7 @@ class LocationsController extends Controller
             ])
             ->whereNotNull('latitude')
             ->whereNotNull('longitude');
-            
-            
+
             if ($request->has('exclude') && $request->exclude) {
                 $query->where('location_id', '!=', $request->exclude);
             }
@@ -158,9 +150,6 @@ class LocationsController extends Controller
         }
     }
 
-    /**
-     * Get district coordinates by ID
-     */
     public function getDistrictCoordinates(Request $request)
     {
         $request->validate([
@@ -169,16 +158,12 @@ class LocationsController extends Controller
 
         try {
             $districtId = $request->district_id;
-            
-            
+
             $geojsonPath = public_path('geojson/kalbar.geojson');
             $geojsonData = json_decode(file_get_contents($geojsonPath), true);
-            
-            
-            
+
             $regencyId = substr($districtId, 0, 4); 
-            
-            
+
             $districtFeature = null;
             foreach ($geojsonData['features'] as $feature) {
                 if (isset($feature['properties']['CC_2']) && $feature['properties']['CC_2'] === $regencyId) {
@@ -202,8 +187,7 @@ class LocationsController extends Controller
                     ]
                 ]);
             }
-            
-            
+
             return response()->json([
                 'success' => true,
                 'data' => [
@@ -241,8 +225,7 @@ class LocationsController extends Controller
                 }
             }
         }
-        
-        
+
         $sumLat = 0;
         $sumLng = 0;
         $count = count($allCoords);
@@ -257,10 +240,7 @@ class LocationsController extends Controller
             'lng' => $sumLng / $count
         ];
     }
-    
-    /**
-     * Get validation rules for location
-     */
+
     private function getValidationRules(): array
     {
         return [
@@ -273,42 +253,36 @@ class LocationsController extends Controller
             'longitude' => 'nullable|numeric|between:-180,180',
         ];
     }
-    
-    /**
-     * Get regencies from API Wilayah Indonesia for Kalimantan Barat
-     * Source: https://atkooo.github.io/api-wilayah-indonesia/
-     */
+
     private function getRegenciesFromAPI(): array
     {
         try {
-            // API untuk mendapatkan kabupaten/kota di Kalimantan Barat (ID provinsi: 61)
+
             $apiUrl = 'https://atkooo.github.io/api-wilayah-indonesia/api/regencies/61.json';
             $response = file_get_contents($apiUrl);
             
             if ($response === false) {
-                // Fallback ke data lokal jika API tidak tersedia
+
                 return Location::distinct()->pluck('regency')->filter()->sort()->values()->toArray();
             }
             
             $regencies = json_decode($response, true);
             
             if (json_last_error() !== JSON_ERROR_NONE) {
-                // Fallback ke data lokal jika response tidak valid
+
                 return Location::distinct()->pluck('regency')->filter()->sort()->values()->toArray();
             }
-            
-            // API Wilayah Indonesia mengembalikan struktur {"value": [{"id": "xxx", "name": "yyy"}]}
+
             if (is_array($regencies) && isset($regencies['value']) && is_array($regencies['value'])) {
                 return array_map(function($regency) {
                     return $regency['name'];
                 }, $regencies['value']);
             }
-            
-            // Fallback jika format tidak sesuai
+
             return Location::distinct()->pluck('regency')->filter()->sort()->values()->toArray();
             
         } catch (\Exception $e) {
-            // Fallback ke data lokal jika terjadi error
+
             return Location::distinct()->pluck('regency')->filter()->sort()->values()->toArray();
         }
     }

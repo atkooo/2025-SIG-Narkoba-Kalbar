@@ -22,7 +22,6 @@
         </x-slot>
     </x-page-header>
 
-    <!-- Role Statistics -->
     <div class="row mb-5">
         <div class="col-lg-3 col-md-6 mb-4">
             <div class="stats-card">
@@ -74,11 +73,10 @@
         </div>
     </div>
 
-    <!-- Roles Table with Filters -->
     <div class="modern-table">
-        <!-- Unified Card for Filter and Table -->
+        
         <div class="card border-0 shadow-sm bg-gradient-light">
-            <!-- Filter Section -->
+            
             <div class="card-header bg-transparent border-0 py-3">
                 <div class="d-flex align-items-center">
                     <div class="flex-shrink-0">
@@ -96,7 +94,7 @@
             <div class="card-body pt-0">
                 <div class="search-filters">
                     <div class="row g-4">
-                        <!-- Search Input -->
+                        
                         <div class="col-xl-4 col-lg-6 col-md-12">
                             <div class="form-floating">
                                 <input type="text" id="liveSearch" class="form-control" 
@@ -106,8 +104,7 @@
                                 </label>
                             </div>
                         </div>
-                        
-                        <!-- Status Filter -->
+
                         <div class="col-xl-2 col-lg-6 col-md-6">
                             <div class="form-floating">
                                 <select id="statusFilter" class="form-select" style="height: 3rem;">
@@ -120,8 +117,7 @@
                                 </label>
                             </div>
                         </div>
-                        
-                        <!-- Permission Count Filter -->
+
                         <div class="col-xl-2 col-lg-6 col-md-6">
                             <div class="form-floating">
                                 <select id="permissionFilter" class="form-select" style="height: 3rem;">
@@ -136,8 +132,7 @@
                                 </label>
                             </div>
                         </div>
-                        
-                        <!-- User Count Filter -->
+
                         <div class="col-xl-2 col-lg-6 col-md-6">
                             <div class="form-floating">
                                 <select id="userFilter" class="form-select" style="height: 3rem;">
@@ -152,8 +147,7 @@
                                 </label>
                             </div>
                         </div>
-                        
-                        <!-- Date Range Filter -->
+
                         <div class="col-xl-2 col-lg-6 col-md-6">
                             <div class="form-floating">
                                 <input type="date" id="dateFromFilter" class="form-control date-range-input" 
@@ -164,8 +158,7 @@
                             </div>
                         </div>
                     </div>
-                    
-                    <!-- Active Filters Display -->
+
                     <div id="activeFilters" class="mt-4 pt-3 border-top" style="display: none;">
                         <div class="d-flex align-items-center flex-wrap gap-2">
                             <span class="text-muted fw-semibold me-2 align-self-center">Active Filters:</span>
@@ -176,8 +169,7 @@
                         </div>
             </div>
         </div>
-                
-                <!-- Table Section -->
+
                 <div class="card-body pt-3">
             @if($roles->count() > 0)
                 <div class="table-responsive">
@@ -299,19 +291,17 @@
 
 @push('styles')
 <style>
-/* Modern Table Container */
+
 .modern-table {
     border-radius: 12px;
     overflow: hidden;
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
 }
 
-/* Card Styling */
 .card.bg-gradient-light {
     background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%) !important;
 }
 
-/* Filter Section */
 .search-filters {
     background: white;
     border-radius: 12px;
@@ -330,7 +320,6 @@
     box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
 }
 
-/* Table Styling */
 .table {
     margin-bottom: 0;
 }
@@ -364,7 +353,6 @@
     border: none;
 }
 
-/* Role Avatar */
 .role-avatar {
     width: 45px;
     height: 45px;
@@ -394,7 +382,6 @@
     line-height: 1.4;
 }
 
-/* Badge Enhancements */
 .badge {
     font-size: 0.75rem;
     font-weight: 500;
@@ -418,7 +405,6 @@
     background: linear-gradient(135deg, #a0aec0 0%, #718096 100%) !important;
 }
 
-/* Action Group Styling */
 .action-group {
     display: flex;
     gap: 0.25rem;
@@ -460,24 +446,19 @@
     color: white;
 }
 
-/* Active Filters */
-#activeFilters {
     background: #f8f9fa;
     border-radius: 8px;
     padding: 1rem;
 }
 
-#filterBadges .badge {
     cursor: pointer;
     transition: all 0.3s ease;
 }
 
-#filterBadges .badge:hover {
     background: linear-gradient(135deg, #5a67d8 0%, #667eea 100%) !important;
     transform: translateY(-1px);
 }
 
-/* Stats Card Enhancements */
 .stats-card {
     transition: transform 0.3s ease;
 }
@@ -486,7 +467,6 @@
     transform: translateY(-2px);
 }
 
-/* Empty State */
 .text-center.py-5 {
     background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
     border-radius: 12px;
@@ -500,7 +480,6 @@
     background-clip: text;
 }
 
-/* DataTables Customization */
 .dataTables_wrapper {
     padding: 0;
 }
@@ -543,7 +522,6 @@
     border: none !important;
 }
 
-/* Responsive Design */
 @media (max-width: 768px) {
     .search-filters {
         padding: 1rem;
@@ -576,7 +554,6 @@
     }
 }
 
-/* Animation for table rows */
 @keyframes fadeInUp {
     from {
         opacity: 0;
@@ -604,8 +581,7 @@
 <script>
 $(document).ready(function() {
     let table;
-    
-    // Initialize DataTable
+
     if ($('#rolesTable').length > 0) {
         try {
             table = $('#rolesTable').DataTable({
@@ -646,11 +622,10 @@ $(document).ready(function() {
                 }
             });
         } catch (error) {
-            console.log('DataTables initialization error:', error);
+            
         }
     }
-    
-    // Live search functionality
+
     let searchTimeout;
     $('#liveSearch').on('input', function() {
         clearTimeout(searchTimeout);
@@ -663,8 +638,7 @@ $(document).ready(function() {
             }
         }, 300);
     });
-    
-    // Status filter
+
     $('#statusFilter').on('change', function() {
         const statusValue = $(this).val();
         if (table) {
@@ -676,8 +650,7 @@ $(document).ready(function() {
             updateActiveFilters();
         }
     });
-    
-    // Permission count filter
+
     $('#permissionFilter').on('change', function() {
         const permissionValue = $(this).val();
         if (table) {
@@ -704,8 +677,7 @@ $(document).ready(function() {
             updateActiveFilters();
         }
     });
-    
-    // User count filter
+
     $('#userFilter').on('change', function() {
         const userValue = $(this).val();
         if (table) {
@@ -732,8 +704,7 @@ $(document).ready(function() {
             updateActiveFilters();
         }
     });
-    
-    // Date filter
+
     $('#dateFromFilter').on('change', function() {
         applyDateFilter();
     });
@@ -762,12 +733,10 @@ $(document).ready(function() {
             updateActiveFilters();
         }
     }
-    
-    // Update active filters display
+
     function updateActiveFilters() {
         const activeFilters = [];
-        
-        // Check search
+
         if ($('#liveSearch').val()) {
             activeFilters.push({
                 type: 'search',
@@ -775,8 +744,7 @@ $(document).ready(function() {
                 icon: 'fas fa-search'
             });
         }
-        
-        // Check status filter
+
         if ($('#statusFilter').val()) {
             activeFilters.push({
                 type: 'status',
@@ -784,8 +752,7 @@ $(document).ready(function() {
                 icon: 'fas fa-toggle-on'
             });
         }
-        
-        // Check permission filter
+
         if ($('#permissionFilter').val()) {
             activeFilters.push({
                 type: 'permission',
@@ -793,8 +760,7 @@ $(document).ready(function() {
                 icon: 'fas fa-key'
             });
         }
-        
-        // Check user filter
+
         if ($('#userFilter').val()) {
             activeFilters.push({
                 type: 'user',
@@ -802,8 +768,7 @@ $(document).ready(function() {
                 icon: 'fas fa-users'
             });
         }
-        
-        // Check date filter
+
         if ($('#dateFromFilter').val()) {
             activeFilters.push({
                 type: 'date',
@@ -811,8 +776,7 @@ $(document).ready(function() {
                 icon: 'fas fa-calendar'
             });
         }
-        
-        // Update display
+
         const activeFiltersDiv = $('#activeFilters');
         const filterBadgesDiv = $('#filterBadges');
         
@@ -834,8 +798,7 @@ $(document).ready(function() {
             activeFiltersDiv.hide();
         }
     }
-    
-    // Clear individual filters
+
     $(document).on('click', '[data-filter]', function() {
         const filterType = $(this).data('filter');
         
@@ -866,8 +829,7 @@ $(document).ready(function() {
         }
         updateActiveFilters();
     });
-    
-    // Clear all filters
+
     $('#clearAllFilters').on('click', function() {
         $('#liveSearch').val('');
         $('#statusFilter').val('');
@@ -881,15 +843,13 @@ $(document).ready(function() {
         }
         updateActiveFilters();
     });
-    
-    // Form floating labels focus/blur
+
     $('.search-filters .form-control, .search-filters .form-select').on('focus', function() {
         $(this).closest('.form-floating').addClass('focused');
     }).on('blur', function() {
         $(this).closest('.form-floating').removeClass('focused');
     });
-    
-    // Initialize tooltips
+
     var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
     var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
         return new bootstrap.Tooltip(tooltipTriggerEl);
@@ -897,3 +857,4 @@ $(document).ready(function() {
 });
 </script>
 @endpush
+

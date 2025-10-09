@@ -4,11 +4,10 @@ document.addEventListener('DOMContentLoaded', function () {
     const slideElements = document.querySelectorAll('.slide-up');
     const navbar = document.querySelector('.navbar');
 
-    
     function handleScroll() {
         if (navbar) {
             if (window.scrollY > 50) {
-                navbar.classList.add('navbar-shrink');
+                navbar.classList.a
             } else {
                 navbar.classList.remove('navbar-shrink');
             }
@@ -17,10 +16,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
     window.addEventListener('scroll', handleScroll);
 
-    
     handleScroll();
 
-    
     fadeElements.forEach((element, index) => {
         setTimeout(() => {
             element.style.opacity = '1';
@@ -35,9 +32,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }, (fadeElements.length + index) * 200);
     });
 
-
 });
-
 
 const actionBtns = document.querySelectorAll('.action-btn');
 if (actionBtns.length > 0) {
@@ -52,7 +47,6 @@ if (actionBtns.length > 0) {
         });
     });
 }
-
 
 const infoCards = document.querySelectorAll('.info-card');
 if (infoCards.length > 0) {

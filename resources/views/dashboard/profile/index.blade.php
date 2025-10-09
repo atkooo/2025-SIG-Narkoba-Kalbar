@@ -17,7 +17,7 @@
 
 @push('styles')
 <style>
-/* Override Bootstrap form controls for formal government design */
+
 .profile-page .form-control,
 .profile-page .form-control-lg {
     border-radius: 0 !important;
@@ -54,7 +54,6 @@
     border-radius: 0 !important;
 }
 
-/* Profile image styles - Fixed sizes */
 .profile-image-large {
     width: 80px !important;
     height: 80px !important;
@@ -113,7 +112,6 @@
     background: #e3f2fd;
 }
 
-#imagePreviewContainer {
     display: flex !important;
     flex-direction: column !important;
     align-items: center !important;
@@ -123,8 +121,7 @@
 }
 
 .image-preview,
-#imagePreview,
-#currentImagePreview {
+
     width: 200px !important;
     height: 200px !important;
     min-width: 200px !important;
@@ -142,7 +139,6 @@
     box-sizing: border-box !important;
 }
 
-/* Additional specificity to override any global styles */
 .profile-page .image-preview,
 .profile-page #imagePreview,
 .profile-page #currentImagePreview {
@@ -155,7 +151,6 @@
     border-radius: 50% !important;
 }
 
-/* Ensure profile header images don't expand */
 .profile-header .profile-avatar {
     flex-shrink: 0;
 }
@@ -186,7 +181,6 @@
         </div>
     </div>
 
-
     <div class="row">
         <div class="col-md-6 mb-4">
             <div class="card profile-form-card">
@@ -199,8 +193,7 @@
                     <form id="profileUpdateForm" action="{{ route('profile.update') }}" method="POST" enctype="multipart/form-data">
                         @csrf
                         @method('PUT')
-                        
-                        <!-- Profile Image Upload Section -->
+
                         <div class="mb-4">
                             <label class="form-label fw-semibold">
                                 <i class="fas fa-camera me-1 text-primary"></i>Profile Image
@@ -347,14 +340,13 @@ function togglePassword(fieldId) {
     if (field.type === 'password') {
         field.type = 'text';
         button.classList.remove('fa-eye');
-        button.classList.add('fa-eye-slash');
+        button.classList.a
     } else {
         field.type = 'password';
         button.classList.remove('fa-eye-slash');
-        button.classList.add('fa-eye');
+        button.classList.a
     }
 }
-
 
 document.getElementById('profileUpdateForm').addEventListener('submit', async function(e) {
     e.preventDefault();
@@ -362,11 +354,9 @@ document.getElementById('profileUpdateForm').addEventListener('submit', async fu
     const formData = new FormData(this);
     const submitButton = this.querySelector('button[type="submit"]');
     const originalText = submitButton.innerHTML;
-    
-    
+
     const loadingAlert = showLoading('Memperbarui Profile...', 'Mohon tunggu sebentar');
-    
-    
+
     submitButton.disabled = true;
     submitButton.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Memproses...';
     
@@ -385,50 +375,41 @@ document.getElementById('profileUpdateForm').addEventListener('submit', async fu
         if (response.ok) {
             
             loadingAlert.close();
-            
-            
+
             showSuccess('Berhasil!', 'Profile berhasil diperbarui');
-            
-            
+
             submitButton.disabled = false;
             submitButton.innerHTML = originalText;
-            
-            
+
             const imagePreviewContainer = document.getElementById('imagePreviewContainer');
             imagePreviewContainer.removeAttribute('data-has-preview');
-            
-            
+
             setTimeout(() => {
                 window.location.reload();
             }, 1500);
         } else {
             
             loadingAlert.close();
-            
-            
+
             if (result.errors) {
                 showValidationError(result.errors);
             } else {
                 showError('Gagal!', result.message || 'Terjadi kesalahan saat memperbarui profile');
             }
-            
-            
+
             submitButton.disabled = false;
             submitButton.innerHTML = originalText;
         }
     } catch (error) {
         
         loadingAlert.close();
-        
-        
+
         showError('Gagal!', 'Terjadi kesalahan jaringan. Silakan coba lagi.');
-        
-        
+
         submitButton.disabled = false;
         submitButton.innerHTML = originalText;
     }
 });
-
 
 document.getElementById('passwordChangeForm').addEventListener('submit', async function(e) {
     e.preventDefault();
@@ -436,11 +417,9 @@ document.getElementById('passwordChangeForm').addEventListener('submit', async f
     const formData = new FormData(this);
     const submitButton = this.querySelector('button[type="submit"]');
     const originalText = submitButton.innerHTML;
-    
-    
+
     const loadingAlert = showLoading('Mengubah Password...', 'Mohon tunggu sebentar');
-    
-    
+
     submitButton.disabled = true;
     submitButton.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Memproses...';
     
@@ -459,44 +438,36 @@ document.getElementById('passwordChangeForm').addEventListener('submit', async f
         if (response.ok) {
             
             loadingAlert.close();
-            
-            
+
             showSuccess('Berhasil!', 'Password berhasil diubah');
-            
-            
+
             this.reset();
-            
-            
+
             submitButton.disabled = false;
             submitButton.innerHTML = originalText;
         } else {
             
             loadingAlert.close();
-            
-            
+
             if (result.errors) {
                 showValidationError(result.errors);
             } else {
                 showError('Gagal!', result.message || 'Terjadi kesalahan saat mengubah password');
             }
-            
-            
+
             submitButton.disabled = false;
             submitButton.innerHTML = originalText;
         }
     } catch (error) {
         
         loadingAlert.close();
-        
-        
+
         showError('Gagal!', 'Terjadi kesalahan jaringan. Silakan coba lagi.');
-        
-        
+
         submitButton.disabled = false;
         submitButton.innerHTML = originalText;
     }
 });
-
 
 @if(session('success'))
     document.addEventListener('DOMContentLoaded', function() {
@@ -504,18 +475,15 @@ document.getElementById('passwordChangeForm').addEventListener('submit', async f
     });
 @endif
 
-
 document.addEventListener('DOMContentLoaded', function() {
     const imageUploadArea = document.getElementById('imageUploadArea');
     const profileImageInput = document.getElementById('profileImageInput');
     const imagePreviewContainer = document.getElementById('imagePreviewContainer');
 
-    
     imageUploadArea.addEventListener('click', function() {
         profileImageInput.click();
     });
 
-    
     profileImageInput.addEventListener('change', function(e) {
         const file = e.target.files[0];
         if (file) {
@@ -523,10 +491,9 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 
-    
     imageUploadArea.addEventListener('dragover', function(e) {
         e.preventDefault();
-        imageUploadArea.classList.add('dragover');
+        imageUploadArea.classList.a
     });
 
     imageUploadArea.addEventListener('dragleave', function(e) {
@@ -577,8 +544,7 @@ function removeImagePreview(event) {
     
     const imagePreviewContainer = document.getElementById('imagePreviewContainer');
     const profileImageInput = document.getElementById('profileImageInput');
-    
-    
+
     const hasPreview = imagePreviewContainer.getAttribute('data-has-preview') === 'true';
     
     if (hasPreview) {
@@ -602,11 +568,9 @@ function removeImagePreview(event) {
         
         imagePreviewContainer.removeAttribute('data-has-preview');
     }
-    
-    
+
     profileImageInput.value = '';
 }
-
 
 function deleteProfileImage(event) {
     
@@ -614,14 +578,7 @@ function deleteProfileImage(event) {
         event.stopPropagation();
         event.preventDefault();
     }
-    
-    
-    console.log('SweetAlert available:', typeof Swal !== 'undefined');
-    console.log('showSuccess available:', typeof showSuccess !== 'undefined');
-    console.log('showError available:', typeof showError !== 'undefined');
-    console.log('showLoading available:', typeof showLoading !== 'undefined');
-    
-    
+
     Swal.fire({
         title: 'Hapus Gambar Profil?',
         text: 'Apakah Anda yakin ingin menghapus gambar profil? Tindakan ini tidak dapat dibatalkan.',
@@ -638,8 +595,7 @@ function deleteProfileImage(event) {
         if (result.isConfirmed) {
             
             const loadingAlert = showLoading('Menghapus Gambar...', 'Mohon tunggu sebentar');
-            
-            
+
             fetch('{{ route('profile.delete-image') }}', {
                 method: 'DELETE',
                 headers: {
@@ -650,13 +606,9 @@ function deleteProfileImage(event) {
             .then(response => response.json())
             .then(data => {
                 loadingAlert.close();
-                
-                console.log('Delete response:', data); 
-                
+
                 if (data.success) {
-                    console.log('Showing success alert'); 
-                    
-                    
+
                     Swal.fire({
                         icon: 'success',
                         title: 'Berhasil!',
@@ -667,13 +619,12 @@ function deleteProfileImage(event) {
                         toast: true,
                         position: 'top-end'
                     });
-                    
-                    
+
                     setTimeout(() => {
                         window.location.reload();
                     }, 2000);
                 } else {
-                    console.log('Showing error alert'); 
+                     
                     Swal.fire({
                         icon: 'error',
                         title: 'Gagal!',
@@ -692,3 +643,4 @@ function deleteProfileImage(event) {
 </script>
 @endpush
 @endsection
+

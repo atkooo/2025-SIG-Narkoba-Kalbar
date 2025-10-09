@@ -6,42 +6,31 @@ use App\Models\CaseModel;
 
 class CaseNumberGenerator
 {
-    /**
-     * Generate new case number with format: LKN / XXXX-NAR / MM / YYYY / BNNP-Kalimantan Barat
-     */
+    
     public static function generate($incidentDate = null, $unit = null): string
     {
         $currentYear = date('Y');
-        $currentMonth = date('n'); // 1-12
-        
-        // Use incident date if provided, otherwise use current date
+        $currentMonth = date('n');
+
         if ($incidentDate) {
             $date = is_string($incidentDate) ? \Carbon\Carbon::parse($incidentDate) : $incidentDate;
             $currentYear = $date->year;
             $currentMonth = $date->month;
         }
-        
-        // Get the highest case number for current year
+
         $highestNumber = self::getHighestCaseNumberForYear($currentYear);
-        
-        // Increment the number
+
         $nextNumber = $highestNumber + 1;
-        
-        // Format the number with leading zeros (4 digits)
+
         $formattedNumber = str_pad($nextNumber, 4, '0', STR_PAD_LEFT);
-        
-        // Get month name in Roman numerals
+
         $monthRoman = self::getMonthRoman($currentMonth);
-        
-        // Generate the case number
+
         $caseNumber = "LKN/{$formattedNumber}-NAR/{$monthRoman}/{$currentYear}/BNNP-Kalimantan Barat";
         
         return $caseNumber;
     }
-    
-    /**
-     * Get the highest case number for a specific year
-     */
+
     private static function getHighestCaseNumberForYear(int $year): int
     {
         $cases = CaseModel::where('case_number', 'like', "%{$year}%")
@@ -51,7 +40,7 @@ class CaseNumberGenerator
         $highestNumber = 0;
         
         foreach ($cases as $case) {
-            // Extract number from format like "LKN/0008-NAR/V/2025/BNNP-Kalimantan Barat"
+
             if (preg_match('/LKN\/(\d+)-/', $case->case_number, $matches)) {
                 $number = (int) $matches[1];
                 if ($number > $highestNumber) {
@@ -62,33 +51,27 @@ class CaseNumberGenerator
         
         return $highestNumber;
     }
-    
-    /**
-     * Convert month number to Roman numerals
-     */
+
     private static function getMonthRoman(int $month): string
     {
         $romanMonths = [
-            1 => 'I',      // January
-            2 => 'II',     // February
-            3 => 'III',    // March
-            4 => 'IV',     // April
-            5 => 'V',      // May
-            6 => 'VI',     // June
-            7 => 'VII',    // July
-            8 => 'VIII',   // August
-            9 => 'IX',     // September
-            10 => 'X',     // October
-            11 => 'XI',    // November
-            12 => 'XII'    // December
+            1 => 'I',
+            2 => 'II',
+            3 => 'III',
+            4 => 'IV',
+            5 => 'V',
+            6 => 'VI',
+            7 => 'VII',
+            8 => 'VIII',
+            9 => 'IX',
+            10 => 'X',
+            11 => 'XI',
+            12 => 'XII'
         ];
         
         return $romanMonths[$month] ?? 'I';
     }
-    
-    /**
-     * Parse case number to extract components
-     */
+
     public static function parse(string $caseNumber): ?array
     {
         $pattern = '/^LKN\/(\d{4})-NAR\/([IVX]+(?:[IVX]+)?)\/(\d{4})\/BNNP-Kalimantan\s+Barat$/';
@@ -106,18 +89,12 @@ class CaseNumberGenerator
         
         return null;
     }
-    
-    /**
-     * Check if case number is valid format
-     */
+
     public static function isValid(string $caseNumber): bool
     {
         return self::parse($caseNumber) !== null;
     }
-    
-    /**
-     * Extract year from case number
-     */
+
     public static function extractYear(string $caseNumber): ?int
     {
         if (preg_match('/\/(\d{4})\/BNNP/', $caseNumber, $matches)) {
@@ -126,10 +103,7 @@ class CaseNumberGenerator
         
         return null;
     }
-    
-    /**
-     * Extract number from case number
-     */
+
     public static function extractNumber(string $caseNumber): ?int
     {
         if (preg_match('/LKN\/(\d+)-/', $caseNumber, $matches)) {

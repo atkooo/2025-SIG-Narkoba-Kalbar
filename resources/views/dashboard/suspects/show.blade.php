@@ -35,7 +35,6 @@
         </x-slot>
     </x-page-header>
 
-    <!-- Statistics Cards -->
     <div class="row mb-5">
         <div class="col-lg-3 col-md-6 mb-4">
             <div class="stats-card">
@@ -90,9 +89,8 @@
         </div>
     </div>
 
-    <!-- Content Section -->
     <div class="row g-4">
-        <!-- Informasi Pribadi -->
+        
         <div class="col-xl-6 col-lg-12">
             <div class="card border-0 shadow-sm bg-gradient-light h-100">
                 <div class="card-header bg-transparent border-0 py-3">
@@ -187,7 +185,6 @@
                 </div>
             </div>
 
-                    <!-- Informasi Kontak & Pekerjaan -->
                     <div class="col-xl-6 col-lg-12">
                         <div class="card border-0 shadow-sm bg-gradient-light h-100">
                             <div class="card-header bg-transparent border-0 py-3">
@@ -252,7 +249,6 @@
                 </div>
         </div>
 
-                <!-- Informasi Kasus -->
                 @if($suspect->caseSuspects->count() > 0)
                 <div class="row mt-4">
                     <div class="col-12">
@@ -317,7 +313,7 @@
                     </div>
                 </div>
                 @else
-                <!-- Empty State for Cases -->
+                
                 <div class="row mt-4">
                     <div class="col-12">
                         <div class="card border-0 shadow-sm bg-gradient-light">
@@ -400,7 +396,7 @@ function confirmDeleteSuspect(suspectId, suspectName) {
         cancelButtonText: 'Batal'
     }).then((result) => {
         if (result.isConfirmed) {
-            // Show loading alert
+
             Swal.fire({
                 title: 'Menghapus Tersangka...',
                 text: 'Mohon tunggu sebentar',
@@ -409,8 +405,7 @@ function confirmDeleteSuspect(suspectId, suspectName) {
                     Swal.showLoading();
                 }
             });
-            
-            // Create and submit form
+
             const form = document.createElement('form');
             form.method = 'POST';
             form.action = '{{ route("dashboard.suspects.destroy", ":id") }}'.replace(':id', suspectId);
@@ -434,3 +429,4 @@ function confirmDeleteSuspect(suspectId, suspectName) {
 }
 </script>
 @endpush
+

@@ -14,12 +14,10 @@ class EvidenceController extends Controller
         $query = Evidence::with(['case', 'drugType', 'collectedBy', 'location'])
             ->orderBy('evidence_id', 'desc');
 
-        // Filter by status
         if ($request->filled('status')) {
             $query->where('status', $request->status);
         }
 
-        // Search functionality
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function($q) use ($search) {
@@ -30,7 +28,6 @@ class EvidenceController extends Controller
             });
         }
 
-        // Pagination
         $perPage = $request->get('per_page', 15);
         $evidence = $query->paginate($perPage);
 

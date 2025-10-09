@@ -21,8 +21,7 @@ class PublicReportsControllerTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        
-        // Create test user
+
         $this->user = User::factory()->create([
             'email' => 'public@example.com',
             'password' => bcrypt('password'),
@@ -32,7 +31,6 @@ class PublicReportsControllerTest extends TestCase
         Storage::fake('public');
     }
 
-    /** @test */
     public function it_can_display_create_report_page()
     {
         $response = $this->actingAs($this->user)
@@ -43,7 +41,6 @@ class PublicReportsControllerTest extends TestCase
         $response->assertSee('Laporkan Kasus Narkoba');
     }
 
-    /** @test */
     public function it_can_store_a_new_public_report()
     {
         $reportData = [
@@ -81,7 +78,6 @@ class PublicReportsControllerTest extends TestCase
         ]);
     }
 
-    /** @test */
     public function it_can_store_public_report_with_attachment()
     {
         $attachment = UploadedFile::fake()->create('report.pdf', 1000);
@@ -115,7 +111,6 @@ class PublicReportsControllerTest extends TestCase
         Storage::disk('public')->assertExists($report->attachment);
     }
 
-    /** @test */
     public function it_can_store_anonymous_report()
     {
         $reportData = [
@@ -147,7 +142,6 @@ class PublicReportsControllerTest extends TestCase
         ]);
     }
 
-    /** @test */
     public function it_validates_required_fields_when_storing_public_report()
     {
         $response = $this->actingAs($this->user)
@@ -168,7 +162,6 @@ class PublicReportsControllerTest extends TestCase
         ]);
     }
 
-    /** @test */
     public function it_validates_title_minimum_length()
     {
         $reportData = [
@@ -193,7 +186,6 @@ class PublicReportsControllerTest extends TestCase
         $response->assertSessionHasErrors(['title']);
     }
 
-    /** @test */
     public function it_validates_report_content_minimum_length()
     {
         $reportData = [
@@ -218,7 +210,6 @@ class PublicReportsControllerTest extends TestCase
         $response->assertSessionHasErrors(['report_content']);
     }
 
-    /** @test */
     public function it_validates_coordinates_are_within_kalbar_bounds()
     {
         $reportData = [
@@ -243,7 +234,6 @@ class PublicReportsControllerTest extends TestCase
         $response->assertSessionHasErrors(['latitude']);
     }
 
-    /** @test */
     public function it_validates_attachment_file_types()
     {
         $invalidFile = UploadedFile::fake()->create('document.exe', 1000);
@@ -271,7 +261,6 @@ class PublicReportsControllerTest extends TestCase
         $response->assertSessionHasErrors(['attachment']);
     }
 
-    /** @test */
     public function it_can_display_my_reports_page()
     {
         Report::factory()->create([
@@ -288,7 +277,6 @@ class PublicReportsControllerTest extends TestCase
         $response->assertSee('My Test Report');
     }
 
-    /** @test */
     public function it_can_display_report_show_page()
     {
         $report = Report::factory()->create([
@@ -305,7 +293,6 @@ class PublicReportsControllerTest extends TestCase
         $response->assertSee('Test Report for Show');
     }
 
-    /** @test */
     public function it_prevents_access_to_other_users_reports()
     {
         $otherUser = User::factory()->create();
@@ -320,7 +307,6 @@ class PublicReportsControllerTest extends TestCase
         $response->assertStatus(404);
     }
 
-    /** @test */
     public function it_can_submit_additional_info_for_report()
     {
         $report = Report::factory()->create([
@@ -350,7 +336,6 @@ class PublicReportsControllerTest extends TestCase
         ]);
     }
 
-    /** @test */
     public function it_can_submit_additional_info_with_attachment()
     {
         $report = Report::factory()->create([
@@ -377,7 +362,6 @@ class PublicReportsControllerTest extends TestCase
         Storage::disk('public')->assertExists($followup->attachment);
     }
 
-    /** @test */
     public function it_validates_additional_info_minimum_length()
     {
         $report = Report::factory()->create([
@@ -395,7 +379,6 @@ class PublicReportsControllerTest extends TestCase
         $response->assertSessionHasErrors(['additional_info']);
     }
 
-    /** @test */
     public function it_can_get_location_info_from_coordinates()
     {
         $response = $this->actingAs($this->user)
@@ -415,7 +398,6 @@ class PublicReportsControllerTest extends TestCase
         ]);
     }
 
-    /** @test */
     public function it_can_get_existing_locations_for_map()
     {
         Location::factory()->create([
@@ -446,7 +428,6 @@ class PublicReportsControllerTest extends TestCase
         ]);
     }
 
-    /** @test */
     public function it_generates_unique_report_numbers()
     {
         $reportData = [
@@ -484,7 +465,6 @@ class PublicReportsControllerTest extends TestCase
         $this->assertStringStartsWith('LAP-KALBAR-', $report2->report_number);
     }
 
-    /** @test */
     public function it_requires_authentication_for_public_report_operations()
     {
         $report = Report::factory()->create();
@@ -496,7 +476,6 @@ class PublicReportsControllerTest extends TestCase
         $this->post(route('public.reports.submit-additional-info', $report->report_id), [])->assertRedirect('/login');
     }
 
-    /** @test */
     public function it_handles_database_transaction_rollback_on_error()
     {
         $reportData = [
@@ -519,8 +498,7 @@ class PublicReportsControllerTest extends TestCase
             ->post(route('public.reports.store'), $reportData);
 
         $response->assertSessionHasErrors(['reporter_email']);
-        
-        // Verify no report was created due to rollback
+
         $this->assertDatabaseMissing('reports', [
             'title' => 'Test Public Report'
         ]);

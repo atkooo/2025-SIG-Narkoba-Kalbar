@@ -32,7 +32,7 @@
                 @csrf
                 
                 <div class="row">
-                    <!-- Left Column -->
+                    
                     <div class="col-md-6">
                         <div class="mb-3">
                             <label for="case_id" class="form-label">
@@ -127,7 +127,6 @@
                         </div>
                     </div>
 
-                    <!-- Right Column -->
                     <div class="col-md-6">
                         <div class="mb-3">
                             <label for="status" class="form-label">
@@ -200,10 +199,10 @@
 <script>
 
 document.addEventListener('DOMContentLoaded', function() {
-    // Form submission with SweetAlert
+
     const form = document.querySelector('form');
     form.addEventListener('submit', function(e) {
-        // Show loading alert
+
         showLoading('Menyimpan Barang Bukti...', 'Mohon tunggu sebentar');
     });
 });
@@ -211,19 +210,16 @@ document.addEventListener('DOMContentLoaded', function() {
 document.getElementById('drug_type_id').addEventListener('change', function() {
     const selectedOption = this.options[this.selectedIndex];
     const unitText = document.getElementById('unit-text');
-    
-    
+
     if (this.value) {
         unitText.textContent = 'gram'; 
     }
 });
 
-
 document.getElementById('photos').addEventListener('change', function(e) {
     const files = e.target.files;
     const previewContainer = document.getElementById('image-preview') || createPreviewContainer();
-    
-    
+
     previewContainer.innerHTML = '';
     
     Array.from(files).forEach((file, index) => {
@@ -253,3 +249,4 @@ function createPreviewContainer() {
 }
 </script>
 @endpush
+

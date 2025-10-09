@@ -1,36 +1,3 @@
-/**
- * Global SweetAlert2 Utility Functions
- * 
- * This file provides global functions that can be used without import statements.
- * All functions are attached to the window object for global access.
- * 
- * Usage Examples:
- * 
- * 
- * showSuccess('Berhasil!', 'Data berhasil disimpan');
- * 
- * 
- * showError('Terjadi Kesalahan', 'Gagal menyimpan data');
- * 
- * 
- * showWarning('Peringatan', 'Data akan dihapus');
- * 
- * 
- * showConfirm('Konfirmasi', 'Apakah Anda yakin?').then((result) => {
- *     if (result.isConfirmed) {
- *         
- *     }
- * });
- * 
- * 
- * showLoading('Memproses...', 'Mohon tunggu');
- * 
- * 
- * showValidationError(['Username sudah digunakan', 'Email tidak valid']);
- * 
- * 
- * closeAlert();
- */
 
 
 window.showSuccess = function(title, text = '', timer = 3000) {
@@ -49,7 +16,6 @@ window.showSuccess = function(title, text = '', timer = 3000) {
     });
 };
 
-
 window.showError = function(title, text = '', timer = 5000) {
     return Swal.fire({
         icon: 'error',
@@ -64,7 +30,6 @@ window.showError = function(title, text = '', timer = 5000) {
         }
     });
 };
-
 
 window.showWarning = function(title, text = '', timer = 4000) {
     return Swal.fire({
@@ -82,7 +47,6 @@ window.showWarning = function(title, text = '', timer = 4000) {
     });
 };
 
-
 window.showInfo = function(title, text = '', timer = 3000) {
     return Swal.fire({
         icon: 'info',
@@ -98,7 +62,6 @@ window.showInfo = function(title, text = '', timer = 3000) {
         }
     });
 };
-
 
 window.showConfirm = function(title, text, confirmText = 'Ya', cancelText = 'Tidak') {
     return Swal.fire({
@@ -116,7 +79,6 @@ window.showConfirm = function(title, text, confirmText = 'Ya', cancelText = 'Tid
     });
 };
 
-
 window.showLoading = function(title = 'Memproses...', text = 'Mohon tunggu sebentar') {
     return Swal.fire({
         title: title,
@@ -132,7 +94,6 @@ window.showLoading = function(title = 'Memproses...', text = 'Mohon tunggu seben
         }
     });
 };
-
 
 window.showValidationError = function(errors) {
     let errorMessage = '';
@@ -160,7 +121,6 @@ window.showValidationError = function(errors) {
         }
     });
 };
-
 
 window.closeAlert = function() {
     Swal.close();

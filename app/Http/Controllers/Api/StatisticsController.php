@@ -15,17 +15,15 @@ class StatisticsController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
-        // Get filter parameters
+
         $year = $request->get('year', now()->year);
         $month = $request->get('month');
         $status = $request->get('status');
         $location = $request->get('location');
         $drugType = $request->get('drug_type');
 
-        // Build base query
         $caseQuery = CaseModel::query();
-        
-        // Apply filters
+
         if ($year) {
             $caseQuery->whereYear('incident_date', $year);
         }
@@ -79,14 +77,12 @@ class StatisticsController extends Controller
     private function getMonthlyStats($year = null, $month = null, $status = null, $location = null): array
     {
         $monthlyStats = [];
-        
-        // If specific year is selected, show all 12 months of that year
+
         if ($year && !$month) {
             for ($i = 1; $i <= 12; $i++) {
                 $monthlyQuery = CaseModel::whereMonth('incident_date', $i)
                     ->whereYear('incident_date', $year);
-                    
-                // Apply additional filters to monthly stats
+
                 if ($status && $status !== 'all') {
                     $monthlyQuery->where('status', $status);
                 }
@@ -100,13 +96,12 @@ class StatisticsController extends Controller
                 ];
             }
         } elseif (!$year && !$month) {
-            // If no year selected (All Years), show yearly aggregation
+
             $yearlyQuery = CaseModel::selectRaw('YEAR(incident_date) as year, COUNT(*) as cases')
                 ->whereNotNull('incident_date')
                 ->groupBy('year')
                 ->orderBy('year');
-                
-            // Apply additional filters to yearly stats
+
             if ($status && $status !== 'all') {
                 $yearlyQuery->where('status', $status);
             }
@@ -115,8 +110,7 @@ class StatisticsController extends Controller
             }
             
             $yearlyData = $yearlyQuery->pluck('cases', 'year')->toArray();
-            
-            // Convert to monthly format for chart compatibility
+
             foreach ($yearlyData as $year => $cases) {
                 $monthlyStats[] = [
                     'month' => (string)$year,
@@ -124,7 +118,7 @@ class StatisticsController extends Controller
                 ];
             }
         } else {
-            // Default behavior: last 12 months from current date or selected month/year
+
             $referenceYear = $year ?: now()->year;
             $referenceMonth = $month ?: now()->month;
             
@@ -132,8 +126,7 @@ class StatisticsController extends Controller
                 $date = \Carbon\Carbon::create($referenceYear, $referenceMonth, 1)->subMonths($i);
                 $monthlyQuery = CaseModel::whereMonth('incident_date', $date->month)
                     ->whereYear('incident_date', $date->year);
-                    
-                // Apply additional filters to monthly stats
+
                 if ($status && $status !== 'all') {
                     $monthlyQuery->where('status', $status);
                 }
@@ -155,8 +148,7 @@ class StatisticsController extends Controller
     {
         $statusQuery = CaseModel::selectRaw('status, COUNT(*) as count')
             ->groupBy('status');
-            
-        // Apply filters to status distribution
+
         if ($year) {
             $statusQuery->whereYear('incident_date', $year);
         }
@@ -175,13 +167,11 @@ class StatisticsController extends Controller
         $evidenceQuery = Evidence::with('drugType')
             ->selectRaw('drug_type_id, COUNT(*) as count')
             ->groupBy('drug_type_id');
-            
-        // Apply drug type filter to evidence
+
         if ($drugType) {
             $evidenceQuery->where('drug_type_id', $drugType);
         }
-        
-        // Apply case filters to evidence through case relationship
+
         if ($year || $month || $location) {
             $evidenceQuery->whereHas('case', function($query) use ($year, $month, $location) {
                 if ($year) {

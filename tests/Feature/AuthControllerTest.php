@@ -11,7 +11,6 @@ class AuthControllerTest extends TestCase
 {
     use RefreshDatabase;
 
-    /** @test */
     public function it_can_display_login_page()
     {
         $response = $this->get(route('login'));
@@ -21,7 +20,6 @@ class AuthControllerTest extends TestCase
         $response->assertSee('Login');
     }
 
-    /** @test */
     public function it_can_display_register_page()
     {
         $response = $this->get(route('register'));
@@ -31,7 +29,6 @@ class AuthControllerTest extends TestCase
         $response->assertSee('Register');
     }
 
-    /** @test */
     public function it_can_login_with_valid_credentials()
     {
         $user = User::factory()->create([
@@ -51,7 +48,6 @@ class AuthControllerTest extends TestCase
         $this->assertAuthenticatedAs($user);
     }
 
-    /** @test */
     public function it_cannot_login_with_invalid_credentials()
     {
         User::factory()->create([
@@ -70,7 +66,6 @@ class AuthControllerTest extends TestCase
         $this->assertGuest();
     }
 
-    /** @test */
     public function it_can_register_new_user()
     {
         $userData = [
@@ -93,7 +88,6 @@ class AuthControllerTest extends TestCase
         ]);
     }
 
-    /** @test */
     public function it_validates_registration_required_fields()
     {
         $response = $this->withoutMiddleware(\App\Http\Middleware\VerifyCsrfToken::class)
@@ -108,7 +102,6 @@ class AuthControllerTest extends TestCase
         ]);
     }
 
-    /** @test */
     public function it_validates_password_confirmation()
     {
         $userData = [
@@ -126,7 +119,6 @@ class AuthControllerTest extends TestCase
         $response->assertSessionHasErrors(['password']);
     }
 
-    /** @test */
     public function it_can_logout()
     {
         $user = User::factory()->create();
@@ -139,7 +131,6 @@ class AuthControllerTest extends TestCase
         $this->assertGuest();
     }
 
-    /** @test */
     public function it_redirects_authenticated_users_from_login_page()
     {
         $user = User::factory()->create();
@@ -150,7 +141,6 @@ class AuthControllerTest extends TestCase
         $response->assertRedirect('/home');
     }
 
-    /** @test */
     public function it_redirects_authenticated_users_from_register_page()
     {
         $user = User::factory()->create();

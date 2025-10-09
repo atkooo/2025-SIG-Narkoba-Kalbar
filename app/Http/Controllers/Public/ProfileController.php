@@ -36,14 +36,12 @@ class ProfileController extends Controller
                 'phone_number' => $request->phone_number,
             ];
 
-            
             if ($request->hasFile('profile_image')) {
                 
                 if ($user->profile_image && Storage::disk('public')->exists('profile_images/' . $user->profile_image)) {
                     Storage::disk('public')->delete('profile_images/' . $user->profile_image);
                 }
 
-                
                 $file = $request->file('profile_image');
                 $filename = Str::uuid() . '.' . $file->getClientOriginalExtension();
                 $file->storeAs('profile_images', $filename, 'public');

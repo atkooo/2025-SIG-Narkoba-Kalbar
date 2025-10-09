@@ -9,23 +9,11 @@ use Carbon\Carbon;
 
 class ImportCsvData extends Command
 {
-    /**
-     * The name and signature of the console command.
-     *
-     * @var string
-     */
+    
     protected $signature = 'import:csv-data {file=public/data/Data-2020-2025-cleaned.csv}';
 
-    /**
-     * The console command description.
-     *
-     * @var string
-     */
     protected $description = 'Import CSV data from public/data folder to database';
 
-    /**
-     * Execute the console command.
-     */
     public function handle()
     {
         $filePath = $this->argument('file');
@@ -48,7 +36,7 @@ class ImportCsvData extends Command
         } catch (\Exception $e) {
             DB::rollBack();
             $this->error('Import failed: ' . $e->getMessage());
-            Log::error('CSV Import Error: ' . $e->getMessage());
+            
             return 1;
         }
 
@@ -76,26 +64,22 @@ class ImportCsvData extends Command
         while (($row = fgetcsv($handle)) !== false) {
             $rowCount++;
             $data = array_combine($headers, $row);
-            
-            // Skip empty rows or year headers
+
             if (empty($data['No']) && empty($data['Nomor Kasus Narkotika'])) {
                 continue;
             }
 
-            // Check if this is a year header row
             if (is_numeric($data['No']) && empty($data['Nomor Kasus Narkotika'])) {
                 $this->info("Processing year: {$data['No']}");
                 continue;
             }
 
-            // Process case data
             if (!empty($data['Nomor Kasus Narkotika'])) {
-                // Save previous case if exists
+
                 if ($currentCase) {
                     $this->saveCaseData($currentCase, $currentSuspects, $currentEvidence);
                 }
 
-                // Start new case
                 $currentCase = $this->prepareCaseData($data);
                 $currentCaseNumber = $data['Nomor Kasus Narkotika'];
                 $currentDate = $data['Tanggal'];
@@ -106,7 +90,6 @@ class ImportCsvData extends Command
                 $this->info("Processing case: {$currentCaseNumber}");
             }
 
-            // Process suspect data
             if (!empty($data['Nama Tersangka']) && $currentCase) {
                 $suspect = $this->prepareSuspectData($data);
                 if ($suspect) {
@@ -114,7 +97,6 @@ class ImportCsvData extends Command
                 }
             }
 
-            // Process evidence data
             if ($currentCase) {
                 $evidence = $this->prepareEvidenceData($data);
                 if ($evidence) {
@@ -123,7 +105,6 @@ class ImportCsvData extends Command
             }
         }
 
-        // Save the last case
         if ($currentCase) {
             $this->saveCaseData($currentCase, $currentSuspects, $currentEvidence);
         }
@@ -165,8 +146,7 @@ class ImportCsvData extends Command
         }
 
         $fullName = $this->cleanText($data['Nama Tersangka']);
-        
-        // Extract alias from name (format: "NAME Als ALIAS")
+
         $alias = null;
         if (strpos($fullName, ' Als ') !== false) {
             $parts = explode(' Als ', $fullName);
@@ -184,9 +164,7 @@ class ImportCsvData extends Command
     private function prepareEvidenceData($data)
     {
         $evidence = [];
-        
-        // Map drug types from CSV columns to database drug types
-        // Based on the CSV structure, the drug columns are at specific positions
+
         $drugColumns = [
             10 => 'Sabu-sabu',  // Shabu (gram)
             11 => 'Ekstasi',    // Ekstasi (Butir)  
@@ -213,10 +191,9 @@ class ImportCsvData extends Command
 
     private function saveCaseData($caseData, $suspectsData, $evidenceData)
     {
-        // Save or get location
+
         $locationId = $this->saveLocation($caseData['location'] ?? null);
-        
-        // Save case
+
         $caseId = DB::table('cases')->insertGetId([
             'case_number' => $caseData['case_number'],
             'incident_date' => $caseData['incident_date'],
@@ -229,11 +206,9 @@ class ImportCsvData extends Command
             'updated_at' => now()
         ]);
 
-        // Save suspects
         foreach ($suspectsData as $suspectData) {
             $suspectId = $this->saveSuspect($suspectData);
-            
-            // Link suspect to case
+
             DB::table('case_suspects')->insert([
                 'case_id' => $caseId,
                 'suspect_id' => $suspectId,
@@ -243,7 +218,6 @@ class ImportCsvData extends Command
             ]);
         }
 
-        // Save evidence
         foreach ($evidenceData as $evidenceItem) {
             $drugTypeId = $this->getDrugTypeId($evidenceItem['drug_name']);
             
@@ -265,7 +239,6 @@ class ImportCsvData extends Command
             return null;
         }
 
-        // Check if location already exists
         $existingLocation = DB::table('locations')
             ->where('location_name', $locationData['location_name'])
             ->where('address', $locationData['address'])
@@ -290,7 +263,7 @@ class ImportCsvData extends Command
 
     private function saveSuspect($suspectData)
     {
-        // Check if suspect already exists
+
         $existingSuspect = DB::table('suspects')
             ->where('full_name', $suspectData['full_name'])
             ->where('alias', $suspectData['alias'])
@@ -316,7 +289,7 @@ class ImportCsvData extends Command
             ->first();
 
         if (!$drugType) {
-            // Create new drug type if not exists
+
             return DB::table('drug_types')->insertGetId([
                 'drug_name' => $drugName,
                 'category' => 'Unknown',
@@ -338,7 +311,7 @@ class ImportCsvData extends Command
         }
 
         try {
-            // Handle Indonesian date format
+
             $dateString = str_replace(['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 
                                      'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'],
                                     ['January', 'February', 'March', 'April', 'May', 'June',
@@ -372,14 +345,11 @@ class ImportCsvData extends Command
         if (empty($text)) {
             return $text;
         }
-        
-        // Remove non-printable characters
+
         $text = preg_replace('/[\x00-\x1F\x7F-\x9F]/', '', $text);
-        
-        // Fix common encoding issues by replacing problematic characters
+
         $text = str_replace(['�', '�', '�', '�', '�', '�'], ['', '', '', '', '', ''], $text);
-        
-        // Trim whitespace
+
         $text = trim($text);
         
         return $text;

@@ -43,7 +43,7 @@
                 @method('PUT')
                 
                 <div class="row">
-                    <!-- Left Column -->
+                    
                     <div class="col-md-6">
                         <div class="mb-3">
                             <label for="case_id" class="form-label">
@@ -143,7 +143,6 @@
                         </div>
                     </div>
 
-                    <!-- Right Column -->
                     <div class="col-md-6">
                         <div class="mb-3">
                             <label for="status" class="form-label">
@@ -173,7 +172,6 @@
                             @enderror
                         </div>
 
-                        <!-- Current Photos -->
                         @if($evidence->photos && count(json_decode($evidence->photos, true)) > 0)
                         <div class="mb-3">
                             <label class="form-label">
@@ -245,19 +243,16 @@
 document.getElementById('drug_type_id').addEventListener('change', function() {
     const selectedOption = this.options[this.selectedIndex];
     const unitText = document.getElementById('unit-text');
-    
-    
+
     if (this.value) {
         unitText.textContent = 'gram'; 
     }
 });
 
-
 document.getElementById('photos').addEventListener('change', function(e) {
     const files = e.target.files;
     const previewContainer = document.getElementById('new-photo-preview') || createNewPreviewContainer();
-    
-    
+
     previewContainer.innerHTML = '';
     
     Array.from(files).forEach((file, index) => {
@@ -286,7 +281,6 @@ function createNewPreviewContainer() {
     return container;
 }
 
-
 async function removePhoto(photoPath) {
     const result = await showConfirm('Konfirmasi Hapus', 'Yakin ingin menghapus foto ini?', 'Ya, Hapus', 'Batal');
     if (result.isConfirmed) {
@@ -299,18 +293,17 @@ async function removePhoto(photoPath) {
             deletePhotosInput.id = 'delete_photos';
             document.querySelector('form').appendChild(deletePhotosInput);
         }
-        
-        
+
         const deleteInput = document.createElement('input');
         deleteInput.type = 'hidden';
         deleteInput.name = 'delete_photos[]';
         deleteInput.value = photoPath;
         document.querySelector('form').appendChild(deleteInput);
-        
-        
+
         const photoElement = event.target.closest('.col-4');
         photoElement.remove();
     }
 }
 </script>
 @endpush
+

@@ -11,9 +11,7 @@ use Illuminate\Http\JsonResponse;
 
 class PublicMapController extends Controller
 {
-    /**
-     * Get cases data in GeoJSON format for public map
-     */
+    
     public function getCasesGeoJSON(Request $request): JsonResponse
     {
         try {
@@ -23,7 +21,6 @@ class PublicMapController extends Controller
             $dateTo = $request->get('date_to');
             $limit = $request->get('limit', 1000);
 
-            
             $query = CaseModel::with(['caseLocations.location', 'reports.location'])
                 ->where(function($q) {
                     $q->whereHas('caseLocations.location', function($subQ) {
@@ -36,12 +33,10 @@ class PublicMapController extends Controller
                     });
                 });
 
-            
             if ($status && $status !== 'all') {
                 $query->where('status', $status);
             }
 
-            
             if ($dateFrom) {
                 $query->whereDate('incident_date', '>=', $dateFrom);
             }
@@ -49,16 +44,14 @@ class PublicMapController extends Controller
                 $query->whereDate('incident_date', '<=', $dateTo);
             }
 
-            
             $query->limit($limit);
 
             $cases = $query->get();
 
-            
             $features = [];
 
             foreach ($cases as $case) {
-                // Add case locations from case_locations table
+
                 foreach ($case->caseLocations as $caseLocation) {
                     if ($caseLocation->location && $caseLocation->location->latitude && $caseLocation->location->longitude) {
                         $features[] = $this->createCaseFeature($case, $caseLocation->location, 'case_location');
@@ -91,9 +84,6 @@ class PublicMapController extends Controller
         }
     }
 
-    /**
-     * Get map data for public map (simplified version for tests)
-     */
     public function getMapData(): JsonResponse
     {
         try {
@@ -110,7 +100,7 @@ class PublicMapController extends Controller
                         'district' => $location->district,
                         'regency' => $location->regency,
                         'province' => $location->province,
-                        'radius' => 1000 // Default radius
+                        'radius' => 1000
                     ];
                 });
 
@@ -130,9 +120,6 @@ class PublicMapController extends Controller
         }
     }
 
-    /**
-     * Get cases statistics for public display
-     */
     public function getCasesStats(): JsonResponse
     {
         try {
@@ -165,9 +152,6 @@ class PublicMapController extends Controller
         }
     }
 
-    /**
-     * Create GeoJSON feature for case primary location
-     */
     private function createCaseFeature(CaseModel $case, Location $location, string $type = 'primary'): array
     {
         
@@ -210,9 +194,6 @@ class PublicMapController extends Controller
         ];
     }
 
-    /**
-     * Create GeoJSON feature for report location
-     */
     private function createReportFeature(CaseModel $case, Report $report, Location $location): array
     {
         
@@ -259,9 +240,6 @@ class PublicMapController extends Controller
         ];
     }
 
-    /**
-     * Get marker size based on report count
-     */
     private function getMarkerSize(int $reportCount): string
     {
         if ($reportCount <= 1) {
@@ -275,9 +253,6 @@ class PublicMapController extends Controller
         }
     }
 
-    /**
-     * Generate popup content for case
-     */
     private function generateCasePopupContent(CaseModel $case, Location $location): string
     {
         $statusBadge = $this->getStatusBadge($case->status);
@@ -286,8 +261,7 @@ class PublicMapController extends Controller
         $generalizedLocationName = $this->generalizeLocationName($location->location_name);
         $generalizedAddress = $this->generalizeAddress($location->address);
         $anonymizedDescription = $this->anonymizeDescription($case->description);
-        
-        
+
         $reportSummary = '';
         if ($reportCount > 0) {
             $approvedReports = $case->reports->where('status', 'approved')->count();
@@ -312,9 +286,6 @@ class PublicMapController extends Controller
         ";
     }
 
-    /**
-     * Generate popup content for report
-     */
     private function generateReportPopupContent(CaseModel $case, Report $report, Location $location): string
     {
         $caseStatusBadge = $this->getStatusBadge($case->status);
@@ -341,9 +312,6 @@ class PublicMapController extends Controller
         ";
     }
 
-    /**
-     * Get status label in Indonesian
-     */
     private function getStatusLabel(string $status): string
     {
         return match($status) {
@@ -356,9 +324,6 @@ class PublicMapController extends Controller
         };
     }
 
-    /**
-     * Get status color for badge
-     */
     private function getStatusColor(string $status): string
     {
         return match($status) {
@@ -371,9 +336,6 @@ class PublicMapController extends Controller
         };
     }
 
-    /**
-     * Get status badge HTML
-     */
     private function getStatusBadge(string $status): string
     {
         $label = $this->getStatusLabel($status);
@@ -381,9 +343,6 @@ class PublicMapController extends Controller
         return "<span class='badge bg-{$color}'>{$label}</span>";
     }
 
-    /**
-     * Get report status badge HTML
-     */
     private function getReportStatusBadge(string $status): string
     {
         $label = match($status) {
@@ -405,9 +364,6 @@ class PublicMapController extends Controller
         return "<span class='badge bg-{$color}'>{$label}</span>";
     }
 
-    /**
-     * Get confidentiality badge HTML
-     */
     private function getConfidentialityBadge(Report $report): string
     {
         if ($report->is_anonymous) {
@@ -419,9 +375,6 @@ class PublicMapController extends Controller
         }
     }
 
-    /**
-     * Anonymize coordinates by adding random offset
-     */
     private function anonymizeCoordinates(float $latitude, float $longitude): array
     {
         
@@ -434,25 +387,18 @@ class PublicMapController extends Controller
         ];
     }
 
-    /**
-     * Anonymize case ID
-     */
     private function anonymizeCaseId(string $caseId): string
     {
         
         return 'CASE-' . substr(md5($caseId), 0, 6);
     }
 
-    /**
-     * Anonymize case number
-     */
     private function anonymizeCaseNumber(?string $caseNumber): string
     {
         if (!$caseNumber) {
             return 'N/A';
         }
-        
-        
+
         if (preg_match('/(\d{4})/', $caseNumber, $matches)) {
             return 'KASUS-' . $matches[1] . '-' . substr(md5($caseNumber), 0, 4);
         }
@@ -460,24 +406,17 @@ class PublicMapController extends Controller
         return 'KASUS-' . substr(md5($caseNumber), 0, 6);
     }
 
-    /**
-     * Anonymize report ID
-     */
     private function anonymizeReportId(string $reportId): string
     {
         return 'RPT-' . substr(md5($reportId), 0, 6);
     }
 
-    /**
-     * Anonymize report number
-     */
     private function anonymizeReportNumber(?string $reportNumber): string
     {
         if (!$reportNumber) {
             return 'N/A';
         }
-        
-        
+
         if (preg_match('/(\d{4})/', $reportNumber, $matches)) {
             return 'LAP-' . $matches[1] . '-' . substr(md5($reportNumber), 0, 4);
         }
@@ -485,59 +424,43 @@ class PublicMapController extends Controller
         return 'LAP-' . substr(md5($reportNumber), 0, 6);
     }
 
-    /**
-     * Anonymize report title
-     */
     private function anonymizeReportTitle(?string $title): string
     {
         if (!$title) {
             return 'Laporan Kasus Narkoba';
         }
-        
-        
+
         return 'Laporan Kasus Narkoba';
     }
 
-    /**
-     * Anonymize description
-     */
     private function anonymizeDescription(?string $description): string
     {
         if (!$description) {
             return 'Informasi kasus narkoba di wilayah ini';
         }
-        
-        
+
         $generalized = 'Kasus narkoba yang dilaporkan di wilayah ini. Informasi detail tidak tersedia untuk keamanan.';
         
         return strlen($generalized) > 100 ? substr($generalized, 0, 100) . '...' : $generalized;
     }
 
-    /**
-     * Generalize location name
-     */
     private function generalizeLocationName(?string $locationName): string
     {
         if (!$locationName) {
             return 'Lokasi Umum';
         }
-        
-        
+
         $generalized = 'Lokasi Umum';
         
         return $generalized;
     }
 
-    /**
-     * Generalize address
-     */
     private function generalizeAddress(?string $address): string
     {
         if (!$address) {
             return 'Alamat tidak tersedia';
         }
-        
-        
+
         return 'Alamat tidak ditampilkan untuk keamanan';
     }
 }

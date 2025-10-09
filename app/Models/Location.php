@@ -29,12 +29,10 @@ class Location extends Model
         'updated_at' => 'datetime',
     ];
 
-    
     public function caseLocations(): HasMany
     {
         return $this->hasMany(CaseLocation::class, 'location_id', 'location_id');
     }
-
 
     public function reports(): HasMany
     {
@@ -51,7 +49,6 @@ class Location extends Model
         return $this->hasMany(CaseSuspect::class, 'location_id', 'location_id');
     }
 
-    
     public function scopeByRegency($query, $regency)
     {
         return $query->where('regency', $regency);
@@ -72,7 +69,6 @@ class Location extends Model
         return $query->whereNotNull('latitude')->whereNotNull('longitude');
     }
 
-    
     public function getFullAddress(): string
     {
         return $this->address . ', ' . $this->district . ', ' . $this->regency . ', ' . $this->province;

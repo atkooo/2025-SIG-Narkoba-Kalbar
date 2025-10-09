@@ -24,17 +24,11 @@ class Permission extends Model
         'updated_at' => 'datetime',
     ];
 
-    /**
-     * Get the roles associated with this permission
-     */
     public function roles(): BelongsToMany
     {
         return $this->belongsToMany(Role::class, 'role_permission');
     }
 
-    /**
-     * Get the users who have this permission through their roles
-     */
     public function users(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'user_role', 'user_id', 'role_id')
@@ -42,25 +36,16 @@ class Permission extends Model
             ->where('role_permission.permission_id', $this->id);
     }
 
-    /**
-     * Scope for active permissions
-     */
     public function scopeActive($query)
     {
         return $query->where('is_active', true);
     }
 
-    /**
-     * Scope for permissions by group
-     */
     public function scopeByGroup($query, string $group)
     {
         return $query->where('group', $group);
     }
 
-    /**
-     * Get all permission groups
-     */
     public static function getGroups(): array
     {
         return self::distinct()->pluck('group')->filter()->sort()->values()->toArray();

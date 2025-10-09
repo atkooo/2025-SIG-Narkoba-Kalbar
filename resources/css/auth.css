@@ -1,6 +1,4 @@
-/* ========================================
-   AUTH PAGE STYLES - Auth-specific only
-   ======================================== */
+
 
 .auth-page {
     background: linear-gradient(135deg, var(--primary-blue), var(--secondary-blue));
@@ -51,7 +49,6 @@
     margin-bottom: 2rem;
 }
 
-/* Auth-specific form overrides */
 .auth-container .form-control {
     border-radius: 12px;
     padding: 0.875rem 1.25rem;
@@ -90,10 +87,6 @@
     color: var(--primary-blue);
 }
 
-/* ========================================
-   AUTH STEP PROGRESS STYLES
-   ======================================== */
-
 .form-step {
     display: none;
     animation: fadeOut 0.3s ease-out;
@@ -113,7 +106,6 @@
 .mb-3:nth-child(2) { animation-delay: 0.2s; }
 .mb-3:nth-child(3) { animation-delay: 0.3s; }
 
-/* Step buttons styling */
 .step-buttons {
     display: flex;
     justify-content: space-between;
@@ -134,9 +126,6 @@
     max-width: none;
 }
 
-/* ========================================
-   SWEETALERT2 CUSTOM STYLES
-   ======================================== */
 .swal2-popup-custom {
     border-radius: 16px !important;
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif !important;
@@ -175,9 +164,6 @@
     box-shadow: var(--shadow-lg) !important;
 }
 
-/* ========================================
-   AUTH RESPONSIVE DESIGN
-   ======================================== */
 @media (max-width: 576px) {
     .auth-container {
         margin: 1rem;

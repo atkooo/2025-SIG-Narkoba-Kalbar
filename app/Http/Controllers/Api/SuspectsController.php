@@ -14,7 +14,6 @@ class SuspectsController extends Controller
         $query = Suspect::with(['caseSuspects.case'])
             ->orderBy('full_name', 'asc');
 
-        // Search functionality
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function($q) use ($search) {
@@ -24,12 +23,10 @@ class SuspectsController extends Controller
             });
         }
 
-        // Filter by gender
         if ($request->filled('gender')) {
             $query->where('gender', $request->gender);
         }
 
-        // Pagination
         $perPage = $request->get('per_page', 15);
         $suspects = $query->paginate($perPage);
 

@@ -1,4 +1,4 @@
-<!-- Step Progress Component -->
+
 <div class="step-progress-container {{ $class ?? '' }}" data-current-step="{{ $currentStep ?? 1 }}" data-total-steps="{{ $totalSteps ?? 3 }}">
     <div class="step-progress step-{{ $currentStep ?? 1 }}">
         @for($i = 1; $i <= ($totalSteps ?? 3); $i++)
@@ -13,9 +13,7 @@
 </div>
 
 <style>
-/* ========================================
-   UNIVERSAL STEP PROGRESS COMPONENT
-   ======================================== */
+
 .step-progress-container {
     margin: 2rem 0;
 }
@@ -138,7 +136,6 @@
     font-weight: 600;
 }
 
-/* Auth specific styling */
 .auth-page .step-progress-container {
     margin: 2.5rem 0 3rem 0;
 }
@@ -147,7 +144,6 @@
     max-width: 400px;
 }
 
-/* Public page specific styling */
 .public-page .step-progress-container {
     margin: 2rem 0;
 }
@@ -156,7 +152,6 @@
     max-width: 400px;
 }
 
-/* Responsive Design */
 @media (max-width: 768px) {
     .step-progress {
         padding: 0 0.5rem;
@@ -227,3 +222,4 @@
     }
 }
 </style>
+

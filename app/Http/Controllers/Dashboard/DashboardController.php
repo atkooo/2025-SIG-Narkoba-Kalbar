@@ -16,7 +16,7 @@ class DashboardController extends Controller
 {
     public function index()
     {
-        // Basic statistics
+
         $stats = [
             'total_cases' => CaseModel::count(),
             'cases_reported' => CaseModel::where('status', 'dilaporkan')->count(),
@@ -32,7 +32,6 @@ class DashboardController extends Controller
                 ->whereYear('incident_date', now()->year)->count(),
         ];
 
-        // Recent activities
         $recentCases = CaseModel::with(['reporter'])
             ->orderBy('created_at', 'desc')
             ->limit(5)
@@ -42,13 +41,11 @@ class DashboardController extends Controller
             ->limit(5)
             ->get();
 
-        // Pending reports
         $pendingReports = Report::where('status', 'pending')
             ->orderBy('created_at', 'desc')
             ->limit(5)
             ->get();
 
-        // Case status distribution
         $caseStatusDistribution = [
             'dilaporkan' => CaseModel::where('status', 'dilaporkan')->count(),
             'investigasi' => CaseModel::where('status', 'investigasi')->count(),
@@ -57,21 +54,18 @@ class DashboardController extends Controller
             'ditutup' => CaseModel::where('status', 'ditutup')->count(),
         ];
 
-        // Evidence status distribution
         $evidenceStatusDistribution = [
             'tersimpan' => Evidence::where('status', 'tersimpan')->count(),
             'diproses' => Evidence::where('status', 'diproses')->count(),
             'dihancurkan' => Evidence::where('status', 'dihancurkan')->count(),
         ];
 
-        // Report status distribution
         $reportStatusDistribution = [
             'pending' => Report::where('status', 'pending')->count(),
             'approved' => Report::where('status', 'approved')->count(),
             'rejected' => Report::where('status', 'rejected')->count(),
         ];
 
-        // Monthly case statistics (last 6 months)
         $monthlyStats = [];
         for ($i = 5; $i >= 0; $i--) {
             $date = now()->subMonths($i);
@@ -83,7 +77,6 @@ class DashboardController extends Controller
             ];
         }
 
-        // Evidence by drug type statistics
         $evidenceByDrugType = Evidence::with('drugType')
             ->selectRaw('drug_type_id, COUNT(*) as count, SUM(quantity) as total_quantity')
             ->groupBy('drug_type_id')
@@ -96,15 +89,12 @@ class DashboardController extends Controller
                 ];
             });
 
-        // Drug types stats
         $drugTypesStats = DrugType::where('active', true)
             ->orderBy('drug_name')
             ->get();
 
-        // System alerts and notifications
         $alerts = [];
-        
-        // Alert for old pending reports
+
         $oldPendingReports = Report::where('status', 'pending')
             ->where('created_at', '<', now()->subDays(2))
             ->count();
@@ -117,7 +107,6 @@ class DashboardController extends Controller
             ];
         }
 
-        // Alert for cases without evidence
         $casesWithoutEvidence = CaseModel::whereDoesntHave('evidence')->count();
         if ($casesWithoutEvidence > 0) {
             $alerts[] = [
@@ -127,7 +116,6 @@ class DashboardController extends Controller
             ];
         }
 
-        // Quick actions data
         $quickActions = [
             'add_case' => [
                 'title' => 'Tambah Kasus',

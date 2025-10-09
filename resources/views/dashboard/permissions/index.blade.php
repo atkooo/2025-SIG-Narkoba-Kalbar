@@ -27,7 +27,6 @@
         </x-slot>
     </x-page-header>
 
-    <!-- Permission Groups -->
     @foreach($permissions as $group => $groupPermissions)
         <div class="modern-card mb-4">
             <div class="modern-card-header">
@@ -144,3 +143,4 @@
 }
 </style>
 @endpush
+

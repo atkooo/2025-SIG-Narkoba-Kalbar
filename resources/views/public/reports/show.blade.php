@@ -25,7 +25,6 @@
                     </div>
                 </div>
                 <div class="card-body p-4">
-                    <!-- Report Status Alert -->
                     @switch($report->status)
                         @case('pending')
                             <div class="alert alert-warning" role="alert">
@@ -68,7 +67,6 @@
                             @break
                     @endswitch
 
-                    <!-- Report Information -->
                     <div class="row">
                         <div class="col-md-6">
                             <div class="card h-100">
@@ -193,7 +191,6 @@
                         </div>
                     </div>
 
-                    <!-- Report Content -->
                     <div class="card mt-4">
                         <div class="card-header bg-light">
                             <h5 class="card-title mb-0">
@@ -208,7 +205,6 @@
                         </div>
                     </div>
 
-                    <!-- Location Information -->
                     @if($report->hasLocation())
                     <div class="card mt-4">
                         <div class="card-header bg-info text-white">
@@ -247,7 +243,6 @@
                                 </div>
                             </div>
                             
-                            <!-- Map Display -->
                             <div class="mt-3">
                                 <label class="form-label fw-semibold">Peta Lokasi:</label>
                                 <div id="map" style="height: 300px; width: 100%; border-radius: 8px; border: 1px solid #ddd;"></div>
@@ -256,7 +251,6 @@
                     </div>
                     @endif
 
-                    <!-- Attachment -->
                     @if($report->attachment)
                         <div class="card mt-4">
                             <div class="card-header bg-light">
@@ -284,7 +278,6 @@
                         </div>
                     @endif
 
-                    <!-- Report Follow-ups -->
                     @if($report->hasFollowups())
                         <div class="card mt-4">
                             <div class="card-header bg-success text-white">
@@ -320,7 +313,6 @@
                                                 <label class="form-label fw-semibold">Lampiran:</label>
                                                 <div class="border p-3 rounded bg-light">
                                                     @if($followup->isImage())
-                                                        <!-- Image Preview -->
                                                         <div class="mb-3">
                                                             <img src="{{ $followup->getAttachmentUrl() }}" 
                                                                  alt="{{ $followup->getAttachmentName() }}"
@@ -330,7 +322,6 @@
                                                         </div>
                                                     @endif
                                                     
-                                                    <!-- File Info -->
                                                     <div class="d-flex align-items-center">
                                                         <i class="fas fa-file fa-2x text-muted me-3"></i>
                                                         <div class="flex-grow-1">
@@ -384,7 +375,6 @@
                             </div>
                         </div>
 
-                        <!-- Submit Additional Information Form -->
                         <div class="card mt-4">
                             <div class="card-header bg-success text-white">
                                 <h5 class="card-title mb-0">
@@ -432,7 +422,6 @@
                         </div>
                     @endif
 
-                    <!-- Admin Notes (if any) -->
                     @if($report->admin_notes)
                         <div class="card mt-4">
                             <div class="card-header bg-light">
@@ -449,7 +438,6 @@
                         </div>
                     @endif
 
-                    <!-- Action Buttons -->
                     <div class="d-flex justify-content-between mt-4">
                         <a href="{{ route('public.reports.my-reports') }}" class="btn btn-outline-secondary">
                             <i class="fas fa-arrow-left me-1"></i> Kembali ke Daftar Laporan
@@ -471,26 +459,22 @@ document.addEventListener('DOMContentLoaded', function() {
     
     const latitude = {{ $report->getLatitude() ?? 'null' }};
     const longitude = {{ $report->getLongitude() ?? 'null' }};
-    
-    
+
     if (latitude === null || longitude === null || isNaN(latitude) || isNaN(longitude)) {
-        console.error('Invalid coordinates:', latitude, longitude);
+        
         const mapElement = document.getElementById('map');
         if (mapElement) {
             mapElement.innerHTML = '<div class="d-flex align-items-center justify-content-center h-100 text-muted"><i class="fas fa-map-marker-alt me-2"></i>Peta tidak tersedia - koordinat tidak valid</div>';
         }
         return;
     }
-    
-    
+
     const map = L.map('map').setView([latitude, longitude], 15);
-    
-    
+
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '© OpenStreetMap contributors'
     }).addTo(map);
-    
-    
+
     const marker = L.marker([latitude, longitude]).addTo(map);
     marker.bindPopup(`
         <strong>Lokasi Kejadian</strong><br>
@@ -515,7 +499,6 @@ document.addEventListener('DOMContentLoaded', function() {
 @endif
 @endsection
 
-<!-- Image Modal -->
 <div class="modal fade" id="imageModal" tabindex="-1" aria-labelledby="imageModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content">
@@ -549,7 +532,6 @@ function openImageModal(imageUrl, imageName) {
     modal.show();
 }
 
-// Handle submit additional info confirmation
 document.addEventListener('DOMContentLoaded', function() {
     const submitBtn = document.querySelector('.submit-additional-info-btn');
     if (submitBtn) {

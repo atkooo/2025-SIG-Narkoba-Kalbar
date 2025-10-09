@@ -90,8 +90,7 @@
                 
                 homeButton.style.pointerEvents = 'auto';
                 homeButton.style.cursor = 'pointer';
-                
-                
+
                 homeButton.addEventListener('click', function(e) {
                     
                     window.location.href = this.href;

@@ -11,8 +11,6 @@ class CaseSuspect extends Model
 {
     use HasFactory;
 
-    
-    
     protected $fillable = [
         'case_id',
         'suspect_id',
@@ -28,7 +26,6 @@ class CaseSuspect extends Model
         'updated_at' => 'datetime',
     ];
 
-    
     public function case(): BelongsTo
     {
         return $this->belongsTo(CaseModel::class, 'case_id', 'case_id');

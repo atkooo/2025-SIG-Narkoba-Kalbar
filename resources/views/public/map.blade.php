@@ -7,7 +7,7 @@
 @section('title', 'Peta Interaktif - SIG Narkoba Kalbar')
 
 @section('content')
-<!-- Map Header Section -->
+
 <div class="map-header-section">
     <div class="container">
         <div class="row align-items-center">
@@ -68,7 +68,6 @@
     </div>
 </div>
 
-<!-- Map Controls Section -->
 <div class="map-controls-section">
     <div class="container">
         <div class="row">
@@ -144,13 +143,12 @@
     </div>
 </div>
 
-<!-- Map Container -->
 <div class="map-container-section">
     <div class="container">
         <div class="row">
             <div class="col-12">
                 <div id="map" class="interactive-map">
-                    <!-- Map Legend - Positioned inside map at top-right -->
+                    
                     <div class="map-legend-overlay">
                         <div class="map-legend">
                             <h6 class="legend-title">
@@ -197,7 +195,6 @@
     </div>
 </div>
 
-<!-- Enhanced Loading Overlay -->
 <div id="mapLoadingOverlay" class="map-loading-overlay">
     <div class="loading-content">
         <div class="loading-spinner">
@@ -229,7 +226,6 @@
 
 @push('styles')
 <style>
-/* Map Page Specific Styles */
 
 .map-header-section {
     background: rgba(255, 255, 255, 0.95);
@@ -416,7 +412,6 @@
     position: relative;
 }
 
-/* Map Legend Overlay - Positioned inside map at top-right */
 .map-legend-overlay {
     position: absolute;
     top: 20px;
@@ -435,8 +430,6 @@
     border: 1px solid rgba(0, 0, 0, 0.1);
     pointer-events: auto;
 }
-
-/* Removed old legend section styles since legend is now inside map */
 
 .legend-title {
     font-size: 0.9rem;
@@ -467,8 +460,6 @@
     border: 2px solid white;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
 }
-
-/* Legend marker styles are now defined above */
 
 .boundary-marker {
     background: #2c3e50;
@@ -561,7 +552,6 @@
     color: #6c757d;
 }
 
-/* Responsive Design */
 @media (max-width: 768px) {
     .map-title {
         font-size: 2rem;
@@ -608,7 +598,6 @@
     }
 }
 
-/* Custom Leaflet Popup Styles */
 .leaflet-popup-content-wrapper {
     border-radius: 12px;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
@@ -654,7 +643,6 @@
     margin-bottom: 0;
 }
 
-/* Custom Cluster Styles */
 .marker-cluster-small {
     background-color: rgba(102, 126, 234, 0.6);
 }
@@ -679,7 +667,6 @@
     background-color: rgba(220, 53, 69, 0.8);
 }
 
-/* Enhanced Heatmap Marker Styles */
 .heatmap-marker {
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     cursor: pointer;
@@ -703,7 +690,6 @@
     animation: heatmapHover 0.3s ease-out forwards;
 }
 
-/* Enhanced heatmap pulse animation */
 @keyframes heatmapPulse {
     0% {
         transform: scale(1);
@@ -722,7 +708,6 @@
     }
 }
 
-/* Smooth hover animation for heatmap markers */
 @keyframes heatmapHover {
     0% {
         transform: scale(1);
@@ -734,7 +719,6 @@
     }
 }
 
-/* Heatmap intensity levels for legend - Improved colors */
 .heatmap-low {
     background: radial-gradient(circle, #10b981 0%, #10b98140 70%, transparent 100%);
     width: 20px;
@@ -767,7 +751,6 @@
     box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3);
 }
 
-/* Province Boundary Popup Styles */
 .province-boundary-popup .leaflet-popup-content-wrapper {
     border-radius: 8px;
     box-shadow: 0 4px 12px rgba(0,0,0,0.15);
@@ -797,31 +780,26 @@
 document.addEventListener('DOMContentLoaded', function() {
     
     if (typeof L === 'undefined') {
-        console.error('Leaflet library not loaded!');
+        
         return;
     }
-    
-    
+
     const mapContainer = document.getElementById('map');
     if (!mapContainer) {
-        console.error('Map container not found!');
+        
         return;
     }
-    
-    
+
     const map = L.map('map').setView([-0.7893, 113.9213], 7); 
-    
-    
+
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '© OpenStreetMap contributors',
         maxZoom: 13 
     }).addTo(map);
-    
-    
+
     map.setMaxZoom(13);
     map.setMinZoom(6);
-    
-    
+
     const markers = L.markerClusterGroup({
         chunkedLoading: true,
         maxClusterRadius: 50,
@@ -829,40 +807,32 @@ document.addEventListener('DOMContentLoaded', function() {
         showCoverageOnHover: false,
         zoomToBoundsOnClick: true
     });
-    
-    
+
     map.addLayer(markers);
-    
-    
+
     let boundaryLayer = null;
     let isBoundaryVisible = true;
-    
-    
+
     setTimeout(function() {
         map.invalidateSize();
     }, 100);
-    
-    
+
     const loadingOverlay = document.getElementById('mapLoadingOverlay');
-    
-    
+
     function showLoading() {
-        loadingOverlay.classList.add('show');
-        
-        
+        loadingOverlay.classList.a
+
         const progressBar = document.getElementById('loadingProgressBar');
         const loadingStatus = document.getElementById('loadingStatus');
         progressBar.style.width = '0%';
-        
-        
+
         let progress = 0;
         const progressInterval = setInterval(function() {
             progress += Math.random() * 15;
             if (progress > 90) progress = 90;
             
             progressBar.style.width = progress + '%';
-            
-            
+
             if (progress < 30) {
                 loadingStatus.textContent = 'Menyiapkan peta...';
             } else if (progress < 60) {
@@ -871,11 +841,9 @@ document.addEventListener('DOMContentLoaded', function() {
                 loadingStatus.textContent = 'Mengatur marker...';
             }
         }, 200);
-        
-        
+
         loadingOverlay.progressInterval = progressInterval;
-        
-        
+
         setTimeout(function() {
             const hideBtn = document.getElementById('hideLoadingBtn');
             if (loadingOverlay.classList.contains('show')) {
@@ -883,8 +851,7 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         }, 5000);
     }
-    
-    
+
     function hideLoading() {
         
         const progressBar = document.getElementById('loadingProgressBar');
@@ -892,20 +859,17 @@ document.addEventListener('DOMContentLoaded', function() {
         
         progressBar.style.width = '100%';
         loadingStatus.textContent = 'Selesai!';
-        
-        
+
         if (loadingOverlay.progressInterval) {
             clearInterval(loadingOverlay.progressInterval);
         }
-        
-        
+
         setTimeout(function() {
             loadingOverlay.classList.remove('show');
             document.getElementById('hideLoadingBtn').style.display = 'none';
         }, 500);
     }
-    
-    
+
     function loadKalimantanBaratBoundary() {
         if (boundaryLayer) {
             map.removeLayer(boundaryLayer);
@@ -922,8 +886,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     fillColor: '#3498db',
                     fillOpacity: 0.1
                 };
-                
-                
+
                 const hoverStyle = {
                     color: '#e74c3c',
                     weight: 4,
@@ -931,8 +894,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     fillColor: '#e74c3c',
                     fillOpacity: 0.2
                 };
-                
-                
+
                 boundaryLayer = L.geoJSON(data, {
                     style: boundaryStyle,
                     onEachFeature: function(feature, layer) {
@@ -952,8 +914,7 @@ document.addEventListener('DOMContentLoaded', function() {
                             maxWidth: 300,
                             className: 'province-boundary-popup'
                         });
-                        
-                        
+
                         layer.on('mouseover', function(e) {
                             this.setStyle(hoverStyle);
                         });
@@ -963,20 +924,17 @@ document.addEventListener('DOMContentLoaded', function() {
                         });
                     }
                 });
-                
-                
+
                 if (isBoundaryVisible) {
                     map.addLayer(boundaryLayer);
                 }
-                
-                console.log('Batas Kalimantan Barat berhasil dimuat');
+
             })
             .catch(error => {
-                console.error('Error loading Kalimantan Barat boundary:', error);
+                
             });
     }
-    
-    
+
     function toggleBoundaryVisibility(show) {
         isBoundaryVisible = show;
         if (boundaryLayer) {
@@ -987,19 +945,16 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         }
     }
-    
-    
+
     let currentMapData = null;
-    
-    
+
     function loadMapData() {
         showLoading();
         
         const statusFilter = document.getElementById('statusFilter').value;
         const dateFromFilter = document.getElementById('dateFromFilter').value;
         const dateToFilter = document.getElementById('dateToFilter').value;
-        
-        
+
         const params = new URLSearchParams();
         if (statusFilter && statusFilter !== 'all') {
             params.append('status', statusFilter);
@@ -1010,8 +965,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (dateToFilter && dateToFilter.trim() !== '') {
             params.append('date_to', dateToFilter);
         }
-        
-        
+
         fetch(`/api/public/cases.geojson?${params.toString()}`)
             .then(response => {
                 if (!response.ok) {
@@ -1022,11 +976,9 @@ document.addEventListener('DOMContentLoaded', function() {
             .then(data => {
                 
                 currentMapData = data;
-                
-                
+
                 markers.clearLayers();
-                
-                
+
                 if (data.features && data.features.length > 0) {
                     const geoJsonLayer = L.geoJSON(data, {
                         pointToLayer: function(feature, latlng) {
@@ -1034,16 +986,14 @@ document.addEventListener('DOMContentLoaded', function() {
                         },
                         onEachFeature: function(feature, layer) {
                             const props = feature.properties;
-                            
-                            
+
                             if (props.popup_content) {
                                 layer.bindPopup(props.popup_content, {
                                     maxWidth: 400,
                                     className: 'custom-popup'
                                 });
                             }
-                            
-                            
+
                             layer.on('click', function() {
                                 
                             });
@@ -1052,24 +1002,20 @@ document.addEventListener('DOMContentLoaded', function() {
                     
                     markers.addLayer(geoJsonLayer);
                 }
-                
-                
+
                 hideLoading();
             })
             .catch(error => {
-                console.error('Error loading map data:', error);
+                
                 hideLoading();
-                
-                
+
                 showError('Error', 'Gagal memuat data peta. Silakan coba lagi.');
             });
     }
-    
-    
+
     function createHeatmapMarker(feature, latlng) {
         const props = feature.properties;
-        
-        
+
         let heatmapColor = '#10b981'; 
         let intensity = 0.4;
         
@@ -1089,14 +1035,12 @@ document.addEventListener('DOMContentLoaded', function() {
                 intensity = 1.0;
             }
         }
-        
-        
+
         const currentZoom = map.getZoom();
         const baseSize = 35; 
         const minSize = 25; 
         const maxSize = 70; 
-        
-        
+
         let zoomFactor;
         if (currentZoom <= 7) {
             zoomFactor = 1.0; 
@@ -1111,8 +1055,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
         
         const reportCount = parseInt(props.report_count) || 1;
-        
-        
+
         let sizeMultiplier = 1;
         if (reportCount <= 1) {
             sizeMultiplier = 0.9;
@@ -1123,8 +1066,7 @@ document.addEventListener('DOMContentLoaded', function() {
         } else {
             sizeMultiplier = 1.4;
         }
-        
-        
+
         let heatmapSize = Math.round(baseSize * zoomFactor * sizeMultiplier);
         heatmapSize = Math.max(minSize, Math.min(maxSize, heatmapSize));
         
@@ -1147,17 +1089,14 @@ document.addEventListener('DOMContentLoaded', function() {
         
         return L.marker(latlng, { icon: icon });
     }
-    
-    
+
     function updateHeatmapSizes() {
         if (!currentMapData || !currentMapData.features) {
             return;
         }
-        
-        
+
         markers.clearLayers();
-        
-        
+
         if (currentMapData.features.length > 0) {
             const geoJsonLayer = L.geoJSON(currentMapData, {
                 pointToLayer: function(feature, latlng) {
@@ -1165,16 +1104,14 @@ document.addEventListener('DOMContentLoaded', function() {
                 },
                 onEachFeature: function(feature, layer) {
                     const props = feature.properties;
-                    
-                    
+
                     if (props.popup_content) {
                         layer.bindPopup(props.popup_content, {
                             maxWidth: 400,
                             className: 'custom-popup'
                         });
                     }
-                    
-                    
+
                     layer.on('click', function() {
                         
                     });
@@ -1184,20 +1121,17 @@ document.addEventListener('DOMContentLoaded', function() {
             markers.addLayer(geoJsonLayer);
         }
     }
-    
-    
+
     document.getElementById('statusFilter').addEventListener('change', loadMapData);
     document.getElementById('dateFromFilter').addEventListener('change', loadMapData);
     document.getElementById('dateToFilter').addEventListener('change', loadMapData);
     document.getElementById('refreshData').addEventListener('click', loadMapData);
     document.getElementById('hideLoadingBtn').addEventListener('click', hideLoading);
-    
-    
+
     document.getElementById('showBoundary').addEventListener('change', function() {
         toggleBoundaryVisibility(this.checked);
     });
-    
-    
+
     let autoRefreshInterval;
     const autoRefreshCheckbox = document.getElementById('autoRefresh');
     
@@ -1222,42 +1156,36 @@ document.addEventListener('DOMContentLoaded', function() {
             stopAutoRefresh();
         }
     });
-    
-    
+
     loadMapData();
-    
-    
+
     loadKalimantanBaratBoundary();
-    
-    
+
     map.on('zoomend', function() {
         
         document.getElementById('zoomLevel').textContent = map.getZoom();
         
         updateHeatmapSizes();
     });
-    
-    
+
     map.on('zoomstart', function() {
         document.getElementById('zoomLevel').textContent = map.getZoom();
     });
-    
-    
+
     if (autoRefreshCheckbox.checked) {
         startAutoRefresh();
     }
-    
-    
+
     setTimeout(function() {
         if (loadingOverlay.classList.contains('show')) {
             hideLoading();
         }
     }, 10000);
-    
-    
+
     window.addEventListener('beforeunload', function() {
         stopAutoRefresh();
     });
 });
 </script>
 @endpush
+

@@ -7,21 +7,16 @@ use Illuminate\Support\Facades\DB;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
+    
     public function up(): void
     {
-        // Modify the enum to include 'super_admin'
+
         DB::statement("ALTER TABLE users MODIFY COLUMN role ENUM('admin', 'investigator', 'reporter', 'masyarakat', 'officer', 'super_admin') DEFAULT 'reporter'");
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
-        // Remove 'super_admin' from enum
+
         DB::statement("ALTER TABLE users MODIFY COLUMN role ENUM('admin', 'investigator', 'reporter', 'masyarakat', 'officer') DEFAULT 'reporter'");
     }
 };

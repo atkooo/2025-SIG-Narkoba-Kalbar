@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -16,11 +15,6 @@ class User extends Authenticatable
 
     protected $primaryKey = 'user_id';
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var array<int, string>
-     */
     protected $fillable = [
         'username',
         'email',
@@ -32,29 +26,16 @@ class User extends Authenticatable
         'is_active',
     ];
 
-    /**
-     * The attributes that should be hidden for serialization.
-     *
-     * @var array<int, string>
-     */
     protected $hidden = [
         'password',
         'remember_token',
     ];
 
-    /**
-     * The attributes that should be cast.
-     *
-     * @var array<string, string>
-     */
     protected $casts = [
         'is_active' => 'boolean',
         'password' => 'hashed',
     ];
 
-    /**
-     * Get the profile image URL
-     */
     public function getProfileImageUrlAttribute()
     {
         if ($this->profile_image) {
@@ -63,9 +44,6 @@ class User extends Authenticatable
         return null;
     }
 
-    /**
-     * Get the profile image or default avatar
-     */
     public function getAvatarAttribute()
     {
         if ($this->profile_image) {
@@ -74,17 +52,11 @@ class User extends Authenticatable
         return null;
     }
 
-    /**
-     * Get the roles associated with this user
-     */
     public function roles(): BelongsToMany
     {
         return $this->belongsToMany(Role::class, 'user_role', 'user_id', 'role_id');
     }
 
-    /**
-     * Get the permissions associated with this user through roles
-     */
     public function permissions()
     {
         $roleIds = $this->roles()->pluck('roles.id');
@@ -93,72 +65,47 @@ class User extends Authenticatable
         });
     }
 
-    /**
-     * Check if user has a specific role
-     */
     public function hasRole(string $role): bool
     {
-        // Check both the role column and the roles relationship
+
         return $this->role === $role || $this->roles()->where('name', $role)->exists();
     }
 
-    /**
-     * Check if user has any of the given roles
-     */
     public function hasAnyRole(array $roles): bool
     {
         return $this->roles()->whereIn('name', $roles)->exists();
     }
 
-    /**
-     * Check if user has a specific permission
-     */
     public function hasPermission(string $permission): bool
     {
         return $this->permissions()->where('name', $permission)->exists();
     }
 
-    /**
-     * Check if user has any of the given permissions
-     */
     public function hasAnyPermission(array $permissions): bool
     {
         return $this->permissions()->whereIn('name', $permissions)->exists();
     }
 
-    /**
-     * Assign role to user
-     */
     public function assignRole(Role $role): void
     {
         $this->roles()->syncWithoutDetaching([$role->id]);
     }
 
-    /**
-     * Remove role from user
-     */
     public function removeRole(Role $role): void
     {
         $this->roles()->detach($role->id);
     }
 
-    /**
-     * Sync roles for user
-     */
     public function syncRoles(array $roleIds): void
     {
         $this->roles()->sync($roleIds);
     }
 
-    /**
-     * Get all permissions for user through roles
-     */
     public function getAllPermissions()
     {
         return $this->permissions()->get();
     }
 
-    
     public function reportedCases(): HasMany
     {
         return $this->hasMany(CaseModel::class, 'reported_by', 'user_id');
@@ -186,7 +133,7 @@ class User extends Authenticatable
     
     public function caseStatusChanges(): HasMany
     {
-        return $this->hasMany(CaseStatusLog::class, 'changed_by', 'user_id');
+        return $this->hasMany(CaseStatus
     }
     
     public function reportFollowups(): HasMany
@@ -199,7 +146,6 @@ class User extends Authenticatable
         return $this->hasMany(EvidenceHistory::class, 'user_id', 'user_id');
     }
 
-    
     public function scopeActive($query)
     {
         return $query->where('is_active', true);
@@ -210,7 +156,6 @@ class User extends Authenticatable
         return $query->where('role', $role);
     }
 
-    
     public function isAdmin(): bool
     {
         return $this->role === 'admin';
@@ -231,9 +176,6 @@ class User extends Authenticatable
         return $this->role === 'super_admin';
     }
 
-    /**
-     * Find user by email for authentication
-     */
     public function findForPassport($username)
     {
         return $this->where('email', $username)->orWhere('username', $username)->first();

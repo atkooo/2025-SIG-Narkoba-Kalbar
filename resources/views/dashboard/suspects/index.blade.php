@@ -17,7 +17,7 @@
     >
         <x-slot name="actions">
             <div class="d-flex gap-2 align-items-center">
-                <!-- Bulk Actions -->
+                
                 <div class="btn-group" role="group">
                     <button type="button" class="btn btn-outline-danger btn-sm" id="bulkDeleteBtn" disabled>
                         <i class="fas fa-trash me-1"></i>Hapus Terpilih
@@ -26,11 +26,9 @@
                         <i class="fas fa-file-pdf me-1"></i>Export Terpilih
                     </button>
                 </div>
-                
-                <!-- Separator -->
+
                 <div class="vr"></div>
-                
-                <!-- Export Actions -->
+
                 <div class="dropdown">
                     <button class="btn btn-outline-primary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown">
                         <i class="fas fa-download me-1"></i>Export Semua
@@ -50,8 +48,7 @@
                         </a></li>
                     </ul>
                 </div>
-                
-                <!-- Primary Action -->
+
                 <x-modern-button href="{{ route('dashboard.suspects.create') }}" variant="primary" icon="fas fa-plus">
                     Tambah Tersangka
                 </x-modern-button>
@@ -59,7 +56,6 @@
         </x-slot>
     </x-page-header>
 
-    <!-- Statistics Cards -->
     <div class="row mb-5">
         <div class="col-lg-3 col-md-6 mb-4">
             <div class="stats-card">
@@ -114,11 +110,10 @@
         </div>
     </div>
 
-    <!-- Content Section -->
     <div class="modern-table">
-        <!-- Unified Card for Filter and Table -->
+        
         <div class="card border-0 shadow-sm bg-gradient-light">
-                    <!-- Filter Section -->
+                    
                     <div class="card-header bg-transparent border-0 py-3">
                         <div class="d-flex align-items-center">
                             <div class="flex-shrink-0">
@@ -134,7 +129,7 @@
                     </div>
                 
                     <div class="card-body pt-0">
-                        <!-- Select All Checkbox -->
+                        
                         <div class="row mb-3">
                             <div class="col-12">
                                 <div class="form-check">
@@ -148,7 +143,7 @@
                         
                         <div class="search-filters">
                             <div class="row g-4">
-                                <!-- Search Input -->
+                                
                                 <div class="col-xl-4 col-lg-6 col-md-12">
                                     <div class="form-floating">
                                         <input type="text" id="liveSearch" class="form-control" 
@@ -159,8 +154,7 @@
                                         </label>
                                     </div>
                                 </div>
-                                
-                                <!-- Gender Filter -->
+
                                 <div class="col-xl-3 col-lg-6 col-md-6">
                                     <div class="form-floating">
                                         <select id="genderFilter" class="form-select" style="height: 3.5rem;">
@@ -173,8 +167,7 @@
                                         </label>
                                     </div>
                                 </div>
-                                
-                                <!-- Age Filter -->
+
                                 <div class="col-xl-3 col-lg-6 col-md-6">
                                     <div class="form-floating">
                                         <select id="ageFilter" class="form-select" style="height: 3.5rem;">
@@ -189,8 +182,7 @@
                                         </label>
                                     </div>
                                 </div>
-                                
-                                <!-- Case Filter -->
+
                                 <div class="col-xl-2 col-lg-6 col-md-6">
                                     <div class="form-floating">
                                         <select id="caseFilter" class="form-select" style="height: 3.5rem;">
@@ -204,8 +196,7 @@
                                     </div>
                                 </div>
                             </div>
-                            
-                            <!-- Active Filters Display -->
+
                             <div id="activeFilters" class="mt-4 pt-3 border-top" style="display: none;">
                                 <div class="d-flex align-items-center flex-wrap gap-2">
                                     <span class="text-muted fw-semibold me-2 align-self-center">Active Filters:</span>
@@ -217,8 +208,7 @@
                             </div>
                         </div>
                     </div>
-                    
-                    <!-- Card Grid Section -->
+
                     <div class="card-body pt-3">
                         @if($suspects->count() > 0)
                             <div id="suspectsGrid" class="row g-4">
@@ -230,7 +220,7 @@
                                          data-cases="{{ $suspect->caseSuspects->count() > 0 ? 'has-case' : 'no-case' }}">
                                         <div class="card h-100 border-0 shadow-sm hover-card">
                                             <div class="card-body">
-                                                <!-- Bulk Selection Checkbox -->
+                                                
                                                 <div class="form-check position-absolute" style="top: 15px; right: 15px;">
                                                     <input class="form-check-input suspect-checkbox" type="checkbox" 
                                                            value="{{ $suspect->suspect_id }}" 
@@ -239,8 +229,7 @@
                                                         <span class="visually-hidden">Pilih tersangka</span>
                                                     </label>
                                                 </div>
-                                                
-                                                <!-- Header with Avatar and Name -->
+
                                                 <div class="d-flex align-items-start mb-3">
                                                     <div class="flex-shrink-0">
                                                         <div class="suspect-avatar bg-{{ $suspect->gender == 'male' ? 'primary' : 'danger' }} text-white rounded-circle d-flex align-items-center justify-content-center">
@@ -255,7 +244,6 @@
                                                     </div>
                                                 </div>
 
-                                                <!-- Details Grid -->
                                                 <div class="row g-2 mb-3">
                                                     <div class="col-6">
                                                         <div class="detail-item">
@@ -273,13 +261,11 @@
                                                     </div>
                                                 </div>
 
-                                                <!-- Occupation -->
                                                 <div class="mb-3">
                                                     <small class="text-muted d-block">Pekerjaan</small>
                                                     <span class="fw-semibold">{{ $suspect->occupation }}</span>
                                                 </div>
 
-                                                <!-- Cases -->
                                                 <div class="mb-3">
                                                     <small class="text-muted d-block">Kasus</small>
                                                     @if($suspect->caseSuspects->count() > 0)
@@ -300,7 +286,6 @@
                                                     @endif
                                                 </div>
 
-                                                <!-- Actions -->
                                                 <div class="d-flex gap-2 pt-2 border-top">
                                                     <a href="{{ route('dashboard.suspects.show', $suspect->suspect_id) }}" 
                                                        class="btn btn-outline-primary btn-sm flex-fill">
@@ -322,7 +307,6 @@
                                         @endforeach
                             </div>
 
-                            <!-- Pagination -->
                             <div class="d-flex justify-content-center mt-4">
                                 <nav aria-label="Suspects pagination">
                                     <ul class="pagination pagination-sm">
@@ -345,7 +329,7 @@
                                 </nav>
                             </div>
                         @else
-                            <!-- Empty State Display -->
+                            
                             <div class="empty-state-container text-center py-5">
                                 <div class="empty-state-icon mb-3">
                                     <i class="fas fa-user-times text-muted" style="font-size: 4rem; opacity: 0.3;"></i>
@@ -421,8 +405,7 @@
         color: white !important;
         border-color: #0d6efd;
     }
-    
-    /* Card-based Layout Styles */
+
     .suspect-card {
         transition: all 0.3s ease;
     }
@@ -459,8 +442,7 @@
         font-size: 0.75rem;
         padding: 0.35em 0.65em;
     }
-    
-    /* Grid Responsive */
+
     @media (max-width: 768px) {
         .suspect-card {
             margin-bottom: 1rem;
@@ -472,8 +454,7 @@
             font-size: 1rem;
         }
     }
-    
-    /* Filter and Search Styles for Cards */
+
     .suspect-card.hidden {
         display: none !important;
     }
@@ -486,8 +467,7 @@
         from { opacity: 0; transform: translateY(10px); }
         to { opacity: 1; transform: translateY(0); }
     }
-    
-    /* Modern Pagination Styles */
+
     .pagination {
         margin-top: 1.5rem;
         justify-content: center;
@@ -537,7 +517,6 @@
         box-shadow: 0 2px 4px rgba(0,0,0,0.05);
     }
 
-    /* Pagination Info */
     .pagination-info {
         text-align: center;
         margin-bottom: 1rem;
@@ -550,7 +529,6 @@
         font-size: 0.875rem;
     }
 
-    /* Responsive adjustments */
     @media (max-width: 768px) {
         .pagination .page-link {
             padding: 0.375rem 0.5rem;
@@ -573,18 +551,15 @@ $(document).ready(function() {
     let visibleCards = allCards;
     let currentPage = 1;
     let cardsPerPage = 9; 
-    
-    
+
     function initializeCards() {
         updateCardDisplay();
     }
-    
-    
+
     function updateCardDisplay() {
         const startIndex = (currentPage - 1) * cardsPerPage;
         const endIndex = startIndex + cardsPerPage;
-        
-        // Remove fade-in class from all cards first
+
         allCards.removeClass('fade-in');
         
         allCards.hide();
@@ -592,8 +567,7 @@ $(document).ready(function() {
         
         updatePagination();
     }
-    
-    
+
     function updatePagination() {
         const totalPages = Math.ceil(visibleCards.length / cardsPerPage);
         const pagination = $('.pagination');
@@ -606,15 +580,13 @@ $(document).ready(function() {
         pagination.show();
         
         let paginationHtml = '';
-        
-        
+
         if (currentPage > 1) {
             paginationHtml += `<li class="page-item"><a class="page-link" href="#" data-page="${currentPage - 1}"><i class="fas fa-angle-left"></i> Previous</a></li>`;
         } else {
             paginationHtml += `<li class="page-item disabled"><span class="page-link"><i class="fas fa-angle-left"></i> Previous</span></li>`;
         }
-        
-        
+
         const maxVisiblePages = 5;
         let startPage = Math.max(1, currentPage - Math.floor(maxVisiblePages / 2));
         let endPage = Math.min(totalPages, startPage + maxVisiblePages - 1);
@@ -644,8 +616,7 @@ $(document).ready(function() {
             }
             paginationHtml += `<li class="page-item"><a class="page-link" href="#" data-page="${totalPages}">${totalPages}</a></li>`;
         }
-        
-        
+
         if (currentPage < totalPages) {
             paginationHtml += `<li class="page-item"><a class="page-link" href="#" data-page="${currentPage + 1}">Next <i class="fas fa-angle-right"></i></a></li>`;
         } else {
@@ -653,18 +624,15 @@ $(document).ready(function() {
         }
         
         pagination.html(paginationHtml);
-        
-        
+
         updatePaginationInfo();
     }
-    
-    
+
     function updatePaginationInfo() {
         const startIndex = (currentPage - 1) * cardsPerPage + 1;
         const endIndex = Math.min(currentPage * cardsPerPage, visibleCards.length);
         const totalItems = visibleCards.length;
-        
-        // Remove existing pagination info to prevent stacking
+
         $('.pagination-info').remove();
         
         let infoHtml = `
@@ -677,8 +645,7 @@ $(document).ready(function() {
         
         $('.pagination').before(infoHtml);
     }
-    
-    
+
     $(document).on('click', '.pagination a', function(e) {
         e.preventDefault();
         const page = parseInt($(this).data('page'));
@@ -687,35 +654,29 @@ $(document).ready(function() {
             updateCardDisplay();
         }
     });
-    
-    
+
     initializeCards();
-    
-    
+
     $('#liveSearch').on('keyup', function() {
         filterCards();
         updateActiveFilters();
     });
-    
-    
+
     $('#genderFilter').on('change', function() {
         filterCards();
         updateActiveFilters();
     });
-    
-    
+
     $('#ageFilter').on('change', function() {
         filterCards();
         updateActiveFilters();
     });
-    
-    
+
     $('#caseFilter').on('change', function() {
         filterCards();
         updateActiveFilters();
     });
-    
-    
+
     function filterCards() {
         const searchTerm = $('#liveSearch').val().toLowerCase();
         const genderFilter = $('#genderFilter').val();
@@ -728,18 +689,15 @@ $(document).ready(function() {
             const gender = $card.data('gender') || '';
             const age = parseInt($card.data('age')) || 0;
             const cases = $card.data('cases') || '';
-            
-            
+
             if (searchTerm && !name.includes(searchTerm)) {
                 return false;
             }
-            
-            
+
             if (genderFilter && gender !== genderFilter) {
                 return false;
             }
-            
-            
+
             if (ageFilter) {
                 switch(ageFilter) {
                     case '18-25':
@@ -756,8 +714,7 @@ $(document).ready(function() {
                         break;
                 }
             }
-    
-    
+
             if (caseFilter && cases !== caseFilter) {
                 return false;
             }
@@ -768,14 +725,12 @@ $(document).ready(function() {
         currentPage = 1; 
         updateCardDisplay();
     }
-    
-    
+
     function updateActiveFilters() {
         const activeFiltersDiv = $('#activeFilters');
         const filterBadgesDiv = $('#filterBadges');
         const badges = [];
-        
-        
+
         const searchValue = $('#liveSearch').val();
         if (searchValue) {
             badges.push(`<span class="filter-badge">
@@ -783,8 +738,7 @@ $(document).ready(function() {
                 <button type="button" class="remove-filter" data-filter="search">&times;</button>
             </span>`);
         }
-        
-        
+
         const genderValue = $('#genderFilter').val();
         if (genderValue) {
             const genderText = genderValue === 'male' ? 'Laki-laki' : 'Perempuan';
@@ -793,8 +747,7 @@ $(document).ready(function() {
                 <button type="button" class="remove-filter" data-filter="gender">&times;</button>
             </span>`);
         }
-        
-        
+
         const ageValue = $('#ageFilter').val();
         if (ageValue) {
             badges.push(`<span class="filter-badge">
@@ -802,8 +755,7 @@ $(document).ready(function() {
                 <button type="button" class="remove-filter" data-filter="age">&times;</button>
             </span>`);
         }
-        
-        
+
         const caseValue = $('#caseFilter').val();
         if (caseValue) {
             const caseText = caseValue === 'has-case' ? 'Has Case' : 'No Case';
@@ -820,8 +772,7 @@ $(document).ready(function() {
             activeFiltersDiv.hide();
         }
     }
-    
-    
+
     $(document).on('click', '[data-filter]', function() {
         const filterType = $(this).data('filter');
         
@@ -842,8 +793,7 @@ $(document).ready(function() {
         filterCards();
         updateActiveFilters();
     });
-    
-    
+
     $('#clearAllFilters').on('click', function() {
         $('#liveSearch').val('');
         $('#genderFilter').val('');
@@ -853,23 +803,20 @@ $(document).ready(function() {
         filterCards();
         updateActiveFilters();
     });
-    
-    
+
     $('.search-filters .form-control, .search-filters .form-select').on('focus', function() {
         $(this).closest('.form-floating').addClass('focused');
     }).on('blur', function() {
         $(this).closest('.form-floating').removeClass('focused');
     });
-    
-    
+
     $(document).on('keydown', function(e) {
         
         if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
             e.preventDefault();
             $('#liveSearch').focus();
         }
-        
-        
+
         if (e.key === 'Escape' && $('#liveSearch').is(':focus')) {
             $('#liveSearch').val('');
             filterCards();
@@ -877,10 +824,8 @@ $(document).ready(function() {
         }
     });
 
-    
     let selectedSuspects = [];
-    
-    
+
     $(document).on('change', '.suspect-checkbox', function() {
         const suspectId = $(this).val();
         const isChecked = $(this).is(':checked');
@@ -896,8 +841,7 @@ $(document).ready(function() {
         updateBulkButtons();
         updateSelectAllCheckbox();
     });
-    
-    
+
     $('#selectAllSuspects').on('change', function() {
         const isChecked = $(this).is(':checked');
         $('.suspect-checkbox').prop('checked', isChecked);
@@ -912,8 +856,7 @@ $(document).ready(function() {
         
         updateBulkButtons();
     });
-    
-    
+
     function updateSelectAllCheckbox() {
         const totalCheckboxes = $('.suspect-checkbox').length;
         const checkedCheckboxes = $('.suspect-checkbox:checked').length;
@@ -926,8 +869,7 @@ $(document).ready(function() {
             $('#selectAllSuspects').prop('indeterminate', true);
         }
     }
-    
-    
+
     function updateBulkButtons() {
         const hasSelection = selectedSuspects.length > 0;
         $('#bulkDeleteBtn').prop('disabled', !hasSelection);
@@ -941,8 +883,7 @@ $(document).ready(function() {
             $('#bulkExportBtn').text('Export Terpilih');
         }
     }
-    
-    
+
     $('#bulkDeleteBtn').on('click', function() {
         if (selectedSuspects.length === 0) return;
         
@@ -961,14 +902,12 @@ $(document).ready(function() {
             }
         });
     });
-    
-    
+
     $('#bulkExportBtn').on('click', function() {
         if (selectedSuspects.length === 0) return;
         performBulkAction('export');
     });
-    
-    
+
     function performBulkAction(action) {
         const form = $('<form>', {
             method: 'POST',
@@ -998,8 +937,7 @@ $(document).ready(function() {
         $('body').append(form);
         form.submit();
     }
-    
-    
+
     window.confirmDeleteSuspect = function(suspectId, suspectName) {
         Swal.fire({
             title: 'Konfirmasi Hapus',
@@ -1037,3 +975,4 @@ $(document).ready(function() {
 });
 </script>
 @endpush
+

@@ -22,7 +22,7 @@
                     </div>
                 </div>
                 <div class="card-body">
-                    <!-- Filter Controls -->
+                    
                     <div class="row mb-3">
                         <div class="col-md-3">
                             <label for="dateFrom">Tanggal Mulai:</label>
@@ -48,7 +48,7 @@
                             <select id="provinceFilter" class="form-control">
                                 <option value="">Semua Provinsi</option>
                                 <option value="Kalimantan Barat">Kalimantan Barat</option>
-                                <!-- Add more provinces as needed -->
+                                
                             </select>
                         </div>
                     </div>
@@ -67,14 +67,12 @@
                         </div>
                     </div>
 
-                    <!-- Map Container -->
                     <div id="map" style="height: 600px; width: 100%;"></div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Statistics Cards -->
     <div class="row mt-4">
         <div class="col-md-3">
             <div class="info-box">
@@ -115,7 +113,6 @@
     </div>
 </div>
 
-<!-- Case Details Modal -->
 <div class="modal fade" id="caseModal" tabindex="-1" role="dialog">
     <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">
@@ -126,7 +123,7 @@
                 </button>
             </div>
             <div class="modal-body" id="caseModalBody">
-                <!-- Case details will be loaded here -->
+                
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-dismiss="modal">Tutup</button>
@@ -135,7 +132,6 @@
     </div>
 </div>
 
-<!-- Cluster Details Modal -->
 <div class="modal fade" id="clusterModal" tabindex="-1" role="dialog">
     <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">
@@ -146,7 +142,7 @@
                 </button>
             </div>
             <div class="modal-body" id="clusterModalBody">
-                <!-- Cluster details will be loaded here -->
+                
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-dismiss="modal">Tutup</button>
@@ -205,7 +201,6 @@ $(document).ready(function() {
     let isClusteringEnabled = true;
     let currentData = null;
 
-    
     function initMap() {
         
         map = L.map('map').setView([-0.7893, 113.9213], 7);
@@ -214,7 +209,6 @@ $(document).ready(function() {
             attribution: '© OpenStreetMap contributors'
         }).addTo(map);
 
-        
         markerClusterGroup = L.markerClusterGroup({
             chunkedLoading: true,
             maxClusterRadius: 50,
@@ -226,7 +220,6 @@ $(document).ready(function() {
         map.addLayer(markerClusterGroup);
     }
 
-    
     function loadCaseData() {
         const filters = {
             date_from: $('#dateFrom').val(),
@@ -254,7 +247,6 @@ $(document).ready(function() {
         });
     }
 
-    
     function updateMap(data) {
         
         markerClusterGroup.clearLayers();
@@ -278,7 +270,6 @@ $(document).ready(function() {
         }
     }
 
-    
     function createClusterMarker(cluster) {
         const clusterIcon = L.divIcon({
             className: 'custom-cluster-icon',
@@ -317,7 +308,6 @@ $(document).ready(function() {
         return marker;
     }
 
-    
     function createCaseMarker(caseData) {
         const statusColors = {
             'dilaporkan': '#ffc107',
@@ -364,7 +354,6 @@ $(document).ready(function() {
         return marker;
     }
 
-    
     function createClusterPopupContent(cluster) {
         const drugTypesHtml = cluster.drug_types.map(drug => 
             `<span class="drug-badge">${drug}</span>`
@@ -388,7 +377,6 @@ $(document).ready(function() {
         `;
     }
 
-    
     function createCasePopupContent(caseData) {
         const drugTypesHtml = caseData.drug_types.map(drug => 
             `<span class="drug-badge">${drug}</span>`
@@ -409,7 +397,6 @@ $(document).ready(function() {
         `;
     }
 
-    
     function createClusterModalContent(cluster) {
         const casesHtml = cluster.cases.map(caseData => `
             <tr>
@@ -447,7 +434,6 @@ $(document).ready(function() {
         `;
     }
 
-    
     function createCaseModalContent(caseData) {
         const drugTypesHtml = caseData.drug_types.map(drug => 
             `<span class="drug-badge">${drug}</span>`
@@ -479,7 +465,6 @@ $(document).ready(function() {
         `;
     }
 
-    
     function updateStatistics(stats) {
         $('#totalCases').text(stats.total_cases);
         $('#totalClusters').text(stats.total_clusters);
@@ -487,7 +472,6 @@ $(document).ready(function() {
         $('#activeCases').text(stats.total_cases - (currentData?.cases.filter(c => c.status === 'ditutup').length || 0));
     }
 
-    
     $('#applyFilters').click(function() {
         loadCaseData();
     });
@@ -512,7 +496,6 @@ $(document).ready(function() {
         }
     });
 
-    
     window.showClusterDetails = function(lat, lng) {
         $('#clusterModal').modal('show');
     };
@@ -521,9 +504,9 @@ $(document).ready(function() {
         $('#caseModal').modal('show');
     };
 
-    
     initMap();
     loadCaseData();
 });
 </script>
 @endpush
+

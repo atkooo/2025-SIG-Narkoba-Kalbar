@@ -7,7 +7,7 @@
 @section('title', 'SIG Narkoba Kalbar - Sistem Informasi Geografis')
 
 @section('content')
-<!-- Hero Section -->
+
 <div class="hero-section">
     <div class="container h-100">
         <div class="row align-items-center h-100">
@@ -65,18 +65,16 @@
             </div>
             <div class="col-lg-6">
                 <div class="hero-image text-center position-relative">
-                    <!-- Background decorative elements -->
+                    
                     <div class="hero-decorations">
                         <div class="decoration-circle decoration-1"></div>
                         <div class="decoration-circle decoration-2"></div>
                         <div class="decoration-circle decoration-3"></div>
                     </div>
-                    
-                    <!-- Main logo with animation -->
+
                     <div class="hero-logo-container">
                         <img src="{{ asset('img/logo-bnn.png') }}" alt="Logo BNN Kalbar" class="img-fluid hero-logo" style="max-width: 350px; height: auto;">
-                        
-                        <!-- Floating elements around logo -->
+
                         <div class="floating-elements">
                             <div class="floating-icon floating-icon-1">
                                 <i class="fas fa-shield-alt"></i>
@@ -92,8 +90,7 @@
                             </div>
                         </div>
                     </div>
-                    
-                    <!-- Trust indicators -->
+
                     <div class="hero-trust-indicators mt-4">
                         <div class="trust-item">
                             <i class="fas fa-check-circle text-success"></i>
@@ -114,9 +111,6 @@
     </div>
 </div>
 
-
-
-<!-- Statistics Section -->
 <section class="stats-section">
     <div class="container">
         <div class="section-header text-center mb-5">
@@ -198,7 +192,6 @@
     </div>
 </section>
 
-<!-- CTA Section -->
 <section class="cta-section">
     <div class="container">
         <div class="cta-content">
@@ -253,4 +246,5 @@
 </section>
 
 @endsection
+
 

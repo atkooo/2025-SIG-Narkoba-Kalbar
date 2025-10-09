@@ -27,7 +27,6 @@ class DrugType extends Model
         'updated_at' => 'datetime',
     ];
 
-    
     public function evidence(): HasMany
     {
         return $this->hasMany(Evidence::class, 'drug_type_id', 'drug_type_id');

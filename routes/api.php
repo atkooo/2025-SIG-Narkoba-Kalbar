@@ -10,22 +10,10 @@ use App\Http\Controllers\Api\ReportsController;
 use App\Http\Controllers\Api\LocationsController;
 use App\Http\Controllers\Api\StatisticsController;
 
-/*
-|--------------------------------------------------------------------------
-| API Routes
-|--------------------------------------------------------------------------
-|
-| Here is where you can register API routes for your application. These
-| routes are loaded by the RouteServiceProvider and all of them will
-| be assigned to the "api" middleware group. Make something great!
-|
-*/
-
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
 });
 
-// Protected API routes
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('cases/export', [CasesController::class, 'export'])->name('api.cases.export');
     Route::apiResource('cases', CasesController::class)->names([
@@ -66,7 +54,6 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('statistics', [StatisticsController::class, 'index'])->name('api.statistics');
 });
 
-// Public API routes
 Route::prefix('public')->group(function () {
     Route::get('/cases.geojson', [PublicMapController::class, 'getCasesGeoJSON']);
     Route::get('/cases/stats', [PublicMapController::class, 'getCasesStats']);

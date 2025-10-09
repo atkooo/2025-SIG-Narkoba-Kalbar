@@ -26,7 +26,6 @@ class ReportFollowup extends Model
         'updated_at' => 'datetime',
     ];
 
-    
     public function report(): BelongsTo
     {
         return $this->belongsTo(Report::class, 'report_id', 'report_id');
@@ -37,7 +36,6 @@ class ReportFollowup extends Model
         return $this->belongsTo(User::class, 'submitted_by', 'user_id');
     }
 
-    
     public function hasAttachment(): bool
     {
         return !is_null($this->attachment);

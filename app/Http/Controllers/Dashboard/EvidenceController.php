@@ -17,13 +17,11 @@ class EvidenceController extends Controller
     public function index(Request $request)
     {
         $query = Evidence::with(['case', 'drugType', 'collectedBy', 'location']);
-        
-        // Filter by status
+
         if ($request->filled('status')) {
             $query->where('status', $request->status);
         }
-        
-        // Search functionality
+
         if ($request->filled('search')) {
             $searchTerm = $request->search;
             $query->where(function($q) use ($searchTerm) {
@@ -80,7 +78,6 @@ class EvidenceController extends Controller
         try {
             DB::beginTransaction();
 
-            
             $photoPaths = [];
             if ($request->hasFile('photos')) {
                 foreach ($request->file('photos') as $photo) {
@@ -89,7 +86,6 @@ class EvidenceController extends Controller
                 }
             }
 
-            
             $evidence = Evidence::create([
                 'case_id' => $request->case_id,
                 'drug_type_id' => $request->drug_type_id,
@@ -106,7 +102,6 @@ class EvidenceController extends Controller
 
             DB::commit();
 
-            
             EvidenceHistory::logAction(
                 $evidence->evidence_id,
                 'created',
@@ -122,8 +117,7 @@ class EvidenceController extends Controller
 
         } catch (\Exception $e) {
             DB::rollBack();
-            
-            
+
             if (!empty($photoPaths)) {
                 foreach ($photoPaths as $path) {
                     Storage::disk('public')->delete($path);
@@ -170,7 +164,6 @@ class EvidenceController extends Controller
             $currentPhotos = json_decode($evidence->photos ?? '[]', true) ?? [];
             $photoPaths = $currentPhotos;
 
-            
             if ($request->hasFile('photos')) {
                 foreach ($request->file('photos') as $photo) {
                     $path = $photo->store('evidence_photos', 'public');
@@ -178,7 +171,6 @@ class EvidenceController extends Controller
                 }
             }
 
-            
             if ($request->has('delete_photos')) {
                 foreach ($request->delete_photos as $photoPath) {
                     if (($key = array_search($photoPath, $photoPaths)) !== false) {
@@ -189,7 +181,6 @@ class EvidenceController extends Controller
                 $photoPaths = array_values($photoPaths); 
             }
 
-            
             $oldData = $evidence->toArray();
             $evidence->update([
                 'case_id' => $request->case_id,
@@ -204,7 +195,6 @@ class EvidenceController extends Controller
                 'notes' => $request->notes,
             ]);
 
-            
             $newData = $evidence->fresh()->toArray();
             foreach ($oldData as $field => $oldValue) {
                 if ($field !== 'updated_at' && $oldValue != $newData[$field]) {
@@ -244,7 +234,6 @@ class EvidenceController extends Controller
                 ['case_number' => $evidence->case->case_number ?? null]
             );
 
-            
             $photos = json_decode($evidence->photos ?? '[]', true) ?? [];
             foreach ($photos as $photoPath) {
                 Storage::disk('public')->delete($photoPath);
@@ -293,8 +282,7 @@ class EvidenceController extends Controller
             $pdf->setPaper('A4', 'landscape');
             return $pdf->download('evidence-report-' . now()->format('Y-m-d') . '.pdf');
         }
-        
-        
+
         return response()->json(['message' => 'Excel export not implemented yet']);
     }
 
@@ -327,8 +315,7 @@ class EvidenceController extends Controller
                             'Barang bukti dihapus melalui bulk action',
                             ['case_number' => $item->case->case_number ?? null]
                         );
-                        
-                        
+
                         $photos = json_decode($item->photos ?? '[]', true) ?? [];
                         foreach ($photos as $photo) {
                             Storage::disk('public')->delete($photo);
