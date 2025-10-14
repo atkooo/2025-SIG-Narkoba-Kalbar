@@ -472,6 +472,8 @@
     gap: 0.5rem;
 }
 
+
+
 .legend-subtitle {
     font-size: 0.8rem;
     font-weight: 600;
